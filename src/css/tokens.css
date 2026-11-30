@@ -67,6 +67,11 @@
 	--radius-input: 12px;                /* Поля ввода */
 	--radius-xl: 12px;
 
+	/* 🆕 Дополнительные скругления под референс */
+	--radius-card-lg: 18px;              /* Большие карточки (note-card) */
+	--radius-pill: 999px;                /* Пилюли (чипы, badge-кнопки) */
+	--radius-sheet: 24px;                /* Лист приложения на полотне */
+
 	/* ── СТАТУСНЫЕ ТОКЕНЫ (пастельный фон + контрастный текст) ── */
 	--status-neutral-bg: #F1F5F9;
 	--status-neutral-text: #475569;
@@ -151,17 +156,18 @@
 	/* ── Z-INDEX ШКАЛА (расширена под реальные нужды) ── */
 	--z-base: 1;
 	--z-resize: 2;                      /* Resize-handle таблиц */
-	--z-sticky: 1010;                   /* Сайдбар, топбар, sticky-табы */
-	/* ✅ FIX: семантические алиасы */
+	/* ✅ FIX: опущено ниже --z-overlay (1000), чтобы модалка перекрывала сайдбар/топбар/FAB */
+	--z-nav: 800;                       /* Мобильная нижняя навигация */
+	--z-sticky: 900;                    /* Сайдбар, топбар, sticky-табы (было 1010) */
 	--z-sidebar: var(--z-sticky);
 	--z-topbar: var(--z-sticky);
-	--z-nav: 900;                       /* Мобильная нижняя навигация */
+	--z-fab: 950;                       /* FAB (было 1060) */
 	--z-overlay: 1000;                  /* Оверлей модалок (базовый) */
 	--z-overlay-nested: 1100;           /* Вложенные оверлеи */
 	--z-overlay-top: 1200;              /* Верхний оверлей */
+	--z-overlay-scrim: 1001;            /* 🆕 Слой scrim/блюра поверх всего, под модалкой */
 	--z-dropdown: 1300;                 /* Автоподсказки, дропдауты */
 	--z-toast: 1400;                    /* Тосты */
-	--z-fab: 1060;                      /* FAB */
 
 	/* ── АНИМАЦИИ ── */
 	--ease-default: cubic-bezier(0.4, 0, 0.2, 1);   /* Стандарт Material */
@@ -196,18 +202,31 @@
 	/* ── КОНТЕЙНЕРЫ BX24 ── */
 	--bx24-narrow: 988px;
 	--bx24-wide: 1650px;
+
+	/* 🆕 ПОЛОТНО (тёмный фон + сетка + свечение) */
+	--canvas: #1B1C1E;
+	--canvas-grid: rgba(255, 255, 255, 0.05);
+	--canvas-grid-size: 44px;
+	/* 🆕 Свечение — используем светлый brand из тёмной темы, т.к. #003594 на угольном не «светится» */
+	--canvas-glow: rgba(76, 127, 217, 0.40);
+	--canvas-glow-size: 640px 420px;
+	--canvas-glow-position: 6% 96%;
+
+	/* 🆕 РЕЛЬС (боковая панель-точки) */
+	--rail-w: 64px;
+	--dot: 40px;
 }
 
 /* ============================================================
-ТЁМНАЯ ТЕМА
+ТЁМНАЯ ТЕМА (угольно-чёрная)
 ============================================================ */
 [data-theme="dark"] {
 	/* ── БРЕНД (светлый оттенок 661C по AA) ── */
 	--brand: #4C7FD9;
 	--brand-hover: #5B8DEF;
 	--brand-active: #6B9DF5;
-	--brand-light: #1E2A4A;
-	--brand-soft: #2A3A5C;
+	--brand-light: #1A2332;
+	--brand-soft: #253347;
 
 	/* ── AI-АКЦЕНТ ── */
 	--accent-ai: #A78BFA;
@@ -216,51 +235,52 @@
 	--accent-ai-text: #C4B5FD;
 
 	/* ── НЕЙТРАЛЬНЫЕ ── */
-	--gray: #475569;
-	--gray-light: #1E293B;
-	--gray-soft: #0F172A;
+	--gray: #2A2A2A;
+	--gray-light: #1A1A1A;
+	--gray-soft: #0F0F0F;
 
-	/* ── ФОН И ПОВЕРХНОСТИ ── */
-	--bg-body: #0B1220;
-	--bg-card: #151E2E;
-	--bg-elevated: #1E293B;
-	--bg-input: #1E293B;
-	--bg-input-disabled: #0F172A;
-	--bg-subtle: #1E293B;
-	--bg-hover: #243044;
+	/* ── ФОН И ПОВЕРХНОСТИ (угольно-чёрные) ── */
+	--bg-body: #0A0A0A;
+	--bg-card: #141414;
+	--bg-elevated: #1A1A1A;
+	--bg-input: #1A1A1A;
+	--bg-input-disabled: #0F0F0F;
+	--bg-subtle: #141414;
+	--bg-hover: #1F1F1F;
 
 	/* ── ТЕКСТ ── */
-	--text-main: #E2E8F0;
-	--text-muted: #94A3B8;
-	--text-disabled: #64748B;
+	--text-main: #E5E5E5;
+	--text-muted: #8A8A8A;
+	--text-disabled: #5A5A5A;
 	--text-inverse: #FFFFFF;
 
 	/* ── РАЗДЕЛИТЕЛИ ── */
-	--border: #243044;
-	--border-strong: #334155;
+	--border: #2A2A2A;
+	--border-strong: #3A3A3A;
+	--border-light: rgba(255, 255, 255, 0.06);
 	--border-focus: var(--brand);
 
 	/* ── ТЕНИ ── */
-	--shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-	--shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
-	--shadow-md: 0 4px 6px rgba(0, 0, 0, 0.5);
-	--shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.6);
-	--shadow-overlay: 0 20px 25px rgba(0, 0, 0, 0.7);
+	--shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+	--shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.5);
+	--shadow-md: 0 4px 8px rgba(0, 0, 0, 0.6);
+	--shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.7);
+	--shadow-overlay: 0 16px 32px rgba(0, 0, 0, 0.8);
 	--shadow: var(--shadow-sm);
 
 	/* ── СКРИМ ── */
-	--scrim: rgba(0, 0, 0, 0.7);
+	--scrim: rgba(0, 0, 0, 0.8);
 
 	/* ── СТЕКЛО ── */
-	--glass-bg: rgba(21, 30, 46, 0.72);
-	--glass-bg-strong: rgba(21, 30, 46, 0.88);
+	--glass-bg: rgba(20, 20, 20, 0.72);
+	--glass-bg-strong: rgba(20, 20, 20, 0.88);
 	--glass-border: rgba(255, 255, 255, 0.08);
-	--glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+	--glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 
 	/* ── СТАТУСНЫЕ ТОКЕНЫ (тёмная тема) ── */
-	--status-neutral-bg: #1E293B;
-	--status-neutral-text: #CBD5E1;
-	--status-neutral-border: #334155;
+	--status-neutral-bg: #1A1A1A;
+	--status-neutral-text: #B0B0B0;
+	--status-neutral-border: #2A2A2A;
 	--status-info-bg: #0C4A6E;
 	--status-info-text: #7DD3FC;
 	--status-info-border: #075985;
@@ -279,7 +299,11 @@
 	--status-violet-bg: var(--accent-ai-soft);
 	--status-violet-text: #C4B5FD;
 	--status-violet-border: #4C1D95;
-	--status-gray-bg: #0F172A;
-	--status-gray-text: #94A3B8;
-	--status-gray-border: #1E293B;
+	--status-gray-bg: #0F0F0F;
+	--status-gray-text: #8A8A8A;
+	--status-gray-border: #1A1A1A;
+
+	/* 🆕 В тёмной теме полотно чуть светлее, чтобы лист был виден */
+	--canvas: #050505;
+	--canvas-glow: rgba(76, 127, 217, 0.20);
 }

@@ -35,6 +35,7 @@ function loadAllData(start) {
 	if (!b24Ready) return;
 	if (loadAllDataInProgress) { logAction('Загрузка уже идёт', 'info'); return; }
 	loadAllDataInProgress = true;
+	if (start === 0) items = [];
 	logAction('Загрузка списка закупок (start=' + start + ')...', 'info');
 	if (items.length === 0 && start === 0) document.getElementById('app-container').innerHTML = '<div class="loading loading-full">Загрузка данных...</div>';
 	BX24.callMethod('crm.item.list', { entityTypeId: ENTITY_TYPE_ID, select: ['*', 'UF_*'], start: start }, function (res) {

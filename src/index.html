@@ -38,7 +38,7 @@
 <div class="search-bar">
 <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="21.65"/></svg>
 <input type="text" id="search-input" placeholder="Поиск..." oninput="onSearchChange(this.value)" aria-label="Поиск закупок">
-<kbd class="search-kbd">⌘K</kbd>
+<kbd class="search-kbd"></kbd>
 </div>
 <button class="btn btn-primary btn-sm btn-nowrap" onclick="openCreateModal()" id="btn-create-top" type="button">
 <svg class="btn-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -128,6 +128,7 @@
 </main>
 </div>
 </div>
+<div id="scrim-blur" class="scrim-blur" aria-hidden="true"></div>
 <button class="fab-btn" onclick="openCreateModal()" title="Создать запрос" type="button" aria-label="Создать запрос">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
 </button>

@@ -18,6 +18,10 @@
 	min-height: var(--control-h-md);
 	text-decoration: none;
 	line-height: 1;
+	/* 🆕 Убираем артефакты рендеринга (полоски снизу) */
+	outline: none;
+	box-shadow: none;
+	-webkit-font-smoothing: antialiased;
 }
 .btn:hover {
 	background: var(--bg-body);
@@ -35,6 +39,7 @@
 	opacity: 0.5;
 	pointer-events: none;
 }
+
 /* ── PRIMARY ── */
 .btn-primary {
 	background: var(--brand);
@@ -50,12 +55,14 @@
 	background: var(--brand-active);
 	border-color: var(--brand-active);
 }
+
 /* ── SECONDARY (default) ── */
 .btn-secondary {
 	background: var(--bg-card);
 	border-color: var(--border);
 	color: var(--text-main);
 }
+
 /* ── GHOST ── */
 .btn-ghost {
 	background: transparent;
@@ -66,6 +73,7 @@
 	background: var(--bg-body);
 	border-color: transparent;
 }
+
 /* ── DANGER ── */
 .btn-danger {
 	background: var(--status-danger-bg);
@@ -77,6 +85,7 @@
 	border-color: var(--status-danger-text);
 	color: var(--text-inverse);
 }
+
 /* ── SUCCESS ── */
 .btn-success {
 	background: var(--status-success-bg);
@@ -88,6 +97,7 @@
 	border-color: var(--status-success-text);
 	color: var(--text-inverse);
 }
+
 /* ── WARNING (доработка / rework) ── */
 .btn-warning {
 	background: var(--status-warning-bg);
@@ -99,10 +109,12 @@
 	border-color: var(--status-warning-text);
 	color: var(--text-inverse);
 }
+
 /* ✅ FIX: .btn-rework — семантический алиас .btn-warning (без дублирования правил) */
 .btn-rework {
 	/* наследует всё от .btn-warning через общий класс в HTML */
 }
+
 /* ── CONFIRM PAYMENT (подтверждение оплаты) — info-стиль ── */
 .btn-confirm-payment {
 	background: var(--status-info-bg);
@@ -114,6 +126,7 @@
 	border-color: var(--status-info-text);
 	color: var(--text-inverse);
 }
+
 /* ── DARK (менеджерские действия) ── */
 .btn-dark {
 	background: var(--text-main);
@@ -124,6 +137,7 @@
 	background: var(--brand);
 	border-color: var(--brand);
 }
+
 /* ── AI (фиолетовый) ── */
 .btn-ai {
 	background: var(--accent-ai);
@@ -134,6 +148,7 @@
 	background: var(--accent-ai-hover);
 	border-color: var(--accent-ai-hover);
 }
+
 /* ── РАЗМЕРЫ ── */
 .btn-sm {
 	padding: var(--space-1) var(--space-3);
@@ -151,6 +166,7 @@
 .btn-nowrap {
 	white-space: nowrap;
 }
+
 /* ✅ FIX: .btn-disabled-state больше не перебивает .btn:disabled (opacity: 0.5) */
 .btn-disabled-state {
 	background: var(--bg-input-disabled);
@@ -164,6 +180,7 @@
 	border-color: var(--border);
 	color: var(--text-disabled);
 }
+
 /* ── ИКОНКА-КНОПКА (в действиях) ── */
 .action-icon-btn {
 	display: inline-flex;
@@ -178,6 +195,8 @@
 	cursor: pointer;
 	transition: all var(--duration-fast) var(--ease-default);
 	padding: 0;
+	/* 🆕 Убираем артефакты */
+	box-shadow: none;
 }
 .action-icon-btn:hover {
 	background: var(--bg-body);
@@ -192,6 +211,7 @@
 	width: 16px;
 	height: 16px;
 }
+
 /* Семантические цвета иконок */
 .action-icon-btn.approve {
 	color: var(--status-success-text);
@@ -222,6 +242,7 @@
 	color: var(--status-danger-text);
 	border-color: var(--status-danger-border);
 }
+
 /* ── КНОПКА ЗАКРЫТИЯ МОДАЛКИ ── */
 .btn-close {
 	display: inline-flex;
@@ -236,6 +257,7 @@
 	cursor: pointer;
 	transition: all var(--duration-fast) var(--ease-default);
 	padding: 0;
+	box-shadow: none;
 }
 .btn-close:hover {
 	background: var(--status-danger-bg);
@@ -245,6 +267,7 @@
 	width: 18px;
 	height: 18px;
 }
+
 /* ── FAB (Floating Action Button) ── */
 /* ✅ FIX: позиция FAB только здесь (дубли в badges.css и mobile.css будут удалены) */
 .fab-btn {
@@ -281,6 +304,7 @@
 	width: 24px;
 	height: 24px;
 }
+
 /* ── ИКОНКА ВНУТРИ КНОПКИ ── */
 .btn-icon-left {
 	width: 14px;
@@ -293,7 +317,76 @@
 	flex-shrink: 0;
 	order: 2;
 }
-/* ── МОБИЛЬНЫЕ TOUCH-TARGETS ── */
+
+/* ============================================================
+   🆕 ГЛОБАЛЬНЫЙ ФИКС ПОЛОСОК НА ВСЕХ КНОПКАХ
+   Убирает наследуемые box-shadow/border-bottom от сторонних стилей
+   ============================================================ */
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-ghost,
+.btn-danger,
+.btn-success,
+.btn-warning,
+.btn-rework,
+.btn-confirm-payment,
+.btn-dark,
+.btn-ai,
+.btn-sm,
+.btn-lg,
+.btn-full,
+.btn-nowrap,
+.btn-disabled-state,
+.action-icon-btn,
+.action-icon-btn.approve,
+.action-icon-btn.reject,
+.action-icon-btn.rework,
+.action-icon-btn.delete,
+.btn-close,
+.fab-btn,
+.btn-icon-ghost {
+	box-shadow: none !important;
+}
+
+/* Убираем псевдо-элементы, которые могут рисовать полоски */
+.btn::after,
+.btn-primary::after,
+.btn-secondary::after,
+.btn-ghost::after,
+.btn-danger::after,
+.btn-success::after,
+.btn-warning::after,
+.btn-dark::after,
+.btn-ai::after,
+.action-icon-btn::after,
+.btn-close::after,
+.fab-btn::after,
+.btn-icon-ghost::after {
+	display: none !important;
+	content: none !important;
+}
+
+/* Убираем border-bottom у кнопок явно */
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-ghost,
+.btn-danger,
+.btn-success,
+.btn-warning,
+.btn-dark,
+.btn-ai,
+.action-icon-btn,
+.btn-close,
+.fab-btn,
+.btn-icon-ghost {
+	border-bottom-width: 1px;
+}
+
+/* ============================================================
+   МОБИЛЬНЫЕ TOUCH-TARGETS
+   ============================================================ */
 @media (max-width: 767px) {
 	.btn {
 		min-height: var(--touch-target);
