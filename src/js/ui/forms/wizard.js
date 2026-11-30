@@ -2,15 +2,19 @@
 
 let createStep = 1;
 
-/**
- * 🆕 Получить сегодняшнюю дату в формате YYYY-MM-DD для атрибута min
- */
 function getTodayISO() {
   const now = new Date();
   const y = now.getFullYear();
   const m = String(now.getMonth() + 1).padStart(2, '0');
   const d = String(now.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
+}
+
+// 🆕 Открыть нативный календарь по клику на поле даты
+function attachDatePicker(el) {
+  if (!el) return;
+  el.setAttribute('min', getTodayISO());
+  el.oninput = function () { this.classList.remove('field-error'); };
 }
 
 function populateCreateSection() {
@@ -81,8 +85,6 @@ function validateCreateStep(n) {
       el.classList.toggle('field-error', bad);
       if (bad) ok = false;
     });
-
-    // 🆕 Проверка: дата не в прошлом
     const deadlineEl = document.getElementById('create-deadline');
     if (deadlineEl.value) {
       const today = getTodayISO();
@@ -92,7 +94,6 @@ function validateCreateStep(n) {
         ok = false;
       }
     }
-
     if (!ok) showToast('Заполните обязательные поля: отдел, срок, раздел и направление', 'error');
     return ok;
   }
@@ -155,7 +156,6 @@ function openCreateModal() {
   deptSelect.innerHTML = '<option value="">-- Выберите отдел --</option>';
   let availableDepts = 0;
 
-  // ✅ FIX: различаем «данные ещё не загружены» и «нет доступных отделов»
   if (!Array.isArray(departments) || departments.length === 0) {
     return showToast('Справочник отделов ещё не загружен. Подождите завершения инициализации или обновите страницу.', 'error');
   }
@@ -187,14 +187,7 @@ function openCreateModal() {
   const sd = document.getElementById('create-short-desc');
   if (sd) delete sd.dataset.autofilled;
 
-  // 🆕 Устанавливаем min дату (сегодня) и обработчик сброса ошибки
-  const deadlineEl = document.getElementById('create-deadline');
-  if (deadlineEl) {
-    deadlineEl.setAttribute('min', getTodayISO());
-    deadlineEl.oninput = function () {
-      this.classList.remove('field-error');
-    };
-  }
+  attachDatePicker(document.getElementById('create-deadline'));
 
   populateCreateSection();
   buildItemSuggestions();
@@ -224,14 +217,7 @@ function openEditModal(id) {
   document.getElementById('create-amount-product').value = parseAmount(item[actualFields.amountProduct]) || '';
   document.querySelectorAll('#modal-create .field-error').forEach(el => el.classList.remove('field-error'));
 
-  // 🆕 Устанавливаем min дату (сегодня) и обработчик сброса ошибки
-  const deadlineEl = document.getElementById('create-deadline');
-  if (deadlineEl) {
-    deadlineEl.setAttribute('min', getTodayISO());
-    deadlineEl.oninput = function () {
-      this.classList.remove('field-error');
-    };
-  }
+  attachDatePicker(document.getElementById('create-deadline'));
 
   populateCreateSection();
   const curSec = String(Array.isArray(item[actualFields.section]) ? item[actualFields.section][0] : (item[actualFields.section] || ''));

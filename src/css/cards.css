@@ -5,8 +5,6 @@
 	padding-bottom: var(--safe-area-bottom);
 }
 
-/* Оболочка карточки: БЕЗ clip-path — чтобы бейдж-статус в вырезе не обрезался.
-   Здесь живут draggable/onclick/hover-подъём. */
 .note-card {
 	position: relative;
 	display: block;
@@ -15,24 +13,14 @@
 	transition: transform var(--dur) var(--ease);
 	contain: layout paint;
 }
-.note-card:hover {
-	transform: translateY(-2px);
-}
-.note-card:active {
-	cursor: grabbing;
-}
-.note-card.dragging {
-	opacity: .5;
-}
-.note-card.drag-over .note-card-inner {
-	border-color: var(--brand);
-}
+.note-card:hover { transform: translateY(-2px); }
+.note-card:active { cursor: grabbing; }
+.note-card.dragging { opacity: .5; }
+.note-card.drag-over .note-card-inner { border-color: var(--brand); }
 
-/* Внутренний слой: вот он и режется clip-path'ом (вырез правого верхнего угла).
-   clip-path обрезает и box-shadow — тень на вырезе теряется (по твоему слову «пофиг»). */
+/* ✅ ОТКАТ ВЫРЕЗА: обычный прямоугольник со скруглениями, как в таблице.
+   clip-path и «выкус» убраны полностью. */
 .note-card-inner {
-	--cut-w: 116px;   /* ширина выреза под бейдж */
-	--cut-h: 34px;    /* высота выреза */
 	background: var(--bg-card);
 	border: 1px solid var(--border-light);
 	border-radius: var(--radius-card-lg);
@@ -42,20 +30,14 @@
 	gap: 12px;
 	position: relative;
 	overflow: hidden;
-	clip-path: polygon(
-		0 0,
-		calc(100% - var(--cut-w)) 0,
-		100% var(--cut-h),
-		100% 100%,
-		0 100%
-	);
-	transition: border-color var(--dur) var(--ease);
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+	transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
 .note-card:hover .note-card-inner {
 	border-color: var(--border);
+	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.10);
 }
 
-/* тонкий акцент стадии (JS подставляет --stage-color) — на внутреннем слое */
 .note-card-inner::before {
 	content: '';
 	position: absolute;
@@ -66,30 +48,13 @@
 	background: var(--stage-color, var(--gray));
 }
 
-/* Бейдж-статус лежит В вырезанном пространстве (правый верх), поверх фона страницы.
-   Не обрезается, т.к. это ребёнок .note-card (без clip), а не .note-card-inner. */
-.card-cut-corner {
-	position: absolute;
-	top: 0;
-	right: 0;
-	z-index: 2;
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	padding: 6px 8px 6px 10px;
-	max-width: var(--cut-w, 116px);
-}
-
 .note-header {
 	display: flex;
 	justify-content: space-between;
 	align-items: flex-start;
 	gap: 10px;
-	/* заголовок не должен уезжать под вырез */
-	padding-right: 8px;
 }
 
-/* FIX регрессии: перенос по СЛОВАМ, а не по буквам */
 .note-title {
 	flex: 1 1 auto;
 	min-width: 0;
@@ -102,12 +67,7 @@
 	margin: 0;
 }
 
-.note-sub {
-	font-size: 12px;
-	font-weight: 500;
-	color: var(--text-muted);
-	margin-top: 2px;
-}
+.note-sub { font-size: 12px; font-weight: 500; color: var(--text-muted); margin-top: 2px; }
 
 .note-desc {
 	background: var(--bg-subtle);
@@ -117,86 +77,23 @@
 	font-weight: 600;
 }
 
-.note-info-grid {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 10px 12px;
-	font-size: 13px;
-}
+.note-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; font-size: 13px; }
+.note-info-item { display: flex; flex-direction: column; min-width: 0; }
+.note-info-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); margin-bottom: 3px; }
+.note-info-value { font-weight: 600; color: var(--text-main); overflow-wrap: anywhere; }
+.note-info-value.amount-highlight { font-size: 15px; font-weight: 800; color: var(--brand); }
 
-.note-info-item {
-	display: flex;
-	flex-direction: column;
-	min-width: 0;
-}
+.note-comment-box { background: var(--st-warning-bg); color: var(--st-warning-text); border-radius: var(--radius-btn); padding: 10px 12px; font-size: 13px; font-weight: 600; display: flex; gap: 8px; align-items: flex-start; }
+.note-warning-box { background: var(--st-danger-bg); color: var(--st-danger-text); border-radius: var(--radius-btn); padding: 10px 12px; font-size: 13px; font-weight: 600; display: flex; gap: 8px; align-items: flex-start; }
 
-.note-info-label {
-	font-size: 11px;
-	font-weight: 600;
-	text-transform: uppercase;
-	letter-spacing: .04em;
-	color: var(--text-muted);
-	margin-bottom: 3px;
-}
+.note-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
+.note-actions { display: flex; gap: 6px; justify-content: flex-end; align-items: center; flex-wrap: nowrap; }
 
-.note-info-value {
-	font-weight: 600;
-	color: var(--text-main);
-	overflow-wrap: anywhere;
-}
-
-.note-info-value.amount-highlight {
-	font-size: 15px;
-	font-weight: 800;
-	color: var(--brand);
-}
-
-.note-comment-box {
-	background: var(--st-warning-bg);
-	color: var(--st-warning-text);
-	border-radius: var(--radius-btn);
-	padding: 10px 12px;
-	font-size: 13px;
-	font-weight: 600;
-	display: flex;
-	gap: 8px;
-	align-items: flex-start;
-}
-
-.note-warning-box {
-	background: var(--st-danger-bg);
-	color: var(--st-danger-text);
-	border-radius: var(--radius-btn);
-	padding: 10px 12px;
-	font-size: 13px;
-	font-weight: 600;
-	display: flex;
-	gap: 8px;
-	align-items: flex-start;
-}
-
-.note-footer {
-	margin-top: auto;
-	padding-top: 12px;
-	border-top: 1px solid var(--border);
-}
-
-.note-actions {
-	display: flex;
-	gap: 6px;
-	justify-content: flex-end;
-	align-items: center;
-	flex-wrap: nowrap;
-}
-
-.note-admin-actions {
-	display: none;
-}
-
+.note-admin-actions { display: none; }
 .note-card.admin-mode .note-admin-actions {
 	display: flex;
 	gap: 6px;
-	justify-content: flex-end;
+	justify-content: center;
 	align-items: center;
 	flex-wrap: nowrap;
 	margin-top: 8px;
@@ -204,6 +101,7 @@
 	border-top: 1px solid var(--border-light);
 }
 
+/* ✅ Бейдж = обычная пилюля, как в таблице (без рамки-выкуса) */
 .note-badge {
 	display: inline-flex;
 	align-items: center;
@@ -217,35 +115,19 @@
 	line-height: 1.4;
 	border: 1px solid transparent;
 	color: #0F172A;
-	max-width: 100%;
+	flex: 0 0 auto;
+	max-width: 55%;
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
 
-.stage-dots {
-	display: flex;
-	gap: 6px;
-	margin-top: 12px;
-}
-.stage-dot {
-	width: 7px;
-	height: 7px;
-	border-radius: 50%;
-	background: var(--border-strong);
-	transition: all var(--dur) var(--ease);
-}
+.stage-dots { display: flex; gap: 6px; margin-top: 12px; }
+.stage-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); transition: all var(--dur) var(--ease); }
 .stage-dot.done { background: var(--brand-soft); }
-.stage-dot.current {
-	background: var(--brand);
-	box-shadow: 0 0 0 3px var(--brand-light);
-}
+.stage-dot.current { background: var(--brand); box-shadow: 0 0 0 3px var(--brand-light); }
 
-.note-card.is-focus .note-card-inner {
-	background: var(--brand);
-	border-color: transparent;
-}
-.note-card.is-focus .note-title,
-.note-card.is-focus .note-info-value { color: var(--text-inverse); }
+.note-card.is-focus .note-card-inner { background: var(--brand); border-color: transparent; }
+.note-card.is-focus .note-title, .note-card.is-focus .note-info-value { color: var(--text-inverse); }
 .note-card.is-focus .note-info-label { color: rgba(255,255,255,0.7); }
 .note-card.is-focus .note-desc { background: rgba(255,255,255,0.14); }
 .note-card.is-focus .note-footer { border-top-color: rgba(255,255,255,0.2); }

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+backup/
+backup_before_refactor/
+used-classes.txt
+*.log
+.DS_Store

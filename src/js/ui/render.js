@@ -309,13 +309,11 @@ ${isFullView && econComment ? `<div class="note-comment-box"><b>Коммента
 ${isFullView && isAmountChanged ? `<div class="note-warning-box">${ALERT_TRIANGLE_ICON} Сумма изменена! Было согласовано: ${escapeHtml(formatMoney(savedAmount))}, сейчас: ${escapeHtml(formatMoney(currentTotalAmount))}</div>` : ''}
 `;
 			// Бейдж-статус — ВНЕ inner, лежит в вырезанном углу
-			let badgeHtml = `<div class="card-cut-corner"><span class="note-badge" style="background:${stageColor}">${safeStageName}</span></div>`;
-			if (isPostponed) badgeHtml = `<div class="card-cut-corner"><span class="note-badge" style="background:${stageColor}">${safeStageName}</span>${CLOCK_ICON}</div>`;
-			// Весь контент — внутри .note-card-inner (он режется clip-path)
+			let badgeHtml = `<span class="note-badge" style="background:${stageColor}">${safeStageName}</span>`;
+			if (isPostponed) badgeHtml = `<span class="note-badge" style="background:${stageColor}">${safeStageName}</span>${CLOCK_ICON}`;
 			card.innerHTML = `
-${badgeHtml}
 <div class="note-card-inner">
-<div class="note-header"><h3 class="note-title">${mainTitle}${mgrUnavailableBadge}</h3></div>
+<div class="note-header"><h3 class="note-title">${mainTitle}${mgrUnavailableBadge}</h3>${badgeHtml}</div>
 <div class="note-desc">${shortDesc}</div>
 ${infoHtml}
 <div class="note-footer">${buttonsHtml ? `<div class="note-actions">${buttonsHtml}</div>` : ''}${adminActionsHtml ? `<div class="note-admin-actions">${adminActionsHtml}</div>` : ''}</div>
