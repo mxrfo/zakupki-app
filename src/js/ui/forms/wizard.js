@@ -2,6 +2,17 @@
 
 let createStep = 1;
 
+/**
+ * 🆕 Получить сегодняшнюю дату в формате YYYY-MM-DD для атрибута min
+ */
+function getTodayISO() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 function populateCreateSection() {
   const secSelect = document.getElementById('create-section');
   const dirSelect = document.getElementById('create-direction');
@@ -70,6 +81,18 @@ function validateCreateStep(n) {
       el.classList.toggle('field-error', bad);
       if (bad) ok = false;
     });
+
+    // 🆕 Проверка: дата не в прошлом
+    const deadlineEl = document.getElementById('create-deadline');
+    if (deadlineEl.value) {
+      const today = getTodayISO();
+      if (deadlineEl.value < today) {
+        deadlineEl.classList.add('field-error');
+        showToast('Нельзя указать дату в прошлом', 'error');
+        ok = false;
+      }
+    }
+
     if (!ok) showToast('Заполните обязательные поля: отдел, срок, раздел и направление', 'error');
     return ok;
   }
@@ -164,6 +187,15 @@ function openCreateModal() {
   const sd = document.getElementById('create-short-desc');
   if (sd) delete sd.dataset.autofilled;
 
+  // 🆕 Устанавливаем min дату (сегодня) и обработчик сброса ошибки
+  const deadlineEl = document.getElementById('create-deadline');
+  if (deadlineEl) {
+    deadlineEl.setAttribute('min', getTodayISO());
+    deadlineEl.oninput = function () {
+      this.classList.remove('field-error');
+    };
+  }
+
   populateCreateSection();
   buildItemSuggestions();
   renderEmptyState();
@@ -191,6 +223,15 @@ function openEditModal(id) {
   document.getElementById('create-short-desc').value = getShortDesc(item);
   document.getElementById('create-amount-product').value = parseAmount(item[actualFields.amountProduct]) || '';
   document.querySelectorAll('#modal-create .field-error').forEach(el => el.classList.remove('field-error'));
+
+  // 🆕 Устанавливаем min дату (сегодня) и обработчик сброса ошибки
+  const deadlineEl = document.getElementById('create-deadline');
+  if (deadlineEl) {
+    deadlineEl.setAttribute('min', getTodayISO());
+    deadlineEl.oninput = function () {
+      this.classList.remove('field-error');
+    };
+  }
 
   populateCreateSection();
   const curSec = String(Array.isArray(item[actualFields.section]) ? item[actualFields.section][0] : (item[actualFields.section] || ''));
@@ -244,3 +285,4 @@ window.tryGoCreateStep = tryGoCreateStep;
 window.renderCreateSummary = renderCreateSummary;
 window.openCreateModal = openCreateModal;
 window.openEditModal = openEditModal;
+window.getTodayISO = getTodayISO;

@@ -41,15 +41,16 @@ body.modal-open {
 	min-height: 100dvh;
 	width: 100%;
 	overflow: hidden;
-	/* 🆕 Лист на полотне — мягкая тень без обводки */
+	/* ✅ FIX (Версия А): убран белый лист-обводка.
+	   Приложение теперь прозрачное — тёмное полотно (canvas + сетка + свечение)
+	   видно в области контента, а светлые карточки лежат поверх него.
+	   Убраны margin/radius/box-shadow/background листа. */
 	position: relative;
 	z-index: 1;
-	margin: 20px;
-	border-radius: var(--radius-sheet);
-	background: var(--bg-body);
-	box-shadow: 
-		0 8px 32px rgba(0, 0, 0, 0.12),
-		0 24px 64px rgba(0, 0, 0, 0.08);
+	margin: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
 }
 
 /* ============================================================
@@ -156,28 +157,9 @@ body.modal-open {
 	display: none; /* 🆕 Скрыто на рельсе */
 }
 
-/* Тултип для точек (появляется при hover) */
-.tab-btn::after {
-	content: attr(data-tooltip);
-	position: absolute;
-	left: calc(100% + 8px);
-	top: 50%;
-	transform: translateY(-50%);
-	background: var(--text-main);
-	color: var(--text-inverse);
-	font-size: var(--text-xs);
-	font-weight: 600;
-	padding: 4px 8px;
-	border-radius: var(--radius-sm);
-	white-space: nowrap;
-	opacity: 0;
-	pointer-events: none;
-	transition: opacity var(--duration-fast) var(--ease-default);
-	z-index: var(--z-dropdown);
-}
-.tab-btn:hover::after {
-	opacity: 1;
-}
+/* ✅ FIX: удалён блок тултипа .tab-btn::after / :hover::after.
+   Он не работал (в index.html у кнопок нет data-tooltip) и перебивался
+   аналогичным .tab-btn::after из animations.css (каск: animations идёт позже layout). */
 
 /* ============================================================
    ОСНОВНАЯ ОБЛАСТЬ
@@ -563,25 +545,26 @@ body.modal-open {
 	overflow: hidden;
 }
 .view-btn {
-	background: none;
+	background: var(--bg-card);
 	border: none;
-	border-radius: 0;
+	border-right: 1px solid var(--border-light);
 	padding: var(--space-2);
 	cursor: pointer;
-	color: var(--text-muted);
+	color: var(--brand);
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	transition: all var(--duration-fast) var(--ease-default);
 	min-width: 36px;
 	min-height: 36px;
-	/* 🆕 Убираем полоски */
 	outline: none;
 	box-shadow: none;
 }
+.view-btn:last-child {
+	border-right: none;
+}
 .view-btn:hover {
-	background: var(--bg-body);
-	color: var(--text-main);
+	background: var(--bg-hover);
 }
 .view-btn.active {
 	background: var(--brand);
@@ -705,24 +688,10 @@ body.modal-open {
 	min-height: 40px;
 }
 
-/* ============================================================
-   SCRIM-BLUR (слой блюра поверх приложения при открытой модалке)
-   🆕 Добавлен для изоляции фона
-   ============================================================ */
-.scrim-blur {
-	position: fixed;
-	inset: 0;
-	z-index: var(--z-overlay-scrim);
-	backdrop-filter: blur(10px) saturate(1.1);
-	-webkit-backdrop-filter: blur(10px) saturate(1.1);
-	background: rgba(15, 23, 42, 0.15);
-	pointer-events: none;
-	opacity: 0;
-	transition: opacity var(--duration-normal) var(--ease-default);
-}
-.scrim-blur.active {
-	opacity: 1;
-}
+/* ✅ FIX: удалён блок .scrim-blur / .scrim-blur.active.
+   Этот слой (z-index:1001) лежал ВЫШЕ .modal-overlay (z-index:1000)
+   и блюрил всё, включая саму модалку. Блюр фона делает только
+   backdrop-filter на .modal-overlay (см. modals.css). */
 
 /* ============================================================
    АДАПТИВ: ПЛАНШЕТ/ТЕЛЕФОН (≤767px)

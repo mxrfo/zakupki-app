@@ -114,11 +114,16 @@ function addDetailRow(data) {
           </div>
         </div>
         <div class="pg-actions">
-          <button type="button" class="btn-link-action ${linkVal ? 'has-link' : ''}" onclick="openAiParseModal(this)">
+          <button type="button" class="btn-link-action ${linkVal ? 'has-link' : ''}" 
+            onclick="openAiParseModal(this)"
+            style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--border-light,rgba(0,0,0,0.06));border-radius:var(--radius-btn,12px);background:var(--bg-card,#fff);color:var(--brand,#003594);font-size:var(--text-sm,14px);font-weight:600;cursor:pointer;transition:all 0.15s ease;">
             <span class="bl-txt">${linkVal ? 'Изменить ссылку' : 'Добавить ссылку'}</span>
           </button>
           <button type="button" class="btn-icon-link" title="Открыть ссылку" data-url="${escapeHtml(linkVal)}" 
-            onclick="openLink(this)" ${linkVal ? '' : 'disabled'}>${ICON_LINK}</button>
+            onclick="openLink(this)" ${linkVal ? '' : 'disabled'}
+            style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--border-light,rgba(0,0,0,0.06));background:var(--bg-subtle,#f8fafc);color:var(--text-muted,#64748b);cursor:pointer;transition:all 0.15s ease;${linkVal ? '' : 'opacity:0.4;cursor:not-allowed;'}">
+            ${ICON_LINK}
+          </button>
         </div>
         <input type="url" class="det-link link-hidden" value="${escapeHtml(linkVal)}">
       </div>
@@ -214,8 +219,11 @@ function updateFileName(input) {
 }
 
 function openLink(btn) {
+  // 🆕 Проверка: если кнопка disabled или URL пустой — ничего не делаем
+  if (btn.disabled) return;
   const url = btn.dataset.url;
-  if (url) window.open(url, '_blank', 'noopener');
+  if (!url || !url.trim()) return;
+  window.open(url, '_blank', 'noopener');
 }
 
 function initResizableTable(tableId) {

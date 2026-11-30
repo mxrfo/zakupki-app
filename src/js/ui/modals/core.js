@@ -2,7 +2,7 @@
 
 /**
  * 🆕 Универсальный хук: при любой смене display у .modal-overlay
- * пересчитываем состояние изоляции (scroll-lock + inert + scrim-blur).
+ * пересчитываем состояние изоляции (scroll-lock + inert).
  * Работает без правки 10+ файлов модалок — просто вешаем MutationObserver.
  */
 (function setupModalIsolation() {
@@ -12,7 +12,7 @@
       .some(function (o) { return o.style.display === 'flex'; });
   }
 
-  // Синхронизирует состояние body / app-layout / scrim-blur
+  // Синхронизирует состояние body / app-layout
   function syncModalLock() {
     var open = anyModalOpen();
     document.body.classList.toggle('modal-open', open);
@@ -26,12 +26,9 @@
       else inertTargets[i].removeAttribute('inert');
     }
 
-    // Слой scrim-blur (если есть в DOM)
-    var scrim = document.getElementById('scrim-blur');
-    if (scrim) {
-      if (open) scrim.classList.add('active');
-      else scrim.classList.remove('active');
-    }
+    // ✅ FIX: ветка #scrim-blur удалена — элемент больше не существует в DOM
+    // (удалён из layout.css и index.html). Блюр фона делает backdrop-filter
+    // на .modal-overlay (см. modals.css).
   }
 
   // Наблюдаем за изменением атрибута style у всех оверлеев

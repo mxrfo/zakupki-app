@@ -345,7 +345,8 @@
 .action-icon-btn.delete,
 .btn-close,
 .fab-btn,
-.btn-icon-ghost {
+.btn-icon-ghost,
+.tab-btn {
 	box-shadow: none !important;
 }
 
@@ -362,27 +363,15 @@
 .action-icon-btn::after,
 .btn-close::after,
 .fab-btn::after,
-.btn-icon-ghost::after {
+.btn-icon-ghost::after,
+.tab-btn::after {
 	display: none !important;
 	content: none !important;
 }
 
-/* Убираем border-bottom у кнопок явно */
-.btn,
-.btn-primary,
-.btn-secondary,
-.btn-ghost,
-.btn-danger,
-.btn-success,
-.btn-warning,
-.btn-dark,
-.btn-ai,
-.action-icon-btn,
-.btn-close,
-.fab-btn,
-.btn-icon-ghost {
-	border-bottom-width: 1px;
-}
+/* ✅ FIX: удалён ошибочный блок border-bottom-width: 1px.
+   Он не убирал полоски, а наоборот ставил 1px. Теперь border-bottom
+   управляется только базовыми правилами каждой кнопки (обычно none или 1px solid transparent). */
 
 /* ============================================================
    МОБИЛЬНЫЕ TOUCH-TARGETS

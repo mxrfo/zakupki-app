@@ -1,0 +1,2001 @@
+/* === ЧАСТЬ 2 из 6 | Файл: index.html | Строки: 2001-4000 из 10398 === */
+@keyframes slideInLeft { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+/* ---------- КАРТОЧКИ ПОЗИЦИЙ ---------- */
+.pos-empty { border: 1.5px dashed var(--border-strong); border-radius: var(--radius-card); padding: 22px; text-align: center; color: var(--text-muted); font-size: 13px; font-weight: 500; background: var(--bg-subtle); margin-bottom: 10px; }
+.pos-empty b { color: var(--text-main); display: block; margin-bottom: 4px; font-size: 14px; font-weight: 700; }
+.pos-card { border: 1px solid var(--border); border-radius: var(--radius-card); margin-bottom: 12px; background: var(--bg-card); overflow: hidden; box-shadow: var(--shadow); transition: box-shadow var(--dur) var(--ease); }
+.pos-card[open] { box-shadow: var(--shadow-md); }
+.pos-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; list-style: none; background: var(--bg-subtle); user-select: none; border-bottom: 1px solid transparent; }
+.pos-card[open] .pos-head { border-bottom-color: var(--border); }
+.pos-head::-webkit-details-marker { display: none; }
+.pos-chev { width: 7px; height: 7px; border-right: 1.5px solid var(--text-muted); border-bottom: 1.5px solid var(--text-muted); transform: rotate(-45deg); transition: transform var(--dur) var(--ease); flex-shrink: 0; }
+.pos-card[open] .pos-chev { transform: rotate(45deg); }
+.pos-num { font-size: 12px; font-weight: 700; color: var(--brand); white-space: nowrap; }
+.pos-preview { flex: 1; font-size: 13px; color: var(--text-main); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pos-preview.empty { color: var(--text-muted); font-weight: 400; font-style: italic; }
+.pos-total { font-size: 13px; font-weight: 700; color: var(--brand); white-space: nowrap; }
+.pos-del { color: var(--text-muted); background: none; border: none; cursor: pointer; width: 28px; height: 28px; border-radius: var(--radius-btn); display: flex; align-items: center; justify-content: center; transition: all var(--dur) var(--ease); flex-shrink: 0; }
+.pos-del:hover { background: var(--st-danger-bg); color: var(--st-danger-text); }
+.pos-del svg { width: 15px; height: 15px; }
+.pos-body { padding: 14px; }
+.pos-main { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }
+.pg-name { grid-column: span 3; } .pg-purpose { grid-column: span 3; }
+.pg-price { grid-column: span 2; } .pg-qty { grid-column: span 2; }
+.pg-actions { grid-column: span 2; display: flex; align-items: flex-end; justify-content: flex-end; gap: 6px; }
+.pg-link { display: none; }
+.pos-extra { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
+.pos-extra > summary { cursor: pointer; list-style: none; font-size: 12px; font-weight: 600; color: var(--brand); display: flex; align-items: center; gap: 7px; user-select: none; }
+.pos-extra > summary::-webkit-details-marker { display: none; }
+.pos-extra > summary::before { content: '+'; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: var(--radius-sm); background: var(--brand-soft); color: var(--brand); font-weight: 700; line-height: 1; flex-shrink: 0; }
+.pos-extra[open] > summary::before { content: '−'; }
+.pos-extra .pos-grid { margin-top: 12px; }
+.pos-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }
+.pg-supplier { grid-column: span 4; } .pg-article { grid-column: span 4; } .pg-note { grid-column: span 4; }
+/* плавающие подписи */
+/* ✅ FIX: добавлен position: relative — иначе label позиционируется относительно body */
+.pos-main .form-group, .pos-grid .form-group {
+	margin-bottom: 0;
+	padding-top: 15px;
+	position: relative;
+}
+.pos-main .form-group > label, .pos-grid .form-group > label {
+	position: absolute; top: 0; left: 0; margin: 0;
+	font-size: 11px; font-weight: 600; color: var(--text-muted);
+	text-transform: uppercase; letter-spacing: .04em;
+}
+.pos-main .form-group input, .pos-grid .form-group input { padding: 8px 10px; font-size: 13px; }
+.unit-input { position: relative; }
+.unit-input input { padding-right: 32px; }
+.unit-input .unit { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 600; color: var(--text-muted); pointer-events: none; }
+/* чипсы-памятки */
+.chip-row { display: none; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.pg-purpose:focus-within .chip-row, .pg-supplier:focus-within .chip-row { display: flex; }
+.chip-hint { width: 100%; font-size: 11px; color: var(--text-muted); margin-bottom: 2px; font-style: italic; }
+/* кнопки действий в позиции */
+.pg-actions .btn-icon-link, .pg-actions .btn-icon-ai {
+	width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;
+	padding: 0; border-radius: var(--radius-btn); cursor: pointer; border: 1px solid var(--border-strong);
+	background: var(--bg-card); transition: all var(--dur) var(--ease);
+}
+.pg-actions .btn-icon-link svg, .pg-actions .btn-icon-ai svg { width: 16px; height: 16px; }
+.pg-actions .btn-icon-link { color: var(--text-muted); }
+.pg-actions .btn-icon-link:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+.pg-actions .btn-icon-link:disabled { opacity: .4; cursor: not-allowed; }
+.pg-actions .btn-icon-ai { background: var(--accent-ai-soft); border-color: transparent; color: var(--accent-ai-text); }
+.pg-actions .btn-icon-ai:hover { background: var(--accent-ai); color: #fff; }
+.btn-link-action { display: inline-flex; align-items: center; gap: 6px; background: var(--bg-card); border: 1px solid var(--border-strong); color: var(--brand); font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: var(--radius-btn); cursor: pointer; white-space: nowrap; transition: all var(--dur) var(--ease); font-family: var(--font-family); }
+.btn-link-action:hover { background: var(--brand-soft); border-color: var(--brand); }
+.btn-link-action.has-link { background: var(--st-success-bg); color: var(--st-success-text); border-color: transparent; }
+.btn-link-action.has-link:hover { background: var(--st-success-text); color: #fff; }
+.btn-link-action:active { transform: translateY(1px); box-shadow: none; }
+.btn-link-save { background: var(--bg-subtle); color: var(--text-main); }
+.btn-link-save:hover { background: var(--bg-hover); }
+/* ---------- Таблица детализации ---------- */
+.detail-table-wrapper { overflow-x: auto; margin-bottom: 12px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--bg-card); box-shadow: var(--shadow); }
+.detail-table { width: 100%; border-collapse: collapse; min-width: 800px; table-layout: fixed; }
+.detail-table th, .detail-table td { padding: 9px 8px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
+.detail-table th:last-child, .detail-table td:last-child { border-right: none; }
+.detail-table th { background: var(--bg-subtle); font-size: 11px; color: var(--text-muted); text-align: left; position: relative; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.detail-table td { font-size: 13px; color: var(--text-main); word-break: break-word; overflow-wrap: anywhere; }
+.detail-table td.cell-name { font-weight: 600; }
+.detail-table td.cell-note { font-style: italic; color: var(--text-muted); }
+.detail-table th .resize-handle { position: absolute; right: 0; top: 0; bottom: 0; width: 5px; cursor: col-resize; background: transparent; z-index: var(--z-resize); }
+.detail-table th .resize-handle:hover, .detail-table th .resize-handle.active { background: var(--brand); }
+.detail-table td input { border: 1px solid var(--border-strong); padding: 6px 8px; font-size: 13px; font-weight: 500; width: 100%; border-radius: var(--radius-sm); background: var(--bg-card); color: var(--text-main); transition: border-color var(--dur) var(--ease); }
+.detail-table td input:focus { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-soft); outline: none; }
+.detail-table td input[readonly] { background: var(--bg-subtle); color: var(--text-muted); cursor: not-allowed; }
+.btn-remove-row { color: var(--st-danger-text); background: none; border: none; cursor: pointer; padding: 4px 8px; border-radius: var(--radius-sm); font-weight: 700; }
+.btn-remove-row:hover { background: var(--st-danger-bg); }
+/* ---------- Шаг 3: Сводка ---------- */
+.review-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.review-item { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 12px 14px; }
+.review-item.full { grid-column: 1 / -1; }
+.review-label { font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; letter-spacing: .04em; }
+.review-value { font-size: 14px; font-weight: 600; color: var(--text-main); word-break: break-word; }
+.review-value.amount { font-size: 16px; font-weight: 800; color: var(--brand); }
+/* ---------- Расчёт ---------- */
+.calc-details-row { display: flex; gap: 20px; flex-wrap: wrap; }
+.calc-total { color: var(--brand); font-size: 16px; font-weight: 800; }
+.calc-total-label { color: var(--text-muted); font-size: 12px; font-weight: 600; text-transform: uppercase; }
+.calc-main-block { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 20px; margin-bottom: 24px; box-shadow: var(--shadow); }
+.form-row-calc { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 0; }
+/* ===== END forms.css ===== */
+
+
+/* ===== BEGIN modals.css ===== */
+/* ============================================================
+   МОДАЛКИ — P8, P13 (один --scrim, шкала z-index)
+   ============================================================ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: var(--scrim);
+  display: none; justify-content: center; align-items: center;
+  z-index: var(--z-overlay);
+  padding: 16px;
+  animation: overlayIn .15s var(--ease);
+}
+@keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+/* вложенные оверлеи: 1100 / 1200 (P13) */
+.modal-overlay.z-nested { z-index: var(--z-overlay-nested); }
+.modal-overlay.z-top { z-index: var(--z-overlay-top); }
+
+.modal {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  width: 100%; max-width: 920px; max-height: 90vh;
+  box-shadow: var(--shadow-lg);
+  display: flex; flex-direction: column; overflow: hidden;
+  animation: modalIn .2s var(--ease);
+}
+@keyframes modalIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ── РАЗМЕРЫ МОДАЛОК — B1 ── */
+.modal-sm { max-width: 400px; }
+.modal-md { max-width: 500px; }
+.modal-lg { max-width: 760px; }
+.modal-xl { max-width: 1000px; }
+
+.modal-header { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 16px; background: var(--bg-card); }
+.modal-header h2 { margin: 0; font-size: 16px; font-weight: 700; color: var(--text-main); }
+.modal-header-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.modal-header-sum { font-size: 15px; font-weight: 800; color: var(--brand); background: var(--brand-soft); border-radius: var(--radius-sm); padding: 4px 10px; white-space: nowrap; }
+.modal-header-sum.hidden { display: none; }
+
+.modal-body { padding: 24px; overflow-y: auto; overflow-x: hidden; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; background: var(--bg-subtle); }
+
+.modal-summary { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 16px; margin-bottom: 20px; }
+.modal-summary-title { font-size: 15px; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
+.modal-summary-desc { font-size: 14px; color: var(--text-main); font-weight: 500; }
+
+/* ---------- Просмотр закупки ---------- */
+.view-meta-block { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 16px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 12px; }
+.view-dates-row { display: flex; gap: 24px; }
+.view-date-item { flex: 1; }
+.view-date-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; font-weight: 600; letter-spacing: .04em; }
+.view-date-value { font-weight: 600; font-size: 14px; color: var(--text-main); }
+.view-meta-cards { display: flex; flex-wrap: wrap; gap: 12px; background: var(--bg-card); padding: 12px; border-radius: var(--radius-btn); border: 1px solid var(--border); }
+.view-meta-card { flex: 1; min-width: 140px; }
+.view-meta-card-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; margin-bottom: 4px; letter-spacing: .04em; }
+.view-meta-card-value { font-weight: 600; color: var(--text-main); font-size: 14px; }
+.view-content-block { border: 1px solid var(--border); border-radius: var(--radius-card); padding: 16px; background: var(--bg-card); }
+.view-short-desc-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; }
+.view-short-desc-value { font-weight: 600; font-size: 15px; color: var(--text-main); margin-bottom: 16px; }
+.view-details-divider { border-top: 1px solid var(--border); margin: 16px 0; padding-top: 16px; }
+.view-details-label { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; }
+.file-attachment { display: inline-flex; align-items: center; gap: 8px; background: var(--brand-soft); padding: 8px 14px; border-radius: var(--radius-btn); text-decoration: none; color: var(--brand); font-weight: 600; transition: all var(--dur) var(--ease); }
+.file-attachment:hover { background: var(--bg-hover); color: var(--brand-hover); text-decoration: none; }
+.file-attachment svg { width: 16px; height: 16px; }
+.comment-box-highlight { margin-top: 20px; background: var(--st-warning-bg); color: var(--st-warning-text); border-radius: var(--radius-btn); padding: 10px 12px; font-size: 13px; font-weight: 600; }
+.modal-h3 { font-size: 14px; margin-top: 20px; font-weight: 700; color: var(--text-main); }
+
+/* ---------- «Выбрать из прошлых» ---------- */
+.past-toolbar { display: flex; gap: 10px; margin-bottom: 12px; }
+.past-toolbar .search-bar { width: 100%; }
+.past-list { max-height: 420px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--bg-card); }
+.past-row { display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background var(--dur) var(--ease); }
+.past-row:last-child { border-bottom: none; }
+.past-row:hover { background: var(--bg-hover); }
+.past-row input[type="checkbox"] { margin-top: 2px; width: 16px; height: 16px; cursor: pointer; accent-color: var(--brand); flex-shrink: 0; }
+.past-info { flex: 1; min-width: 0; }
+.past-name { font-size: 13px; font-weight: 600; color: var(--text-main); }
+.past-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.past-meta .p-price { color: var(--brand); font-weight: 700; }
+.past-count { font-size: 11px; font-weight: 700; color: var(--text-muted); background: var(--bg-subtle); border: 1px solid var(--border); padding: 2px 8px; border-radius: var(--radius-sm); flex-shrink: 0; }
+.past-empty { padding: 24px; text-align: center; color: var(--text-muted); font-size: 13px; font-weight: 500; }
+
+/* ---------- Состояния ---------- */
+.error-box { background: var(--st-danger-bg); color: var(--st-danger-text); padding: 16px 20px; border-radius: var(--radius-card); margin: 20px auto; max-width: 800px; font-size: 14px; font-weight: 600; display: flex; gap: 10px; align-items: flex-start; }
+.error-center { text-align: center; padding: 32px; max-width: 560px; margin: 0 auto; }
+/* ===== END modals.css ===== */
+
+
+/* ===== BEGIN ai.css ===== */
+.modal-ai .modal { max-width: 540px; }
+.modal-ai .modal-header { background: var(--accent-ai-soft); border-bottom-color: var(--border); }
+.modal-ai .modal-header h2 { display: flex; align-items: center; gap: 10px; color: var(--accent-ai-text); }
+.modal-ai .modal-header h2 svg { width: 20px; height: 20px; color: var(--accent-ai); }
+.ai-hint { font-size: 12px; color: var(--text-muted); margin: 0 0 16px; line-height: 1.5; font-weight: 500; }
+.ai-label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.ai-field { margin-bottom: 16px; }
+.ai-drop {
+	display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+	padding: 22px; border: 1.5px dashed var(--border-strong); border-radius: var(--radius-card);
+	background: var(--bg-subtle); cursor: pointer; text-align: center;
+	color: var(--text-muted); font-size: 13px; font-weight: 500;
+	transition: all var(--dur) var(--ease); position: relative;
+}
+.ai-drop:hover, .ai-drop.dragover { border-color: var(--accent-ai); color: var(--accent-ai-text); background: var(--accent-ai-soft); }
+.ai-drop.has-file { border-style: solid; border-color: var(--st-success-text); color: var(--st-success-text); background: var(--st-success-bg); }
+.ai-drop svg { width: 24px; height: 24px; }
+.ai-drop input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.ai-file-name { font-weight: 700; color: var(--text-main); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ai-preview { margin-top: 10px; display: none; }
+.ai-preview.show { display: block; }
+.ai-preview img { max-width: 100%; max-height: 160px; border-radius: var(--radius-btn); border: 1px solid var(--border); }
+.ai-input { width: 100%; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-btn); font-family: var(--font-family); font-size: 14px; font-weight: 500; outline: none; color: var(--text-main); background: var(--bg-input); transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.ai-input:focus { border-color: var(--accent-ai); box-shadow: 0 0 0 3px var(--accent-ai-soft); }
+.ai-radio-group { display: flex; flex-direction: column; gap: 8px; }
+.ai-radio { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 600; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-btn); background: var(--bg-card); color: var(--text-main); transition: all var(--dur) var(--ease); }
+.ai-radio:hover { background: var(--accent-ai-soft); border-color: var(--accent-ai); }
+.ai-radio input { width: 16px; height: 16px; accent-color: var(--accent-ai); cursor: pointer; flex-shrink: 0; }
+.ai-radio.selected { border-color: var(--accent-ai); background: var(--accent-ai-soft); color: var(--accent-ai-text); font-weight: 700; }
+.ai-radio.disabled { opacity: .5; cursor: not-allowed; }
+.ai-status { display: none; padding: 12px 14px; border-radius: var(--radius-btn); font-size: 13px; font-weight: 600; margin-bottom: 4px; line-height: 1.5; }
+.ai-status.show { display: block; }
+.ai-status.info { background: var(--bg-subtle); color: var(--text-main); }
+.ai-status.ok { background: var(--st-success-bg); color: var(--st-success-text); }
+.ai-status.err { background: var(--st-danger-bg); color: var(--st-danger-text); }
+.btn-ai-run { background: var(--accent-ai); border-color: transparent; color: #fff; }
+.btn-ai-run:hover { background: var(--accent-ai-hover); }
+.btn-ai-run:disabled { opacity: .6; cursor: wait; }
+/* ===== END ai.css ===== */
+
+
+/* ===== BEGIN suggest.css ===== */
+.suggest-dropdown {
+	position: fixed;
+	z-index: var(--z-dropdown);
+	background: var(--bg-card);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-card);
+	box-shadow: var(--shadow-lg);
+	max-height: 240px;
+	overflow-y: auto;
+	display: none;
+}
+.suggest-dropdown.open {
+	display: block;
+}
+.suggest-item {
+	padding: 9px 12px;
+	cursor: pointer;
+	border-bottom: 1px solid var(--border);
+	transition: background var(--dur) var(--ease);
+}
+.suggest-item:last-child {
+	border-bottom: none;
+}
+.suggest-item:hover,
+.suggest-item.active {
+	background: var(--bg-hover);
+}
+.suggest-name {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--text-main);
+}
+.suggest-meta {
+	font-size: 11px;
+	color: var(--text-muted);
+	margin-top: 2px;
+}
+.suggest-meta .s-price {
+	color: var(--brand);
+	font-weight: 700;
+}
+/* ===== END suggest.css ===== */
+
+
+/* ===== BEGIN admin.css ===== */
+.admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 12px; position: sticky; top: 0; background: var(--bg-card); z-index: var(--z-sticky); }
+.admin-tab { padding: 8px 14px; border: 1px solid var(--border); border-radius: var(--radius-btn); background: var(--bg-card); font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all var(--dur) var(--ease); }
+.admin-tab:hover { background: var(--bg-hover); color: var(--text-main); }
+.admin-tab.active { color: var(--brand); background: var(--brand-soft); border-color: var(--brand); }
+.admin-panel { display: none; animation: panelIn .18s var(--ease); }
+.admin-panel.active { display: block; }
+@keyframes panelIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.admin-section { border: 1px solid var(--border); border-radius: var(--radius-card); margin-bottom: 16px; overflow: hidden; background: var(--bg-card); box-shadow: var(--shadow); }
+.admin-section summary { padding: 12px 16px; background: var(--bg-subtle); font-weight: 600; color: var(--text-main); cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+.admin-section summary::-webkit-details-marker { display: none; }
+.admin-section summary::after { content: ''; width: 7px; height: 7px; border-right: 1.5px solid var(--text-muted); border-bottom: 1.5px solid var(--text-muted); transform: rotate(45deg); transition: transform var(--dur) var(--ease); }
+.admin-section[open] summary::after { transform: rotate(-135deg); }
+.admin-section[open] summary { border-bottom: 1px solid var(--border); }
+.section-content { padding: 16px; }
+/* Чат-бот (P20: без эмодзи — иконки в разметке) */
+.bot-status-box { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.bot-stat { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 12px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-btn); font-size: 13px; }
+.bot-stat-label { color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+.bot-stat-value { font-weight: 600; color: var(--text-main); text-align: right; word-break: break-all; }
+/* Поля CRM (P16: моно-чип кода) */
+.field-status-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.field-status-row:last-child { border-bottom: none; }
+.fs-name { color: var(--text-main); font-weight: 600; }
+/* ✅ FIX: #F8FAFC → var(--bg-subtle) — корректно темнеет в dark-теме */
+.fs-name code { font-size: 11px; color: var(--text-muted); background: var(--bg-subtle); border: 1px solid var(--border); padding: 1px 6px; border-radius: var(--radius-sm); margin-left: 6px; }
+.fs-badge { font-weight: 700; font-size: 13px; min-width: 20px; text-align: center; display: inline-flex; align-items: center; gap: 4px; }
+.fs-badge.ok { color: var(--st-success-text); }
+.fs-badge.bad { color: var(--st-danger-text); }
+/* Связи списков (P17) */
+.dep-block { border: 1px solid var(--border); border-radius: var(--radius-card); padding: 12px; margin-bottom: 12px; background: var(--bg-card); }
+.dep-title { font-weight: 700; color: var(--text-main); margin-bottom: 8px; font-size: 13px; }
+.dep-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.dep-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 5px 10px; cursor: pointer; transition: all var(--dur) var(--ease); }
+.dep-chip:hover { background: var(--bg-hover); }
+.dep-chip.selected { background: var(--brand); border-color: var(--brand); color: #fff; }
+.dep-chip.selected::after { content: '✓'; font-weight: 800; }
+/* Отсутствия (P18) */
+.user-row { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 7px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+.user-row:last-child { border-bottom: none; }
+.ur-name { font-weight: 600; color: var(--text-main); }
+.ur-dept { color: var(--text-muted); font-size: 11px; margin-left: auto; }
+/* Маппинг полей */
+.map-item { margin-bottom: 12px; }
+.map-item label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--text-main); }
+.map-item label .ok { color: var(--st-success-text); font-weight: 700; }
+.map-item label .bad { color: var(--st-danger-text); font-weight: 700; }
+.map-item select { width: 100%; padding: 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-btn); font-size: 13px; font-weight: 500; background: var(--bg-card); color: var(--text-main); }
+.empty-note { color: var(--text-muted); font-style: italic; font-size: 13px; }
+/* Таблица настроек + «Цвета стадий» (§4) */
+.settings-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; border: 1px solid var(--border); border-radius: var(--radius-card); overflow: hidden; }
+.settings-table th { text-align: left; padding: 10px; background: var(--bg-subtle); border-bottom: 1px solid var(--border); font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.settings-table td { padding: 10px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+.settings-table tr:last-child td { border-bottom: none; }
+.settings-table select { width: 100%; padding: 7px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; background: var(--bg-card); color: var(--text-main); }
+.auto-head-info { font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block; }
+.settings-table td.tc { text-align: center; }
+.settings-table td .dept-name { font-weight: 600; text-transform: none; } /* P19 */
+.settings-table td .dept-auto { font-size: 11px; color: var(--text-muted); margin-left: 6px; }
+.settings-table td .short-input { width: 100%; padding: 6px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; background: var(--bg-card); color: var(--text-main); }
+/* ✅ FIX: Логи — только вкладка настроек (.logs-container). Удалены мёртвые классы плавающей панели:
+   .log-panel, .log-header, .log-header-actions, .log-clear-btn, .log-close-btn, .log-content, .btn-logs
+   (decision 51: плавающая кнопка логов удалена, логи перенесены во вкладку настроек) */
+.logs-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.logs-container { max-height: 320px; overflow-y: auto; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 12px; font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 12px; }
+.log-line { border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+.log-time { color: var(--text-muted); margin-right: 8px; }
+.log-success { color: var(--st-success-text); }
+.log-error { color: var(--st-danger-text); }
+.log-info { color: var(--st-info-text); }
+/* ===== END admin.css ===== */
+
+
+/* ===== BEGIN toasts.css ===== */
+.toast {
+	position: fixed;
+	bottom: 24px;
+	right: 24px;
+	padding: 12px 18px;
+	border-radius: var(--radius-btn);
+	color: #fff;
+	font-weight: 600;
+	font-size: 14px;
+	box-shadow: var(--shadow-lg);
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	opacity: 0;
+	transform: translateY(8px);
+	pointer-events: none;
+	transition: opacity .2s var(--ease), transform .2s var(--ease);
+	z-index: var(--z-toast);
+}
+.toast.show {
+	opacity: 1;
+	transform: translateY(0);
+	pointer-events: auto;
+}
+.toast svg {
+	width: 16px;
+	height: 16px;
+	flex-shrink: 0;
+}
+.toast.success { background: var(--st-success-text); }
+.toast.error { background: var(--st-danger-text); }
+.toast.info { background: var(--brand); }
+/* ✅ FIX: мобильные стили toast (раньше дублировались в badges.css и mobile.css) */
+@media (max-width: 767px) {
+	.toast {
+		bottom: calc(80px + var(--safe-area-inset));
+		right: var(--space-4);
+		left: var(--space-4);
+		max-width: none;
+	}
+}
+/* ===== END toasts.css ===== */
+
+
+/* ===== BEGIN utilities.css ===== */
+.text-secondary { font-weight: 500; color: var(--text-muted); }
+.text-muted-small { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-weight: 500; }
+.text-italic-muted { color: var(--text-muted); font-style: italic; font-weight: 500; }
+.text-bold { font-weight: 700; }
+.text-pre-wrap { white-space: pre-wrap; font-size: 12px; }
+.text-word-break { word-break: break-all; }
+.flex-row { display: flex; align-items: center; gap: 16px; }
+.flex-row-wrap { display: flex; gap: 16px; flex-wrap: wrap; }
+.flex-row-sm { display: flex; gap: 8px; flex-wrap: wrap; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 12px; }
+.form-col { flex: 1; min-width: 200px; }
+.form-col-no-margin { flex: 1; min-width: 200px; margin-bottom: 0; }
+.grid-full { grid-column: 1 / -1; }
+.mt-0 { margin-top: 0; }
+.mt-4 { margin-top: 16px; }
+.mt-8 { margin-top: 8px; }
+/* ✅ FIX: mt-15 → margin-top (было margin-bottom — ошибка) */
+.mt-15 { margin-top: 15px; }
+.mt-20 { margin-top: 20px; }
+.mb-0 { margin-bottom: 0; }
+.select-min-w { min-width: 180px; }
+.search-full { width: 100%; }
+.section-title { margin-top: 0; margin-bottom: 16px; font-size: 15px; font-weight: 700; color: var(--text-main); }
+.subsection-title { font-size: 14px; font-weight: 600; color: var(--text-main); margin: 0; }
+.card-block { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 20px; margin-bottom: 24px; box-shadow: var(--shadow); }
+.settings-divider { border-top: 1px solid var(--border); padding-top: 16px; margin-top: 8px; }
+.scroll-container { max-height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-card); padding: 8px; background: var(--bg-card); }
+.clickable-title { font-weight: 600; color: var(--brand); cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.clickable-title:hover { color: var(--brand-hover); }
+.file-link { color: var(--brand); text-decoration: underline; font-weight: 600; }
+.file-link:hover { color: var(--brand-hover); }
+.badge-unavailable { color: var(--st-danger-text); font-size: 11px; font-weight: 700; margin-left: 6px; display: inline-flex; align-items: center; gap: 4px; }
+.icon-clock { margin-left: 6px; vertical-align: middle; color: var(--text-muted); }
+.progress-bar { width: 300px; height: 8px; background: var(--bg-hover); border-radius: 4px; margin: 0 auto; overflow: hidden; }
+.progress-bar-fill { height: 100%; background: var(--brand); border-radius: 4px; transition: width .3s var(--ease); }
+.date-colored { font-weight: 700; }
+.link-hidden { display: none !important; }
+/* Ширины колонок таблиц модалок */
+.col-view-name { width: 18%; } .col-view-purpose { width: 13%; } .col-view-price { width: 13%; }
+.col-view-qty { width: 7%; } .col-view-total { width: 10%; } .col-view-supplier { width: 11%; }
+.col-view-article { width: 9%; } .col-view-note { width: 12%; } .col-view-link { width: 7%; }
+.col-name { width: 22%; } .col-purpose { width: 16%; } .col-price { width: 15%; }
+.col-qty { width: 8%; } .col-total { width: 12%; } .col-supplier { width: 15%; }
+.col-actions { width: 12%; text-align: center; } .col-empty { width: 5%; }
+/* ===== END utilities.css ===== */
+
+
+/* ===== BEGIN animations.css ===== */
+/* ============================================================
+   АНИМАЦИИ — modern enterprise: мягкие ease-enter/spring, стаггер
+   ============================================================ */
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.96) translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes sheetUp {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+
+@keyframes spinOnce {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+@keyframes fabPop {
+  0% { transform: scale(0); }
+  70% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+/* Контент/списки: стаггер-вход (render.js ставит style="--i:N") */
+.notes-grid > .note-card {
+  animation: fadeUp var(--dur-2) var(--ease-enter) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+
+.table-view tbody tr {
+  animation: fadeIn var(--dur-2) var(--ease-enter) both;
+  animation-delay: calc(var(--i, 0) * 20ms);
+}
+
+/* Переключение вида */
+.view-toggle .view-btn {
+  transition: background var(--dur-1) var(--ease-default),
+              color var(--dur-1) var(--ease-default);
+}
+
+.notes-grid,
+.table-view {
+  animation: fadeUp var(--dur-2) var(--ease-enter);
+}
+
+/* Модалки: spring-scale + glass-fade */
+.modal-overlay {
+  animation: fadeIn var(--dur-1) var(--ease-default);
+}
+
+.modal {
+  animation: scaleIn var(--dur-2) var(--ease-spring) both;
+}
+
+.modal.sheet {
+  animation: sheetUp var(--dur-2) var(--ease-enter);
+}
+
+/* Табы/вкладки: скользящий индикатор */
+.tab-btn {
+  position: relative;
+  overflow: hidden;
+  transition: background var(--dur-1) var(--ease-default),
+              transform var(--dur-1) var(--ease-default),
+              box-shadow var(--dur-1) var(--ease-default);
+}
+
+.tab-btn::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-2) var(--ease-enter);
+  opacity: 0.5;
+}
+
+.tab-btn.active::after {
+  transform: scaleX(1);
+}
+
+/* transition для компонентов (переопределение базовых) */
+.admin-tab,
+.view-btn,
+.btn,
+.action-icon-btn,
+.dep-chip,
+.chip {
+  transition: all var(--dur-1) var(--ease-default);
+}
+
+.btn:active,
+.action-icon-btn:active {
+  transform: scale(0.97);
+}
+
+.btn:hover,
+.action-icon-btn:hover {
+  transform: translateY(-1px);
+}
+
+/* FAB: pop при появлении */
+.fab-btn {
+  animation: fabPop var(--dur-3) var(--ease-spring);
+}
+
+/* Иконка «Обновить»: spin по классу JS (.spinning) */
+.btn-icon-ghost.spinning svg {
+  animation: spinOnce 0.6s var(--ease-default);
+}
+
+/* Тост: spring-вход */
+.toast {
+  transition: opacity var(--dur-2) var(--ease-default),
+              transform var(--dur-2) var(--ease-spring);
+}
+
+/* Скелетон загрузки */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--bg-subtle) 25%,
+    var(--bg-hover) 50%,
+    var(--bg-subtle) 75%
+  );
+  background-size: 800px 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: var(--radius-btn);
+}
+
+/* Доступность */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+/* ===== END animations.css ===== */
+
+
+/* ===== BEGIN mobile.css ===== */
+/* ---------- ≤1000px: A1 reflow таблицы (канон 988px, decision 53) ---------- */
+@media (max-width: 1000px) {
+	.data-table { min-width: 0; }
+	.data-table .col-sec { display: none; }
+	.data-table .td-secondary { display: block; }
+	.notes-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+}
+/* ---------- ≤767px: планшет/телефон — вертикальный интерфейс ---------- */
+@media (max-width: 767px) {
+	body { font-size: 16px; }
+	/* ✅ FIX: .sidebar, .nav-tabs, .main-content, .topbar, .search-bar — удалены отсюда,
+	   дублируются в layout.css. Мобильная навигация — только через .mobile-nav. */
+
+	/* таблица → карточки (полный reflow) */
+	.table-view { border: none; box-shadow: none; background: transparent; overflow: visible; }
+	.data-table thead { display: none; }
+	.data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; }
+	.data-table tbody tr {
+		background: var(--bg-card); border: 1px solid var(--border);
+		border-radius: var(--radius-card); box-shadow: var(--shadow);
+		padding: 14px; margin-bottom: 12px;
+	}
+	.data-table td { border: none; padding: 3px 0; }
+	.data-table .col-sec { display: block; }
+	.data-table .td-secondary { display: block; }
+	.actions-cell { text-align: left; }
+
+	/* модалки: полноэкранные / bottom-sheet */
+	.modal-overlay { padding: 0; align-items: flex-end; }
+	.modal { max-width: none; max-height: 100%; height: 100%; border-radius: 0; border: none; }
+	.modal.sheet { height: auto; max-height: 88%; border-radius: 16px 16px 0 0; }
+	.modal-body { padding: 16px; }
+
+	/* степпер → вертикальный */
+	.create-stepper { padding: 12px 16px; }
+	.cs-steps { flex-direction: column; gap: 10px; }
+	.cs-steps::before { left: 14px; right: auto; top: 14px; bottom: 14px; width: 2px; height: auto; }
+	.cs-fill { left: 14px; top: 14px; width: 2px !important; height: 0; }
+	.cs-step { flex-direction: row; align-items: center; gap: 10px; }
+
+	/* формы одноколоночные */
+	.form-block-pair { flex-direction: column; }
+	.pos-main { grid-template-columns: 1fr 1fr; }
+	.pg-name, .pg-purpose { grid-column: span 2; }
+	.pg-price, .pg-qty { grid-column: span 1; }
+	.pg-actions { grid-column: span 2; justify-content: flex-start; }
+	.pos-grid { grid-template-columns: 1fr; }
+	.pg-supplier, .pg-article, .pg-note { grid-column: auto; }
+	.review-grid { grid-template-columns: 1fr; }
+	.view-dates-row { flex-direction: column; gap: 12px; }
+	.view-meta-cards { flex-direction: column; }
+
+	/* ✅ FIX: touch targets, .fab-btn, .toast — удалены отсюда,
+	   дублируются в buttons.css / toasts.css / badges.css. */
+	.notes-grid { padding-bottom: 0; }
+	.table-view { margin-bottom: 0; }
+}
+/* ---------- ≤480px: телефон ---------- */
+@media (max-width: 480px) {
+	.notes-grid { grid-template-columns: 1fr; }
+	.modal-overlay { padding: 0; }
+}
+/* ✅ FIX: prefers-reduced-motion удалён — дублируется в animations.css */
+/* ===== END mobile.css ===== */
+ /* всегда последним */
+</style>
+</head>
+<body>
+<div class="app-layout">
+<aside class="sidebar" id="sidebar">
+<div class="brand">
+<svg class="brand-logo" viewBox="0 0 3590 3540" aria-hidden="true">
+<path fill="currentColor" fill-rule="evenodd" d="m2390 640 c154 -308 280 -561 280 -563 0 -2 -86 -44 -191 -93 l-191 -89 241 -3 241 -2 175 -350 c96 -192 175 -352 175 -355 0 -3 -158 -84 -350 -180 l-350 -175 -162 325 -163 325 -380 0 -380 0 -80 -156 c-44 -86 -89 -162 -100 -169 -28 -19 -717 -326 -721 -322 -2 2 80 175 183 385 l186 380 166 81 166 80 -127 1 c-71 0 -128 2 -128 5 0 3 125 256 279 563 l279 557 333 157 c184 86 335 157 336 157 2 1 129 -251 283 -559z M1799 2681 l-226 -107 223 -446 224 -447 202 95 c112 53 220 102 240 111 l37 15 -222 444 c-150 300 -227 444 -237 443 -8 0 -117 -49 -241 -108z M1302 2095 c-100 -201 -179 -365 -174 -365 4 0 93 40 197 88 l190 88 63 122 62 122 -77 155 -78 155 -183 -365z M1696 1972 l-17 -32 31 0 c33 0 35 4 16 39 l-14 25 -16 -32z M1451 1737 l-153 -72 288 -3 c158 -1 289 0 291 2 2 2 -12 36 -31 75 l-36 71 -103 -1 -102 -1 -154 -71z M1275 1454 l-150 -74 515 1 515 0 145 74 145 74 -510 0 -510 -1 -150 -74z M2465 1393 c-126 -63 -232 -117 -234 -119 -2 -2 52 -116 119 -253 l123 -250 239 120 238 119 -125 250 c-69 138 -126 250 -128 249 -1 0 -105 -52 -232 -116z M790 1050 c-68 -135 -94 -197 -82 -193 9 4 96 43 192 88 l175 81 58 112 58 112 -151 0 -150 0 -100 -200z"/>
+</svg>
+<span class="brand-wordmark">АЛЬТЕРНАТИВА</span>
+</div>
+<nav class="nav-tabs" id="tabs-container" aria-label="Вкладки закупок">
+<button class="tab-btn active" data-tab="my_requests" onclick="switchTab('my_requests')" type="button">
+<svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+<span class="tab-label">Мои запросы</span>
+</button>
+<button class="tab-btn" data-tab="inbox" onclick="switchTab('inbox')" type="button">
+<svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+<span class="tab-label">Входящие (Действия)</span>
+</button>
+<button class="tab-btn" data-tab="all" onclick="switchTab('all')" type="button">
+<svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+<span class="tab-label">Все закупки</span>
+</button>
+</nav>
+</aside>
+<div class="main-wrapper">
+<header class="topbar">
+<div class="topbar-left">
+<div class="search-bar">
+<svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="21.65"/></svg>
+<input type="text" id="search-input" placeholder="Поиск..." oninput="onSearchChange(this.value)" aria-label="Поиск закупок">
+</div>
+<button class="btn btn-primary btn-sm btn-nowrap" onclick="openCreateModal()" id="btn-create-top" type="button">
+<svg class="btn-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+Создать запрос
+</button>
+</div>
+<div class="topbar-right">
+<div class="admin-controls" id="admin-controls" style="display:none;">
+<div class="test-mode-wrapper" id="test-mode-container">
+<input type="checkbox" id="test-mode-toggle" onchange="toggleTestMode(this.checked)">
+<label for="test-mode-toggle">Тест</label>
+</div>
+<div id="scenario-container">
+<span class="control-label">Сценарий:</span>
+<select id="scenario-select" class="control-select" onchange="changeScenario(this.value)">
+<option value="none">Обычный тест</option>
+<option value="full">Полный проход</option>
+<option value="upload">Тест загрузки счёта</option>
+<option value="approval">Тест согласования</option>
+</select>
+</div>
+<div id="role-viewer-container">
+<span class="control-label">Просмотр:</span>
+<select id="role-viewer" class="control-select" onchange="simulateRole(this.value)">
+<option value="admin">Администратор</option>
+<option value="econ">Экономист</option>
+<option value="head">Руководитель</option>
+<option value="manager">Менеджер</option>
+<option value="employee">Сотрудник</option>
+</select>
+</div>
+</div>
+<span class="user-display" id="user-display">Загрузка...</span>
+<button class="btn-icon-ghost" onclick="toggleTheme()" id="btn-theme" title="Переключить тему" type="button" aria-label="Переключить тему">
+<svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+<svg class="icon-moon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+</button>
+<button class="btn-icon-ghost" onclick="openAdminPanel()" id="btn-settings" style="display:none;" title="Настройки" type="button" aria-label="Настройки">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+</button>
+<button class="btn-icon-ghost" onclick="loadAllData()" title="Обновить" type="button" aria-label="Обновить данные">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+</button>
+</div>
+</header>
+<main class="main-content">
+<div class="toolbar">
+<div class="toolbar-left">
+<div class="toolbar-group">
+<span class="toolbar-label">Сортировка:</span>
+<select id="sort-select" class="sort-select" onchange="changeSort(this.value)">
+<option value="default">По умолчанию (Ручная)</option>
+<option value="deadline_asc">По сроку (ближайшие)</option>
+<option value="amount_desc">По сумме (большие)</option>
+<option value="amount_asc">По сумме (меньшие)</option>
+<option value="date_desc">По дате создания (новые)</option>
+</select>
+</div>
+<div class="view-toggle" role="group" aria-label="Переключатель вида">
+<button class="view-btn active" id="view-btn-grid" onclick="switchView('grid')" title="Карточки" type="button" aria-label="Вид карточками">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+</button>
+<button class="view-btn" id="view-btn-table" onclick="switchView('table')" title="Таблица" type="button" aria-label="Вид таблицей">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+</button>
+</div>
+</div>
+</div>
+<div id="app-container" class="notes-grid" role="list">
+<div class="loading loading-full">Загрузка данных...</div>
+</div>
+</main>
+</div>
+</div>
+<button class="fab-btn" onclick="openCreateModal()" title="Создать запрос" type="button" aria-label="Создать запрос">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+<nav class="mobile-nav" id="mobile-nav" aria-label="Мобильная навигация">
+<button class="mobile-nav-btn active" data-tab="my_requests" onclick="switchTab('my_requests')" type="button">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+<span>Мои</span>
+</button>
+<button class="mobile-nav-btn" data-tab="inbox" onclick="switchTab('inbox')" type="button">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+<span>Входящие</span>
+</button>
+<button class="mobile-nav-btn" data-tab="all" onclick="switchTab('all')" type="button">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+<span>Все</span>
+</button>
+</nav>
+<div id="modal-view" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="view-title">
+<div class="modal modal-xl" id="view-modal-content">
+<div class="modal-header">
+<h2 id="view-title">Детали закупки</h2>
+<button class="btn-close" onclick="closeModal('modal-view')" type="button" aria-label="Закрыть">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+</button>
+</div>
+<div class="modal-body" id="view-body"></div>
+<div class="modal-footer">
+<button class="btn" onclick="closeModal('modal-view')" type="button">Закрыть</button>
+</div>
+</div>
+</div>
+<div id="modal-create" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="create-modal-title">
+<div class="modal" id="create-modal-content">
+<div class="modal-header">
+<div class="modal-header-title">
+<h2 id="create-modal-title">Создать запрос на закупку</h2>
+<span class="modal-header-sum hidden" id="create-header-sum">0.00 ₽</span>
+</div>
+<button class="btn-close" onclick="closeModal('modal-create')" type="button" aria-label="Закрыть">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+</button>
+</div>
+<div class="create-stepper">
+<div class="cs-steps">
+<div class="cs-fill" id="cs-fill"></div>
+<button type="button" class="cs-step active" data-step="1" onclick="tryGoCreateStep(1)">
+<span class="cs-num">1</span>
+<span class="cs-label">Основная информация</span>
+</button>
+<button type="button" class="cs-step" data-step="2" onclick="tryGoCreateStep(2)">
+<span class="cs-num">2</span>
+<span class="cs-label">Позиции закупки</span>
+</button>
+<button type="button" class="cs-step" data-step="3" onclick="tryGoCreateStep(3)">
+<span class="cs-num">3</span>
+<span class="cs-label">Итоги</span>
+</button>
+</div>
+</div>
+<form id="form-create" onsubmit="submitCreateRequest(event)">
+<div class="modal-body">
+<input type="hidden" id="edit-item-id">
+<input type="hidden" id="create-amount-product" value="">
+<div class="step-panel active" data-step="1">
+<div class="form-block">
+<div class="form-group">
+<label for="create-dept">Ответственный отдел *</label>
+<select id="create-dept" required></select>
+</div>
+</div>
+<div class="form-block form-block-pair">
+<div class="form-group">
+<label for="create-section">Раздел направления расхода д/с *</label>
+<select id="create-section" required onchange="updateDirectionsCreate()"></select>
+</div>
+<div class="form-group">
+<label for="create-direction">Направление расхода д/с *</label>
+<select id="create-direction" required></select>
+</div>
+</div>
+<div class="form-block">
+<div class="form-group">
+<label for="create-deadline">Крайний срок закупки *</label>
+<input type="date" id="create-deadline" required>
+</div>
+</div>
+</div>
+<div class="step-panel" data-step="2">
+<div class="form-group">
+<label for="create-short-desc">Краткое описание *</label>
+<input type="text" id="create-short-desc" required placeholder="Например: оборудование для лаборатории">
+</div>
+<div class="flex-between">
+<h5 class="subsection-title">Позиции закупки</h5>
+<button type="button" class="btn btn-sm" onclick="openPastItemsModal()">
+<svg class="btn-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
+Выбрать из прошлых
+</button>
+</div>
+<div id="purchase-items-container"></div>
+<button type="button" class="btn btn-sm mt-4" onclick="addDetailRow()">
+<svg class="btn-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+Добавить позицию
+</button>
+</div>
+<div class="step-panel" data-step="3">
+<div id="create-review-container"></div>
+</div>
+</div>
+<div class="modal-footer">
+<button type="button" class="btn" onclick="closeModal('modal-create')">Отмена</button>
+<button type="button" class="btn" id="btn-create-back" onclick="prevCreateStep()" style="display:none">Назад</button>
+<button type="button" class="btn btn-primary" id="btn-create-next" onclick="nextCreateStep()">Далее</button>
+<button type="submit" class="btn btn-primary" id="btn-save-create" style="display:none">Сохранить</button>
+</div>
+</form>
+</div>
+</div>
+<div id="modal-past" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="past-modal-title">
+<div class="modal modal-lg">
+<div class="modal-header">
+<h2 id="past-modal-title">Выбрать позиции из прошлых закупок</h2>
+<button class="btn-close" onclick="closeModal('modal-past')" type="button" aria-label="Закрыть">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+</button>
+</div>
+<div class="modal-body">
+<div class="past-toolbar">
+<div class="search-bar search-full">
+<svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="21.65"/></svg>
+<input type="text" id="past-search" placeholder="Поиск по наименованию..." oninput="renderPastItems()">
+</div>
+</div>
+<div class="past-list" id="past-list"></div>
+</div>
+<div class="modal-footer">
+<button type="button" class="btn" onclick="closeModal('modal-past')">Отмена</button>
+<button type="button" class="btn btn-primary" id="btn-past-add" onclick="addSelectedPastItems()">Добавить выбранные</button>
+</div>
+</div>
+</div>
+<div id="modal-data" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="data-modal-title">
+<div class="modal modal-xl">
+<div class="modal-header">
+<h2 id="data-modal-title">Сбор данных и расчёт</h2>
+<button class="btn-close" onclick="closeModal('modal-data')" type="button" aria-label="Закрыть">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+</button>
+</div>
+<form id="form-data" onsubmit="submitData(event)">
+<div class="modal-body">
+<input type="hidden" id="data-id">
+<div class="modal-summary">
+<div class="modal-summary-title" id="data-modal-title-inner">Закупка</div>
+<div class="modal-summary-desc" id="data-modal-desc">Описание</div>
+</div>
+<div class="calc-main-block">
+<h4 class="section-title">Основные данные расчёта</h4>
+<div class="form-row-calc">
+<div class="form-group form-col-no-margin">
+<label for="data-amount-product">Сумма товаров (без доставки) *</label>
+<input type="number" id="data-amount-product" required step="0.01" placeholder="0.00">
+</div>
+<div class="form-group form-col-no-margin">
+<label for="data-amount-delivery">Сумма доставки</label>
+<input type="number" id="data-amount-delivery" step="0.01" placeholder="0.00">
+</div>
+</div>
+</div>
+<details class="admin-section mb-0">
+<summary>Детализация закупки (нажмите, чтобы развернуть и редактировать)</summary>
+<div class="section-content">
+<div class="detail-table-wrapper">
+<table class="detail-table" id="data-detail-table">
+<thead>
+<tr>
+<th class="col-name">Наименование</th>
+<th class="col-purpose">Цель использования</th>
+<th class="col-price">Цена с НДС за 1 шт.</th>
+<th class="col-qty">Количество</th>
+<th class="col-total">Всего</th>
+<th class="col-supplier">Поставщик</th>
+<th class="col-actions">Действия</th>
+<th class="col-empty"></th>
+</tr>
+</thead>
+<tbody id="data-detail-tbody"></tbody>
+</table>
+</div>
+<button type="button" class="btn btn-sm" onclick="addDataDetailRow()">+ Добавить строку</button>
+</div>
+</details>
+</div>
+<div class="modal-footer">
+<button type="button" class="btn" onclick="closeModal('modal-data')">Отмена</button>
+<button type="submit" class="btn btn-primary">Отправить на согласование</button>
+</div>
+</form>
+</div>
+</div>
+<div id="modal-edit-amount" class="modal-overlay" role="dialog" aria-modal="true">
+<div class="modal modal-sm">
+<div class="modal-header">
+<h2>Изменить сумму</h2>
+<button class="btn-close" onclick="closeModal('modal-edit-amount')" type="button" aria-label="Закрыть">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+</button>
+</div>
+<form id="form-edit-amount" onsubmit="submitEditAmount(event)">
+<div class="modal-body">
+<input type="hidden" id="edit-amount-id">
+<div class="form-group">
+<label for="edit-amount-value">Новая сумма товаров (без доставки) *</label>
+<input type="number" id="edit-amount-value" step="0.01" required>
+</div>
+</div>
+<div class="modal-footer">
+<button type="button" class="btn" onclick="closeModal('modal-edit-amount')">Отмена</button>
+<button type="submit" class="btn btn-primary">Сохранить</button>
+</div>
+</form>
+</div>
+</div>
+<div id="modal-upload" class="modal-overlay" role="dialog" aria-modal="true">
+<div class="modal">
+<div class="modal-header">
+<h2>Загрузка входящего счёта</h2>
+<button class="btn-close" onclick="closeModal('modal-upload')" type="button" aria-label="Закрыть">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+</button>
+</div>
+<form id="form-upload" onsubmit="submitUpload(event)">
+<div class="modal-body">
+<input type="hidden" id="upload-id">
+<div class="form-group">
+<label>Копия счёта (файл) *</label>
+<div class="file-upload-wrapper">
+<input type="file" id="upload-file" class="link-hidden" onchange="updateFileName(this)">
+<label for="upload-file" class="file-upload-label">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+<span id="file-name-display" class="file-name-display">Нажмите, чтобы выбрать файл</span>
+</label>
+</div>
+</div>
+<div class="form-group">
+<label for="upload-deadline">Крайний срок оплаты *</label>
+<input type="date" id="upload-deadline" required>
+</div>
+</div>
+<div class="modal-footer">
+<button type="button" class="btn" onclick="closeModal('modal-upload')">Отмена</button>
+<button type="submit" class="btn btn-primary">Передать экономисту</button>
+</div>
+</form>
+</div>
+</div>
+<div id="modal-action" class="modal-overlay" role="dialog" aria-modal="true">
+<div class="modal">
+<div class="modal-header">
+<h2 id="action-title">Действие</h2>
+<button class="btn-close" onclick="closeModal('modal-action')" type="button" aria-label="Закрыть">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+</button>
+</div>
+<form id="form-action" onsubmit="submitAction(event)">
+<div class="modal-body">
+<input type="hidden" id="action-id">
+<input type="hidden" id="action-type">
+<div class="form-group" id="action-postpone-group" style="display:none;">
+<label for="action-postpone-date">Отложить до даты</label>
+<input type="date" id="action-postpone-date" value="">
+<div class="field-hint">Если указана дата, закупка не будет передана дальше до её наступления.</div>
+</div>
+<div class="form-group">
+<label id="action-comment-label" for="action-comment">Комментарий</label>
+<textarea id="action-comment" rows="3"></textarea>
+</div>
+</div>
+<div class="modal-footer" id="action-footer-buttons"></div>
+</form>
+</div>
+</div>
+<div id="modal-delegate" class="modal-overlay" role="dialog" aria-modal="true">
+<div class="modal modal-md">
+<div class="modal-header">
+<h2 id="delegate-title">Делегировать закупку</h2>
+<button class="btn-close" onclick="closeModal('modal-delegate')" type="button" aria-label="Закрыть">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+</button>
+</div>
+<form id="form-delegate" onsubmit="submitDelegate(event)">
+<div class="modal-body">
+<input type="hidden" id="delegate-id">
+<div class="form-group">
+<label>Текущий исполнитель</label>
+<input type="text" id="delegate-from" disabled class="field-disabled">
+</div>
+<div class="form-group">
+<label>Отдел</label>
+<input type="text" id="delegate-dept" disabled class="field-disabled">
+</div>
+<div class="form-group">
+<label for="delegate-to">Передать сотруднику *</label>
+<select id="delegate-to" required></select>
+</div>
+<div class="form-group">
+<label for="delegate-note">Причина / комментарий</label>
+<textarea id="delegate-note" rows="3" placeholder="Напр.: основной исполнитель в отпуске"></textarea>
+</div>
+<div class="info-note info-note-warning">История делегирований сохраняется в карточке закупки.</div>
+</div>
+<div class="modal-footer">
+<button type="button" class="btn" onclick="closeModal('modal-delegate')">Отмена</button>
+<button type="submit" class="btn btn-primary" id="btn-delegate-save">Делегировать</button>
+</div>
+</form>
+</div>
+</div>
+<div id="modal-executor" class="modal-overlay" role="dialog" aria-modal="true">
+<div class="modal modal-md">
+<div class="modal-header">
+<h2 id="executor-title">Выбор исполнителя</h2>
+<button class="btn-close" onclick="closeModal('modal-executor')" type="button" aria-label="Закрыть">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+</button>
+</div>
+<form id="form-executor" onsubmit="submitExecutor(event)">
+<div class="modal-body">
+<input type="hidden" id="executor-id">
+<input type="hidden" id="executor-task-id">
+<div class="form-group">
+<label>Закупка</label>
+<input type="text" id="executor-desc" disabled class="field-disabled">
+</div>
+<div class="form-group">
+<label for="executor-to">Назначить исполнителем *</label>
+<select id="executor-to" required></select>
+</div>
+<div class="info-note info-note-success">После утверждения задача будет автоматически закрыта, сотрудник станет менеджером закупки, и ему придёт уведомление о сборе данных.</div>
+</div>
+<div class="modal-footer">
+<button type="button" class="btn" onclick="closeModal('modal-executor')">Отмена</button>
+<button type="submit" class="btn btn-primary" id="btn-executor-save">Утвердить</button>
+</div>
+</form>
+</div>
+</div>
+<div id="modal-settings" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+<div class="modal modal-xl">
+<div class="modal-header">
+<h2 id="settings-title">Настройки приложения</h2>
+<button class="btn-close" onclick="closeModal('modal-settings')" type="button" aria-label="Закрыть">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+</button>
+</div>
+<div class="modal-body">
+<div class="admin-tabs" role="tablist">
+<button type="button" class="admin-tab active" data-tab="main" onclick="switchAdminTab('main')" role="tab">Основные</button>
+<button type="button" class="admin-tab" data-tab="roles" onclick="switchAdminTab('roles')" role="tab">Роли отделов</button>
+<button type="button" class="admin-tab" data-tab="crm" onclick="switchAdminTab('crm')" role="tab">Поля CRM</button>
+<button type="button" class="admin-tab" data-tab="deps" onclick="switchAdminTab('deps')" role="tab">Связи списков</button>
+<button type="button" class="admin-tab" data-tab="absence" onclick="switchAdminTab('absence')" role="tab">Отсутствия</button>
+<button type="button" class="admin-tab" data-tab="bot" onclick="switchAdminTab('bot')" role="tab">Чат-бот</button>
+<button type="button" class="admin-tab" data-tab="stages" onclick="switchAdminTab('stages')" role="tab">Цвета стадий</button>
+<button type="button" class="admin-tab" data-tab="logs" onclick="switchAdminTab('logs')" role="tab">Логи</button>
+</div>
+<div class="admin-panel active" data-panel="main" role="tabpanel">
+<div class="flex-row-wrap">
+<div class="form-group form-col">
+<label for="set-entityid">ID Смарт-процесса (Закупки)</label>
+<input type="number" id="set-entityid" value="1072">
+</div>
+<div class="form-group form-col">
+<label for="set-categoryid">ID Воронки (Category ID)</label>
+<input type="number" id="set-categoryid" value="65">
+</div>
+</div>
+<div class="flex-row-wrap">
+<div class="form-group form-col">
+<label for="set-systemuserid">ID Системного пользователя</label>
+<input type="number" id="set-systemuserid" value="175">
+<div class="field-hint">От его имени отправляются уведомления.</div>
+</div>
+<div class="form-group form-col">
+<label for="set-clientid">Client ID приложения</label>
+<input type="text" id="set-clientid" placeholder="local.xxxxxxxxxx">
+<div class="field-hint">Из карточки интеграции портала.</div>
+</div>
+<div class="form-group form-col">
+<label for="set-clientsecret">Client Secret (не обяз.)</label>
+<input type="text" id="set-clientsecret" placeholder="xxxxxxxxxx">
+</div>
+</div>
+<div class="settings-divider">
+<div class="flex-row-wrap">
+<div class="form-group form-col">
+<label for="set-deadline-red">Дней до дедлайна для КРАСНОГО</label>
+<input type="number" id="set-deadline-red" value="3" min="0">
+</div>
+<div class="form-group form-col">
+<label for="set-deadline-yellow">Дней до дедлайна для ЖЁЛТОГО</label>
+<input type="number" id="set-deadline-yellow" value="14" min="0">
+</div>
+</div>
+</div>
+</div>
+<div class="admin-panel" data-panel="roles" role="tabpanel">
+<div class="table-view">
+<table class="settings-table" id="dept-roles-table">
+<thead>
+<tr>
+<th>Отдел</th>
+<th>Краткое имя</th>
+<th>Выводить</th>
+<th>Руководитель</th>
+<th>Менеджер по ум.</th>
+<th class="text-center">Экономисты?</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+<button type="button" class="btn btn-sm" onclick="autoFillHeadsFromB24()">Заполнить руководителей из Б24</button>
+</div>
+<div class="admin-panel" data-panel="crm" role="tabpanel">
+<div class="flex-row-sm">
+<button type="button" class="btn btn-sm btn-primary" onclick="autoMapFields()">Автонастроить маппинг</button>
+<button type="button" class="btn btn-sm" onclick="createField('delegateHistory')">Создать поле «История делегирований»</button>
+<button type="button" class="btn btn-sm" onclick="createField('detailSupplier')">Создать поле «Поставщик»</button>
+</div>
+<p class="field-hint">Статус полей CRM:</p>
+<div id="fields-status-container"></div>
+<p class="field-hint" style="margin:16px 0 8px;">Сопоставление полей CRM:</p>
+<div id="mapping-container"></div>
+</div>
+<div class="admin-panel" data-panel="deps" role="tabpanel">
+<p class="field-hint" style="margin-bottom:10px;">Выберите направления для каждого раздела.</p>
+<div id="list-dependencies-container"></div>
+</div>
+<div class="admin-panel" data-panel="absence" role="tabpanel">
+<button type="button" class="btn btn-sm btn-primary" onclick="runManualAbsenceCheck()" id="btn-absence-check">Проверить отсутствия сейчас</button>
+<p class="field-hint" style="margin:10px 0;" id="absence-meta"></p>
+<div id="unavailable-users-container" class="scroll-container"></div>
+</div>
+<div class="admin-panel" data-panel="bot" role="tabpanel">
+<p class="field-hint" style="margin-bottom:8px;">Статус чат-бота:</p>
+<div class="bot-status-box" id="bot-status-box"></div>
+<div class="flex-row-sm">
+<button type="button" class="btn btn-sm btn-primary" onclick="forceCreateBot()">Создать бота сейчас</button>
+<button type="button" class="btn btn-sm" onclick="testBotSend()">Тестовое сообщение себе</button>
+<button type="button" class="btn btn-sm btn-danger" onclick="resetBotChat()">Сбросить чат бота</button>
+<button type="button" class="btn btn-sm" onclick="window.open('https://dev.bitrix24.ru/rest_bot.php', '_blank')">Открыть карточку ботов</button>
+</div>
+<div class="form-group">
+<label for="set-botid">ID чат-бота (если авто-поиск не сработал)</label>
+<input type="number" id="set-botid" placeholder="например 345">
+<div class="field-hint">Число из URL карточки бота. Приоритет над авто-поиском. Переживает обновления архива.</div>
+</div>
+<div class="form-group">
+<label for="set-chatid">ID группового чата бота (не обяз.)</label>
+<input type="text" id="set-chatid" placeholder="пусто = создавать автоматически">
+<div class="field-hint">Оставьте пустым, чтобы приложение само создало и запомнило рабочий чат.</div>
+</div>
+<div class="form-group">
+<label for="set-bothandler">URL обработчика событий бота (handler)</label>
+<input type="text" id="set-bothandler" placeholder="пусто = текущий URL приложения">
+<div class="field-hint">Обязателен при eventMode=fetch.</div>
+</div>
+<div class="form-group">
+<label for="set-absence-field">Код доп. поля статуса отсутствия (не обяз.)</label>
+<input type="text" id="set-absence-field" placeholder="оставьте пустым для авто-детекта UF_ABSENCE">
+</div>
+<div class="form-group">
+<label for="set-absence-values">Значения доп. поля, означающие отсутствие</label>
+<input type="text" id="set-absence-values" placeholder="отпуск,больничный,командировка">
+</div>
+</div>
+<div class="admin-panel" data-panel="stages" role="tabpanel">
+<p class="field-hint" style="margin-bottom:10px;">Сопоставьте стадии воронки со статусными токенами. Изменения сохраняются только в настройках приложения, CRM не затрагивается.</p>
+<div id="stages-mapping-container"></div>
+</div>
+<div class="admin-panel" data-panel="logs" role="tabpanel">
+<div class="logs-toolbar">
+<button type="button" class="btn btn-sm btn-danger" onclick="clearLogPanel()">Очистить</button>
+<span class="field-hint" id="logs-count">0 записей</span>
+</div>
+<div class="logs-container" id="logs-container"></div>
+</div>
+</div>
+<div class="modal-footer">
+<button class="btn btn-primary" onclick="saveSettings()">Сохранить</button>
+</div>
+</div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+
+
+// ============================================================
+// МОДУЛЬ: config.js
+// ============================================================
+
+// js/core/config.js — Константы, ID сущностей, маппинги полей
+
+let APP_BUILD_ID = '1bd0a97';
+
+let ENTITY_TYPE_ID = 1072;
+let currentCategoryId = 65;
+let systemUserId = 175;
+
+let appBaseUrl = window.location.href.split('?')[0];
+
+const DEFAULT_MAPPING = {
+  amountProduct: 'ufCrm17_1793003295949',
+  amountDelivery: 'ufCrm17_1794583137',
+  section: 'ufCrm17_1793345894',
+  direction: 'ufCrm17_1793345945',
+  combinedDir: 'ufCrm17_1793365487',
+  deadlineZakup: 'ufCrm17_1794310032566',
+  deadlinePay: 'ufCrm17_1793018096910',
+  fileInvoice: 'ufCrm17_1793018051305',
+  creator: 'ufCrm17_1793859756',
+  comment: 'ufCrm17_COMM',
+  shortDesc: 'ufCrm17_1793017330493',
+  detailName: 'ufCrm17_1792761243',
+  detailPurpose: 'ufCrm17_1792761268',
+  detailPrice: 'UF_CRM_17_PRICE_ED',
+  detailQty: 'ufCrm17_1792998488',
+  detailLink: 'ufCrm17_1792761300',
+  detailSupplier: 'UF_CRM_17_POSTAVSHIK',
+  postponeDate: 'ufCrm17_1794583117',
+  manager: 'ufCrm17_OTDEL_ISPOL_SOTR',
+  deptHead: 'ufCrm17_OTDEL_ISPOL_RUK',
+  approver: 'ufCrm17_1793003413',
+  taskVyborSotr: 'ufCrm17_TECH_ZAD_VYBSOTR',
+  taskSbor: 'ufCrm17_TECH_ZAD_SBOR',
+  taskZagruz: 'ufCrm17_TECH_ZAD_ZAGRUZ',
+  delegateHistory: 'ufCrm17_TECH_DELEG'
+};
+
+const CACHE_KEY = 'purchase_app_meta_cache_1088';
+
+let settings = {
+  categoryId: 65,
+  entityTypeId: 1072,
+  systemUserId: 175,
+  clientId: '',
+  clientSecret: '',
+  chatId: '',
+  botId: '',
+  botHandler: '',
+  absenceField: '',
+  absenceValues: 'отпуск,больничный,командировка',
+  deptHeads: {},
+  deptManagers: {},
+  deptShortNames: {},
+  visibleDepts: [],
+  econDepts: [],
+  listDependencies: {},
+  mapping: { ...DEFAULT_MAPPING },
+  deadlineRedDays: 3,
+  deadlineYellowDays: 7,
+  unavailableUsers: [],
+  lastBuildId: '',
+  lastHandlerUrl: ''
+};
+
+// ============================================================
+// МОДУЛЬ: state.js
+// ============================================================
+
+// js/core/state.js — Глобальное состояние приложения
+
+// Данные из CRM
+let actualFields = {};
+let fieldDefs = {};
+let items = [];
+let spStages = {};
+let spStagesSorted = [];
+let departments = [];
+let allUsers = [];
+let currentUser = null;
+
+// UI-состояние
+let activeTab = 'my_requests';
+let searchQuery = '';
+let currentView = 'grid';
+let currentSort = 'default';
+
+// Текущий сценарий тестирования
+let currentScenario = localStorage.getItem('purchase_scenario') || 'none';
+
+// Роли и пользователи
+let actualRoles = { isAdmin: false, isEcon: false, isManager: false };
+let currentRole = 'admin';
+let userNames = {};
+let userDepts = {};
+
+// Режимы и локальные данные
+let isTestMode = false;
+let customOrder = JSON.parse(localStorage.getItem('purchase_custom_order_1088')) || [];
+let approvedAmounts = JSON.parse(localStorage.getItem('approved_amounts_1088')) || {};
+let approvedInvoices = JSON.parse(localStorage.getItem('approved_invoices_1088')) || {};
+
+// 🆕 История делегирований (быстрый доступ для UI; источник истины — поле delegateHistory в CRM)
+let delegateHistory = JSON.parse(localStorage.getItem('purchase_delegate_history_1088')) || {};
+
+// Флаг, что сценарий уже запущен для этой закупки (чтобы не дублировать)
+let scenarioRunning = {};
+
+// Защита от дублирования задач "В работу"
+let sendToWorkInProgress = {};
+
+// Защита от параллельной синхронизации менеджеров
+let syncManagersInProgress = {};
+
+// Защита от параллельного loadAllData
+let loadAllDataInProgress = false;
+
+// ============================================================
+// МОДУЛЬ: utils.js
+// ============================================================
+
+// js/core/utils.js — Утилиты и хелперы
+
+// Надёжное получение текста ошибки из ответа BX24.
+function getApiErrorMessage(res) {
+	if (!res || typeof res.error !== 'function') return 'Неизвестная ошибка';
+	const err = res.error();
+	if (!err) return 'Неизвестная ошибка';
+	const rawCode = (err.error != null ? String(err.error) : '') ||
+		(err.code != null ? String(err.code) : '');
+	const desc = err.error_description || err.errorDescription || err.description || '';
+	const exception = err.errorException || err.exception || '';
+	let msg = rawCode ? (rawCode + ': ' + desc) : (desc || 'Без кода и описания');
+	if (exception) msg += ' | ' + exception;
+	return msg.trim();
+}
+
+// Экранирование HTML для безопасного вывода
+function escapeHtml(str) {
+	if (str === null || str === undefined) return '';
+	return String(str).replace(/[&<>"']/g, c =>
+		({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])
+	);
+}
+
+// Проверка безопасности URL (защита от javascript: и data:)
+function isSafeHttpUrl(url) {
+	if (!url) return false;
+	try {
+		const parsed = new URL(String(url).trim());
+		return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+	} catch (e) {
+		return false;
+	}
+}
+
+// Логирование действий в консоль и UI (исправлен ID контейнера)
+function logAction(message, type = 'info') {
+	const timestamp = new Date().toLocaleTimeString('ru-RU');
+	console.log(`[${timestamp}] ${type === 'error' ? '❌' : (type === 'success' ? '✅' : 'ℹ️')} ${message}`);
+	const logContainer = document.getElementById('logs-container');
+	if (logContainer) {
+		const div = document.createElement('div');
+		div.className = `log-line log-${type}`;
+		div.innerHTML = `<span class="log-time">[${timestamp}]</span> ${escapeHtml(message)}`;
+		logContainer.appendChild(div);
+		logContainer.scrollTop = logContainer.scrollHeight;
+		while (logContainer.children.length > 500) {
+			logContainer.removeChild(logContainer.firstChild);
+		}
+	}
+}
+
+// Показ всплывающего уведомления (toast)
+function showToast(message, type = 'info') {
+	let toast = document.getElementById('app-toast') || document.getElementById('toast');
+	if (!toast) {
+		toast = document.createElement('div');
+		toast.id = 'app-toast';
+		toast.style.cssText = 'position:fixed;bottom:20px;right:20px;padding:12px 20px;border-radius:8px;color:#fff;font-weight:500;z-index:10001;opacity:0;transition:opacity 0.3s;box-shadow:0 4px 12px rgba(0,0,0,0.15);';
+		document.body.appendChild(toast);
+	}
+	toast.textContent = message;
+	toast.className = `toast show ${type}`;
+	setTimeout(() => {
+		toast.classList.remove('show');
+	}, 3000);
+}
+
+// Очистка текста от HTML-тегов и лишних пробелов
+function cleanText(text) {
+	if (!text) return '';
+	return String(text).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+}
+
+// Подсчёт общей суммы (товары + доставка)
+function calculateTotalAmount(item) {
+	if (!item) return 0;
+	const productField = actualFields.amountProduct;
+	const deliveryField = actualFields.amountDelivery;
+	const product = productField ? (parseAmount(item[productField]) || 0) : 0;
+	const delivery = deliveryField ? (parseAmount(item[deliveryField]) || 0) : 0;
+	return product + delivery;
+}
+
+// Форматирование денег
+function formatMoney(amount) {
+	if (amount === undefined || amount === null || isNaN(amount)) return '0 ₽';
+	return Number(amount).toLocaleString('ru-RU', {
+		minimumFractionDigits: 0,
+		maximumFractionDigits: 2
+	}) + ' ₽';
+}
+
+function cleanMoney(amount) {
+	return formatMoney(amount);
+}
+
+// Получение отображаемого значения поля (списки, отделы)
+function getDisplayValue(item, fieldCode, type) {
+	if (!fieldCode || !item || item[fieldCode] === undefined || item[fieldCode] === null) return '—';
+	const raw = item[fieldCode];
+	const val = Array.isArray(raw) ? raw[0] : raw;
+	if (!val) return '—';
+	if (type === 'dept') {
+		const short = settings.deptShortNames[String(val)];
+		if (short) return short;
+		const dept = departments.find(d => String(d.ID) === String(val));
+		return dept ? dept.NAME : String(val);
+	}
+	const def = fieldDefs[fieldCode];
+	if (def && def.items && def.items.length) {
+		const found = def.items.find(i => String(i.ID) === String(val));
+		if (found) return found.VALUE;
+	}
+	return String(val);
+}
+
+// Отображение дедлайна с цветовой индикацией (возвращает безопасный HTML)
+function getDeadlineDisplay(dateStr) {
+	if (!dateStr) return '—';
+	const d = new Date(dateStr);
+	if (isNaN(d.getTime())) return '—';
+	const dateText = d.toLocaleDateString('ru-RU');
+	const now = new Date();
+	const diffDays = Math.ceil((d.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+	let color = '';
+	if (diffDays < 0) color = 'var(--st-danger-text)';
+	else if (diffDays <= (settings.deadlineRedDays || 3)) color = 'var(--st-danger-text)';
+	else if (diffDays <= (settings.deadlineYellowDays || 7)) color = 'var(--st-warning-text)';
+	if (color) {
+		return `<span class="date-colored" style="color:${color};">${escapeHtml(dateText)}</span>`;
+	}
+	return escapeHtml(dateText);
+}
+
+// Извлечение информации о файле
+function getFileInfo(item, fileFieldCode) {
+	if (!fileFieldCode || !item || !item[fileFieldCode]) return null;
+	const raw = item[fileFieldCode];
+	const arr = Array.isArray(raw) ? raw : [raw];
+	const file = arr.find(f => f && (f.url || f.downloadUrl || f.id));
+	if (!file) return null;
+	const url = file.url || file.downloadUrl || '';
+	const name = file.name || file.originalName || 'Файл';
+	return { url, name };
+}
+
+// Парсинг числовых значений (поддержка форматов 12.345,67 и 12,345.67)
+function parseAmount(v) {
+	if (v === undefined || v === null) return '';
+	if (Array.isArray(v)) v = v[0];
+	if (typeof v === 'number') return isFinite(v) ? v : '';
+	let s = String(v).replace(/\s/g, '');
+	const lastComma = s.lastIndexOf(',');
+	const lastDot = s.lastIndexOf('.');
+	if (lastComma !== -1 && lastDot !== -1) {
+		if (lastComma > lastDot) {
+			s = s.replace(/\./g, '').replace(',', '.');
+		} else {
+			s = s.replace(/,/g, '');
+		}
+	} else if (lastComma !== -1) {
+		s = s.replace(',', '.');
+	}
+	s = s.replace(/[^\d.-]/g, '');
+	const num = parseFloat(s);
+	return isFinite(num) ? num : '';
+}
+
+// Формирование тела уведомления для бота
+function buildBody(item, opts) {
+	opts = opts || {};
+	const lines = [];
+	lines.push('[B]Срок:[/B] ' + formatDeadline(item[actualFields.deadlineZakup]));
+	const dir = resolveCombinedDir(item);
+	if (dir) lines.push('[B]Раздел/Направление:[/B] ' + dir);
+	lines.push('[B]Что нужно закупить (Кратко):[/B] ' + getShortDesc(item));
+	if (opts.manager) { const m = getMgrInfo(item); if (m.id) lines.push('[B]Менеджер:[/B] ' + m.name + ' (' + m.dept + ')'); }
+	if (opts.creator) { const c = getCreatorInfo(item); lines.push('[B]Кто создал запрос:[/B] ' + c.name + ' (' + c.dept + ')'); }
+	if (opts.sum) {
+		const product = parseAmount(item[actualFields.amountProduct]) || 0;
+		const delivery = parseAmount(item[actualFields.amountDelivery]) || 0;
+		const total = product + delivery;
+		if (opts.sumSplit) {
+			lines.push('[B]Сумма (без доставки):[/B] ' + product.toLocaleString('ru-RU') + ' ₽');
+			lines.push('[B]Сумма за доставку:[/B] ' + delivery.toLocaleString('ru-RU') + ' ₽');
+			lines.push('[B]ИТОГО:[/B] ' + total.toLocaleString('ru-RU') + ' ₽');
+		} else if (total) {
+			lines.push('[B]Сумма:[/B] ' + total.toLocaleString('ru-RU') + ' ₽');
+		}
+	}
+	if (opts.comment) { const c = item[actualFields.comment] ? cleanText(item[actualFields.comment]) : ''; if (c) lines.push('[B]Комментарий:[/B] ' + c); }
+	if (opts.file) {
+		const f = getFileInfo(item, actualFields.fileInvoice);
+		if (f && f.url && isSafeHttpUrl(f.url)) {
+			lines.push('[B]Файл для скачки:[/B] [URL=' + f.url + ']' + escapeHtml(f.name) + '[/URL]');
+		}
+	}
+	return lines.join('\n');
+}
+
+// Переключение темы
+function toggleTheme() {
+	const current = document.documentElement.getAttribute('data-theme');
+	const next = current === 'dark' ? 'light' : 'dark';
+	document.documentElement.setAttribute('data-theme', next);
+	localStorage.setItem('purchase_theme', next);
+	updateThemeIcons();
+}
+
+function updateThemeIcons() {
+	const theme = document.documentElement.getAttribute('data-theme');
+	const sun = document.querySelector('.icon-sun');
+	const moon = document.querySelector('.icon-moon');
+	if (sun && moon) {
+		sun.classList.toggle('hidden', theme === 'dark');
+		moon.classList.toggle('hidden', theme === 'light');
+	}
+}
+
+// Восстановление темы при загрузке
+(function() {
+	const savedTheme = localStorage.getItem('purchase_theme') || 'light';
+	document.documentElement.setAttribute('data-theme', savedTheme);
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', updateThemeIcons);
+	} else {
+		updateThemeIcons();
+	}
+})();
+
+// Экспорт в глобальную область
+window.getApiErrorMessage = getApiErrorMessage;
+window.escapeHtml = escapeHtml;
+window.isSafeHttpUrl = isSafeHttpUrl;
+window.logAction = logAction;
+window.showToast = showToast;
+window.cleanText = cleanText;
+window.calculateTotalAmount = calculateTotalAmount;
+window.formatMoney = formatMoney;
+window.cleanMoney = cleanMoney;
+window.getDisplayValue = getDisplayValue;
+window.getDeadlineDisplay = getDeadlineDisplay;
+window.getFileInfo = getFileInfo;
+window.parseAmount = parseAmount;
+window.buildBody = buildBody;
+window.toggleTheme = toggleTheme;
+
+// ============================================================
+// МОДУЛЬ: bot.js
+// ============================================================
+
+// js/api/bot.js — Чат-бот уведомлений (imbot.v2)
+
+const BOT_NAME = 'Закупки · Приложение';
+const GROUP_CHAT_TITLE = 'Закупки · Уведомления';
+const BOT_CODE = 'purchase_app_bot';
+var lastBotStatus = { botId: '', chatId: '', result: '', ts: 0 };
+
+const BOT_REQUEST_TIMEOUT_MS = 15000;
+const BOT_RETRY_ON_429_MS = 5000;
+const DEDUP_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 дней
+
+function callIfFn(v) {
+	if (typeof v === 'function') { try { return v(); } catch (e) { return ''; } }
+	return v;
+}
+
+function describeError(res) {
+	try {
+		const e = res.error();
+		if (!e) return 'Код ошибки: UNKNOWN';
+		let code = 'UNKNOWN', desc = '';
+		if (typeof e === 'string') {
+			code = e;
+		} else if (typeof e === 'object') {
+			let src = e;
+			if (typeof e.getError === 'function') { try { src = e.getError() || e; } catch (_) {} }
+			else if (e.ex && typeof e.ex === 'object') { src = e.ex; }
+			code = callIfFn(src.error) || callIfFn(src.code) || 'UNKNOWN';
+			desc = callIfFn(src.error_description) || callIfFn(src.description) || '';
+		}
+		if (!desc) desc = callIfFn(res.error_description) || '';
+		if (typeof desc === 'function') desc = callIfFn(desc) || '';
+		return 'Код ошибки: ' + code + (desc ? ' | ' + desc : '');
+	} catch (_) { return 'Код ошибки: UNKNOWN'; }
+}
+
+function getBotHandlerUrl() {
+	const saved = (settings.botHandler || '').trim();
+	if (saved) return saved;
+	return window.location.href.split('?')[0].split('#')[0];
+}
+
+function hashStr(s) {
+	let h = 0;
+	const str = String(s || '');
+	for (let i = 0; i < str.length; i++) { h = (Math.imul(h, 31) + str.charCodeAt(i)) | 0; }
+	return 'h' + (h >>> 0);
+}
+
+// ✅ FIX: дедупликация — TTL 30 дней, старые записи чистятся
+function checkDedup(key) {
+	if (!key) return false;
+	const k = 'b24_dk_ok_' + key;
+	const ts = parseInt(localStorage.getItem(k) || '0');
+	if (Date.now() - ts < 10 * 60 * 1000) {
+		logAction('Дубль успешного уведомления ' + key + ' пропущен', 'info');
+		return true;
+	}
+	return false;
+}
+
+// ✅ FIX: TTL для markDedupSuccess + очистка старых записей
+function markDedupSuccess(key) {
+	if (!key) return;
+	const k = 'b24_dk_ok_' + key;
+	localStorage.setItem(k, String(Date.now()));
+	// Очистка старых записей (>30 дней) — защита от QuotaExceededError
+	try {
+		const keys = Object.keys(localStorage).filter(kk => kk.indexOf('b24_dk_ok_') === 0);
+		const now = Date.now();
+		for (const kk of keys) {
+			const v = parseInt(localStorage.getItem(kk) || '0');
+			if (v && (now - v) > DEDUP_TTL_MS) {
+				localStorage.removeItem(kk);
+			}
+		}
+	} catch (e) {}
+}
+
+function extractBotId(b) {
+	if (!b) return null;
+	const id = b.ID || b.id || (b.bot && (b.bot.ID || b.bot.id)) || b.botId || (b.bot && b.bot.BOT_ID);
+	return id ? parseInt(id) : null;
+}
+
+function extractDialogId(d) {
+	if (!d) return null;
+	const chatData = d.chat || d;
+	return chatData.dialogId || chatData.id || d.dialogId || d.CHAT_ID || d.id || null;
+}
+
+function normalizeDialogId(d) {
+	const s = String(d || '');
+	if (/^chat\d+$/i.test(s)) return 'chat' + s.replace(/^chat/i, '');
+	if (/^\d+$/.test(s)) return 'chat' + s;
+	return s;
+}
+
+/* ================= REST-ТРАНСПОРТ ДЛЯ imbot.v2 ================= */
+function getRestDomain() {
+	try {
+		if (typeof BX24 !== 'undefined' && BX24.getDomain) {
+			const d = BX24.getDomain();
+			if (d && d.indexOf('cdn') === -1) return 'https://' + d;
+		}
+	} catch (e) {}
+	try { if (window.__portalDomain) return window.__portalDomain; } catch (e) {}
+	try { if (typeof getPortalDomain === 'function') { const d = getPortalDomain(); if (d) return d; } } catch (e) {}
+	return '';
+}
+
+function getRestAuth() {
+	try {
+		const a = BX24.getAuth();
+		if (a && a.access_token) return a;
+	} catch (e) {}
+	return null;
+}
+
+// ✅ FIX: auth только в body (не в URL), AbortController + timeout, обработка 429
+function restImbotCall(method, payload, cb, _retried) {
+	const done = function (r) { if (cb) cb(r); };
+	const domain = getRestDomain();
+	const auth = getRestAuth();
+
+	if (!domain) { done({ ok: false, error: 'NO_DOMAIN', error_description: 'Не определён адрес портала' }); return; }
+	if (!auth || !auth.access_token) {
+		if (!_retried && typeof BX24 !== 'undefined' && BX24.refreshAuth) {
+			_retried = true;
+			try { BX24.refreshAuth(function () { restImbotCall(method, payload, cb, true); }); return; }
+			catch (e) { done({ ok: false, error: 'NO_AUTH_FOUND', error_description: 'Нет доступа к токену портала' }); return; }
+		}
+		done({ ok: false, error: 'NO_AUTH_FOUND', error_description: 'Приложение открыто без авторизации портала' });
+		return;
+	}
+
+	// ✅ FIX: auth передаётся ТОЛЬКО в body, не в URL
+	const body = Object.assign({}, payload, { auth: auth.access_token });
+	const url = domain + '/rest/' + encodeURIComponent(method) + '.json';
+
+	// ✅ AbortController + timeout
+	const controller = new AbortController();
+	const timer = setTimeout(function () { controller.abort(); }, BOT_REQUEST_TIMEOUT_MS);
+
+	fetch(url, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify(body),
+		signal: controller.signal
+	})
+	.then(function (r) {
+		clearTimeout(timer);
+		// ✅ Обработка 429 — один retry
+		if (r.status === 429 && !_retried) {
+			return new Promise(function (resolve) {
+				setTimeout(function () {
+					restImbotCall(method, payload, cb, true);
+					resolve(null);
+				}, BOT_RETRY_ON_429_MS);
+			});
+		}
+		return r.json().catch(function () { return {}; }).then(function (data) {
+			return { status: r.status, data: data };
+		});
+	})
+	.then(function (pack) {
+		if (pack === null) return; // 429 retry уже запущен
+		const data = pack.data || {};
+		if (data && data.error) {
+			const code = String(data.error);
+			if (code === 'expired_token' && !_retried) {
+				_retried = true;
+				try { BX24.refreshAuth(function () { restImbotCall(method, payload, cb, true); }); return; } catch (e) {}
+			}
+			done({ ok: false, error: code, error_description: data.error_description || '', status: pack.status });
+			return;
+		}
+		done({ ok: true, result: (data && data.result !== undefined) ? data.result : data, status: pack.status });
+	})
+	.catch(function (err) {
+		clearTimeout(timer);
+		done({ ok: false, error: err.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK', error_description: String((err && err.message) || err) });
+	});
+}
+
+function mkRes(r) {
+	return {
+		error: function () { return r.ok ? false : { error: r.error, error_description: r.error_description }; },
+		data: function () { return r.ok ? r.result : (r.data || null); }
+	};
+}
+
+function scopeHint(code) {
+	if (code === 'insufficient_scope') return '❌ У токена приложения нет scope "imbot". Карточка интеграции → права → "Чат-боты 2.0", пересохранить, обновить страницу.';
+	if (code === 'NO_AUTH_FOUND') return '❌ Портал не принял авторизацию imbot.v2. Проверьте scope "imbot" и перезагрузите приложение.';
+	if (code === 'BOT_OWNERSHIP_ERROR') return '❌ Бот принадлежит другому приложению. Перерегистрирую бота текущим приложением...';
+	return '';
+}
+
+/* ================= БОТ ================= */
+let botInFlight = false;
+let botQueue = [];
+
+function drainBotQueue(id) {
+	const q = botQueue.slice(); botQueue = [];
+	q.forEach(function (cb) { cb(id); });
+}
+
+function getOrCreateBotToken() {
+	let t = localStorage.getItem('b24_bot_token');
+	if (!t) {
+		t = 'pab_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+		localStorage.setItem('b24_bot_token', t);
+	}
+	return t;
+}
+
+function ensureBotName(botId) {
+	if (localStorage.getItem('b24_bot_named_' + botId) === '1') return;
+	restImbotCall('imbot.v2.Bot.update', {
+		botId: botId,
+		fields: { properties: { name: BOT_NAME, workPosition: 'Система уведомлений по закупкам' } }
+	}, function (r) {
+		if (r.ok) {
+			localStorage.setItem('b24_bot_named_' + botId, '1');
+			logAction('Имя бота обновлено на «' + BOT_NAME + '»', 'success');
+		} else {
+			logAction('Bot.update (имя): ' + (r.error || '') + ' — не критично', 'info');
+		}
+	});
+}
+
+function tryRenameChat(botId, dialogId, newTitle) {
+	if (!botId || !dialogId) return;
+	restImbotCall('imbot.v2.Chat.update', {
+		botId: botId,
+		dialogId: normalizeDialogId(dialogId),
+		fields: { title: newTitle }
+	}, function (r) {
+		if (r.ok) logAction('Чат ' + dialogId + ' переименован в "' + newTitle + '"', 'success');
+	});
+}
+
+function registerBotNew(cb) {
+	const handler = getBotHandlerUrl();
+	logAction('Регистрация бота (v2, JSON-rest)... handler=' + handler, 'info');
+	restImbotCall('imbot.v2.Bot.register', {
+		fields: {
+			code: BOT_CODE,
+			type: 'bot',
+			eventMode: 'fetch',
+			handler: handler,
+			botToken: getOrCreateBotToken(),
+			properties: { name: BOT_NAME, workPosition: 'Система уведомлений по закупкам' }
+		}
+	}, function (r) {
+		const res = mkRes(r);
+		if (res.error()) {
+			logAction('Ошибка регистрации (v2): ' + describeError(res), 'error');
+			const hint = scopeHint(r.error);
+			if (hint) logAction(hint, 'error');
+			registerBotV1(cb);
+			return;
+		}
+		const botId = extractBotId(res.data());
+		if (!botId) { logAction('Не удалось извлечь ID из ответа: ' + JSON.stringify(res.data()), 'error'); return cb(null); }
+		localStorage.setItem('b24_bot_id', botId);
+		settings.botId = String(botId);
+		saveSettingsToBoth();
+		logAction('Бот зарегистрирован (v2), ID: ' + botId, 'success');
+		ensureBotName(botId);
+		cb(botId);
+	});
+}
+
+function registerBotV1(cb) {
+	logAction('Резервная регистрация (v1)...', 'info');
+	BX24.callMethod('imbot.register', {
+		CODE: BOT_CODE, TYPE: 'bot', NAME: BOT_NAME,
+		FIRST_NAME: 'Закупки', LAST_NAME: 'Приложение', EVENT_HANDLER: getBotHandlerUrl()
+	}, (resV1) => {
+		if (resV1.error()) { logAction('Ошибка регистрации (v1): ' + describeError(resV1), 'error'); cb(null); return; }
+		const botIdV1 = resV1.data().user_id;
+		localStorage.setItem('b24_bot_id', botIdV1);
+		settings.botId = String(botIdV1);
+		saveSettingsToBoth();
+		logAction('Бот зарегистрирован (v1), ID: ' + botIdV1, 'success');
+		cb(botIdV1);
+	});
+}
+
+function findBotViaList(done) {
+	restImbotCall('imbot.v2.Bot.list', { fields: {} }, function (r) {
+		const res = mkRes(r);
+		if (res.error()) { logAction('imbot.v2.Bot.list: ' + describeError(res), 'info'); return done(null); }
+		const d = res.data();
+		const arr = (d && (d.result || d)) || [];
+		const list = Array.isArray(arr) ? arr : [];
+		for (let i = 0; i < list.length; i++) {
+			const b = list[i];
+			const code = String(callIfFn(b.CODE) || callIfFn(b.code) || (b.properties && callIfFn(b.properties.code)) || '');
+			if (code === String(BOT_CODE)) { const id = extractBotId(b); if (id) return done(id); }
+		}
+		done(null);

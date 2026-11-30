@@ -1,0 +1,2001 @@
+/* === ЧАСТЬ 3 из 6 | Файл: index.html | Строки: 4001-6000 из 10398 === */
+	});
+}
+
+// ✅ FIX: botInFlight сбрасывается в finally — не зависает при исключении
+function getBotId(cb) {
+	const manual = (settings.botId || '').trim();
+	if (manual) {
+		const id = parseInt(manual);
+		if (id) { localStorage.setItem('b24_bot_id', id); logAction('Использую ручной ID бота из настроек: ' + id, 'info'); ensureBotName(id); return cb(id); }
+	}
+	const cachedBotId = localStorage.getItem('b24_bot_id');
+	if (cachedBotId) { const id = parseInt(cachedBotId); ensureBotName(id); return cb(id); }
+	if (botInFlight) { logAction('Бот уже создаётся — в очередь', 'info'); botQueue.push(cb); return; }
+	botInFlight = true;
+	try {
+		logAction('Поиск существующего бота (код: ' + BOT_CODE + ')...', 'info');
+		findBotViaList(function (id) {
+			try {
+				if (id) {
+					localStorage.setItem('b24_bot_id', id);
+					settings.botId = String(id);
+					saveSettingsToBoth();
+					logAction('Найден бот через imbot.v2.Bot.list, ID: ' + id, 'success');
+					ensureBotName(id);
+					cb(id);
+					drainBotQueue(id);
+					return;
+				}
+				registerBotNew(function (newId) {
+					cb(newId);
+					drainBotQueue(newId);
+				});
+			} finally {
+				botInFlight = false;
+			}
+		});
+	} catch (e) {
+		botInFlight = false;
+		logAction('Ошибка getBotId: ' + e.message, 'error');
+		cb(null);
+	}
+}
+
+function forceCreateBot(cb) {
+	cb = cb || function () {};
+	logAction('Принудительная регистрация бота...', 'info');
+	localStorage.removeItem('b24_bot_id');
+	registerBotNew(function (botId) {
+		if (botId) { lastBotStatus.botId = botId; logAction('Бот создан, ID: ' + botId, 'success'); showToast('Бот создан, ID: ' + botId, 'success'); }
+		else showToast('Не удалось создать бота — см. логи', 'error');
+		cb(botId);
+	});
+}
+
+/* ================= ГРУППОВОЙ ЧАТ ================= */
+let chatInFlight = false;
+let chatQueue = [];
+
+function drainChatQueue(id) { const q = chatQueue.slice(); chatQueue = []; q.forEach(function (cb) { cb(id); }); }
+
+function createGroupChat(botId, seedUserIds, cb) {
+	const userIds = [...new Set((seedUserIds || []).map(function (x) { return parseInt(x); }).filter(Boolean))];
+	logAction('Создание группового чата «' + GROUP_CHAT_TITLE + '» (userIds=[' + userIds.join(',') + '])...', 'info');
+	restImbotCall('imbot.v2.Chat.add', {
+		botId: botId,
+		fields: { title: GROUP_CHAT_TITLE, userIds: userIds }
+	}, function (r) {
+		const res = mkRes(r);
+		if (res.error()) {
+			logAction('Ошибка imbot.v2.Chat.add: ' + describeError(res), 'error');
+			const hint = scopeHint(r.error); if (hint) logAction(hint, 'error');
+			return cb(null);
+		}
+		const chatId = extractDialogId(res.data());
+		if (!chatId) { logAction('Не удалось извлечь ID чата: ' + JSON.stringify(res.data()), 'error'); return cb(null); }
+		const cid = normalizeDialogId(chatId);
+		localStorage.setItem('b24_group_chat_id', cid);
+		settings.chatId = cid;
+		saveSettingsToBoth();
+		lastBotStatus.chatId = cid;
+		logAction('Групповой чат создан, ID: ' + cid, 'success');
+		tryRenameChat(botId, cid, GROUP_CHAT_TITLE);
+		cb(cid);
+	});
+}
+
+// ✅ FIX: chatInFlight сбрасывается в finally
+function getGroupChatId(botId, seedUserIds, cb) {
+	if (settings.chatId) {
+		const cid = normalizeDialogId(settings.chatId);
+		tryRenameChat(botId, cid, GROUP_CHAT_TITLE);
+		logAction('Использую групповой чат: ' + cid, 'info');
+		return cb(cid);
+	}
+	const cached = localStorage.getItem('b24_group_chat_id');
+	if (cached) {
+		const cid = normalizeDialogId(cached);
+		tryRenameChat(botId, cid, GROUP_CHAT_TITLE);
+		logAction('Использую групповой чат из localStorage: ' + cid, 'info');
+		settings.chatId = cid;
+		return cb(cid);
+	}
+	if (chatInFlight) { logAction('Чат уже создаётся — в очередь', 'info'); chatQueue.push(cb); return; }
+	chatInFlight = true;
+	try {
+		createGroupChat(botId, seedUserIds, function (chatId) {
+			cb(chatId);
+			drainChatQueue(chatId);
+		});
+	} catch (e) {
+		logAction('Ошибка getGroupChatId: ' + e.message, 'error');
+		cb(null);
+	} finally {
+		chatInFlight = false;
+	}
+}
+
+function addUsersToChat(botId, chatId, userIds, cb) {
+	cb = cb || function () {};
+	const ids = [...new Set((userIds || []).map(function (x) { return parseInt(x); }).filter(Boolean))];
+	if (!chatId || !ids.length) return cb();
+	restImbotCall('imbot.v2.Chat.User.add', {
+		botId: botId,
+		dialogId: normalizeDialogId(chatId),
+		userIds: ids
+	}, function (r) {
+		const res = mkRes(r);
+		if (res.error()) {
+			logAction('Chat.User.add (' + ids.join(',') + ' → ' + chatId + '): ' + describeError(res) + ' (продолжаем)', 'info');
+		} else {
+			logAction('В чат ' + chatId + ' добавлены: ' + ids.join(','), 'success');
+		}
+		cb();
+	});
+}
+
+/* ================= ОТПРАВКА СООБЩЕНИЙ ================= */
+function buildKeyboard(botId, links) {
+	const btns = [];
+	(links || []).forEach(function (l) {
+		if (!l || !l.url) return;
+		if (btns.length) btns.push({ TYPE: 'NEWLINE' });
+		btns.push({ TEXT: l.text, LINK: l.url, BG_COLOR_TOKEN: 'primary' });
+	});
+	return btns.length ? { BOT_ID: parseInt(botId), BUTTONS: btns } : null;
+}
+
+function botSendOnce(botId, dialogId, title, message, links, withKeyboard, cb) {
+	const fields = { message: '[B]' + title + '[/B]\n' + message };
+	if (withKeyboard) {
+		const kb = buildKeyboard(botId, links);
+		if (kb) fields.keyboard = kb;
+	}
+	restImbotCall('imbot.v2.Chat.Message.send', {
+		botId: botId,
+		dialogId: normalizeDialogId(dialogId),
+		fields: fields
+	}, function (r) {
+		if (r.ok) {
+			logAction('Сообщение отправлено в ' + dialogId + (withKeyboard ? '' : ' (без кнопок)'), 'success');
+			return cb({ ok: true });
+		}
+		const code = String(r.error || '');
+		logAction('Ошибка отправки в ' + dialogId + ': ' + describeError(mkRes(r)), 'error');
+		const hint = scopeHint(code);
+		if (hint) logAction(hint, 'error');
+		if (code === 'PARAM_KEYBOARD_ERROR' && withKeyboard) {
+			logAction('Повторяю отправку без клавиатуры...', 'info');
+			return botSendOnce(botId, dialogId, title, message, links, false, cb);
+		}
+		let reason = 'other';
+		if (/CHAT_NOT_FOUND|ACCESS_DENIED|PARAM_DIALOG|NOT_FOUND/i.test(code)) reason = 'chat';
+		else if (/NO_AUTH|insufficient_scope|BOT_OWNERSHIP|NETWORK|NO_DOMAIN|expired_token/i.test(code)) reason = 'auth';
+		cb({ ok: false, reason: reason, code: code });
+	});
+}
+
+/* ================= ЛИЧНАЯ ВЕТКА ================= */
+function ensurePersonalChat(botId, userId, cb) {
+	const key = 'b24_bot_chat_' + userId;
+	const cached = localStorage.getItem(key);
+	if (cached) {
+		const cid = normalizeDialogId(cached);
+		tryRenameChat(botId, cid, BOT_NAME + ': ' + ((typeof userNames !== 'undefined' && userNames[userId]) ? userNames[userId] : ('ID ' + userId)));
+		return cb(cid);
+	}
+	const name = (typeof userNames !== 'undefined' && userNames[userId]) ? userNames[userId] : ('ID ' + userId);
+	logAction('Создание личного чата с ' + name + '...', 'info');
+	restImbotCall('imbot.v2.Chat.add', {
+		botId: botId,
+		fields: { title: BOT_NAME + ': ' + name, userIds: [parseInt(userId)] }
+	}, function (r) {
+		const res = mkRes(r);
+		if (res.error()) { logAction('Ошибка создания личного чата: ' + describeError(res), 'error'); return cb(null); }
+		const dId = extractDialogId(res.data());
+		if (!dId) { logAction('Не удалось извлечь ID личного чата', 'error'); return cb(null); }
+		const cid = normalizeDialogId(dId);
+		localStorage.setItem(key, cid);
+		logAction('Личный чат создан: ' + cid, 'success');
+		cb(cid);
+	});
+}
+
+function deliverPersonal(botId, userId, title, message, links, cb) {
+	function attempt(recreated) {
+		ensurePersonalChat(botId, userId, function (cid) {
+			if (!cid) return cb(false);
+			botSendOnce(botId, cid, title, message, links, true, function (r) {
+				if (r.ok) { lastBotStatus.chatId = cid; return cb(true); }
+				if (r.reason === 'chat' && !recreated) {
+					logAction('⚠ Личный чат ' + cid + ' битый — пересоздаю...', 'error');
+					localStorage.removeItem('b24_bot_chat_' + userId);
+					return attempt(true);
+				}
+				cb(false);
+			});
+		});
+	}
+	attempt(false);
+}
+
+function resetAutoChat() {
+	localStorage.removeItem('b24_group_chat_id');
+	settings.chatId = '';
+	saveSettingsToBoth();
+}
+
+/* ================= РЕЗЕРВНАЯ ДОСТАВКА (im.notify) ================= */
+function notifyViaImFallback(userId, title, message, links, cb) {
+	logAction('Резервная доставка через im.notify пользователю ' + userId + '...', 'info');
+	let text = '[B]' + title + '[/B]\n' + message;
+	const firstLink = (links || []).find(function (l) { return l && l.url; });
+	if (firstLink) text += '\n[URL=' + firstLink.url + ']' + firstLink.text + '[/URL]';
+	BX24.callMethod('im.notify', { USER_ID: parseInt(userId), MESSAGE: text }, function (res) {
+		if (res.error()) {
+			logAction('im.notify тоже не прошёл: ' + describeError(res) + ' — проверьте scope "im"', 'error');
+			lastBotStatus.result = 'send fail (fallback too)'; lastBotStatus.ts = Date.now();
+			if (cb) cb(false);
+			return;
+		}
+		logAction('Уведомление доставлено через im.notify', 'success');
+		lastBotStatus.result = 'ok via im.notify'; lastBotStatus.ts = Date.now();
+		if (cb) cb(true);
+	});
+}
+
+/* ================= ЛИЧНОЕ УВЕДОМЛЕНИЕ ================= */
+function notifyUserViaBot(userId, title, message, links, cb, dedupeBase) {
+	const fullKey = dedupeBase ? (dedupeBase + '_' + hashStr(message)) : '';
+	if (checkDedup(fullKey)) { if (cb) cb(true); return; }
+	getBotId(function (botId) {
+		if (!botId) {
+			logAction('Не удалось получить ID бота — резервная доставка', 'error');
+			lastBotStatus.result = 'no bot'; lastBotStatus.ts = Date.now();
+			notifyViaImFallback(userId, title, message, links, cb);
+			return;
+		}
+		lastBotStatus.botId = botId;
+		deliverPersonal(botId, userId, title, message, links, function (ok) {
+			if (ok) {
+				markDedupSuccess(fullKey);
+				lastBotStatus.result = 'ok personal'; lastBotStatus.ts = Date.now();
+				if (cb) cb(true);
+			} else {
+				logAction('❌ Личная доставка ботом не удалась — im.notify', 'error');
+				notifyViaImFallback(userId, title, message, links, function(fallbackOk) {
+					if (fallbackOk) markDedupSuccess(fullKey);
+					if (cb) cb(fallbackOk);
+				});
+			}
+		});
+	});
+}
+
+/* ================= ГРУППОВОЙ СТАТУС ================= */
+function notifyGroupStatus(title, message, userIds, cb, dedupeBase) {
+	const fullKey = dedupeBase ? (dedupeBase + '_' + hashStr(message)) : '';
+	if (checkDedup(fullKey)) { if (cb) cb(true); return; }
+	getBotId(function (botId) {
+		if (!botId) { logAction('Групповой статус пропущен: нет бота', 'error'); if (cb) cb(false); return; }
+		const ids = [...new Set((userIds || []).map(function (x) { return parseInt(x); }).filter(Boolean))];
+		function attempt(recreated) {
+			getGroupChatId(botId, recreated ? ids : null, function (cid) {
+				if (!cid) { if (cb) cb(false); return; }
+				addUsersToChat(botId, cid, ids, function () {
+					botSendOnce(botId, cid, title, message, [], true, function (r) {
+						if (r.ok) {
+							markDedupSuccess(fullKey);
+							lastBotStatus.chatId = cid;
+							lastBotStatus.result = 'ok group @ ' + cid; lastBotStatus.ts = Date.now();
+							if (cb) cb(true);
+							return;
+						}
+						if (r.code === 'CHAT_NOT_FOUND' && !recreated) {
+							logAction('⚠ Групповой чат ' + cid + ' не найден — пересоздаю...', 'error');
+							resetAutoChat();
+							return attempt(true);
+						}
+						lastBotStatus.result = 'group fail (' + r.code + ')'; lastBotStatus.ts = Date.now();
+						if (cb) cb(false);
+					});
+				});
+			});
+		}
+		attempt(false);
+	});
+}
+
+function forceCreateGroupChat(cb) {
+	cb = cb || function () {};
+	const uid = (typeof currentUser !== 'undefined' && currentUser) ? parseInt(currentUser.ID) : null;
+	logAction('Принудительная проверка/создание группового чата...', 'info');
+	getBotId(function (botId) {
+		if (!botId) { showToast('Нет бота — сначала создайте бота', 'error'); return cb(false); }
+		const existing = settings.chatId || localStorage.getItem('b24_group_chat_id');
+		const proceed = function (cid) {
+			addUsersToChat(botId, cid, uid ? [uid] : [], function () {
+				botSendOnce(botId, cid, 'Проверка группового чата', 'Это тестовое статусное сообщение. Если вы видите его в чате «' + GROUP_CHAT_TITLE + '» — групповая доставка работает.', [], true, function (r) {
+					if (r.ok) {
+						lastBotStatus.chatId = cid;
+						lastBotStatus.result = 'ok group @ ' + cid; lastBotStatus.ts = Date.now();
+						showToast('Групповой чат работает: ' + cid, 'success');
+						logAction('Групповой чат подтверждён: ' + cid, 'success');
+					} else {
+						showToast('Чат ' + cid + ', но отправка не прошла — см. логи', 'error');
+					}
+					cb(r.ok);
+				});
+			});
+		};
+		if (existing) {
+			const cid = normalizeDialogId(existing);
+			addUsersToChat(botId, cid, uid ? [uid] : [], function () {
+				botSendOnce(botId, cid, 'Проверка группового чата', 'Тестовое статусное сообщение.', [], true, function (r) {
+					if (r.ok) {
+						lastBotStatus.chatId = cid;
+						lastBotStatus.result = 'ok group @ ' + cid; lastBotStatus.ts = Date.now();
+						showToast('Групповой чат работает: ' + cid, 'success');
+						return cb(true);
+					}
+					if (r.code === 'CHAT_NOT_FOUND') {
+						logAction('⚠ Сохранённый чат ' + cid + ' не найден — пересоздаю...', 'error');
+						resetAutoChat();
+						createGroupChat(botId, uid ? [uid] : [], function (newId) {
+							if (!newId) { showToast('Не удалось пересоздать групповой чат — см. логи', 'error'); return cb(false); }
+							proceed(newId);
+						});
+						return;
+					}
+					showToast('Отправка не прошла (' + r.code + ') — см. логи', 'error');
+					cb(false);
+				});
+			});
+		} else {
+			createGroupChat(botId, uid ? [uid] : [], function (newId) {
+				if (!newId) { showToast('Не удалось создать групповой чат — см. логи', 'error'); return cb(false); }
+				proceed(newId);
+			});
+		}
+	});
+}
+
+function clearBotCache() {
+	Object.keys(localStorage).filter(function (k) { return k.indexOf('b24_bot_chat_') === 0 || k.indexOf('b24_dk_') === 0; }).forEach(function (k) { localStorage.removeItem(k); });
+	logAction('Кэш личных чатов и дедупа сброшен (ID бота и группового чата сохранены)', 'info');
+}
+
+window.notifyUserViaBot = notifyUserViaBot;
+window.notifyGroupStatus = notifyGroupStatus;
+window.clearBotCache = clearBotCache;
+
+// ============================================================
+// МОДУЛЬ: core.js
+// ============================================================
+
+// js/api/core.js — Глобальные переменные и утилиты BX24 API
+
+let b24Ready = false;
+var deleteInProgress = {};
+var urlParamsProcessed = false;
+var lastHandledItemId = '';
+
+function getPortalDomain() {
+  if (window.__portalDomain) return window.__portalDomain;
+  try {
+    if (typeof BX24 !== 'undefined' && typeof BX24.getDomain === 'function') {
+      const d = BX24.getDomain();
+      if (d && d.indexOf('cdn') === -1 && d.indexOf('bitrix24') !== -1) { window.__portalDomain = 'https://' + d; return window.__portalDomain; }
+    }
+  } catch (e) {}
+  try { const m = window.location.search.match(/[?&]DOMAIN=([^&]+)/); if (m) { const dom = decodeURIComponent(m[1]); if (dom && dom.indexOf('cdn') === -1) { window.__portalDomain = 'https://' + dom; return window.__portalDomain; } } } catch (e) {}
+  try { if (document.referrer) { const o = new URL(document.referrer).origin; if (o.indexOf('bitrix24') !== -1 && o.indexOf('cdn') === -1) { window.__portalDomain = o; return o; } } } catch (e) {}
+  const origin = window.location.origin;
+  if (origin && origin.indexOf('cdn') === -1) { window.__portalDomain = origin; return origin; }
+  return '';
+}
+
+function buildAppLink(action, itemId, tab) {
+  const domain = getPortalDomain();
+  if (!domain || !itemId) return '';
+  const clientId = (settings.clientId || '').trim();
+  const tabSuffix = tab ? ('&params[tab]=' + encodeURIComponent(tab)) : '';
+  if (clientId) return domain + '/marketplace/view/' + encodeURIComponent(clientId) + '/?params[action]=' + encodeURIComponent(action) + '&params[id]=' + encodeURIComponent(itemId) + tabSuffix;
+  return domain + '/crm/smartprocess/' + ENTITY_TYPE_ID + '/item/' + itemId + '/';
+}
+
+function formatCreatedDate(v) {
+  if (!v) return '—';
+  try { const d = new Date(v); if (!isNaN(d.getTime())) return d.toLocaleDateString('ru-RU'); } catch (e) {}
+  return '—';
+}
+
+function formatDeadline(v) {
+  if (!v) return 'не указан';
+  const s = String(v);
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return m[3] + '.' + m[2] + '.' + m[1];
+  try { const d = new Date(s); if (!isNaN(d.getTime())) return d.toLocaleDateString('ru-RU'); } catch (e) {}
+  return s;
+}
+
+function greetUser(userId) {
+  const n = (typeof userNames !== 'undefined' && userNames[userId]) ? userNames[userId] : 'коллега';
+  return '[USER=' + parseInt(userId) + ']' + n + '[/USER]';
+}
+
+function getDeptShort(item) {
+  const deptId = String(Array.isArray(item[actualFields.dept]) ? item[actualFields.dept][0] : (item[actualFields.dept] || ''));
+  const sn = settings.deptShortNames[deptId];
+  if (sn) return sn;
+  const d = departments.find(x => String(x.ID) === deptId);
+  return d ? d.NAME : '—';
+}
+
+function resolveCombinedDir(item) {
+  let text = item[actualFields.combinedDir] || '';
+  if (!text || text === '—') {
+    const secName = getDisplayValue(item, actualFields.section, 'enum');
+    const dirName = getDisplayValue(item, actualFields.direction, 'enum');
+    const sec = (secName && secName !== '—') ? secName : '';
+    const dir = (dirName && dirName !== '—') ? dirName : '';
+    if (sec && dir) text = `${sec} / ${dir}`;
+    else if (sec) text = sec;
+    else text = '';
+  }
+  return text;
+}
+
+function getShortDesc(item) {
+  try {
+    return (typeof cleanText === 'function' ? cleanText(item[actualFields.shortDesc]) : (item[actualFields.shortDesc] || '')) || item.title || '—';
+  } catch (e) {
+    return item.title || '—';
+  }
+}
+
+function getCreatorInfo(item) {
+  const creatorRaw = item[actualFields.creator];
+  const creatorId = Array.isArray(creatorRaw) ? creatorRaw[0] : creatorRaw;
+  const realId = creatorId || item.createdBy;
+  return { id: realId, name: (realId && (userNames[realId] || realId)) || '—', dept: (realId && userDepts[realId]) || '—' };
+}
+
+function getMgrInfo(item) {
+  const mgrId = Array.isArray(item[actualFields.manager]) ? item[actualFields.manager][0] : (item[actualFields.manager] || '');
+  const name = mgrId ? (userNames[mgrId] || mgrId) : '—';
+  const dept = mgrId ? (userDepts[mgrId] || '—') : '—';
+  return { id: mgrId, name, dept };
+}
+
+function buildTitle(kind, item) {
+  return kind + ' (Закупка отделом ' + getDeptShort(item) + ' №' + item.id + ' от ' + formatCreatedDate(item.createdTime) + ')';
+}
+
+function resolveDeptHeadId(item, respectTestMode) {
+  if (!item) return null;
+  if (respectTestMode && isTestMode && currentUser) return parseInt(currentUser.ID);
+  const headArr = Array.isArray(item[actualFields.deptHead]) ? item[actualFields.deptHead] : (item[actualFields.deptHead] ? [item[actualFields.deptHead]] : []);
+  if (headArr.length > 0) { const id = parseInt(headArr[0]); if (id) return id; }
+  const deptId = String(Array.isArray(item[actualFields.dept]) ? item[actualFields.dept][0] : (item[actualFields.dept] || ''));
+  if (deptId && settings.deptHeads && settings.deptHeads[deptId]) { const id = parseInt(settings.deptHeads[deptId]); if (id) return id; }
+  if (deptId) { const d = departments.find(x => String(x.ID) === deptId); if (d && d.UF_HEAD) { const id = parseInt(d.UF_HEAD); if (id) return id; } }
+  return null;
+}
+
+function sendBotNotification(userId, title, message, links, cb, dedupeBase) {
+  notifyUserViaBot(userId, title, message, links, cb, dedupeBase);
+}
+
+window.getPortalDomain = getPortalDomain;
+window.buildAppLink = buildAppLink;
+window.formatCreatedDate = formatCreatedDate;
+window.formatDeadline = formatDeadline;
+window.greetUser = greetUser;
+window.getDeptShort = getDeptShort;
+window.resolveCombinedDir = resolveCombinedDir;
+window.getShortDesc = getShortDesc;
+window.getCreatorInfo = getCreatorInfo;
+window.getMgrInfo = getMgrInfo;
+window.buildTitle = buildTitle;
+window.resolveDeptHeadId = resolveDeptHeadId;
+window.sendBotNotification = sendBotNotification;
+
+// ============================================================
+// МОДУЛЬ: notifications.js
+// ============================================================
+
+// js/api/notifications.js — Индивидуальные уведомления через бота
+
+function notifySelectExecutor(userId, item, taskId, comment) {
+	userId = parseInt(userId);
+	if (!userId || !item) return;
+	const title = buildTitle('Необходимо выбрать исполнителя', item);
+	let message = greetUser(userId) + '\n' + buildBody(item, { creator: true, sum: true, comment: true });
+	if (comment && String(comment).trim() && message.indexOf('[B]Комментарий:[/B]') === -1) {
+		message += '\n[B]Комментарий:[/B] ' + cleanText(comment);
+	}
+	const domain = getPortalDomain();
+	const taskLink = taskId ? (domain ? domain + '/company/personal/user/' + userId + '/tasks/task/view/' + taskId + '/' : '') : '';
+	const links = [
+		{ text: '👤 Выбрать исполнителя', url: buildAppLink('select_executor', item.id, 'my_requests') },
+		taskLink ? { text: '✅ Открыть задачу', url: taskLink } : null,
+		{ text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'my_requests') }
+	].filter(function (l) { return l && l.url; });
+	sendBotNotification(userId, title, message, links, null, 'select_executor_' + item.id);
+}
+
+function notifyCollectData(userId, item) {
+	userId = parseInt(userId);
+	if (!userId || !item) return;
+	const title = buildTitle('Необходимо собрать данные и рассчитать стоимость', item);
+	const message = greetUser(userId) + '\n' + buildBody(item, { creator: true, sum: true, comment: true });
+	const links = [{ text: '📝 Заполнить данные', url: buildAppLink('fill', item.id, 'inbox') }].filter(l => l.url);
+	sendBotNotification(userId, title, message, links, null, 'collect_' + item.id);
+}
+
+function notifyApprovalNeeded(headId, item) {
+	headId = parseInt(headId);
+	if (!headId || !item) { logAction('notifyApprovalNeeded: headId не определён', 'error'); return; }
+	const title = buildTitle('Согласование условий', item);
+	const message = greetUser(headId) + '\n' + buildBody(item, { manager: true, creator: true, sum: true, sumSplit: true, comment: true });
+	const links = [
+		{ text: '✅ Согласовать', url: buildAppLink('approve', item.id, 'inbox') },
+		{ text: '🔧 На доработку', url: buildAppLink('rework', item.id, 'inbox') },
+		{ text: '❌ Отклонить', url: buildAppLink('reject', item.id, 'inbox') },
+		{ text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') }
+	].filter(l => l.url);
+	notifyUserViaBot(headId, title, message, links, null, 'approval_' + item.id);
+}
+
+function notifyReworkNeeded(managerId, item, reworkComment) {
+	managerId = parseInt(managerId);
+	if (!managerId || !item) return;
+	const title = buildTitle('Необходимо корректировать данные', item);
+	const body = buildBody(item, {});
+	const message = greetUser(managerId) + '\n' + body + (reworkComment ? '\n[B]Комментарий:[/B] ' + reworkComment : '');
+	const links = [{ text: '🔧 Исправить данные', url: buildAppLink('fill', item.id, 'inbox') }].filter(l => l.url);
+	notifyUserViaBot(managerId, title, message, links, null, 'rework_' + item.id);
+}
+
+function notifyAfterDecision(managerId, item, approved) {
+	managerId = parseInt(managerId);
+	if (!managerId || !item) return;
+	if (approved) {
+		const title = buildTitle('Условия согласованы', item);
+		const message = greetUser(managerId) + '\n' + buildBody(item, { sum: true, sumSplit: true });
+		const links = [{ text: '📄 Загрузить счёт', url: buildAppLink('upload', item.id, 'inbox') }].filter(l => l.url);
+		notifyUserViaBot(managerId, title, message, links, null, 'decision_' + item.id + '_ok');
+	} else {
+		const title = buildTitle('Закупка отклонена', item);
+		const message = greetUser(managerId) + '\n' + buildBody(item, { comment: true });
+		const links = [{ text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') }].filter(l => l.url);
+		notifyUserViaBot(managerId, title, message, links, null, 'decision_' + item.id + '_no');
+	}
+}
+
+// ✅ FIX: dedupeBase теперь стабильный (item.id + stageId), а не Date.now() — дедуп снова работает
+function notifyDataChangedOnApproval(econId, item) {
+	econId = parseInt(econId);
+	if (!econId || !item) return;
+	const title = buildTitle('Изменены данные на этапе согласования', item);
+	const message = greetUser(econId) + '\n' + buildBody(item, { manager: true, creator: true, sum: true, sumSplit: true, comment: true });
+	const links = [
+		{ text: '✅ Согласовать', url: buildAppLink('approve', item.id, 'inbox') },
+		{ text: '🔧 На доработку', url: buildAppLink('rework', item.id, 'inbox') },
+		{ text: '❌ Отклонить', url: buildAppLink('reject', item.id, 'inbox') },
+		{ text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') }
+	].filter(l => l.url);
+	notifyUserViaBot(econId, title, message, links, null, 'data_changed_' + item.id + '_' + (item.stageId || ''));
+}
+
+function notifyInvoiceUploaded(econId, item) {
+	econId = parseInt(econId);
+	if (!econId || !item) return;
+	const title = buildTitle('Загружен счёт на оплату', item);
+	const message = greetUser(econId) + '\n' + buildBody(item, { sum: true, sumSplit: true, file: true });
+	const links = [
+		{ text: '✅ Утвердить счёт', url: buildAppLink('approve_invoice', item.id, 'inbox') },
+		{ text: '❌ Отклонить счёт', url: buildAppLink('reject_invoice', item.id, 'inbox') },
+		{ text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') }
+	].filter(l => l.url);
+	notifyUserViaBot(econId, title, message, links, null, 'inv_upload_' + item.id);
+}
+
+function notifyInvoiceEvent(item, kind) {
+	if (!item) return;
+	const mgrArr = Array.isArray(item[actualFields.manager]) ? item[actualFields.manager] : (item[actualFields.manager] ? [item[actualFields.manager]] : []);
+	const mgrId = mgrArr.length ? parseInt(mgrArr[0]) : null;
+	const headId = parseInt(item.createdBy) || null;
+	const map = {
+		approved: { kind: 'Счёт на оплату утверждён', to: [mgrId], links: [
+			{ text: '💳 Подтвердить оплату', url: buildAppLink('confirm_payment', item.id, 'inbox') },
+			{ text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') }
+		], body: { sum: true, sumSplit: true, file: true } },
+		paid: { kind: 'Счёт на оплату оплачен', to: [mgrId, headId], links: [
+			{ text: '📦 Подтвердить получение', url: buildAppLink('confirm_receipt', item.id, 'inbox') },
+			{ text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') }
+		], body: { sum: true, sumSplit: true, file: true } },
+		rejected: { kind: 'Счёт на оплату отклонён', to: [mgrId], links: [
+			{ text: '🔧 Исправить данные', url: buildAppLink('fill', item.id, 'inbox') },
+			{ text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') }
+		], body: { comment: true } }
+	};
+	const info = map[kind];
+	if (!info) return;
+	const title = buildTitle(info.kind, item);
+	const message = buildBody(item, info.body);
+	const recipients = [...new Set((info.to || []).filter(Boolean))];
+	recipients.forEach(function (uid) {
+		notifyUserViaBot(uid, title, greetUser(uid) + '\n' + message, info.links, null, 'invoice_' + kind + '_' + item.id);
+	});
+}
+
+window.notifySelectExecutor = notifySelectExecutor;
+window.notifyCollectData = notifyCollectData;
+window.notifyApprovalNeeded = notifyApprovalNeeded;
+window.notifyReworkNeeded = notifyReworkNeeded;
+window.notifyAfterDecision = notifyAfterDecision;
+window.notifyDataChangedOnApproval = notifyDataChangedOnApproval;
+window.notifyInvoiceUploaded = notifyInvoiceUploaded;
+window.notifyInvoiceEvent = notifyInvoiceEvent;
+
+// ============================================================
+// МОДУЛЬ: group-status.js
+// ============================================================
+
+// js/api/group-status.js — Групповые статусные уведомления
+
+function buildGroupBody(item, opts) {
+  opts = opts || {};
+  const lines = [];
+  if (opts.deadline) lines.push('[B]Срок:[/B] ' + formatDeadline(item[actualFields.deadlineZakup]));
+  if (opts.dir) { const dir = resolveCombinedDir(item); if (dir) lines.push('[B]Раздел/Направление:[/B] ' + dir); }
+  if (opts.shortDesc) lines.push('[B]Что нужно закупить (Кратко):[/B] ' + getShortDesc(item));
+  if (opts.manager) { const m = getMgrInfo(item); if (m.id) lines.push('[B]Менеджер:[/B] ' + m.name + (m.dept && m.dept !== '—' ? ' (' + m.dept + ')' : '')); }
+  if (opts.creator) { const c = getCreatorInfo(item); lines.push('[B]Кто создал запрос:[/B] ' + c.name + (c.dept && c.dept !== '—' ? ' (' + c.dept + ')' : '')); }
+  const product = parseAmount(item[actualFields.amountProduct]) || 0;
+  const delivery = parseAmount(item[actualFields.amountDelivery]) || 0;
+  const total = product + delivery;
+  if (opts.sumTotal) lines.push('[B]Сумма (с доставкой):[/B] ' + total.toLocaleString('ru-RU') + ' ₽');
+  if (opts.sumBreakdown) {
+    lines.push('[B]Сумма (без доставки):[/B] ' + product.toLocaleString('ru-RU') + ' ₽');
+    lines.push('[B]Сумма за доставку:[/B] ' + delivery.toLocaleString('ru-RU') + ' ₽');
+    lines.push('[B]ИТОГО:[/B] ' + total.toLocaleString('ru-RU') + ' ₽');
+  }
+  return lines.join('\n');
+}
+
+const GROUP_STATUS_KINDS = {
+  assigned: { title: 'Передано в обработку', body: { deadline: true, dir: true, shortDesc: true, manager: true } },
+  sent_to_approval: { title: 'Отправлено на согласование', body: { deadline: true, dir: true, shortDesc: true, manager: true, creator: true, sumTotal: true } },
+  approved: { title: 'Согласовано', body: { shortDesc: true, manager: true, creator: true } },
+  rejected: { title: 'Отклонено', body: { shortDesc: true, manager: true, creator: true } },
+  rework: { title: 'Отправлено на корректировки', body: { shortDesc: true, manager: true, creator: true } },
+  invoice_received: { title: 'Счёт на оплату получен, отправлен на утверждение и оплату', body: { deadline: true, dir: true, shortDesc: true, sumBreakdown: true } },
+  invoice_paid: { title: 'Счёт оплачен', body: { deadline: true, dir: true, shortDesc: true, sumTotal: true } }
+};
+
+function groupStatusNotify(item, kind, dedupeBase) {
+  if (!item || !kind) return;
+  const conf = GROUP_STATUS_KINDS[kind];
+  if (!conf) return;
+  try {
+    const title = buildTitle(conf.title, item);
+    const c = getCreatorInfo(item);
+    const message = (c.id ? greetUser(c.id) + '\n\n' : '') + buildGroupBody(item, conf.body);
+    const userIds = [];
+    if (c.id) userIds.push(parseInt(c.id));
+    const m = getMgrInfo(item); if (m.id) userIds.push(parseInt(m.id));
+    const h = resolveDeptHeadId(item, true); if (h) userIds.push(parseInt(h));
+    const dd = dedupeBase || ('group_' + kind + '_' + item.id + '_' + (item.stageId || '') + '_' + (kind === 'assigned' ? (m.id || '') : ''));
+    notifyGroupStatus(title, message, userIds, null, dd);
+  } catch (e) {
+    logAction('Ошибка группового статуса "' + kind + '": ' + e.message, 'error');
+  }
+}
+
+window.buildGroupBody = buildGroupBody;
+window.GROUP_STATUS_KINDS = GROUP_STATUS_KINDS;
+window.groupStatusNotify = groupStatusNotify;
+
+// ============================================================
+// МОДУЛЬ: absence.js
+// ============================================================
+
+// js/api/absence.js — Проверка отсутствий сотрудников
+
+function isUserUnavailable(userId) {
+  userId = String(userId);
+  if (!settings.unavailableUsers) return false;
+  if (settings.unavailableUsers.some(id => String(id) === userId)) return true;
+  const u = allUsers.find(x => String(x.ID) === userId);
+  if (u && String(u.ACTIVE) === 'N') return true;
+  return false;
+}
+
+function refreshUnavailableUsers(done) {
+  done = done || function () {};
+  const today = new Date().toISOString().slice(0, 10);
+  if (localStorage.getItem('b24_absence_check_date') === today) { logAction('Отсутствия уже обновлены сегодня', 'info'); return done(); }
+  runAbsenceCheck(done);
+}
+
+function refreshUnavailableUsersForce(done) {
+  done = done || function () {};
+  localStorage.removeItem('b24_absence_check_date');
+  runAbsenceCheck(done);
+}
+
+function parseAbsenceRanges(ab) {
+  const ranges = [];
+  if (!ab) return ranges;
+  if (Array.isArray(ab)) {
+    for (let i = 0; i + 1 < ab.length; i += 2) {
+      const f = new Date(ab[i]); const t = new Date(ab[i + 1]);
+      if (!isNaN(f.getTime()) && !isNaN(t.getTime())) ranges.push([f, t]);
+    }
+  } else if (typeof ab === 'string' && ab.trim()) {
+    const parts = ab.split(',').map(s => s.trim()).filter(Boolean);
+    for (let i = 0; i + 1 < parts.length; i += 2) {
+      const f = new Date(parts[i]); const t = new Date(parts[i + 1]);
+      if (!isNaN(f.getTime()) && !isNaN(t.getTime())) ranges.push([f, t]);
+    }
+  } else if (ab && typeof ab === 'object') {
+    Object.keys(ab).forEach(k => {
+      const pair = ab[k];
+      if (Array.isArray(pair) && pair.length >= 2) {
+        const f = new Date(pair[0]); const t = new Date(pair[1]);
+        if (!isNaN(f.getTime()) && !isNaN(t.getTime())) ranges.push([f, t]);
+      }
+    });
+  }
+  return ranges;
+}
+
+function runAbsenceCheck(done) {
+  done = done || function () {};
+  const customField = (settings.absenceField || '').trim();
+  const values = (settings.absenceValues || 'отпуск,больничный,командировка,не в офисе').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+  const select = ['ID', 'NAME', 'LAST_NAME', 'UF_ABSENCE', 'ACTIVE'];
+  if (customField) select.push(customField);
+  logAction('Проверка отсутствий (UF_ABSENCE' + (customField ? ' + ' + customField : '') + ')...', 'info');
+  BX24.callMethod('user.get', { active: true, SELECT: select }, function (res) {
+    if (res.error()) { logAction('Ошибка проверки отсутствий: ' + getApiErrorMessage(res), 'error'); if (done) done(); return; }
+    const list = res.data() || [];
+    const absents = [];
+    const withAbsenceRaw = [];
+    const now = new Date();
+    list.forEach(u => {
+      let absent = false;
+      const ranges = parseAbsenceRanges(u.UF_ABSENCE);
+      if (ranges.length) {
+        withAbsenceRaw.push(String(u.ID));
+        ranges.forEach(([f, t]) => {
+          const tEnd = new Date(t.getTime() + 24 * 60 * 60 * 1000);
+          if (now >= f && now <= tEnd) absent = true;
+        });
+      }
+      if (!absent && customField) {
+        let v = u[customField];
+        if (Array.isArray(v)) v = v[0];
+        const s = String(v || '').toLowerCase();
+        if (s && values.some(val => s.includes(val))) absent = true;
+      }
+      if (absent) absents.push(String(u.ID));
+    });
+    settings.unavailableUsers = absents;
+    localStorage.setItem('b24_absence_check_date', new Date().toISOString().slice(0, 10));
+    logAction('Проверка выполнена: всего пользователей ' + list.length + ', с непустым UF_ABSENCE ' + withAbsenceRaw.length + ', сейчас отсутствуют ' + absents.length, 'success');
+    if (withAbsenceRaw.length === 0) logAction('⚠ Ни у кого нет UF_ABSENCE. Проверьте, что в профиле сотрудника реально заполнены даты отпуска/больничного (Поле «Отсутствие»).', 'info');
+    saveSettingsToBoth();
+    if (done) done();
+  });
+}
+
+window.isUserUnavailable = isUserUnavailable;
+window.refreshUnavailableUsers = refreshUnavailableUsers;
+window.refreshUnavailableUsersForce = refreshUnavailableUsersForce;
+window.parseAbsenceRanges = parseAbsenceRanges;
+window.runAbsenceCheck = runAbsenceCheck;
+
+// ============================================================
+// МОДУЛЬ: delegate.js
+// ============================================================
+
+// js/api/delegate.js — Делегирование закупки
+
+function delegatePurchase(itemId, toUserId, note, cb) {
+  itemId = parseInt(itemId); toUserId = parseInt(toUserId);
+  if (!itemId || !toUserId) { logAction('delegatePurchase: invalid args', 'error'); if (cb) cb(false); return; }
+  const item = items.find(i => i.id === itemId);
+  if (!item) { logAction('delegatePurchase: закупка не найдена', 'error'); if (cb) cb(false); return; }
+  if (isUserUnavailable(toUserId)) { showToast('Получатель отмечен как недоступный', 'error'); if (cb) cb(false); return; }
+  const mgrVal = item[actualFields.manager];
+  const fromId = Array.isArray(mgrVal) ? mgrVal[0] : (mgrVal || '');
+  const fromName = fromId ? (userNames[fromId] || fromId) : '—';
+  const toName = userNames[toUserId] || toUserId;
+  const stamp = new Date().toLocaleString('ru-RU');
+  const actorName = currentUser ? (currentUser.NAME + ' ' + (currentUser.LAST_NAME || '')) : '—';
+  const line = `[ДЕЛЕГ] ${stamp}: ${fromName} → ${toName} (делегировал: ${actorName})` + (note ? ` | ${note}` : '');
+  const histField = actualFields.delegateHistory;
+  let existing = histField && item[histField] ? String(item[histField]) : '';
+  const newHist = existing ? (existing + '\n' + line) : line;
+  const updFields = {};
+  updFields[actualFields.manager] = [String(toUserId)];
+  if (histField && fieldDefs[histField]) updFields[histField] = newHist;
+  BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: itemId, fields: updFields }, function (res) {
+    if (res.error()) { showToast('Ошибка делегирования', 'error'); if (cb) cb(false); return; }
+    item[actualFields.manager] = [String(toUserId)];
+    if (histField) item[histField] = newHist;
+    delegateHistory[itemId] = newHist;
+    try { localStorage.setItem('purchase_delegate_history_1088', JSON.stringify(delegateHistory)); } catch (e) {}
+    const taskSborId = item[actualFields.taskSbor];
+    const afterTask = function () {
+      try {
+        const title = buildTitle('Закупка делегирована вам', item);
+        const message = greetUser(toUserId) + '\n\n' + buildBody(item, { creator: true, sum: true, comment: true }) + '\n\nДелегировал: ' + (fromName || '—') + (note ? ('\nПричина: ' + note) : '');
+        const links = [{ text: '📝 Заполнить данные', url: buildAppLink('fill', item.id, 'inbox') }].filter(l => l.url);
+        notifyUserViaBot(toUserId, title, message, links, function (ok) { if (!ok) sendBotNotification(toUserId, title, message, links); }, 'delegate_' + itemId + '_' + toUserId);
+        groupStatusNotify(item, 'assigned', 'group_assigned_' + itemId + '_' + toUserId);
+      } catch (e) { logAction('Ошибка уведомления о делегировании: ' + e.message, 'error'); }
+      showToast('Закупка делегирована: ' + toName, 'success');
+      loadAllData();
+      if (cb) cb(true);
+    };
+    if (taskSborId && String(taskSborId).match(/^\d+$/)) {
+      BX24.callMethod('tasks.task.update', { taskId: parseInt(taskSborId), fieldsToSave: { RESPONSIBLE_ID: toUserId } }, function (tr) {
+        if (tr.error()) logAction('Ошибка переназначения задачи сбора: ' + getApiErrorMessage(tr), 'error');
+        afterTask();
+      });
+    } else afterTask();
+  });
+}
+
+window.delegatePurchase = delegatePurchase;
+
+// ============================================================
+// МОДУЛЬ: scenarios.js
+// ============================================================
+
+// js/api/scenarios.js — Тестовые сценарии
+
+function changeScenario(val) { currentScenario = val; localStorage.setItem('purchase_scenario', val); showToast('Сценарий: ' + val); }
+
+function runScenarioAfterCreate(itemId) {
+  if (!isTestMode || currentScenario === 'none') return;
+  if (scenarioRunning[itemId]) return;
+  scenarioRunning[itemId] = true;
+  var item = items.find(function (i) { return i.id === itemId; });
+  if (!item) return;
+  var targetStageName = currentScenario === 'upload' ? 'загрузка' : currentScenario === 'approval' ? 'согласование' : 'сбор данных';
+  var targetStageId = getStageIdByName(targetStageName);
+  if (!targetStageId) { logAction('Стадия "' + targetStageName + '" не найдена', 'error'); return; }
+  var fields = { stageId: targetStageId };
+  if (actualFields.manager && fieldDefs[actualFields.manager]) fields[actualFields.manager] = [String(currentUser.ID)];
+  if (actualFields.deptHead && fieldDefs[actualFields.deptHead]) fields[actualFields.deptHead] = [String(currentUser.ID)];
+  if (currentScenario === 'upload' || currentScenario === 'approval') {
+    if (!item[actualFields.amountProduct] || parseFloat(item[actualFields.amountProduct]) === 0) fields[actualFields.amountProduct] = 10000;
+  }
+  BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: parseInt(itemId), fields: fields }, function (res) {
+    if (res.error()) logAction('Ошибка сценария: ' + getApiErrorMessage(res), 'error');
+    else { showToast('Сценарий: ' + targetStageName); loadAllData(); }
+  });
+}
+
+window.changeScenario = changeScenario;
+window.runScenarioAfterCreate = runScenarioAfterCreate;
+
+// ============================================================
+// МОДУЛЬ: sync.js
+// ============================================================
+
+// js/api/sync.js — Синхронизация менеджеров, загрузка данных, удаление, автообновление
+
+function deletePurchaseWithCleanup(id, done) {
+	id = parseInt(id);
+	if (!id) { if (done) done(false); return; }
+	// ✅ FIX: ранний return теперь вызывает done(), чтобы вызывающий не вис
+	if (deleteInProgress[id]) { if (done) done(false); return; }
+	deleteInProgress[id] = true;
+	const item = items.find(function (i) { return i.id === id; });
+	if (!item) { deleteInProgress[id] = false; if (done) done(false); return; }
+	logAction('[ОЧИСТКА] закупка ID ' + id, 'info');
+	var tasksToDelete = [];
+	[actualFields.taskVyborSotr, actualFields.taskSbor, actualFields.taskZagruz].forEach(function (f) {
+		const v = item[f]; if (v && /^\d+$/.test(String(v))) tasksToDelete.push(parseInt(String(v)));
+	});
+	function finalizeDelete() {
+		BX24.callMethod('crm.item.delete', { entityTypeId: ENTITY_TYPE_ID, id: id }, function (res) {
+			deleteInProgress[id] = false;
+			if (res.error()) { logAction('[ОЧИСТКА] ошибка: ' + getApiErrorMessage(res), 'error'); if (done) done(false); }
+			else { items = items.filter(function (i) { return i.id !== id; }); render(); if (done) done(true); }
+		});
+	}
+	if (tasksToDelete.length === 0) { finalizeDelete(); return; }
+	var taskBatch = {};
+	tasksToDelete.forEach(function (tid, idx) { taskBatch['t' + idx] = ['tasks.task.delete', { taskId: tid }]; });
+	BX24.callBatch(taskBatch, function (res) {
+		tasksToDelete.forEach(function (tid, idx) { var r = res['t' + idx]; if (r && r.error && r.error() && !/UNKNOWN/i.test(getApiErrorMessage(r))) logAction('[ОЧИСТКА] задача ' + tid + ': ' + getApiErrorMessage(r), 'error'); });
+		finalizeDelete();
+	});
+}
+
+// ✅ FIX: добавлена пагинация (start/next) для загрузки >50 закупок
+function loadAllData(start) {
+	start = start || 0;
+	if (!b24Ready) return;
+	if (loadAllDataInProgress) { logAction('Загрузка уже идёт', 'info'); return; }
+	loadAllDataInProgress = true;
+	logAction('Загрузка списка закупок (start=' + start + ')...', 'info');
+	if (items.length === 0 && start === 0) document.getElementById('app-container').innerHTML = '<div class="loading loading-full">Загрузка данных...</div>';
+	BX24.callMethod('crm.item.list', { entityTypeId: ENTITY_TYPE_ID, select: ['*', 'UF_*'], start: start }, function (res) {
+		if (res.error()) {
+			loadAllDataInProgress = false;
+			if (start === 0) document.getElementById('app-container').innerHTML = '<div class="error-box">Ошибка: ' + getApiErrorMessage(res) + '</div>';
+			return;
+		}
+		const newItems = res.data().items || [];
+		items = items.concat(newItems);
+		const next = res.data().next;
+		if (next > 0) {
+			loadAllData(next);
+		} else {
+			loadAllDataInProgress = false;
+			logAction('Данные загружены. Всего: ' + items.length, 'success');
+			syncManagersFromTasks(function () { render(); handleUrlParams(); });
+		}
+	});
+}
+
+// ✅ FIX: pending защищён try/catch + флаг finished, чтобы done() вызвался всегда
+function syncManagersFromTasks(done) {
+	done = done || function () {};
+	var need = items.filter(function (i) {
+		if (syncManagersInProgress[i.id]) return false;
+		var mgr = i[actualFields.manager];
+		var has = Array.isArray(mgr) ? mgr.length > 0 : !!mgr;
+		var taskId = i[actualFields.taskVyborSotr];
+		return !has && taskId && String(taskId).match(/^\d+$/);
+	});
+	if (need.length === 0) { done(); return; }
+	need.forEach(function (i) { syncManagersInProgress[i.id] = true; });
+	var batch = {};
+	need.forEach(function (i) { batch['t' + i.id] = ['tasks.task.get', { taskId: parseInt(i[actualFields.taskVyborSotr]) }]; });
+
+	var finished = false;
+	var finishAll = function () {
+		if (finished) return;
+		finished = true;
+		done();
+	};
+
+	try {
+		BX24.callBatch(batch, function (res) {
+			try {
+				var found = [];
+				need.forEach(function (i, idx) {
+					try {
+						var r = (res['t' + i.id]) || (Array.isArray(res) ? res[idx] : null);
+						if (!r) { syncManagersInProgress[i.id] = false; return; }
+						if (r.error && r.error()) { syncManagersInProgress[i.id] = false; return; }
+						var task = (r.data() && r.data().task) || r.data() || {};
+						var accomplices = task.accomplices || [];
+						var isCompleted = String(task.status) === '5';
+						if (accomplices.length > 0) found.push({ item: i, mgrId: String(accomplices[0]) });
+						else if (isCompleted && task.responsibleId) found.push({ item: i, mgrId: String(task.responsibleId) });
+						else syncManagersInProgress[i.id] = false;
+					} catch (e) {
+						syncManagersInProgress[i.id] = false;
+					}
+				});
+				if (found.length === 0) { finishAll(); return; }
+				var pending = found.length;
+				var finish = function (itemId) {
+					syncManagersInProgress[itemId] = false;
+					pending--;
+					if (pending === 0) finishAll();
+				};
+				found.forEach(function (f) {
+					try {
+						if (isUserUnavailable(f.mgrId)) {
+							logAction('Исполнитель недоступен: ' + (userNames[f.mgrId] || f.mgrId), 'error');
+							const headId = resolveDeptHeadId(f.item, true);
+							if (headId) sendBotNotification(headId, 'Исполнитель недоступен', greetUser(headId) + '\nИсполнитель ' + (userNames[f.mgrId] || f.mgrId) + ' недоступен. Делегируйте закупку №' + f.item.id + '.', [{ text: '📋 Открыть закупку №' + f.item.id, url: buildAppLink('view', f.item.id, 'my_requests') }].filter(l => l.url), null, 'unavail_' + f.item.id);
+							finish(f.item.id);
+							return;
+						}
+						var sborStageId = getStageIdByName('сбор данных');
+						var updFields = {};
+						updFields[actualFields.manager] = [f.mgrId];
+						if (sborStageId) updFields.stageId = sborStageId;
+						BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: parseInt(f.item.id), fields: updFields }, function (r2) {
+							if (r2.error()) { finish(f.item.id); return; }
+							f.item[actualFields.manager] = [f.mgrId];
+							if (sborStageId) f.item.stageId = sborStageId;
+							groupStatusNotify(f.item, 'assigned');
+							if (!f.item[actualFields.taskSbor]) {
+								var shortDescText = getShortDesc(f.item);
+								var headId = resolveDeptHeadId(f.item, true);
+								var createdBy = parseInt(systemUserId) || 1;
+								var taskPayload = {
+									TITLE: '[🛒] Сбор данных и расчет по закупке',
+									RESPONSIBLE_ID: parseInt(f.mgrId),
+									CREATED_BY: createdBy,
+									DESCRIPTION: 'Необходимо собрать данные по закупке "' + shortDescText + '".',
+									STATUS: 2,
+									ADD_IN_REPORT: 'Y'
+								};
+								if (headId) taskPayload.OBSERVERS = [headId];
+								BX24.callMethod('tasks.task.add', { fields: taskPayload }, function (tr) {
+									if (!tr.error()) {
+										var newTaskId = tr.data().task.id;
+										logAction('Задача сбора создана (ID: ' + newTaskId + ')', 'success');
+										try { notifyCollectData(parseInt(f.mgrId), f.item); } catch (e) { logAction('Ошибка уведомления: ' + e.message, 'error'); }
+										BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: parseInt(f.item.id), fields: { [actualFields.taskSbor]: String(newTaskId) } }, function () {
+											f.item[actualFields.taskSbor] = String(newTaskId);
+											finish(f.item.id);
+										});
+									} else { logAction('Ошибка создания задачи сбора: ' + getApiErrorMessage(tr), 'error'); finish(f.item.id); }
+								});
+							} else finish(f.item.id);
+						});
+					} catch (e) {
+						finish(f.item.id);
+					}
+				});
+			} catch (e) {
+				finishAll();
+			}
+		}, function () {
+			// Callback на случай ошибки самого callBatch
+			need.forEach(function (i) { syncManagersInProgress[i.id] = false; });
+			finishAll();
+		});
+	} catch (e) {
+		need.forEach(function (i) { syncManagersInProgress[i.id] = false; });
+		finishAll();
+	}
+}
+
+(function setupAutoRefreshOnFocus() {
+	var lastSyncTime = 0;
+	var MIN_INTERVAL = 15000;
+	var tryReload = function () {
+		if (!b24Ready) return;
+		var now = Date.now();
+		if (now - lastSyncTime < MIN_INTERVAL) return;
+		lastSyncTime = now;
+		logAction('Возврат во вкладку — автообновление', 'info');
+		loadAllData();
+		handleUrlParams();
+	};
+	window.addEventListener('focus', tryReload);
+	document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') tryReload(); });
+})();
+
+window.deletePurchaseWithCleanup = deletePurchaseWithCleanup;
+window.loadAllData = loadAllData;
+window.syncManagersFromTasks = syncManagersFromTasks;
+
+// ============================================================
+// МОДУЛЬ: url-handler.js
+// ============================================================
+
+// js/api/url-handler.js — Обработка URL-параметров при открытии приложения
+
+var lastHandledAction = '';
+var urlCheckInterval = null;
+
+function clearUrlCheckInterval() {
+	if (urlCheckInterval) {
+		clearInterval(urlCheckInterval);
+		urlCheckInterval = null;
+	}
+}
+
+// ✅ FIX: очистка setInterval при уходе со страницы
+window.addEventListener('beforeunload', clearUrlCheckInterval);
+
+function handleUrlParams() {
+	var params = getIncomingParams();
+	var itemId = params.itemId;
+	var action = params.action;
+	var tab = params.tab;
+	if (!itemId) return;
+
+	// ✅ FIX: поддержка повторного вызова с другим action (раньше игнорировался, если itemId совпадал)
+	var isSameItem = String(itemId) === String(lastHandledItemId);
+	var isSameAction = String(action) === String(lastHandledAction);
+
+	if (isSameItem && isSameAction && urlParamsProcessed) return;
+
+	lastHandledItemId = itemId;
+	lastHandledAction = action;
+	urlParamsProcessed = true;
+
+	// ✅ FIX: очистка предыдущего интервала, если он ещё висит
+	clearUrlCheckInterval();
+
+	var attempts = 0;
+	var maxAttempts = 20;
+	urlCheckInterval = setInterval(function () {
+		attempts++;
+		var readyOrDone = items.length > 0 || (!loadAllDataInProgress && attempts >= 4) || attempts >= maxAttempts;
+		if (!readyOrDone) return;
+		clearUrlCheckInterval();
+
+		var id = parseInt(itemId, 10);
+		var found = items.some(function (i) { return parseInt(i.id, 10) === id; });
+		if (found) {
+			if (tab) {
+				try {
+					if (typeof switchTab === 'function') switchTab(tab);
+				} catch (e) {}
+			}
+			if (action === 'fill') openDataModal(id);
+			else if (action === 'upload') openUploadModal(id);
+			else if (action === 'approve') openActionModal(id, 'approve_terms');
+			else if (action === 'reject') openActionModal(id, 'reject_terms');
+			else if (action === 'rework') openActionModal(id, 'send_to_rework');
+			else if (action === 'select_executor') openExecutorModal(id);
+			else if (action === 'approve_invoice') openActionModal(id, 'approve_invoice');
+			else if (action === 'reject_invoice') openActionModal(id, 'reject_invoice');
+			else if (action === 'confirm_payment') openActionModal(id, 'confirm_payment');
+			else if (action === 'confirm_receipt') openActionModal(id, 'confirm_receipt');
+			else openViewModal(id);
+			try {
+				window.history.replaceState({}, '', window.location.protocol + '//' + window.location.host + window.location.pathname);
+			} catch (e) {}
+		} else if (items.length === 0 && loadAllDataInProgress) {
+			showToast('Не удалось загрузить данные', 'error');
+		} else {
+			showToast('Закупка #' + id + ' не найдена', 'info');
+		}
+	}, 500);
+}
+
+function getIncomingParams() {
+	try {
+		if (typeof BX24 !== 'undefined' && BX24.placement && typeof BX24.placement.info === 'function') {
+			const info = BX24.placement.info();
+			const o = (info && info.options) || {};
+			if (o.id) return { action: o.action || 'view', itemId: o.id, tab: o.tab || '' };
+		}
+	} catch (e) {}
+	try {
+		const up = new URLSearchParams(window.location.search);
+		if (up.get('id')) return { action: up.get('action') || 'view', itemId: up.get('id'), tab: up.get('tab') || '' };
+	} catch (e) {}
+	try {
+		const h = (window.location.hash || '').replace(/^#/, '');
+		if (h) {
+			const hp = new URLSearchParams(h);
+			if (hp.get('id')) return { action: hp.get('action') || 'view', itemId: hp.get('id'), tab: hp.get('tab') || '' };
+		}
+	} catch (e) {}
+	return { action: '', itemId: '', tab: '' };
+}
+
+window.handleUrlParams = handleUrlParams;
+window.getIncomingParams = getIncomingParams;
+
+// ============================================================
+// МОДУЛЬ: cache.js
+// ============================================================
+
+// js/cache.js — Работа с localStorage кэшем
+
+const CACHE_TTL_MS = 5 * 60 * 1000;
+
+// Применение кэша для мгновенной отрисовки
+function applyCache() {
+  try {
+    const cached = localStorage.getItem(CACHE_KEY);
+    if (!cached) return;
+
+    const data = JSON.parse(cached);
+    if (!data || (data.timestamp && (Date.now() - data.timestamp) > CACHE_TTL_MS)) {
+      return;
+    }
+
+    if (data.fieldDefs) fieldDefs = data.fieldDefs;
+    if (data.spStages) spStages = data.spStages;
+    if (data.spStagesSorted) spStagesSorted = data.spStagesSorted;
+    if (data.departments) departments = data.departments;
+    if (data.allUsers) allUsers = data.allUsers;
+    if (data.userNames) userNames = data.userNames;
+    if (data.userDepts) userDepts = data.userDepts;
+
+    // Восстанавливаем actualFields
+    actualFields = {};
+    for (let key in settings.mapping) {
+      const fieldCode = settings.mapping[key];
+      const foundKey = Object.keys(fieldDefs).find(k => k.toLowerCase() === String(fieldCode).toLowerCase());
+      actualFields[key] = foundKey || fieldCode;
+    }
+    for (let key in fieldDefs) {
+      const title = String((fieldDefs[key] && fieldDefs[key].title) || '').toLowerCase();
+      if (title.includes('ответственный отдел') || title.includes('отдел')) {
+        actualFields.dept = key;
+        break;
+      }
+    }
+    if (!actualFields.combinedDir) {
+      for (let key in fieldDefs) {
+        const title = String((fieldDefs[key] && fieldDefs[key].title) || '').toLowerCase();
+        if (title.includes('раздел+направление') || title.includes('раздел + направление')) {
+          actualFields.combinedDir = key;
+          break;
+        }
+      }
+    }
+
+    checkUserRoles();
+    render();
+  } catch (e) {
+    console.warn('Ошибка чтения кэша', e);
+  }
+}
+
+// Сохранение метаданных в кэш
+function saveToCache() {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({
+      timestamp: Date.now(),
+      fieldDefs,
+      spStages,
+      spStagesSorted,
+      departments,
+      allUsers,
+      userNames,
+      userDepts
+    }));
+  } catch (e) {
+    console.warn('Ошибка сохранения кэша', e);
+  }
+}
+
+// js/cache.js конец
+
+// ============================================================
+// МОДУЛЬ: roles.js
+// ============================================================
+
+// js/logic/roles.js — Роли и права доступа
+
+// 🆕 Отдел, за которым «симулируется» руководитель (для currentRole==='head')
+let simulatedHeadDeptId = '';
+
+function toggleTestMode(val) {
+	isTestMode = val;
+	localStorage.setItem('purchase_test_mode', isTestMode);
+	logAction(isTestMode ? 'Включен режим тестирования' : 'Выключен режим тестирования', 'info');
+	showToast(isTestMode ? 'Режим тестирования ВКЛ' : 'Режим тестирования ВЫКЛ');
+	render();
+}
+
+// ✅ Является ли текущий пользователь руководителем хотя бы одного отдела (по настройкам или UF_HEAD)?
+function isRealDeptHead() {
+	if (!currentUser) return false;
+	const uid = String(currentUser.ID);
+	const heads = settings.deptHeads || {};
+	for (const k in heads) { if (String(heads[k]) === uid) return true; }
+	for (const d of departments) { if (d.UF_HEAD && String(d.UF_HEAD) === uid) return true; }
+	return false;
+}
+
+// ✅ Первый отдел, которым руководит пользователь (для симуляции head)
+function getFirstManagedDeptId() {
+	if (!currentUser) return '';
+	const uid = String(currentUser.ID);
+	const heads = settings.deptHeads || {};
+	for (const k in heads) { if (String(heads[k]) === uid) return String(k); }
+	for (const d of departments) { if (d.UF_HEAD && String(d.UF_HEAD) === uid) return String(d.ID); }
+	return '';
+}
+
+function checkUserRoles() {
+	if (!currentUser) return;
+	actualRoles.isEcon = actualRoles.isAdmin;
+	let userDeptIds = currentUser.UF_DEPARTMENT || [];
+	if (!Array.isArray(userDeptIds)) userDeptIds = userDeptIds ? [userDeptIds] : [];
+	userDeptIds.forEach(dId => {
+		if (settings.econDepts.includes(String(dId))) actualRoles.isEcon = true;
+	});
+	actualRoles.isHead = isRealDeptHead();
+	const rv = document.getElementById('role-viewer');
+	if (!rv.value || rv.value === 'admin') {
+		currentRole = actualRoles.isAdmin ? 'admin' : (actualRoles.isEcon ? 'econ' : (actualRoles.isHead ? 'head' : 'employee'));
+		rv.value = currentRole;
+	}
+	if (currentRole === 'head' && !simulatedHeadDeptId) {
+		simulatedHeadDeptId = getFirstManagedDeptId() || (userDeptIds[0] ? String(userDeptIds[0]) : '');
+	}
+	let roleName = 'Сотрудник';
+	if (currentRole === 'admin') roleName = 'Администратор';
+	else if (currentRole === 'econ') roleName = 'Экономист';
+	else if (currentRole === 'manager') roleName = 'Менеджер';
+	else if (currentRole === 'head') roleName = 'Руководитель';
+	let userDeptName = userDepts[currentUser.ID] || '';
+	if (userDeptIds.length > 0 && !userDeptName) {
+		const firstDeptId = userDeptIds[0];
+		userDeptName = settings.deptShortNames[firstDeptId] || (departments.find(d => String(d.ID) === String(firstDeptId))?.NAME || '');
+	}
+	// ✅ FIX: экранирование всех пользовательских данных перед вставкой в innerHTML (XSS)
+	const userDisplay = document.getElementById('user-display');
+	if (userDisplay) {
+		userDisplay.innerHTML =
+			`<b>${escapeHtml(currentUser.NAME)} ${escapeHtml(currentUser.LAST_NAME)}</b> ` +
+			`(${escapeHtml(roleName)}${userDeptName ? ' • ' + escapeHtml(userDeptName) : ''})`;
+	}
+}
+
+// ✅ Симуляция роли: для head подставляем ведомый отдел
+function simulateRole(role) {
+	currentRole = role;
+	if (role === 'head') {
+		let d = getFirstManagedDeptId();
+		if (!d) {
+			d = currentUser && currentUser.UF_DEPARTMENT ? (Array.isArray(currentUser.UF_DEPARTMENT) ? currentUser.UF_DEPARTMENT[0] : currentUser.UF_DEPARTMENT) : '';
+		}
+		if (!d && settings.visibleDepts && settings.visibleDepts.length) d = settings.visibleDepts[0];
+		simulatedHeadDeptId = d ? String(d) : '';
+	} else {
+		simulatedHeadDeptId = '';
+	}
+	checkUserRoles();
+	render();
+}
+
+function isManagerRole(item) {
+	if (currentRole === 'admin') return true;
+	if (currentRole === 'manager') return true;
+	const mgrVal = item[actualFields.manager];
+	const mgrIds = Array.isArray(mgrVal) ? mgrVal : (mgrVal ? [mgrVal] : []);
+	if (mgrIds.some(id => String(id) === String(currentUser.ID))) return true;
+	const deptVal = item[actualFields.dept];
+	if (deptVal) {
+		const deptId = Array.isArray(deptVal) ? deptVal[0] : deptVal;
+		if (settings.deptHeads[deptId] === String(currentUser.ID)) return true;
+		if (settings.deptManagers[deptId] === String(currentUser.ID)) return true;
+		const deptObj = departments.find(d => String(d.ID) === String(deptId));
+		if (deptObj && String(deptObj.UF_HEAD) === String(currentUser.ID)) return true;
+	}
+	return false;
+}
+
+window.toggleTestMode = toggleTestMode;
+window.checkUserRoles = checkUserRoles;
+window.simulateRole = simulateRole;
+window.isManagerRole = isManagerRole;
+
+// ============================================================
+// МОДУЛЬ: dragdrop.js
+// ============================================================
+
+// js/ui/dragdrop.js — Drag & Drop для карточек
+let dragSrcEl = null;
+
+function handleDragStart(e) {
+	if (currentSort !== 'default') {
+		showToast('Сбросьте сортировку в "По умолчанию", чтобы менять порядок вручную', 'info');
+		return;
+	}
+	dragSrcEl = this;
+	e.dataTransfer.effectAllowed = 'move';
+	e.dataTransfer.setData('text/plain', this.getAttribute('data-id'));
+	this.classList.add('dragging');
+}
+
+// ✅ FIX: добавлен класс .drag-over при dragover для визуальной обратной связи
+function handleDragOver(e) {
+	e.preventDefault();
+	e.dataTransfer.dropEffect = 'move';
+	document.querySelectorAll('.note-card').forEach(c => c.classList.remove('drag-over'));
+	if (this !== dragSrcEl) {
+		this.classList.add('drag-over');
+	}
+	return false;
+}
+
+// ✅ FIX: сдвиг targetIdx при srcIdx < targetIdx, чтобы карточка вставала в правильную позицию
+function handleDrop(e) {
+	e.stopPropagation();
+	if (dragSrcEl !== this) {
+		const srcId = parseInt(dragSrcEl.getAttribute('data-id'));
+		const targetId = parseInt(this.getAttribute('data-id'));
+		const container = document.getElementById('app-container');
+		const cards = Array.from(container.querySelectorAll('.note-card'));
+		if (customOrder.length === 0) {
+			cards.forEach(c => customOrder.push(parseInt(c.getAttribute('data-id'))));
+		}
+		const srcIdx = customOrder.indexOf(srcId);
+		let targetIdx = customOrder.indexOf(targetId);
+		if (srcIdx !== -1 && targetIdx !== -1) {
+			customOrder.splice(srcIdx, 1);
+			// ✅ FIX: если перемещаем элемент вниз по списку, индекс цели сдвигается на 1
+			if (srcIdx < targetIdx) {
+				targetIdx--;
+			}
+			customOrder.splice(targetIdx, 0, srcId);
+		}
+		localStorage.setItem('purchase_custom_order_1088', JSON.stringify(customOrder));
+		render();
+	}
+	return false;
+}
+
+// ✅ FIX: очистка всех drag-классов при dragend
+function handleDragEnd(e) {
+	this.classList.remove('dragging');
+	document.querySelectorAll('.note-card').forEach(c => c.classList.remove('drag-over'));
+}
+
+// ============================================================
+// МОДУЛЬ: render.js
+// ============================================================
+
+// js/ui/render.js — Рендер карточек и таблицы
+
+function getManagedDeptIds() {
+	let d = (currentUser && currentUser.UF_DEPARTMENT) || [];
+	if (!Array.isArray(d)) d = d ? [d] : [];
+	let ids = d.map(String);
+	if (currentRole === 'head' && simulatedHeadDeptId) ids = [simulatedHeadDeptId];
+	return ids;
+}
+
+function getUserDeptIds() {
+	let d = (currentUser && currentUser.UF_DEPARTMENT) || [];
+	if (!Array.isArray(d)) d = d ? [d] : [];
+	let ids = d.map(String);
+	if (ids.length === 0) {
+		Object.keys(settings.deptHeads || {}).forEach(k => { if (String(settings.deptHeads[k]) === String(currentUser.ID)) ids.push(String(k)); });
+		Object.keys(settings.deptManagers || {}).forEach(k => { if (String(settings.deptManagers[k]) === String(currentUser.ID)) ids.push(String(k)); });
+	}
+	if (ids.length === 0 && (currentRole === 'admin' || currentRole === 'econ') && settings.visibleDepts && settings.visibleDepts.length) ids = settings.visibleDepts.map(String);
+	return ids;
+}
+
+function isDeptHeadForItem(item) {
+	if (currentRole === 'admin') return true;
+	const deptVal = item[actualFields.dept];
+	const deptId = Array.isArray(deptVal) ? deptVal[0] : deptVal;
+	if (!deptId) return false;
+	if (currentRole === 'head' && getManagedDeptIds().includes(String(deptId))) return true;
+	if (settings.deptHeads[deptId] === String(currentUser.ID)) return true;
+	const deptObj = departments.find(d => String(d.ID) === String(deptId));
+	if (deptObj && String(deptObj.UF_HEAD) === String(currentUser.ID)) return true;
+	return false;
+}
+
+function isDataAlreadySent(item, stName) {
+	return stName.includes('загрузка') || stName.includes('обработка') || stName.includes('ожидание') || stName.includes('получение') || stName.includes('исполн') || stName.includes('успех');
+}
+
+function switchTab(tab) {
+	activeTab = tab;
+	document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+	const activeBtn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
+	if (activeBtn) activeBtn.classList.add('active');
+	render();
+}
+
+// ✅ Debounce для поиска (300 мс)
+let _searchDebounceTimer = null;
+function onSearchChange(val) {
+	clearTimeout(_searchDebounceTimer);
+	_searchDebounceTimer = setTimeout(() => {
+		searchQuery = String(val || '').toLowerCase().trim();
+		render();
+	}, 300);
+}
+
+function changeSort(val) { currentSort = val; render(); }
+
+function switchView(view) {
+	currentView = view;
+	const gridBtn = document.getElementById('view-btn-grid');
+	const tableBtn = document.getElementById('view-btn-table');
+	if (gridBtn) gridBtn.classList.toggle('active', view === 'grid');
+	if (tableBtn) tableBtn.classList.toggle('active', view === 'table');
+	render();
+}
+
+function render() {
+	const container = document.getElementById('app-container');
+	if (!container) return;
+	container.innerHTML = '';
+	if (activeTab === 'settings') return;
+	if (!currentUser || !currentUser.ID) return;
+	const isAdminUI = currentRole === 'admin';
+	const isEconUI = isAdminUI || currentRole === 'econ';
+	const isMgrUI = isAdminUI || currentRole === 'manager';
+	const isHeadUI = isAdminUI || currentRole === 'head';
+	let funnelItems = items.filter(i => String(i.categoryId) === String(currentCategoryId));
+	if (isTestMode) {
+		funnelItems = funnelItems.filter(i => String(i.createdBy) === String(currentUser.ID) && i.xmlId && String(i.xmlId).startsWith('TEST_APP_'));
+	}
+	let filtered = [];
+	if (activeTab === 'my_requests') {
+		filtered = funnelItems.filter(i => String(i.createdBy) === String(currentUser.ID));
+	} else if (activeTab === 'inbox') {
+		filtered = funnelItems.filter(i => {
+			const st = spStages[i.stageId];
+			if (!st) return false;
+			const stName = String(st.name || '').toLowerCase().replace(/ё/g, 'е');
+			if (stName.includes('создание')) return false;
+			if (isAdminUI) return true;
+			if (isEconUI && (stName.includes('согласование') || stName.includes('обработка') || stName.includes('ожидание'))) return true;
+			const deptId = String(Array.isArray(i[actualFields.dept]) ? i[actualFields.dept][0] : (i[actualFields.dept] || ''));
+			if (isHeadUI && getManagedDeptIds().includes(deptId) && (stName.includes('согласование') || stName.includes('корректировк') || stName.includes('сбор данных') || stName.includes('загрузка') || stName.includes('обработка') || stName.includes('ожидание') || stName.includes('получение'))) return true;
+			if (isMgrUI && (stName.includes('сбор данных') || stName.includes('загрузка') || stName.includes('согласование') || stName.includes('корректировк'))) {
+				const mgrVal = i[actualFields.manager];
+				const mgrIds = Array.isArray(mgrVal) ? mgrVal : (mgrVal ? [mgrVal] : []);
+				if (mgrIds.some(id => String(id) === String(currentUser.ID))) return true;
+				if (settings.deptManagers[deptId] === String(currentUser.ID)) return true;
+				if (settings.deptHeads[deptId] === String(currentUser.ID)) return true;
+				const deptObj = departments.find(d => String(d.ID) === String(deptId));
+				if (deptObj && String(deptObj.UF_HEAD) === String(currentUser.ID)) return true;
+				return false;
+			}
+			return false;
+		});
+	} else if (activeTab === 'all') {
+		if (isAdminUI || isEconUI) {
+			filtered = funnelItems;
+		} else {
+			const userDeptIds = getUserDeptIds();
+			filtered = funnelItems.filter(i => {
+				const deptVal = i[actualFields.dept];
+				const deptId = Array.isArray(deptVal) ? deptVal[0] : deptVal;
+				return deptId && userDeptIds.includes(String(deptId));
+			});
+		}
+	}
+	if (searchQuery) {
+		filtered = filtered.filter(i => {
+			const shortTitle = String(i[actualFields.shortDesc] || i.title || '').toLowerCase();
+			const creator = String(userNames[i.createdBy] || '').toLowerCase();
+			const deptName = String(getDisplayValue(i, actualFields.dept, 'dept') || '').toLowerCase();
+			return shortTitle.includes(searchQuery) || creator.includes(searchQuery) || deptName.includes(searchQuery);
+		});
+	}
+	if (currentSort !== 'default') {
+		filtered.sort((a, b) => {
+			if (currentSort === 'deadline_asc') {
+				const dateA = a[actualFields.deadlineZakup] ? new Date(a[actualFields.deadlineZakup]).getTime() : Infinity;
+				const dateB = b[actualFields.deadlineZakup] ? new Date(b[actualFields.deadlineZakup]).getTime() : Infinity;
+				return (isNaN(dateA) ? Infinity : dateA) - (isNaN(dateB) ? Infinity : dateB);
+			}
+			if (currentSort === 'date_desc') return (new Date(b.createdTime).getTime() || 0) - (new Date(a.createdTime).getTime() || 0);
+			if (currentSort === 'amount_desc') return calculateTotalAmount(b) - calculateTotalAmount(a);
+			if (currentSort === 'amount_asc') return calculateTotalAmount(a) - calculateTotalAmount(b);
+			return 0;
+		});
+	} else {
+		filtered.sort((a, b) => {
+			const idxA = customOrder.indexOf(a.id);
+			const idxB = customOrder.indexOf(b.id);
+			if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+			if (idxA !== -1) return -1;
+			if (idxB !== -1) return 1;
+			return b.id - a.id;
+		});
+	}
+	if (filtered.length === 0) {
+		container.innerHTML = '<div class="loading loading-full">Нет закупок для отображения</div>';
+		return;
+	}
+	if (currentView === 'grid') {
+		container.className = 'notes-grid';
+		renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI);
+	} else {
+		container.className = 'table-view';
+		renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI);
+	}
+}
+
+function isTerminalStage(stName) {
+	return stName.includes('успех') || stName.includes('провал') || stName.includes('отмен') || stName.includes('исполн') || stName.includes('заверш');
+}
+
+function hasBeenSentToWork(item, stName) {
+	const taskId = item[actualFields.taskVyborSotr];
+	const hasTask = taskId && String(taskId).match(/^\d+$/);
+	const mgrVal = item[actualFields.manager];
+	const hasManager = Array.isArray(mgrVal) ? mgrVal.length > 0 : !!mgrVal;
+	return !!(hasTask || hasManager);
+}
+
+function approvalButtonsIcon(item) {
+	const safeId = parseInt(item.id, 10);
+	return `<button class="action-icon-btn approve" title="Согласовать" onclick="event.stopPropagation(); openActionModal(${safeId}, 'approve_terms')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>` +
+	`<button class="action-icon-btn rework" title="На доработку" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_rework')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6a3 3 0 0 0-4.2 4.2L4 16.7V20h3.3l6.5-6.5a3 3 0 0 0 0-4.2z"/><path d="M18 8l2-2"/></svg></button>` +
+	`<button class="action-icon-btn reject" title="Отклонить" onclick="event.stopPropagation(); openActionModal(${safeId}, 'reject_terms')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
+}
+
+const CLOCK_ICON = `<svg class="icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" title="Отложено"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
+const ALERT_TRIANGLE_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+
+function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
+	const isHeadUI = isAdminUI || currentRole === 'head';
+	const fragment = document.createDocumentFragment();
+	const nowMs = Date.now();
+	filtered.forEach((item, index) => {
+		try {
+			const safeId = parseInt(item.id, 10);
+			const stage = spStages[item.stageId] || { name: 'Неизвестно', color: '#64748b' };
+			const stName = String(stage.name || '').toLowerCase().replace(/ё/g, 'е');
+			const isCreator = String(item.createdBy) === String(currentUser.ID);
+			const stageColor = /^#[0-9a-fA-F]{3,8}$/.test(String(stage.color || '')) ? stage.color : '#64748b';
+			const postponeDate = item[actualFields.postponeDate];
+			const postponeMs = postponeDate ? new Date(postponeDate).getTime() : NaN;
+			const isPostponed = !isNaN(postponeMs) && postponeMs > nowMs;
+			const currentTotalAmount = Number(calculateTotalAmount(item)) || 0;
+			const savedAmountRaw = approvedAmounts[item.id];
+			const savedAmount = savedAmountRaw !== undefined ? Number(savedAmountRaw) : undefined;
+			const isAmountChanged = savedAmount !== undefined && !isNaN(savedAmount) && Math.abs(savedAmount - currentTotalAmount) > 0.009;
+			const dataSent = isDataAlreadySent(item, stName);
+			const canDelegate = !isAdminUI && isDeptHeadForItem(item);
+			let buttonsHtml = '';
+			if (isCreator && stName.includes('создание') && !hasBeenSentToWork(item, stName)) {
+				buttonsHtml += `<button class="btn btn-primary btn-full" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_work')" title="Отправить в работу">В работу</button>`;
+				buttonsHtml += `<button class="action-icon-btn" title="Редактировать" onclick="event.stopPropagation(); openEditModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
+				buttonsHtml += `<button class="action-icon-btn delete" title="Удалить" onclick="event.stopPropagation(); deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
+			} else if (isCreator && stName.includes('создание') && hasBeenSentToWork(item, stName)) {
+				buttonsHtml += `<button class="btn btn-full btn-disabled-state" disabled title="Запрос отправлен в работу"><svg class="btn-icon-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Отправлено в работу</button>`;
+			}
+			if (isCreator && (stName.includes('ожидание получение') || stName.includes('получение заказа'))) {
+				buttonsHtml += `<button class="btn btn-primary btn-full" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')" title="Подтвердить получение">Получено</button>`;
+			}
+			if (activeTab === 'inbox') {
+				if (isMgrUI && stName.includes('сбор данных') && !dataSent) {
+					buttonsHtml += `<button class="btn btn-full btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})"><svg class="btn-icon-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Заполнить</button>`;
+				}
+				if ((isMgrUI || isHeadUI) && stName.includes('корректировк') && !dataSent) {
+					buttonsHtml += `<button class="btn btn-full btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})"><svg class="btn-icon-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Исправить данные</button>`;
+				}
+				if (isMgrUI && stName.includes('согласование') && !stName.includes('обработка')) {
+					buttonsHtml += `<button class="btn btn-primary btn-full" onclick="event.stopPropagation(); openDataModal(${safeId})">Изменить данные</button>`;
+				}
+				if (isMgrUI && stName.includes('загрузка')) {
+					buttonsHtml += `<button class="btn btn-full btn-dark" onclick="event.stopPropagation(); openUploadModal(${safeId})"><svg class="btn-icon-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Загрузить счет</button>`;
+				}
+				if (isEconUI && stName.includes('согласование условий')) {
+					buttonsHtml += approvalButtonsIcon(item);
+				}
+				if (isEconUI && stName.includes('обработка входящего счета')) {
+					if (!approvedInvoices[item.id]) {
+						buttonsHtml += `<button class="action-icon-btn approve" title="Утвердить счет" onclick="event.stopPropagation(); openActionModal(${safeId}, 'approve_invoice')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>`;
+					} else {
+						buttonsHtml += `<button class="action-icon-btn approve" title="Подтвердить оплату" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_payment')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></button>`;
+					}
+					buttonsHtml += `<button class="action-icon-btn reject" title="Отклонить счет" onclick="event.stopPropagation(); openActionModal(${safeId}, 'reject_invoice')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
+				}
+			}
+			const mgrVal2 = item[actualFields.manager];
+			const hasMgr = Array.isArray(mgrVal2) ? mgrVal2.length > 0 : !!mgrVal2;
+			if (canDelegate && hasMgr && !isTerminalStage(stName)) {
+				buttonsHtml += `<button class="action-icon-btn" title="Делегировать" onclick="event.stopPropagation(); openDelegateModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>`;
+			}
+			let adminActionsHtml = '';
+			if (isAdminUI) {
+				adminActionsHtml += `<button class="action-icon-btn" title="Редактировать" onclick="event.stopPropagation(); openEditModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
+				if (isPostponed) adminActionsHtml += `<button class="action-icon-btn" title="Снять отложку" onclick="event.stopPropagation(); openActionModal(${safeId}, 'remove_postpone')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/><line x1="4" y1="4" x2="20" y2="20"/></svg></button>`;
+				if (!stName.includes('создание')) adminActionsHtml += `<button class="action-icon-btn" title="Откатить" onclick="event.stopPropagation(); rollbackItem(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg></button>`;
+				if (hasMgr && !isTerminalStage(stName)) adminActionsHtml += `<button class="action-icon-btn" title="Делегировать" onclick="event.stopPropagation(); openDelegateModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>`;
+				adminActionsHtml += `<button class="action-icon-btn delete" title="Удалить" onclick="deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
+			}
+			const deptName = escapeHtml(getDisplayValue(item, actualFields.dept, 'dept'));
+			// ✅ getDeadlineDisplay уже возвращает безопасный HTML — НЕ экранируем повторно
+			const deadlineDisplay = getDeadlineDisplay(item[actualFields.deadlineZakup]);
+			const amount = escapeHtml(formatMoney(currentTotalAmount));
+			const mainTitle = escapeHtml(cleanText(item.title) || 'Без названия');
+			const shortDesc = escapeHtml(getShortDesc(item));
+			const fileInfo = getFileInfo(item, actualFields.fileInvoice);
+			const econComment = escapeHtml(cleanText(item[actualFields.comment]));
+			const creatorDept = escapeHtml(userDepts[item.createdBy] || '—');
+			const isInvoiceStageOrLater = stName.includes('загрузка') || stName.includes('обработка') || stName.includes('ожидание') || stName.includes('получение') || stName.includes('исполнено') || stName.includes('успех');
+			const canSeeInvoice = !(activeTab === 'all' && currentRole !== 'admin' && currentRole !== 'econ');
+			const showInvoice = !!(fileInfo && isSafeHttpUrl(fileInfo.url) && isInvoiceStageOrLater && canSeeInvoice);
+			const combinedDirText = escapeHtml(resolveCombinedDir(item) || '—');
+			let mgrUnavailableBadge = '';
+			const mgrIds2 = Array.isArray(item[actualFields.manager]) ? item[actualFields.manager] : (item[actualFields.manager] ? [item[actualFields.manager]] : []);
+			if (mgrIds2.length && isUserUnavailable(mgrIds2[0])) {
+				mgrUnavailableBadge = `<span class="badge-unavailable">${ALERT_TRIANGLE_ICON} недоступен</span>`;
+			}
+			const card = document.createElement('div');
+			card.className = 'note-card';
+			card.setAttribute('data-stage-color', 'true');
+			card.setAttribute('data-id', safeId);
+			card.setAttribute('draggable', 'true');
+			card.style.setProperty('--stage-color', stageColor);
+			card.style.setProperty('--i', index);
+			card.onclick = () => openViewModal(safeId);
+			// ✅ isFullView = inbox (полная карточка), иначе — компактная
+			const isFullView = (activeTab === 'inbox');
+			const safeFileName = showInvoice ? escapeHtml(fileInfo.name.length > 15 ? fileInfo.name.substring(0, 12) + '...' : fileInfo.name) : '—';
+			const safeFileUrl = showInvoice ? escapeHtml(fileInfo.url) : '';
+			const safeStageName = escapeHtml(stage.name || 'Неизвестно');
+			const infoHtml = `
+<div class="note-info-grid">
+<div class="note-info-item"><span class="note-info-label">Срок</span><span class="note-info-value">${deadlineDisplay}</span></div>
+<div class="note-info-item"><span class="note-info-label">Заказчик (Отдел)</span><span class="note-info-value">${creatorDept}</span></div>
+${currentRole !== 'manager' ? `<div class="note-info-item"><span class="note-info-label">Исполнитель</span><span class="note-info-value">${deptName}</span></div>` : ''}
+${isFullView ? `
+<div class="note-info-item"><span class="note-info-label">Сумма</span><span class="note-info-value amount-highlight">${amount}</span></div>
+<div class="note-info-item"><span class="note-info-label">Раздел/Напр</span><span class="note-info-value">${combinedDirText}</span></div>${isInvoiceStageOrLater && canSeeInvoice ? `<div class="note-info-item"><span class="note-info-label">Счет</span><span class="note-info-value">${showInvoice ? `<a class="file-link" href="${safeFileUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${safeFileName}</a>` : '—'}</span></div>` : ''}
+` : `<div class="note-info-item"><span class="note-info-label">Сумма (примерно)</span><span class="note-info-value amount-highlight">${amount}</span></div>`}
+</div>
+${isFullView && econComment ? `<div class="note-comment-box"><b>Комментарий:</b> ${econComment}</div>` : ''}
+${isFullView && isAmountChanged ? `<div class="note-warning-box">${ALERT_TRIANGLE_ICON} Сумма изменена! Было согласовано: ${escapeHtml(formatMoney(savedAmount))}, сейчас: ${escapeHtml(formatMoney(currentTotalAmount))}</div>` : ''}
+`;
+			let badgeHtml = `<span class="note-badge" style="background:${stageColor}">${safeStageName}</span>`;
+			if (isPostponed) badgeHtml = `<span class="note-badge" style="background:${stageColor}">${safeStageName}</span>${CLOCK_ICON}`;
+			card.innerHTML = `
+<div class="note-header"><h3 class="note-title">${mainTitle}${mgrUnavailableBadge}</h3>${badgeHtml}</div>
+<div class="note-desc">${shortDesc}</div>
+${infoHtml}
+<div class="note-footer">${buttonsHtml ? `<div class="note-actions">${buttonsHtml}</div>` : ''}${adminActionsHtml ? `<div class="note-admin-actions">${adminActionsHtml}</div>` : ''}</div>
+`;
+			card.addEventListener('dragstart', handleDragStart);
+			card.addEventListener('dragover', handleDragOver);
+			card.addEventListener('drop', handleDrop);
+			card.addEventListener('dragend', handleDragEnd);
+			fragment.appendChild(card);
+		} catch (err) {
+			console.error('Ошибка рендера:', err, item);
+			logAction(`Ошибка рендера ID ${item && item.id}: ${err.message}`, 'error');
+		}
+	});
+	container.appendChild(fragment);
+}
+
+function renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI) {
+	const isHeadUI = isAdminUI || currentRole === 'head';
+	const nowMs = Date.now();
+	let html = `<table class="data-table">
+<thead><tr><th>Название</th><th>Статус</th><th class="col-sec">Заказчик / Отдел</th><th class="col-sec">Исполнитель</th><th>Сумма</th><th>Срок</th><th class="col-sec">Раздел/Напр</th><th class="actions-cell">Действия</th>${isAdminUI ? `<th class="actions-cell">Админ</th>` : ''}</tr></thead><tbody>`;
+	filtered.forEach((item, index) => {
+		const safeId = parseInt(item.id, 10);
+		const stage = spStages[item.stageId] || { name: 'Неизвестно', color: '#64748b' };
+		const stName = String(stage.name || '').toLowerCase().replace(/ё/g, 'е');
+		const isCreator = String(item.createdBy) === String(currentUser.ID);
+		const stageColor = /^#[0-9a-fA-F]{3,8}$/.test(String(stage.color || '')) ? stage.color : '#64748b';
+		const currentTotalAmount = Number(calculateTotalAmount(item)) || 0;
+		// ✅ Экранирование всех полей CRM
+		const deptName = escapeHtml(getDisplayValue(item, actualFields.dept, 'dept'));
+		const deadlineDisplay = getDeadlineDisplay(item[actualFields.deadlineZakup]);
+		const mainTitle = escapeHtml(cleanText(item.title) || 'Без названия');
+		const creatorName = escapeHtml(userNames[item.createdBy] || '—');
+		const creatorDept = escapeHtml(userDepts[item.createdBy] || '—');
+		const econCommentRaw = cleanText(item[actualFields.comment]);
+		const econComment = escapeHtml(econCommentRaw);
+		const dataSent = isDataAlreadySent(item, stName);
+		const combinedDirText = escapeHtml(resolveCombinedDir(item) || '—');
+		const canDelegate = !isAdminUI && isDeptHeadForItem(item);
+		const postponeDate = item[actualFields.postponeDate];
+		const postponeMs = postponeDate ? new Date(postponeDate).getTime() : NaN;
+		const isPostponed = !isNaN(postponeMs) && postponeMs > nowMs;
+		let buttonsHtml = '';
+		if (isCreator && stName.includes('создание') && !hasBeenSentToWork(item, stName)) {
+			buttonsHtml += `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_work')">В работу</button>`;
+			buttonsHtml += `<button class="action-icon-btn" title="Редактировать" onclick="event.stopPropagation(); openEditModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
+			buttonsHtml += `<button class="action-icon-btn delete" title="Удалить" onclick="event.stopPropagation(); deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
+		} else if (isCreator && stName.includes('создание') && hasBeenSentToWork(item, stName)) {
+			buttonsHtml += `<button class="btn btn-sm btn-disabled-state" disabled>✓ Отправлено</button>`;
+		}
+		if (isCreator && (stName.includes('ожидание получение') || stName.includes('получение заказа'))) {
+			buttonsHtml += `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')">Получено</button>`;
+		}
+		if (activeTab === 'inbox') {
+			if (isMgrUI && stName.includes('сбор данных') && !dataSent) {
+				buttonsHtml += `<button class="btn btn-sm btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})">Заполнить</button>`;
+			}
+			if ((isMgrUI || isHeadUI) && stName.includes('корректировк') && !dataSent) {
+				buttonsHtml += `<button class="btn btn-sm btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})">Исправить данные</button>`;
+			}
+			if (isMgrUI && stName.includes('согласование') && !stName.includes('обработка')) {
+				buttonsHtml += `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openDataModal(${safeId})">Изменить данные</button>`;
+			}
+			if (isMgrUI && stName.includes('загрузка')) {
+				buttonsHtml += `<button class="btn btn-sm btn-dark" onclick="event.stopPropagation(); openUploadModal(${safeId})">Загрузить счет</button>`;
+			}
+			if (isEconUI && stName.includes('согласование условий')) {
+				buttonsHtml += approvalButtonsIcon(item);
+			}
+			if (isEconUI && stName.includes('обработка входящего счета')) {
+				if (!approvedInvoices[item.id]) {
+					buttonsHtml += `<button class="action-icon-btn approve" title="Утвердить счет" onclick="event.stopPropagation(); openActionModal(${safeId}, 'approve_invoice')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>`;
+				} else {
+					buttonsHtml += `<button class="action-icon-btn approve" title="Подтвердить оплату" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_payment')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></button>`;
+				}
+				buttonsHtml += `<button class="action-icon-btn reject" title="Отклонить счет" onclick="event.stopPropagation(); openActionModal(${safeId}, 'reject_invoice')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
+			}
+		}
+		const mgrValT = item[actualFields.manager];
+		const hasMgrT = Array.isArray(mgrValT) ? mgrValT.length > 0 : !!mgrValT;
+		if (canDelegate && hasMgrT && !isTerminalStage(stName)) {
+			buttonsHtml += `<button class="action-icon-btn" title="Делегировать" onclick="event.stopPropagation(); openDelegateModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>`;
+		}
+		let adminHtml = '';
+		if (isAdminUI) {
+			adminHtml += `<button class="action-icon-btn" title="Редактировать" onclick="event.stopPropagation(); openEditModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
+			if (!stName.includes('создание')) adminHtml += `<button class="action-icon-btn" title="Откатить" onclick="event.stopPropagation(); rollbackItem(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg></button>`;
+			if (hasMgrT && !isTerminalStage(stName)) adminHtml += `<button class="action-icon-btn" title="Делегировать" onclick="event.stopPropagation(); openDelegateModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>`;
+			adminHtml += `<button class="action-icon-btn delete" title="Удалить" onclick="deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
+		}
+		const commentIcon = econCommentRaw ? `<span class="comment-icon" title="${econComment}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>` : '';
+		const clockIcon = isPostponed ? CLOCK_ICON : '';
+		const safeStageName = escapeHtml(stage.name || 'Неизвестно');
+		const safeShortDesc = escapeHtml(getShortDesc(item));
+		html += `<tr style="--i:${index}">
+<td><div class="clickable-title" onclick="openViewModal(${safeId})">${mainTitle} ${commentIcon} ${clockIcon}</div><div class="td-secondary">${creatorDept} · ${deptName} · ${combinedDirText}</div><div class="text-muted-small">${safeShortDesc}</div></td>
+<td><span class="note-badge" style="background:${stageColor}">${safeStageName}</span></td>
+<td class="col-sec"><div class="text-bold">${creatorName}</div><div class="text-muted-small">${creatorDept}</div></td>
+${currentRole !== 'manager' ? `<td class="col-sec">${deptName}</td>` : ''}
+<td class="text-bold text-nowrap">${escapeHtml(formatMoney(currentTotalAmount))}</td>
+<td class="text-nowrap">${deadlineDisplay}</td>
+<td class="col-sec">${combinedDirText}</td>
+<td class="actions-cell"><div class="btn-group">${buttonsHtml}</div></td>
+${isAdminUI ? `<td class="actions-cell"><div class="btn-group">${adminHtml}</div></td>` : ''}
+</tr>`;
+	});
+	html += `</tbody></table>`;
+	container.innerHTML = html;
+}
+
+// ============================================================
+// МОДУЛЬ: core.js
+// ============================================================
+
+// js/ui/modals/core.js — Общие функции модалок
+
+function closeModal(id) {
+  const overlay = document.getElementById(id);
+  if (!overlay) return;
+  overlay.style.display = 'none';
+  const modal = overlay.querySelector('.modal');
+  if (modal) modal.classList.remove('sheet');
+}
+
+function deleteItem(id, event) {
+  if (event) event.stopPropagation();
+  if (!confirm('Удалить закупку и все связанные данные?')) return;
+  deletePurchaseWithCleanup(id, function (ok) {
+    if (ok) showToast('Закупка удалена', 'success');
+    else showToast('Ошибка при удалении', 'error');
+  });
+}
+
+window.closeModal = closeModal;
+window.deleteItem = deleteItem;
+
+// ============================================================
+// МОДУЛЬ: view.js
+// ============================================================
+
+// js/ui/modals/view.js — Модалка просмотра закупки
+
+function openViewModal(id) {
+	const item = items.find(i => i.id === id);
+	if (!item) return;
+	const mainTitle = cleanText(item.title) || 'Детали закупки';
+	const shortDesc = getShortDesc(item);
+	document.getElementById('view-title').innerText = mainTitle;
+	const c = getCreatorInfo(item);
+	const creatorName = escapeHtml(c.name);
+	const creatorDept = escapeHtml(c.dept);
+	const mgrVal = item[actualFields.manager];
+	const mgrIds = Array.isArray(mgrVal) ? mgrVal : (mgrVal ? [mgrVal] : []);
+	const managerName = escapeHtml(mgrIds.map(m => userNames[m]).filter(Boolean).join(', ') || '—');
+	const deptName = escapeHtml(getDisplayValue(item, actualFields.dept, 'dept'));
+	const deadlineDisplay = getDeadlineDisplay(item[actualFields.deadlineZakup]);
+	const createdDate = new Date(item.createdTime).toLocaleDateString('ru-RU');
+	const econComment = escapeHtml(cleanText(item[actualFields.comment]));
+	const commentAuthorName = escapeHtml(userNames[item.updatedBy] || 'Система');
+	const postponeDate = item[actualFields.postponeDate];
+	const isPostponed = postponeDate && new Date(postponeDate) > new Date();
+	const safePostponeDateStr = isPostponed ? escapeHtml(new Date(postponeDate).toLocaleDateString('ru-RU')) : '';
+	const totalAmount = calculateTotalAmount(item);
+	const productAmount = parseAmount(item[actualFields.amountProduct]) || 0;
+	const deliveryAmount = parseAmount(item[actualFields.amountDelivery]) || 0;
+	const combinedDirText = escapeHtml(resolveCombinedDir(item) || '—');
+	const safeShortDesc = escapeHtml(shortDesc);
+	const canSeeInvoice = !(activeTab === 'all' && currentRole !== 'admin' && currentRole !== 'econ');
+	let html = `${isPostponed ? `<div class="note-badge postponed mt-15">Отложено до: ${safePostponeDateStr}</div>` : ''}
+<div class="view-meta-block">
+<div class="view-dates-row">
+<div class="view-date-item"><div class="view-date-label">Дата создания</div><div class="view-date-value">${escapeHtml(createdDate)}</div></div>
+<div class="view-date-item"><div class="view-date-label">Крайний срок</div><div class="view-date-value">${deadlineDisplay}</div></div>
+</div>
+<div class="view-meta-cards">
+<div class="view-meta-card"><div class="view-meta-card-label">Заказчик</div><div class="view-meta-card-value">${creatorName} <span class="text-secondary">(${creatorDept})</span></div></div>
+${currentRole !== 'manager' ? `<div class="view-meta-card"><div class="view-meta-card-label">Исполнитель</div><div class="view-meta-card-value">${deptName}</div></div>` : ''}
+${managerName !== '—' ? `<div class="view-meta-card"><div class="view-meta-card-label">Менеджер</div><div class="view-meta-card-value">${managerName}</div></div>` : ''}
+${combinedDirText !== '—' ? `<div class="view-meta-card"><div class="view-meta-card-label">Раздел/Напр</div><div class="view-meta-card-value">${combinedDirText}</div></div>` : ''}
+</div>
+</div>
+<div class="view-content-block">
+<div><div class="view-short-desc-label">Что нужно закупить (Кратко):</div><div class="view-short-desc-value">${safeShortDesc}</div></div>
+<div class="view-details-divider calc-details-row">
+<div><span class="view-details-label">Сумма товаров:</span> <b>${escapeHtml(formatMoney(productAmount))}</b></div>
+<div><span class="view-details-label">Сумма доставки:</span> <b>${escapeHtml(formatMoney(deliveryAmount))}</b></div>
+<div class="calc-total"><span class="view-details-label calc-total-label">ИТОГО:</span> ${escapeHtml(formatMoney(totalAmount))}</div>
+</div>`;
+	const names = item[actualFields.detailName] || [];
+	const purposes = item[actualFields.detailPurpose] || [];
+	const prices = item[actualFields.detailPrice] || [];
+	const qtys = item[actualFields.detailQty] || [];
+	const links = item[actualFields.detailLink] || [];
+	const suppliers = item[actualFields.detailSupplier] || [];
+	const arrArtRaw = actualFields.detailArticle ? (item[actualFields.detailArticle] || []) : [];
+	const arrNoteRaw = actualFields.detailNote ? (item[actualFields.detailNote] || []) : [];
+	const hasDetails = names.some(n => n && n.trim() !== '');
+	if (hasDetails) {
+		html += `<div class="view-details-divider"><div class="view-details-label">Детализация:</div><div class="detail-table-wrapper"><table class="detail-table"><thead><tr>` +
+		`<th class="col-view-name">Наименование</th>` +
+		`<th class="col-view-purpose">Цель</th>` +
+		`<th class="col-view-price">Цена за 1 шт. без учета доставки</th>` +
+		`<th class="col-view-qty">Кол-во</th>` +
+		`<th class="col-view-total">Всего</th>` +
+		`<th class="col-view-supplier">Поставщик</th>` +
+		`<th class="col-view-article">Артикул</th>` +
+		`<th class="col-view-note">Примечание</th>` +
+		`<th class="col-view-link">Ссылка</th>` +
+		`</tr></thead><tbody>`;
+		const arrN = Array.isArray(names) ? names : [names];
+		const arrP = Array.isArray(purposes) ? purposes : [purposes];
+		const arrPr = Array.isArray(prices) ? prices : [prices];
+		const arrQ = Array.isArray(qtys) ? qtys : [qtys];
+		const arrL = Array.isArray(links) ? links : [links];
+		const arrS = Array.isArray(suppliers) ? suppliers : [suppliers];
+		const arrArt = Array.isArray(arrArtRaw) ? arrArtRaw : [arrArtRaw];
+		const arrNote = Array.isArray(arrNoteRaw) ? arrNoteRaw : [arrNoteRaw];
+		const maxLen = Math.max(arrN.length, arrP.length, arrQ.length, arrL.length, arrPr.length, arrS.length, arrArt.length, arrNote.length);
+		for (let i = 0; i < maxLen; i++) {
+			const rowPrice = parseAmount(arrPr[i]) || 0;
+			const rowQty = parseAmount(arrQ[i]) || 0;
+			const rowTotal = rowPrice * rowQty;
+			const safeName = escapeHtml(arrN[i] || '');
+			const safePurpose = escapeHtml(arrP[i] || '');
+			const safeSupplier = escapeHtml(arrS[i] || '');
+			const safeArticle = escapeHtml(arrArt[i] || '');
+			const safeNote = escapeHtml(arrNote[i] || '');
+			const rawLink = arrL[i] || '';
+			const safeLink = rawLink && isSafeHttpUrl(rawLink) ? escapeHtml(rawLink) : '';
+			html += `<tr>
+<td class="cell-name">${safeName}</td>
+<td>${safePurpose}</td>
+<td>${rowPrice > 0 ? rowPrice.toFixed(2) : ''}</td>
+<td>${escapeHtml(String(arrQ[i] || ''))}</td>
+<td>${rowTotal > 0 ? rowTotal.toFixed(2) : ''}</td>
+<td>${safeSupplier}</td>
+<td>${safeArticle}</td>
+<td class="cell-note">${safeNote}</td>
+<td>${safeLink ? `<a class="file-link" href="${safeLink}" target="_blank" rel="noopener noreferrer">Открыть</a>` : ''}</td>
+</tr>`;
+		}
+		html += `</tbody></table></div></div>`;
+	} else {
+		html += `<div class="view-details-divider"><p class="text-italic-muted">Детализация не заполнена.</p></div>`;
+	}
+	html += `</div>`;
+	const fileInfo = getFileInfo(item, actualFields.fileInvoice);
+	if (fileInfo && fileInfo.url && isSafeHttpUrl(fileInfo.url) && canSeeInvoice) {
+		html += `<h3 class="modal-h3">Файлы:</h3><a class="file-attachment" href="${escapeHtml(fileInfo.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(fileInfo.name)}</a>`;
+	}
+	if (econComment) {
+		html += `<div class="note-comment-box mt-20"><b>Комментарий (${commentAuthorName}):</b> ${econComment}</div>`;
+	}
+	const histField = actualFields.delegateHistory;
+	const hist = (histField && item[histField]) ? String(item[histField]) : '';
+	if (hist) {
+		html += `<div class="note-comment-box comment-box-highlight mt-20"><b>История делегирований:</b><div class="text-pre-wrap">${escapeHtml(hist)}</div></div>`;
+	}
+	document.getElementById('view-body').innerHTML = html;
+	const stage = spStages[item.stageId];
+	const stageColor = stage ? stage.color : '#64748b';

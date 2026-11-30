@@ -2,7 +2,6 @@
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
 	gap: 16px;
-	/* ✅ FIX: 96px → токен (учитывает env(safe-area-inset-bottom) на iOS) */
 	padding-bottom: var(--safe-area-bottom);
 }
 
@@ -21,21 +20,23 @@
 	user-select: none;
 	contain: layout paint;
 	transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease), border-color var(--dur) var(--ease);
-	/* 🆕 Убираем артефакты */
-	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
 }
+
 .note-card:hover {
 	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.10);
 	border-color: var(--border);
 	transform: translateY(-2px);
 }
+
 .note-card:active {
 	cursor: grabbing;
 }
+
 .note-card.dragging {
 	opacity: .5;
 	transform: scale(.99);
 }
+
 .note-card.drag-over {
 	border-color: var(--brand);
 	box-shadow: 0 0 0 2px var(--brand-soft);
@@ -52,11 +53,40 @@
 	background: var(--stage-color, var(--gray));
 }
 
+/* 🆕 Контейнер для бейджа статуса в правом верхнем углу (эффект выреза) */
+.card-cut-corner {
+	position: absolute;
+	top: -6px;
+	right: -6px;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+/* 🆕 Белая "заплатка" под бейджем, создающая иллюзию выреза */
+.card-cut-corner::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 120px;
+	height: 40px;
+	background: var(--bg-card);
+	border-radius: 0 var(--radius-card-lg) 0 0;
+	z-index: -1;
+}
+
+/* 🆕 В тёмной теме заплатка тёмная */
+[data-theme="dark"] .card-cut-corner::before {
+	background: var(--bg-card);
+}
+
 .note-header {
 	display: flex;
-	justify-content: space-between;
 	align-items: flex-start;
 	gap: 10px;
+	padding-right: 100px; /* 🆕 Отступ справа, чтобы заголовок не заезжал под бейдж */
 }
 
 .note-title {
@@ -155,11 +185,22 @@
 	flex-wrap: nowrap;
 }
 
+/* 🆕 Показываем кнопки админа в режиме admin-mode */
 .note-admin-actions {
 	display: none;
 }
 
-/* ── БЕЙДЖ СТАДИИ (в карточке) ── */
+.note-card.admin-mode .note-admin-actions {
+	display: flex;
+	gap: 6px;
+	justify-content: flex-end;
+	align-items: center;
+	flex-wrap: nowrap;
+	margin-top: 8px;
+	padding-top: 8px;
+	border-top: 1px solid var(--border-light);
+}
+
 .note-badge {
 	display: inline-flex;
 	align-items: center;
@@ -174,10 +215,7 @@
 	border: 1px solid transparent;
 }
 
-/* ============================================================
-   🆕 ТОЧКИ ПРОГРЕССА ПО СТАДИЯМ
-   Добавляются в note-footer через JS для визуализации прогресса
-   ============================================================ */
+/* Точки прогресса по стадиям */
 .stage-dots {
 	display: flex;
 	gap: 6px;
@@ -201,10 +239,7 @@
 	box-shadow: 0 0 0 3px var(--brand-light);
 }
 
-/* ============================================================
-   🆕 АКЦЕНТНАЯ КАРТОЧКА (залита синим, как лаймовая в референсе)
-   Применяется к карточкам, требующим действия от текущей роли
-   ============================================================ */
+/* Акцентная карточка (залита синим) */
 .note-card.is-focus {
 	background: var(--brand);
 	border-color: transparent;
@@ -236,9 +271,7 @@
 	color: rgba(255, 255, 255, 0.75);
 }
 
-/* ============================================================
-   АДАПТИВ: МОБИЛЬНЫЙ
-   ============================================================ */
+/* Адаптив: мобильный */
 @media (max-width: 767px) {
 	.notes-grid {
 		grid-template-columns: 1fr;
@@ -246,5 +279,12 @@
 	}
 	.note-card {
 		padding: 14px;
+	}
+	.note-header {
+		padding-right: 80px; /* 🆕 Меньше отступ на мобильном */
+	}
+	.card-cut-corner::before {
+		width: 100px;
+		height: 36px;
 	}
 }
