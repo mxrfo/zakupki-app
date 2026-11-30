@@ -7,10 +7,10 @@
 }
 .note-card {
 	background: var(--bg-card);
-	border: 1px solid var(--border);
+	border: 1px solid var(--border-light);
 	border-radius: var(--radius-card);
 	padding: 16px 16px 16px 18px;
-	box-shadow: var(--shadow);
+	box-shadow: var(--shadow-xs);
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
@@ -19,11 +19,11 @@
 	cursor: grab;
 	user-select: none;
 	contain: layout paint;
-	transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
-	/* ✅ FIX: удалён animation: cardIn — конфликт с fadeUp из animations.css */
+	transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
 .note-card:hover {
 	box-shadow: var(--shadow-md);
+	border-color: var(--border);
 	transform: translateY(-1px);
 }
 .note-card:active {

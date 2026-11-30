@@ -41,9 +41,9 @@ function checkUserRoles() {
 	});
 	actualRoles.isHead = isRealDeptHead();
 	const rv = document.getElementById('role-viewer');
-	if (!rv.value || rv.value === 'admin') {
+	if (!rv || !rv.value || rv.value === 'admin') {
 		currentRole = actualRoles.isAdmin ? 'admin' : (actualRoles.isEcon ? 'econ' : (actualRoles.isHead ? 'head' : 'employee'));
-		rv.value = currentRole;
+		if (rv) rv.value = currentRole;
 	}
 	if (currentRole === 'head' && !simulatedHeadDeptId) {
 		simulatedHeadDeptId = getFirstManagedDeptId() || (userDeptIds[0] ? String(userDeptIds[0]) : '');
@@ -58,12 +58,21 @@ function checkUserRoles() {
 		const firstDeptId = userDeptIds[0];
 		userDeptName = settings.deptShortNames[firstDeptId] || (departments.find(d => String(d.ID) === String(firstDeptId))?.NAME || '');
 	}
-	// ✅ FIX: экранирование всех пользовательских данных перед вставкой в innerHTML (XSS)
+	// ✅ FIX: экранирование всех пользовательских данных (XSS)
+	const fullName = `${currentUser.NAME || ''} ${currentUser.LAST_NAME || ''}`.trim() || 'Пользователь';
+	const roleLabel = roleName + (userDeptName ? ' • ' + userDeptName : '');
 	const userDisplay = document.getElementById('user-display');
 	if (userDisplay) {
-		userDisplay.innerHTML =
-			`<b>${escapeHtml(currentUser.NAME)} ${escapeHtml(currentUser.LAST_NAME)}</b> ` +
-			`(${escapeHtml(roleName)}${userDeptName ? ' • ' + escapeHtml(userDeptName) : ''})`;
+		userDisplay.textContent = fullName;
+	}
+	const userMenuName = document.getElementById('user-menu-name');
+	if (userMenuName) userMenuName.textContent = fullName;
+	const userMenuRole = document.getElementById('user-menu-role');
+	if (userMenuRole) userMenuRole.textContent = roleLabel;
+	const userAvatar = document.getElementById('user-avatar');
+	if (userAvatar) {
+		const initials = ((currentUser.NAME || '')[0] || '') + ((currentUser.LAST_NAME || '')[0] || '');
+		userAvatar.textContent = (initials || 'А').toUpperCase();
 	}
 }
 

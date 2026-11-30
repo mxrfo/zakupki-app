@@ -525,3 +525,39 @@ function saveToCacheWithTimestamp() {
 }
 
 window.onload = init;
+
+/* ── User menu (профиль + админ-контролы) ── */
+function toggleUserMenu(e) {
+	if (e) e.stopPropagation();
+	const dd = document.getElementById('user-menu-dropdown');
+	const trigger = document.getElementById('user-menu-trigger');
+	if (!dd || !trigger) return;
+	const open = dd.hasAttribute('hidden');
+	if (open) {
+		dd.removeAttribute('hidden');
+		trigger.setAttribute('aria-expanded', 'true');
+	} else {
+		dd.setAttribute('hidden', '');
+		trigger.setAttribute('aria-expanded', 'false');
+	}
+}
+
+function closeUserMenu() {
+	const dd = document.getElementById('user-menu-dropdown');
+	const trigger = document.getElementById('user-menu-trigger');
+	if (dd) dd.setAttribute('hidden', '');
+	if (trigger) trigger.setAttribute('aria-expanded', 'false');
+}
+
+document.addEventListener('click', function (e) {
+	const menu = document.getElementById('user-menu');
+	if (!menu) return;
+	if (!menu.contains(e.target)) closeUserMenu();
+});
+
+document.addEventListener('keydown', function (e) {
+	if (e.key === 'Escape') closeUserMenu();
+});
+
+window.toggleUserMenu = toggleUserMenu;
+window.closeUserMenu = closeUserMenu;

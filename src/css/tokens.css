@@ -59,12 +59,12 @@
 	--glass-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
 	--blur: saturate(1.4) blur(14px);
 
-	/* ── СКРУГЛЕНИЯ ── */
-	--radius-sm: 4px;                    /* Бейджи, чипы */
-	--radius-btn: 6px;                   /* Кнопки */
-	--radius-card: 8px;                  /* Карточки */
-	--radius-modal: 10px;                /* Модалки */
-	--radius-input: 6px;                 /* Поля ввода */
+	/* ── СКРУГЛЕНИЯ (единый scale 2026) ── */
+	--radius-sm: 6px;                    /* Бейджи, чипы */
+	--radius-btn: 12px;                  /* Кнопки, селекты */
+	--radius-card: 12px;                 /* Карточки */
+	--radius-modal: 16px;                /* Модалки */
+	--radius-input: 12px;                /* Поля ввода */
 	--radius-xl: 12px;
 
 	/* ── СТАТУСНЫЕ ТОКЕНЫ (пастельный фон + контрастный текст) ── */

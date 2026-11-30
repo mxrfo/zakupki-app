@@ -2,15 +2,14 @@
 .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
 .form-group input, .form-group select, .form-group textarea {
 	width: 100%; padding: 9px 12px;
-	border: 1px solid var(--border-strong); border-radius: var(--radius-btn);
+	border: 1px solid var(--border-light); border-radius: var(--radius-input);
 	font-family: var(--font-family); font-size: 14px; font-weight: 500;
 	color: var(--text-main);
-	/* ✅ FIX: bg-input вместо bg-card — корректно темнеет в dark-теме */
 	background: var(--bg-input);
 	outline: none;
 	transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
-.form-group input:hover, .form-group select:hover, .form-group textarea:hover { border-color: var(--text-muted); }
+.form-group input:hover, .form-group select:hover, .form-group textarea:hover { border-color: var(--border); }
 .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
 	border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft);
 }
@@ -45,9 +44,9 @@
 /* подсказки */
 .field-hint { font-size: 11px; color: var(--text-muted); font-weight: 500; margin-top: 4px; }
 /* блоки в формах */
-.form-section-block { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow); }
+.form-section-block { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-card); padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow); }
 .form-section-title { font-size: 14px; font-weight: 700; color: var(--text-main); margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-.form-block { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 14px; margin-bottom: 12px; }
+.form-block { background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-card); padding: 14px; margin-bottom: 12px; }
 .form-block .form-group { margin-bottom: 0; }
 .form-block-pair { display: flex; gap: 14px; }
 .form-block-pair .form-group { flex: 1; min-width: 0; }
@@ -101,7 +100,7 @@
 /* ---------- КАРТОЧКИ ПОЗИЦИЙ ---------- */
 .pos-empty { border: 1.5px dashed var(--border-strong); border-radius: var(--radius-card); padding: 22px; text-align: center; color: var(--text-muted); font-size: 13px; font-weight: 500; background: var(--bg-subtle); margin-bottom: 10px; }
 .pos-empty b { color: var(--text-main); display: block; margin-bottom: 4px; font-size: 14px; font-weight: 700; }
-.pos-card { border: 1px solid var(--border); border-radius: var(--radius-card); margin-bottom: 12px; background: var(--bg-card); overflow: hidden; box-shadow: var(--shadow); transition: box-shadow var(--dur) var(--ease); }
+.pos-card { border: 1px solid var(--border-light); border-radius: var(--radius-card); margin-bottom: 12px; background: var(--bg-card); overflow: hidden; box-shadow: var(--shadow); transition: box-shadow var(--dur) var(--ease); }
 .pos-card[open] { box-shadow: var(--shadow-md); }
 .pos-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; list-style: none; background: var(--bg-subtle); user-select: none; border-bottom: 1px solid transparent; }
 .pos-card[open] .pos-head { border-bottom-color: var(--border); }
@@ -169,7 +168,7 @@
 .btn-link-save { background: var(--bg-subtle); color: var(--text-main); }
 .btn-link-save:hover { background: var(--bg-hover); }
 /* ---------- Таблица детализации ---------- */
-.detail-table-wrapper { overflow-x: auto; margin-bottom: 12px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--bg-card); box-shadow: var(--shadow); }
+.detail-table-wrapper { overflow-x: auto; margin-bottom: 12px; border: 1px solid var(--border-light); border-radius: var(--radius-card); background: var(--bg-card); box-shadow: var(--shadow); }
 .detail-table { width: 100%; border-collapse: collapse; min-width: 800px; table-layout: fixed; }
 .detail-table th, .detail-table td { padding: 9px 8px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
 .detail-table th:last-child, .detail-table td:last-child { border-right: none; }
@@ -186,7 +185,7 @@
 .btn-remove-row:hover { background: var(--st-danger-bg); }
 /* ---------- Шаг 3: Сводка ---------- */
 .review-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.review-item { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 12px 14px; }
+.review-item { background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-card); padding: 12px 14px; }
 .review-item.full { grid-column: 1 / -1; }
 .review-label { font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; letter-spacing: .04em; }
 .review-value { font-size: 14px; font-weight: 600; color: var(--text-main); word-break: break-word; }
@@ -195,5 +194,5 @@
 .calc-details-row { display: flex; gap: 20px; flex-wrap: wrap; }
 .calc-total { color: var(--brand); font-size: 16px; font-weight: 800; }
 .calc-total-label { color: var(--text-muted); font-size: 12px; font-weight: 600; text-transform: uppercase; }
-.calc-main-block { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 20px; margin-bottom: 24px; box-shadow: var(--shadow); }
+.calc-main-block { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-card); padding: 20px; margin-bottom: 24px; box-shadow: var(--shadow); }
 .form-row-calc { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 0; }
