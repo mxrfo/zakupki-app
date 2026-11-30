@@ -1,4 +1,5 @@
-// js/init.js — Инициализация приложения
+// js/core/init.js — Инициализация приложения
+
 window.addEventListener('error', function (ev) {
 	try {
 		if (typeof logAction === 'function') {
@@ -6,6 +7,7 @@ window.addEventListener('error', function (ev) {
 		}
 	} catch (e) {}
 });
+
 window.addEventListener('unhandledrejection', function (ev) {
 	try {
 		if (typeof logAction === 'function') {
@@ -14,6 +16,7 @@ window.addEventListener('unhandledrejection', function (ev) {
 		}
 	} catch (e) {}
 });
+
 function setLoadingStep(step, total) {
 	const container = document.getElementById('app-container');
 	if (!container) return;
@@ -21,7 +24,7 @@ function setLoadingStep(step, total) {
 	const pct = Math.max(0, Math.min(100, Math.round((step / safeTotal) * 100)));
 	container.innerHTML = `<div class="loading loading-full"><div style="margin-bottom:12px;">Загрузка данных... ${pct}%</div><div class="progress-bar"><div class="progress-bar-fill" style="width:${pct}%;"></div></div></div>`;
 }
-// ✅ FIX: добавлена понятная пошаговая инструкция для пользователя
+
 function showNoAuthError() {
 	const container = document.getElementById('app-container');
 	if (!container) return;
@@ -41,6 +44,7 @@ function showNoAuthError() {
 		</div>`;
 	logAction('BX24.init не выполнился — приложение открыто без авторизации портала', 'error');
 }
+
 function tryRedirectToPortal() {
 	const domain = (typeof getPortalDomain === 'function') ? getPortalDomain() : '';
 	if (domain && /^https?:\/\//i.test(domain)) {
@@ -49,6 +53,7 @@ function tryRedirectToPortal() {
 		showToast('Не удалось определить адрес портала.', 'error');
 	}
 }
+
 // ✅ FIX: убран fallback на settings.clientId — защита от подмены/устаревшего ID
 function getClientId() {
 	try {
@@ -73,9 +78,11 @@ function getClientId() {
 	} catch (e) {}
 	return '';
 }
+
 function getCurrentHandlerUrl() {
 	return window.location.href.split('?')[0].split('#')[0];
 }
+
 function ensureAppPlacement() {
 	const current = getCurrentHandlerUrl();
 	BX24.callMethod('placement.get', {}, function (res) {
@@ -98,6 +105,7 @@ function ensureAppPlacement() {
 		});
 	});
 }
+
 function bindNewPlacement(current) {
 	logAction('placement.bind: привязываю handler ' + current, 'info');
 	BX24.callMethod('placement.bind', { PLACEMENT: 'REST_APP_URI', HANDLER: current, TITLE: 'Закупки' }, function (bindRes) {
@@ -110,7 +118,13 @@ function bindNewPlacement(current) {
 		saveSettingsToBoth();
 	});
 }
-// ✅ FIX: не перезаписывать settings.mapping, если пользователь уже задал значение вручную
+
+// ✅ FIX (регрессия аудита): возвращена проверка codeExists(cur).
+// Авто-маппинг теперь пропускает ключ, только если:
+//   1) значение задано (не пустое)
+//   2) И поле реально существует в CRM (fieldDefs)
+// Иначе — пересобираем из поиска по названию (например, если поле удалили из CRM
+// или в mapping остался устаревший код от прошлой версии).
 function autoMapInitFields() {
 	const fd = window.fieldDefs || {};
 	const mapping = settings.mapping || {};
@@ -128,11 +142,13 @@ function autoMapInitFields() {
 		postponeDate: ['дата отложения', 'отложен'],
 		creator: ['кто создал', 'создал запрос', 'автор запроса']
 	};
+
 	const codeExists = (code) => code && Object.keys(fd).some(k => k.toLowerCase() === String(code).toLowerCase());
+
 	for (const key in searchTerms) {
 		const cur = mapping[key];
-		// ✅ FIX: пропускаем авто-маппинг, если пользователь уже вручную указал значение
-		if (cur && cur !== '') continue;
+		// ✅ FIX: пропускаем авто-маппинг, только если значение задано И поле существует
+		if (cur && String(cur).trim() !== '' && codeExists(cur)) continue;
 		for (const fieldCode in fd) {
 			const title = String((fd[fieldCode] && fd[fieldCode].title) || '').toLowerCase();
 			let hit = false;
@@ -150,12 +166,14 @@ function autoMapInitFields() {
 			}
 		}
 	}
+
 	if (changed) {
 		settings.mapping = mapping;
 		saveSettingsToBoth();
 	}
 	return changed;
 }
+
 function loadSettingsWithFallback() {
 	return new Promise(function (resolve) {
 		BX24.callMethod('app.option.get', {}, function (res) {
@@ -187,6 +205,11 @@ function loadSettingsWithFallback() {
 		});
 	});
 }
+
+// ✅ ВНИМАНИЕ: идентичная копия этой функции есть в src/js/api/bot.js.
+// Обе — function-декларации (hoisted). Т.к. init.js собирается позже bot.js,
+// побеждает эта версия. Логика одинаковая, поэтому безопасно. При рефакторинге
+// стоит оставить одну (в этом модуле).
 function saveSettingsToBoth() {
 	const json = JSON.stringify(settings);
 	try {
@@ -197,6 +220,7 @@ function saveSettingsToBoth() {
 		else logAction('Настройки сохранены в app.option + localStorage', 'success');
 	});
 }
+
 function syncClientIdAndBuild() {
 	const liveId = getClientId();
 	const savedId = (settings.clientId || '').trim();
@@ -218,6 +242,7 @@ function syncClientIdAndBuild() {
 		saveSettingsToBoth();
 	}
 }
+
 function readLocalStorageSafe(key) {
 	try {
 		return localStorage.getItem(key);
@@ -225,9 +250,11 @@ function readLocalStorageSafe(key) {
 		return null;
 	}
 }
+
 function init() {
 	logAction('Инициализация приложения... build=' + APP_BUILD_ID, 'info');
 	setLoadingStep(0, 5);
+
 	if (typeof BX24 === 'undefined') {
 		logAction('ОШИБКА: BX24 API не загружен.', 'error');
 		const container = document.getElementById('app-container');
@@ -236,20 +263,25 @@ function init() {
 		}
 		return;
 	}
+
 	let inited = false;
 	const initTimeout = setTimeout(function () {
 		if (inited) return;
 		showNoAuthError();
 	}, 8000);
+
 	BX24.init(() => {
 		inited = true;
 		clearTimeout(initTimeout);
 		b24Ready = true;
+
 		try {
 			const d = BX24.getDomain();
 			if (d && d.indexOf('cdn-') === -1) window.__portalDomain = 'https://' + d;
 		} catch (e) {}
+
 		setLoadingStep(1, 5);
+
 		BX24.callBatch({ user: ['user.current', {}], isAdmin: ['user.admin', {}] }, (res) => {
 			if (res.user && !res.user.error()) {
 				currentUser = res.user.data();
@@ -258,6 +290,7 @@ function init() {
 				logAction('Ошибка получения пользователя', 'error');
 				return;
 			}
+
 			if (res.isAdmin && !res.isAdmin.error()) {
 				actualRoles.isAdmin = res.isAdmin.data() === true;
 				if (actualRoles.isAdmin) {
@@ -275,6 +308,7 @@ function init() {
 					}
 				}
 			}
+
 			loadSettingsWithFallback().then(function () {
 				let mappingMigrated = false;
 				if (!settings.mapping) {
@@ -300,6 +334,7 @@ function init() {
 					logAction('Миграция маппинга выполнена', 'info');
 					saveSettingsToBoth();
 				}
+
 				isTestMode = readLocalStorageSafe('purchase_test_mode') === 'true';
 				const testToggle = document.getElementById('test-mode-toggle');
 				if (testToggle) testToggle.checked = isTestMode;
@@ -307,14 +342,18 @@ function init() {
 				ENTITY_TYPE_ID = settings.entityTypeId || 1072;
 				currentCategoryId = settings.categoryId || 65;
 				systemUserId = settings.systemUserId || 175;
+
 				setLoadingStep(2, 5);
+
 				syncClientIdAndBuild();
 				try {
 					if (actualRoles.isAdmin) ensureAppPlacement();
 				} catch (e) {}
+
 				const CACHE_TTL = 5 * 60 * 1000;
 				const cachedMeta = readLocalStorageSafe(CACHE_KEY);
 				let useCache = false;
+
 				if (cachedMeta) {
 					try {
 						const parsed = JSON.parse(cachedMeta);
@@ -333,6 +372,7 @@ function init() {
 						console.warn('Ошибка чтения кэша', e);
 					}
 				}
+
 				if (useCache) {
 					applyActualFieldsFromMapping();
 					if (autoMapInitFields()) {
@@ -346,8 +386,10 @@ function init() {
 					});
 					return;
 				}
+
 				logAction('Загрузка свежих полей и справочников...', 'info');
 				setLoadingStep(3, 5);
+
 				BX24.callBatch({
 					uCurrent: ['user.get', { ID: currentUser.ID }],
 					fields: ['crm.item.fields', { entityTypeId: ENTITY_TYPE_ID }],
@@ -356,9 +398,11 @@ function init() {
 					users: ['user.get', { active: true, SELECT: ['ID', 'NAME', 'LAST_NAME', 'UF_DEPARTMENT', 'ACTIVE'], ORDER: { LAST_NAME: 'ASC' } }]
 				}, (metaRes) => {
 					setLoadingStep(4, 5);
+
 					if (metaRes.uCurrent && !metaRes.uCurrent.error() && metaRes.uCurrent.data().length > 0) {
 						currentUser.UF_DEPARTMENT = metaRes.uCurrent.data()[0].UF_DEPARTMENT;
 					}
+
 					if (metaRes.fields && !metaRes.fields.error()) {
 						fieldDefs = metaRes.fields.data().fields;
 						applyActualFieldsFromMapping();
@@ -366,6 +410,7 @@ function init() {
 						applyActualFieldsFromMapping();
 						logAction('Поля успешно обновлены', 'success');
 					}
+
 					if (metaRes.statuses && !metaRes.statuses.error()) {
 						spStages = {};
 						spStagesSorted = [];
@@ -378,10 +423,12 @@ function init() {
 						});
 						spStagesSorted.sort((a, b) => a.sort - b.sort);
 					}
+
 					if (metaRes.depts && !metaRes.depts.error()) {
 						departments = metaRes.depts.data() || [];
 						departments.sort((a, b) => a.NAME.localeCompare(b.NAME));
 					}
+
 					if (metaRes.users && !metaRes.users.error()) {
 						allUsers = metaRes.users.data() || [];
 						allUsers.forEach(u => {
@@ -404,6 +451,7 @@ function init() {
 						}
 						logAction(`Загружено пользователей: ${allUsers.length} (все активные)`, 'info');
 					}
+
 					saveToCacheWithTimestamp();
 					checkUserRoles();
 					refreshUnavailableUsers(function () {
@@ -415,6 +463,7 @@ function init() {
 		});
 	});
 }
+
 function applyActualFieldsFromMapping() {
 	actualFields = {};
 	for (const key in settings.mapping) {
@@ -422,13 +471,16 @@ function applyActualFieldsFromMapping() {
 		const foundKey = Object.keys(fieldDefs).find(k => k.toLowerCase() === String(fieldCode).toLowerCase());
 		actualFields[key] = foundKey || fieldCode;
 	}
+
 	function findByTitle(needles) {
 		return Object.keys(fieldDefs).find(code => {
 			const t = String((fieldDefs[code] && fieldDefs[code].title) || '').toLowerCase().replace(/ё/g, 'е');
 			return needles.some(n => t.includes(n));
 		});
 	}
+
 	const codeExists = (code) => code && Object.keys(fieldDefs).some(k => k.toLowerCase() === String(code).toLowerCase());
+
 	if (!codeExists(actualFields.dept)) {
 		const f = findByTitle(['ответственный отдел']);
 		if (f) actualFields.dept = f;
@@ -450,6 +502,7 @@ function applyActualFieldsFromMapping() {
 		if (f) actualFields.detailSupplier = f;
 	}
 }
+
 function saveToCacheWithTimestamp() {
 	try {
 		localStorage.setItem(CACHE_KEY, JSON.stringify({
@@ -466,4 +519,5 @@ function saveToCacheWithTimestamp() {
 		console.warn('Ошибка сохранения кэша', e);
 	}
 }
+
 window.onload = init;

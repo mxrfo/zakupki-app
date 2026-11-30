@@ -16,23 +16,21 @@ function saveApprovedAmounts() {
 	}
 }
 
-// ✅ Расширенный поиск стадии по синонимам (защита от переименования в CRM)
 function getStageIdByName(keyword) {
 	var search = keyword.toLowerCase().replace(/ё/g, 'е');
-	// Синонимы для каждой ключевой стадии
+	// Синонимы для каждой ключевой стадии (все значения — в нижнем регистре, «ё» → «е»)
 	var synonyms = {
-		'создание': ['создание', 'новая', 'начало'],
-		'сбор данных': ['сбор данных', 'сбор', 'заполнение'],
-		'согласование': ['согласование', 'утверждение', 'рассмотрение'],
-		'корректировк': ['корректировк', 'доработк', 'правка', 'изменен'],
-		'загрузка': ['загрузка', 'загрузк', 'upload'],
-		'обработка': ['обработка', 'обработк', 'processing'],
-		'ожидание': ['ожидание', 'ожидан', 'pending', 'ожидает'],
-		'получение': ['получение', 'получен', 'received'],
-		'отмен': ['отмен', 'провал', 'cancel', 'rejected', 'отклонен'],
-		'успех': ['успех', 'исполн', 'заверш', 'success', 'done', 'completed', 'оплачен'],
-		'загрузка': ['загрузка', 'upload'],
-		'исполн': ['исполн', 'успех', 'заверш', 'success', 'done']
+		'создание':       ['создание', 'новая', 'начало'],
+		'сбор данных':    ['сбор данных', 'сбор', 'заполнение'],
+		'согласование':   ['согласование', 'утверждение', 'рассмотрение'],
+		'корректировк':   ['корректировк', 'доработк', 'правка', 'изменен'],
+		'загрузка':       ['загрузка', 'загрузк', 'загруж', 'upload'],
+		'обработка':      ['обработка', 'обработк', 'processing'],
+		'ожидание':       ['ожидание', 'ожидан', 'pending', 'ожидает'],
+		'получение':      ['получение', 'получен', 'received'],
+		'отмен':          ['отмен', 'провал', 'cancel', 'rejected', 'отклонен'],
+		'успех':          ['успех', 'исполн', 'заверш', 'success', 'done', 'completed', 'оплачен'],
+		'исполн':         ['исполн', 'успех', 'заверш', 'success', 'done']
 	};
 	var stage = spStagesSorted.find(function (s) {
 		var n = s.name.toLowerCase().replace(/ё/g, 'е');
@@ -41,8 +39,10 @@ function getStageIdByName(keyword) {
 		return syns.some(function (syn) { return n.includes(syn); });
 	});
 	if (stage) return stage.id;
-	// Fallback: прямой поиск по подстроке
-	stage = spStagesSorted.find(function (s) { return s.name.toLowerCase().replace(/ё/g, 'е').includes(search); });
+	// Fallback: прямой поиск по подстроке (на случай нестандартного названия)
+	stage = spStagesSorted.find(function (s) {
+		return s.name.toLowerCase().replace(/ё/g, 'е').includes(search);
+	});
 	return stage ? stage.id : null;
 }
 
@@ -58,20 +58,25 @@ function getNextStageId(currentStageId) {
 
 function submitAction(e) {
 	if (e && typeof e.preventDefault === 'function') e.preventDefault();
+
 	const id = parseInt(document.getElementById('action-id').value, 10);
 	const type = document.getElementById('action-type').value;
 	const comment = document.getElementById('action-comment').value;
 	const postponeDate = document.getElementById('action-postpone-date').value;
+
 	if (!id) {
 		showToast('Некорректный ID закупки', 'error');
 		return;
 	}
+
 	let targetStageId = null;
 	const fields = {};
+
 	logAction(`Инициализация действия: ${type} для закупки ID ${id}`, 'info');
 
+	// ── Снятие отложки ──
 	if (type === 'remove_postpone') {
-		// ✅ FIX: проверка fieldDefs[postponeDate] перед использованием
+		// ✅ проверка fieldDefs[postponeDate] перед использованием
 		const pf = actualFields.postponeDate;
 		if (!pf || !fieldDefs[pf]) {
 			logAction('Поле отложения не найдено в CRM', 'error');
@@ -96,6 +101,7 @@ function submitAction(e) {
 		return;
 	}
 
+	// ── Отправка в работу (создание задачи для руководителя) ──
 	if (type === 'send_to_work') {
 		if (sendToWorkInProgress[id]) return;
 		const item = items.find(i => i.id == id);
@@ -103,12 +109,14 @@ function submitAction(e) {
 			showToast('Закупка не найдена', 'error');
 			return;
 		}
+
 		const existingTaskId = item[actualFields.taskVyborSotr];
 		if (existingTaskId && String(existingTaskId).match(/^\d+$/)) {
 			showToast(`Задача уже создана (ID: ${existingTaskId})`, 'info');
 			closeModal('modal-action');
 			return;
 		}
+
 		const submitBtn = document.querySelector('#action-footer-buttons button[type="submit"]');
 		if (submitBtn) {
 			submitBtn.disabled = true;
@@ -116,6 +124,7 @@ function submitAction(e) {
 			submitBtn.innerText = 'Создание...';
 		}
 		sendToWorkInProgress[id] = true;
+
 		const resetWorkState = () => {
 			sendToWorkInProgress[id] = false;
 			if (submitBtn) {
@@ -123,6 +132,7 @@ function submitAction(e) {
 				submitBtn.innerText = submitBtn.dataset.originalText || 'Отправить';
 			}
 		};
+
 		const shortDescText = cleanText(item[actualFields.shortDesc]) || item.title;
 		let headId = null;
 		if (isTestMode && currentUser) {
@@ -136,25 +146,28 @@ function submitAction(e) {
 			}
 			if (!headId) {
 				const existingHead = item[actualFields.deptHead];
-				// ✅ FIX: обработка null для UF-поля
+				// ✅ обработка null для UF-поля
 				const arr = Array.isArray(existingHead) ? existingHead : (existingHead ? [existingHead] : []);
 				if (arr.length) headId = parseInt(arr[0], 10);
 			}
 			if (!headId && currentUser) headId = parseInt(currentUser.ID, 10);
-			// ✅ FIX: проверка fieldDefs перед записью
+			// ✅ проверка fieldDefs перед записью
 			if (headId && actualFields.deptHead && fieldDefs[actualFields.deptHead]) {
 				fields[actualFields.deptHead] = [String(headId)];
 			}
 		}
+
 		if (comment && actualFields.comment && fieldDefs[actualFields.comment]) {
 			fields[actualFields.comment] = comment;
 		}
+
 		const headIdNum = parseInt(headId, 10);
 		if (!headIdNum) {
 			showToast('Не определён руководитель отдела', 'error');
 			resetWorkState();
 			return;
 		}
+
 		const proceedToTask = () => {
 			const adminUserId = parseInt(settings.systemUserId, 10) || 1;
 			const taskPayload = {
@@ -176,6 +189,7 @@ ${shortDescText}`,
 					taskPayload.DEADLINE = d.toISOString();
 				}
 			}
+
 			BX24.callMethod('tasks.task.add', { fields: taskPayload }, (taskRes) => {
 				if (taskRes.error()) {
 					showToast('Ошибка создания задачи: ' + getApiErrorMessage(taskRes), 'error');
@@ -189,12 +203,14 @@ ${shortDescText}`,
 				} catch (err) {
 					logAction('Ошибка уведомления руководителю: ' + err.message, 'error');
 				}
+
 				const finish = () => {
 					sendToWorkInProgress[id] = false;
 					showToast('Задача создана', 'success');
 					closeModal('modal-action');
 					loadAllData();
 				};
+
 				if (actualFields.taskVyborSotr && fieldDefs[actualFields.taskVyborSotr]) {
 					BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: id, fields: { [actualFields.taskVyborSotr]: String(taskId) } }, (saveRes) => {
 						if (saveRes.error()) logAction('Ошибка сохранения ID задачи: ' + getApiErrorMessage(saveRes), 'error');
@@ -206,10 +222,12 @@ ${shortDescText}`,
 				}
 			});
 		};
+
 		if (Object.keys(fields).length === 0) {
 			proceedToTask();
 			return;
 		}
+
 		BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: id, fields: fields }, (res) => {
 			if (res.error()) {
 				showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
@@ -224,6 +242,7 @@ ${shortDescText}`,
 		return;
 	}
 
+	// ── Остальные действия ──
 	const item = items.find(i => i.id == id);
 	if (!item) {
 		showToast('Закупка не найдена', 'error');
@@ -235,7 +254,6 @@ ${shortDescText}`,
 			showToast('Для отправки на доработку обязательно укажите комментарий', 'error');
 			return;
 		}
-		// ✅ FIX: расширенный поиск (синонимы)
 		targetStageId = getStageIdByName('корректировк') || getStageIdByName('доработк');
 		if (!targetStageId) {
 			showToast('Не найдена стадия "Корректировка"/"Доработка". Добавьте её в справочник статусов.', 'error');
@@ -268,7 +286,6 @@ ${shortDescText}`,
 	if (type === 'approve_terms') {
 		targetStageId = getStageIdByName('загрузка');
 	} else if (type === 'reject_terms') {
-		// ✅ FIX: расширенный поиск
 		targetStageId = getStageIdByName('отмен') || getStageIdByName('провал');
 	} else if (type === 'approve_invoice') {
 		approvedInvoices[id] = true;
@@ -279,7 +296,6 @@ ${shortDescText}`,
 	} else if (type === 'confirm_payment') {
 		targetStageId = getStageIdByName('получение') || getStageIdByName('ожидание') || getStageIdByName('успех');
 	} else if (type === 'confirm_receipt') {
-		// ✅ FIX: расширенный поиск
 		targetStageId = getStageIdByName('исполн') || getStageIdByName('успех') || getStageIdByName('заверш');
 	}
 
@@ -289,17 +305,15 @@ ${shortDescText}`,
 	}
 
 	fields.stageId = targetStageId;
-	// ✅ FIX: проверка fieldDefs перед записью
+	// ✅ проверка fieldDefs перед записью
 	if (comment && actualFields.comment && fieldDefs[actualFields.comment]) {
 		fields[actualFields.comment] = comment;
 	}
-	// ✅ FIX: проверка fieldDefs[postponeDate] перед использованием
 	if (postponeDate && actualFields.postponeDate && fieldDefs[actualFields.postponeDate]) {
 		fields[actualFields.postponeDate] = postponeDate;
 	}
 
 	if (type === 'approve_terms') {
-		// ✅ FIX: проверка fieldDefs перед записью
 		if (currentUser && actualFields.approver && fieldDefs[actualFields.approver]) {
 			fields[actualFields.approver] = [String(currentUser.ID)];
 		}
@@ -317,6 +331,7 @@ ${shortDescText}`,
 				item.stageId = targetStageId;
 				if (comment) item[actualFields.comment] = comment;
 			} catch (err) {}
+
 			if (type === 'approve_terms' || type === 'reject_terms') {
 				try {
 					const mgrArr = Array.isArray(item[actualFields.manager]) ? item[actualFields.manager] : (item[actualFields.manager] ? [item[actualFields.manager]] : []);
@@ -337,6 +352,7 @@ ${shortDescText}`,
 			if (type === 'reject_invoice') {
 				try { notifyInvoiceEvent(item, 'rejected'); } catch (err) {}
 			}
+
 			closeModal('modal-action');
 			loadAllData();
 		}
@@ -350,9 +366,11 @@ function rollbackItem(id) {
 		showToast('Закупка не найдена', 'error');
 		return;
 	}
+
 	const currentStage = spStages[item.stageId];
 	const stName = currentStage ? String(currentStage.name || '').toLowerCase().replace(/ё/g, 'е') : '';
 	let prevStageId = null;
+
 	if (stName.includes('отмен') || stName.includes('провал')) {
 		prevStageId = getStageIdByName('сбор данных') || getStageIdByName('создание');
 	} else {
@@ -369,10 +387,12 @@ function rollbackItem(id) {
 			}
 		}
 	}
+
 	if (!prevStageId) {
 		showToast('Не найдена предыдущая рабочая стадия для возврата.', 'error');
 		return;
 	}
+
 	BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: parseInt(id, 10), fields: { stageId: prevStageId } }, (res) => {
 		if (res.error()) showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
 		else {

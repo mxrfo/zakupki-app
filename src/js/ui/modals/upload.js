@@ -17,12 +17,11 @@ function openUploadModal(id) {
 	if (fileInfo && fileInfo.url) {
 		nameDisplay.innerText = 'Уже загружен: ' + fileInfo.name + ' (можно заменить)';
 		nameDisplay.style.color = '#10b981';
-		fileInput.required = false;
 	} else {
 		nameDisplay.innerText = 'Нажмите, чтобы выбрать файл';
 		nameDisplay.style.color = '#0f172a';
-		fileInput.required = true;
 	}
+	
 	const modal = document.querySelector('#modal-upload .modal');
 	if (modal) modal.style.borderTop = `6px solid ${stage ? stage.color : '#64748b'}`;
 	if (item[actualFields.deadlinePay]) document.getElementById('upload-deadline').value = String(item[actualFields.deadlinePay]).split('T')[0];

@@ -1,4 +1,4 @@
-// js/config.js — Константы, ID сущностей, маппинги полей
+// js/core/config.js — Константы, ID сущностей, маппинги полей
 
 let APP_BUILD_ID = 'AUTO';
 

@@ -29,7 +29,11 @@ function buildAppLink(action, itemId, tab) {
   return domain + '/crm/smartprocess/' + ENTITY_TYPE_ID + '/item/' + itemId + '/';
 }
 
-function formatCreatedDate(v) { if (!v) return '—'; try { const d = new Date(v); if (!isNaN(d.getTime())) return d.toLocaleDateString('ru-RU'); } catch (e) {} return '—'; }
+function formatCreatedDate(v) {
+  if (!v) return '—';
+  try { const d = new Date(v); if (!isNaN(d.getTime())) return d.toLocaleDateString('ru-RU'); } catch (e) {}
+  return '—';
+}
 
 function formatDeadline(v) {
   if (!v) return 'не указан';
@@ -38,15 +42,6 @@ function formatDeadline(v) {
   if (m) return m[3] + '.' + m[2] + '.' + m[1];
   try { const d = new Date(s); if (!isNaN(d.getTime())) return d.toLocaleDateString('ru-RU'); } catch (e) {}
   return s;
-}
-
-function parseAmount(v) {
-  if (v === undefined || v === null) return '';
-  if (Array.isArray(v)) v = v[0];
-  if (typeof v === 'number') return v;
-  const cleaned = String(v).replace(/[^\d.,-]/g, '').replace(',', '.');
-  const num = parseFloat(cleaned);
-  return isNaN(num) ? '' : num;
 }
 
 function greetUser(userId) {
@@ -77,7 +72,11 @@ function resolveCombinedDir(item) {
 }
 
 function getShortDesc(item) {
-  try { return (typeof cleanText === 'function' ? cleanText(item[actualFields.shortDesc]) : (item[actualFields.shortDesc] || '')) || item.title || '—'; } catch (e) { return item.title || '—'; }
+  try {
+    return (typeof cleanText === 'function' ? cleanText(item[actualFields.shortDesc]) : (item[actualFields.shortDesc] || '')) || item.title || '—';
+  } catch (e) {
+    return item.title || '—';
+  }
 }
 
 function getCreatorInfo(item) {
@@ -98,32 +97,6 @@ function buildTitle(kind, item) {
   return kind + ' (Закупка отделом ' + getDeptShort(item) + ' №' + item.id + ' от ' + formatCreatedDate(item.createdTime) + ')';
 }
 
-function buildBody(item, opts) {
-  opts = opts || {};
-  const lines = [];
-  lines.push('[B]Срок:[/B] ' + formatDeadline(item[actualFields.deadlineZakup]));
-  const dir = resolveCombinedDir(item);
-  if (dir) lines.push('[B]Раздел/Направление:[/B] ' + dir);
-  lines.push('[B]Что нужно закупить (Кратко):[/B] ' + getShortDesc(item));
-  if (opts.manager) { const m = getMgrInfo(item); if (m.id) lines.push('[B]Менеджер:[/B] ' + m.name + ' (' + m.dept + ')'); }
-  if (opts.creator) { const c = getCreatorInfo(item); lines.push('[B]Кто создал запрос:[/B] ' + c.name + ' (' + c.dept + ')'); }
-  if (opts.sum) {
-    const product = parseAmount(item[actualFields.amountProduct]) || 0;
-    const delivery = parseAmount(item[actualFields.amountDelivery]) || 0;
-    const total = product + delivery;
-    if (opts.sumSplit) {
-      lines.push('[B]Сумма (без доставки):[/B] ' + product.toLocaleString('ru-RU') + ' ₽');
-      lines.push('[B]Сумма за доставку:[/B] ' + delivery.toLocaleString('ru-RU') + ' ₽');
-      lines.push('[B]ИТОГО:[/B] ' + total.toLocaleString('ru-RU') + ' ₽');
-    } else if (total) {
-      lines.push('[B]Сумма:[/B] ' + total.toLocaleString('ru-RU') + ' ₽');
-    }
-  }
-  if (opts.comment) { const c = item[actualFields.comment] ? cleanText(item[actualFields.comment]) : ''; if (c) lines.push('[B]Комментарий:[/B] ' + c); }
-  if (opts.file) { const f = getFileInfo(item, actualFields.fileInvoice); if (f && f.url) lines.push('[B]Файл для скачки:[/B] [URL=' + f.url + ']' + f.name + '[/URL]'); }
-  return lines.join('\n');
-}
-
 function resolveDeptHeadId(item, respectTestMode) {
   if (!item) return null;
   if (respectTestMode && isTestMode && currentUser) return parseInt(currentUser.ID);
@@ -139,26 +112,10 @@ function sendBotNotification(userId, title, message, links, cb, dedupeBase) {
   notifyUserViaBot(userId, title, message, links, cb, dedupeBase);
 }
 
-function getStageIdByName(keyword) {
-  var search = keyword.toLowerCase().replace(/ё/g, 'е');
-  var stage = spStagesSorted.find(function (s) { return s.name.toLowerCase().replace(/ё/g, 'е') === search; });
-  if (stage) return stage.id;
-  stage = spStagesSorted.find(function (s) { return s.name.toLowerCase().replace(/ё/g, 'е').includes(search); });
-  return stage ? stage.id : null;
-}
-
-function getNextStageId(currentStageId) {
-  var currentIndex = spStagesSorted.findIndex(function (s) { return s.id === currentStageId; });
-  if (currentIndex === -1) return null;
-  for (var i = currentIndex + 1; i < spStagesSorted.length; i++) { var stName = spStagesSorted[i].name.toLowerCase().replace(/ё/g, 'е'); if (!stName.includes('успех') && !stName.includes('провал') && !stName.includes('отмен')) return spStagesSorted[i].id; }
-  return null;
-}
-
 window.getPortalDomain = getPortalDomain;
 window.buildAppLink = buildAppLink;
 window.formatCreatedDate = formatCreatedDate;
 window.formatDeadline = formatDeadline;
-window.parseAmount = parseAmount;
 window.greetUser = greetUser;
 window.getDeptShort = getDeptShort;
 window.resolveCombinedDir = resolveCombinedDir;
@@ -166,8 +123,5 @@ window.getShortDesc = getShortDesc;
 window.getCreatorInfo = getCreatorInfo;
 window.getMgrInfo = getMgrInfo;
 window.buildTitle = buildTitle;
-window.buildBody = buildBody;
 window.resolveDeptHeadId = resolveDeptHeadId;
 window.sendBotNotification = sendBotNotification;
-window.getStageIdByName = getStageIdByName;
-window.getNextStageId = getNextStageId;

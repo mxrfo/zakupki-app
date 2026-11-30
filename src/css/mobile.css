@@ -52,6 +52,8 @@
 
 	/* ✅ FIX: touch targets, .fab-btn, .toast — удалены отсюда,
 	   дублируются в buttons.css / toasts.css / badges.css. */
+	.notes-grid { padding-bottom: 0; }
+	.table-view { margin-bottom: 0; }
 }
 /* ---------- ≤480px: телефон ---------- */
 @media (max-width: 480px) {

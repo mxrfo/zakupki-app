@@ -1,7 +1,5 @@
-// ============================================================
-// МОДУЛЬ: core.js (settings)
-// ============================================================
 // js/logic/settings/core.js — Ядро панели настроек (переключение вкладок, открытие, сохранение)
+
 var adminActiveTab = 'main';
 
 function switchAdminTab(tab) {
@@ -39,17 +37,10 @@ function openAdminPanel() {
 		renderBotStatus();
 		switchAdminTab('main');
 		document.getElementById('modal-settings').style.display = 'flex';
-	} catch (e) { console.error('Ошибка открытия настроек:', e); showToast('Ошибка: ' + e.message, 'error'); }
-}
-
-// ✅ Единая функция сохранения в app.option + localStorage
-function saveSettingsToBoth() {
-	const json = JSON.stringify(settings);
-	try { localStorage.setItem('purchase_settings_backup', json); } catch (e) {}
-	BX24.callMethod('app.option.set', { options: { settings: json } }, function (res) {
-		if (res && res.error()) logAction('Ошибка сохранения в app.option: ' + getApiErrorMessage(res), 'error');
-		else logAction('Настройки сохранены в app.option + localStorage', 'success');
-	});
+	} catch (e) {
+		console.error('Ошибка открытия настроек:', e);
+		showToast('Ошибка: ' + e.message, 'error');
+	}
 }
 
 // ✅ Безопасный парсинг числа с дефолтом
@@ -74,32 +65,42 @@ function saveSettings() {
 	settings.deadlineRedDays = safeInt(document.getElementById('set-deadline-red').value, 3);
 	settings.deadlineYellowDays = safeInt(document.getElementById('set-deadline-yellow').value, 7);
 
-	// ✅ FIX: собираем только из DOM, не трогая остальные поля
-	// Роли отделов — только если таблица отрендерена
+	// ✅ FIX: собираем только из DOM, не трогая остальные поля.
+	// Роли отделов — только если таблица отрендерена.
 	const shortInputs = document.querySelectorAll('.short-input');
 	if (shortInputs.length > 0) {
 		settings.deptShortNames = {};
-		shortInputs.forEach(inp => { if (inp.value.trim()) settings.deptShortNames[inp.getAttribute('data-dept')] = inp.value.trim(); });
+		shortInputs.forEach(inp => {
+			if (inp.value.trim()) settings.deptShortNames[inp.getAttribute('data-dept')] = inp.value.trim();
+		});
 	}
 	const visibleChecks = document.querySelectorAll('.visible-check');
 	if (visibleChecks.length > 0) {
 		settings.visibleDepts = [];
-		visibleChecks.forEach(chk => { if (chk.checked) settings.visibleDepts.push(chk.getAttribute('data-dept')); });
+		visibleChecks.forEach(chk => {
+			if (chk.checked) settings.visibleDepts.push(chk.getAttribute('data-dept'));
+		});
 	}
 	const headSelects = document.querySelectorAll('.head-select');
 	if (headSelects.length > 0) {
 		settings.deptHeads = {};
-		headSelects.forEach(sel => { if (sel.value) settings.deptHeads[sel.getAttribute('data-dept')] = sel.value; });
+		headSelects.forEach(sel => {
+			if (sel.value) settings.deptHeads[sel.getAttribute('data-dept')] = sel.value;
+		});
 	}
 	const mgrSelects = document.querySelectorAll('.mgr-select');
 	if (mgrSelects.length > 0) {
 		settings.deptManagers = {};
-		mgrSelects.forEach(sel => { if (sel.value) settings.deptManagers[sel.getAttribute('data-dept')] = sel.value; });
+		mgrSelects.forEach(sel => {
+			if (sel.value) settings.deptManagers[sel.getAttribute('data-dept')] = sel.value;
+		});
 	}
 	const econChecks = document.querySelectorAll('.econ-check');
 	if (econChecks.length > 0) {
 		settings.econDepts = [];
-		econChecks.forEach(chk => { if (chk.checked) settings.econDepts.push(chk.getAttribute('data-dept')); });
+		econChecks.forEach(chk => {
+			if (chk.checked) settings.econDepts.push(chk.getAttribute('data-dept'));
+		});
 	}
 
 	// Связи списков — только если контейнер отрендерен
@@ -120,47 +121,27 @@ function saveSettings() {
 	const mapSelects = document.querySelectorAll('.map-select');
 	if (mapSelects.length > 0) {
 		settings.mapping = {};
-		mapSelects.forEach(sel => { if (sel.value) settings.mapping[sel.getAttribute('data-key')] = sel.value; });
+		mapSelects.forEach(sel => {
+			if (sel.value) settings.mapping[sel.getAttribute('data-key')] = sel.value;
+		});
 	}
 
 	// Отсутствия — только если отрендерены
 	const unavailChecks = document.querySelectorAll('.unavail-check');
 	if (unavailChecks.length > 0) {
 		settings.unavailableUsers = [];
-		unavailChecks.forEach(chk => { if (chk.checked) settings.unavailableUsers.push(chk.getAttribute('data-uid')); });
+		unavailChecks.forEach(chk => {
+			if (chk.checked) settings.unavailableUsers.push(chk.getAttribute('data-uid'));
+		});
 	}
 
 	logAction('Сохранение настроек...', 'info');
+	// saveSettingsToBoth определена в core/init.js (hoisted в глобальный scope)
 	saveSettingsToBoth();
 	showToast('Настройки сохранены');
 	closeModal('modal-settings');
 }
 
-// ✅ FIX: createField теперь использует xmlId вместо code (BX24 REST API)
-function createField(key) {
-	const code = settings.mapping[key];
-	if (!code) { showToast('Для поля "' + key + '" не задан код', 'error'); return; }
-	if (fieldDefs[code]) { showToast('Поле "' + code + '" уже существует', 'info'); return; }
-	logAction('Создание поля: ' + code, 'info');
-	BX24.callMethod('crm.item.field.add', {
-		entityTypeId: ENTITY_TYPE_ID,
-		fields: {
-			name: 'Тех: ' + key,
-			xmlId: code,
-			type: 'string',
-			multiple: 'N',
-			isRequired: 'N'
-		}
-	}, function(res) {
-		if (res.error()) { showToast('Ошибка: ' + getApiErrorMessage(res), 'error'); }
-		else { showToast('Поле создано. Обновите страницу (F5).', 'success'); }
-	});
-}
-
 window.switchAdminTab = switchAdminTab;
 window.openAdminPanel = openAdminPanel;
 window.saveSettings = saveSettings;
-window.createField = createField;
-// ============================================================
-// КОНЕЦ МОДУЛЯ: core.js (settings)
-// ============================================================

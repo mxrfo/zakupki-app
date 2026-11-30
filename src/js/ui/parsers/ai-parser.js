@@ -15,7 +15,10 @@
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
   var _lastMode = localStorage.getItem("ai_parse_mode_last") || "standard";
 
-  // ✅ FIX: Массив для хранения MutationObserver, чтобы их можно было отключить
+  // Обсерверы и paste-обработчик живут в течение жизни страницы (page-lifetime):
+  // они уже guard'ят видимость модалки внутри себя, поэтому не создают утечек,
+  // но при этом обеспечивают декорацию новых позиций. Отключаем их только на
+  // beforeunload (финальная очистка).
   var _observers = [];
   var _pasteHandlerFn = null;
 
@@ -30,12 +33,14 @@
       }[c];
     });
   }
+
   function workerUrl() {
     return (
       window.LINK_PARSER_WORKER_URL ||
       "https://zakupki-proxy.artemgvardin1.workers.dev"
     );
   }
+
   function compressImageToBase64(file) {
     return new Promise(function (resolve, reject) {
       var img = new Image();
@@ -92,7 +97,7 @@
               }
             }
           }
-          // ✅ FIX: вместо console.warn выбрасываем ошибку, чтобы прервать отправку
+          // Превышение лимита — reject, а не console.warn
           if (finalSize > AI_MAX_PAYLOAD_KB) {
             URL.revokeObjectURL(objUrl);
             return reject(
@@ -117,8 +122,10 @@
       img.src = objUrl;
     });
   }
+
   var _modalBuilt = false;
   var _aiFile = null;
+
   function ensureModal() {
     if (_modalBuilt) return;
     if (document.getElementById("modal-ai-parse")) {
@@ -174,6 +181,7 @@
     bindPasteHandler();
     _modalBuilt = true;
   }
+
   function bindModalEvents() {
     var drop = document.getElementById("ai-drop-zone");
     var input = document.getElementById("ai-file-input");
@@ -214,7 +222,7 @@
       });
   }
 
-  // ✅ FIX: сохраняем ссылку на хендлер, чтобы можно было его отвязать
+  // Paste-обработчик — page-lifetime (guard'ит видимость модалки внутри).
   function bindPasteHandler() {
     if (_pasteHandlerFn) return;
     _pasteHandlerFn = function (e) {
@@ -263,6 +271,7 @@
       preview.classList.add("show");
     }
   }
+
   function clearAiFile() {
     _aiFile = null;
     var drop = document.getElementById("ai-drop-zone");
@@ -276,6 +285,7 @@
     if (drop) drop.classList.remove("has-file");
     if (preview) preview.classList.remove("show");
   }
+
   function decorate(root) {
     if (!root || root.dataset.aiDecorated === "1") return;
     var isCard = !!root.querySelector(".link-input-wrapper");
@@ -331,13 +341,16 @@
         "</button>";
     }
   }
+
   function decorateAll() {
     document
       .querySelectorAll("#purchase-items-container .pos-card")
       .forEach(decorate);
     document.querySelectorAll("#data-detail-tbody tr").forEach(decorate);
   }
+
   var _obsStarted = false;
+
   function startObserver() {
     if (_obsStarted) return;
     _obsStarted = true;
@@ -346,7 +359,8 @@
     };
     var container = document.getElementById("purchase-items-container");
     var tbody = document.getElementById("data-detail-tbody");
-    // ✅ FIX: сохраняем наблюдатели в массив, чтобы отключить их при закрытии
+    // Обсерверы контейнеров — page-lifetime. Нужны, чтобы декорировать
+    // новые позиции сразу после их добавления. Отключаем только на beforeunload.
     if (container) {
       var obs1 = new MutationObserver(cb);
       obs1.observe(container, { childList: true, subtree: true });
@@ -366,21 +380,17 @@
     decorateAll();
   }
 
-  // ✅ FIX: отключаем все наблюдатели и paste-хендлер
+  // Cleanup на закрытие модалки. ВАЖНО: обсерверы и paste-обработчик НЕ снимаем —
+  // они page-lifetime и уже guard'ят видимость модалки. Снимаем только per-session
+  // состояние, чтобы не держать ссылки на удалённые DOM-узлы.
   function cleanupAiParser() {
-    _observers.forEach(function (obs) {
-      try {
-        obs.disconnect();
-      } catch (e) {}
-    });
-    _observers = [];
-    removePasteHandler();
     window._aiParseTarget = null;
+    _aiFile = null;
   }
 
   window.saveAiLinkOnly = function () {
     var target = window._aiParseTarget;
-    if (!target) return;
+    if (!target || !target.input) return;
     var url = document.getElementById("ai-url-input").value.trim();
     if (url) {
       try {
@@ -406,6 +416,7 @@
     if (typeof window.showToast === "function")
       window.showToast(url ? "Ссылка сохранена" : "Ссылка очищена", "success");
   };
+
   window.openAiParseModal = function (btn) {
     ensureModal();
     var root = btn.closest(".pos-card") || btn.closest("tr");
@@ -419,7 +430,6 @@
     setStatus("", "none");
     document.getElementById("ai-parse-btn-text").innerText = "Просканировать";
     document.getElementById("btn-run-ai-parse").disabled = false;
-    // ✅ FIX: try/catch вокруг querySelector
     try {
       var radio = document.querySelector(
         'input[name="ai-parse-mode"][value="' + _lastMode + '"]',
@@ -437,6 +447,7 @@
     } catch (e) {}
     document.getElementById("modal-ai-parse").style.display = "flex";
   };
+
   function setStatus(text, kind) {
     var el = document.getElementById("ai-parse-status");
     if (!el) return;
@@ -448,6 +459,7 @@
     el.className = "ai-status show " + (kind || "info");
     el.textContent = text;
   }
+
   function applyParsed(root, data) {
     var isTable = root.tagName === "TR";
     var sel = {
@@ -504,6 +516,7 @@
       if (p2) window.calculateRowTotal(p2);
     }
   }
+
   function fetchWithTimeout(url, options, ms) {
     var ctrl = new AbortController();
     var timer = setTimeout(function () {
@@ -526,6 +539,7 @@
         throw new Error("network:" + (e.message || "failed"));
       });
   }
+
   function sendToAi(params, timeoutMs) {
     return fetchWithTimeout(
       workerUrl() + "/ai",
@@ -546,11 +560,11 @@
       });
     });
   }
+
   window.runAiParse = function () {
     var target = window._aiParseTarget;
     if (!target) return;
     var url = document.getElementById("ai-url-input").value.trim();
-    // ✅ FIX: try/catch вокруг querySelector
     var mode = "standard";
     try {
       var checkedRadio = document.querySelector(
@@ -570,6 +584,7 @@
     }
     btn.disabled = true;
     btnText.innerText = "Обработка...";
+
     if (mode === "standard") {
       setStatus(
         "⏳ Пробую получить данные по ссылке (таймаут " +
@@ -594,6 +609,7 @@
           return { source: "parse", data: data.product };
         });
       });
+
       parsePromise
         .then(function (result) {
           setStatus(
@@ -628,6 +644,7 @@
           );
           var params = new URLSearchParams();
           params.append("url", url);
+
           sendToAi(params, AI_TIMEOUT_MS)
             .then(function (data) {
               if (url && target.input) {
@@ -641,10 +658,12 @@
                   window.updateLinkBtnState(target.root);
               }
               applyParsed(target.root, data || {});
+
               if (data && (data.name || data.price || data.supplier)) {
                 var missingFields = [];
                 if (!data.price) missingFields.push("цена");
                 if (!data.name) missingFields.push("название");
+
                 if (missingFields.length > 0) {
                   setStatus(
                     "⚠️ Не удалось определить: " +
@@ -687,22 +706,26 @@
         });
       return;
     }
+
     if (!_aiFile && !url) {
       setStatus("Загрузите изображение или укажите ссылку.", "err");
       btn.disabled = false;
       btnText.innerText = "Просканировать";
       return;
     }
+
     var prep = _aiFile ? compressImageToBase64(_aiFile) : Promise.resolve("");
     setStatus(
       _aiFile ? "⏳ Сжимаю изображение..." : "⏳ Отправляю ссылку на анализ...",
       "info",
     );
+
     prep
       .then(function (imageBase64) {
         var params = new URLSearchParams();
         if (url) params.append("url", url);
         if (imageBase64) params.append("imageBase64", imageBase64);
+
         var payloadSizeKB = (params.toString().length / 1024).toFixed(2);
         console.log(
           "[AI-PARSER] Отправка, размер payload:",
@@ -727,10 +750,12 @@
             window.updateLinkBtnState(target.root);
         }
         applyParsed(target.root, data || {});
+
         if (data && (data.name || data.price || data.supplier)) {
           var missingFields = [];
           if (!data.price) missingFields.push("цена");
           if (!data.name) missingFields.push("название");
+
           if (missingFields.length > 0) {
             setStatus(
               "⚠️ Не удалось определить: " +
@@ -783,13 +808,29 @@
         _observers.push(obs);
       }
     });
-    // ✅ FIX: перехватываем закрытие модалки для очистки ресурсов
+
+    // Обёртка closeModal для per-session cleanup (сброс _aiParseTarget).
+    // ВНИМАНИЕ: origClose захватывается на момент boot(). Если другой модуль
+    // позже обернёт window.closeModal ещё раз, наш wrapper вызовет предыдущую
+    // версию — цепочка сохранится, но это хрупкий паттерн.
     var origClose = window.closeModal;
     window.closeModal = function (modalId) {
       if (modalId === "modal-ai-parse") cleanupAiParser();
       if (origClose) origClose(modalId);
     };
+
+    // Финальная очистка при уходе со страницы
+    window.addEventListener("beforeunload", function () {
+      _observers.forEach(function (obs) {
+        try {
+          obs.disconnect();
+        } catch (e) {}
+      });
+      _observers = [];
+      removePasteHandler();
+    });
   }
+
   if (document.readyState === "loading")
     document.addEventListener("DOMContentLoaded", boot);
   else boot();

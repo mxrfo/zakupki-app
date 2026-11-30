@@ -63,6 +63,10 @@ let _suggestEl = null;
 let _suggestHandlersBound = false;
 let _mousedownHandler = null;
 let _keydownHandler = null;
+// ✅ FIX (аудит #10): scroll-обработчик — закрывает dropdown при скролле ЛЮБОГО контейнера
+// (main-content, modal-body, сама страница). Иначе position: fixed + getBoundingClientRect
+// «отрывают» dropdown от поля при прокрутке.
+let _scrollHandler = null;
 
 function ensureSuggestEl() {
 	if (_suggestEl) return _suggestEl;
@@ -88,8 +92,17 @@ function ensureSuggestEl() {
 		_keydownHandler = function (e) {
 			if (e.key === 'Escape' && _suggestEl) _suggestEl.classList.remove('open');
 		};
+		// ✅ FIX: при любом скролле (capture=true) — закрываем dropdown.
+		// Позиционирование position:fixed не пересчитывается на scroll,
+		// поэтому корректнее просто скрыть подсказку, а не тащить её за полем.
+		_scrollHandler = function () {
+			if (_suggestEl && _suggestEl.classList.contains('open')) {
+				hideSuggestions();
+			}
+		};
 		document.addEventListener('mousedown', _mousedownHandler);
 		document.addEventListener('keydown', _keydownHandler);
+		document.addEventListener('scroll', _scrollHandler, true);
 	}
 	return _suggestEl;
 }
@@ -103,6 +116,10 @@ function cleanupSuggestions() {
 	if (_keydownHandler) {
 		document.removeEventListener('keydown', _keydownHandler);
 		_keydownHandler = null;
+	}
+	if (_scrollHandler) {
+		document.removeEventListener('scroll', _scrollHandler, true);
+		_scrollHandler = null;
 	}
 	if (_suggestEl && _suggestEl.parentNode) {
 		_suggestEl.parentNode.removeChild(_suggestEl);

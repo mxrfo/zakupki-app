@@ -1,6 +1,3 @@
-// ============================================================
-// МОДУЛЬ: crm.js
-// ============================================================
 // js/logic/settings/crm.js — Вкладка "Поля CRM"
 
 function renderFieldsStatus() {
@@ -169,6 +166,3 @@ window.renderFieldsStatus = renderFieldsStatus;
 window.createField = createField;
 window.autoMapFields = autoMapFields;
 window.renderMappingSettings = renderMappingSettings;
-// ============================================================
-// КОНЕЦ МОДУЛЯ: settings/crm.js
-// ============================================================

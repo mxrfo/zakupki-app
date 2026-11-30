@@ -13,20 +13,31 @@ function bx24Call(method, params) {
 function openExecutorModal(id) {
 	const item = items.find(i => i.id === id);
 	if (!item) return;
+
 	const taskId = item[actualFields.taskVyborSotr];
-	if (!taskId || !String(taskId).match(/^\d+$/)) { showToast('Задача на выбор исполнителя не найдена', 'error'); return; }
-	if (item[actualFields.manager] && (Array.isArray(item[actualFields.manager]) ? item[actualFields.manager].length : true)) {
+	if (!taskId || !String(taskId).match(/^\d+$/)) {
+		showToast('Задача на выбор исполнителя не найдена', 'error');
+		return;
+	}
+
+	const mgrRaw = item[actualFields.manager];
+	const mgrIds = Array.isArray(mgrRaw) ? mgrRaw : (mgrRaw ? [mgrRaw] : []);
+	const hasValidManager = mgrIds.some(function (m) { return parseInt(m, 10) > 0; });
+	if (hasValidManager) {
 		showToast('Исполнитель уже выбран. Откройте карточку закупки.', 'info');
 		openViewModal(id);
 		return;
 	}
+
 	document.getElementById('executor-id').value = id;
 	document.getElementById('executor-task-id').value = taskId;
 	document.getElementById('executor-title').innerText = 'Выбор исполнителя — закупка №' + id;
 	document.getElementById('executor-desc').value = getShortDesc(item);
+
 	let deptId = '';
 	const deptVal = item[actualFields.dept];
 	if (deptVal) deptId = String(Array.isArray(deptVal) ? deptVal[0] : deptVal);
+
 	const sel = document.getElementById('executor-to');
 	sel.innerHTML = '';
 	const optEmpty = document.createElement('option');
@@ -37,7 +48,7 @@ function openExecutorModal(id) {
 	const addedIds = new Set();
 	let added = 0;
 
-	// ✅ FIX: XSS — опции создаются через createElement/textContent
+	// ✅ XSS-fix: опции создаются через createElement/textContent
 	allUsers.forEach(u => {
 		if (String(u.ACTIVE) === 'N') return;
 		const depts = Array.isArray(u.UF_DEPARTMENT) ? u.UF_DEPARTMENT : (u.UF_DEPARTMENT ? [u.UF_DEPARTMENT] : []);
@@ -77,14 +88,31 @@ function openExecutorModal(id) {
 	document.getElementById('modal-executor').style.display = 'flex';
 }
 
-// ✅ FIX: callback-hell разбит на async/await + try/finally (кнопка всегда разблокируется)
+// ✅ async/await + try/finally (кнопка всегда разблокируется)
 async function submitExecutor(e) {
 	e.preventDefault();
-	const id = parseInt(document.getElementById('executor-id').value);
-	const taskId = parseInt(document.getElementById('executor-task-id').value);
-	const toUserId = parseInt(document.getElementById('executor-to').value);
-	if (!toUserId) return showToast('Выберите сотрудника', 'error');
-	if (isUserUnavailable(toUserId)) return showToast('Сотрудник недоступен (отсутствие)', 'error');
+
+	const id = parseInt(document.getElementById('executor-id').value, 10);
+	const taskId = parseInt(document.getElementById('executor-task-id').value, 10);
+	const toUserId = parseInt(document.getElementById('executor-to').value, 10);
+
+	// ✅ FIX (аудит #12): валидация id и taskId (могли стать NaN при гонке с закрытием)
+	if (!id) {
+		showToast('Некорректный ID закупки', 'error');
+		return;
+	}
+	if (!taskId) {
+		showToast('Задача на выбор исполнителя не найдена', 'error');
+		return;
+	}
+	if (!toUserId) {
+		showToast('Выберите сотрудника', 'error');
+		return;
+	}
+	if (isUserUnavailable(toUserId)) {
+		showToast('Сотрудник недоступен (отсутствие)', 'error');
+		return;
+	}
 
 	const btn = document.getElementById('btn-executor-save');
 	if (btn) { btn.disabled = true; btn.innerText = 'Утверждение...'; }
@@ -149,7 +177,7 @@ async function submitExecutor(e) {
 				});
 				loadAllData();
 			} else {
-				notifyCollectData(toUserId, item);
+				if (item) notifyCollectData(toUserId, item);
 				loadAllData();
 			}
 		} catch (err) {

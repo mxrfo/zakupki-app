@@ -122,11 +122,13 @@
 	z-index: var(--z-topbar);
 	box-shadow: var(--glass-shadow);
 }
-/* Фолбэк без backdrop-filter: непрозрачная подложка */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+/* Фолбэк без backdrop-filter: непрозрачная подложка
+   ✅ FIX: скобки вокруг каждого not — требование CSS-грамматики и линтеров */
+@supports (not (backdrop-filter: blur(1px))) and (not (-webkit-backdrop-filter: blur(1px))) {
 	.sidebar { background: var(--bg-card); }
 	.topbar { background: var(--bg-card); }
 }
+
 .topbar-left {
 	display: flex;
 	align-items: center;

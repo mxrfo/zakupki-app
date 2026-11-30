@@ -1,6 +1,3 @@
-// ============================================================
-// МОДУЛЬ: roles.js
-// ============================================================
 // js/logic/roles.js — Роли и права доступа
 
 // 🆕 Отдел, за которым «симулируется» руководитель (для currentRole==='head')
@@ -108,6 +105,3 @@ window.toggleTestMode = toggleTestMode;
 window.checkUserRoles = checkUserRoles;
 window.simulateRole = simulateRole;
 window.isManagerRole = isManagerRole;
-// ============================================================
-// КОНЕЦ МОДУЛЯ: logic/roles.js
-// ============================================================
