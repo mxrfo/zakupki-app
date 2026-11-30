@@ -18,7 +18,6 @@
 	min-height: var(--control-h-md);
 	text-decoration: none;
 	line-height: 1;
-	/* 🆕 Убираем артефакты рендеринга (полоски снизу) */
 	outline: none;
 	box-shadow: none;
 	-webkit-font-smoothing: antialiased;
@@ -127,26 +126,33 @@
 	color: var(--text-inverse);
 }
 
-/* ── DARK (менеджерские действия) ── */
+/* ── DARK (менеджерские действия: Заполнить, Загрузить, Исправить) ── */
+/* ✅ FIX: hover — серый (--text-muted), а НЕ синий (--brand).
+   Синий после чёрного выглядел негармонично. */
 .btn-dark {
 	background: var(--text-main);
 	border-color: var(--text-main);
 	color: var(--text-inverse);
 }
 .btn-dark:hover {
-	background: var(--brand);
-	border-color: var(--brand);
+	background: var(--text-muted);
+	border-color: var(--text-muted);
+	color: var(--text-inverse);
+}
+.btn-dark:active {
+	background: var(--text-disabled);
+	border-color: var(--text-disabled);
 }
 
-/* ── AI (фиолетовый) ── */
+/* ── AI (фиолетовый убран, монохром) ── */
 .btn-ai {
-	background: var(--accent-ai);
-	border-color: var(--accent-ai);
+	background: var(--text-main);
+	border-color: var(--text-main);
 	color: var(--text-inverse);
 }
 .btn-ai:hover {
-	background: var(--accent-ai-hover);
-	border-color: var(--accent-ai-hover);
+	background: var(--text-muted);
+	border-color: var(--text-muted);
 }
 
 /* ── РАЗМЕРЫ ── */
@@ -173,7 +179,6 @@
 	border-color: var(--border);
 	color: var(--text-disabled);
 	cursor: not-allowed;
-	/* opacity наследуется от .btn:disabled = 0.5 */
 }
 .btn-disabled-state:hover {
 	background: var(--bg-input-disabled);
@@ -195,7 +200,6 @@
 	cursor: pointer;
 	transition: all var(--duration-fast) var(--ease-default);
 	padding: 0;
-	/* 🆕 Убираем артефакты */
 	box-shadow: none;
 }
 .action-icon-btn:hover {
@@ -269,7 +273,6 @@
 }
 
 /* ── FAB (Floating Action Button) ── */
-/* ✅ FIX: позиция FAB только здесь (дубли в badges.css и mobile.css будут удалены) */
 .fab-btn {
 	position: fixed;
 	bottom: calc(var(--space-6) + var(--safe-area-inset));
@@ -319,8 +322,7 @@
 }
 
 /* ============================================================
-   🆕 ГЛОБАЛЬНЫЙ ФИКС ПОЛОСОК НА ВСЕХ КНОПКАХ
-   Убирает наследуемые box-shadow/border-bottom от сторонних стилей
+   ГЛОБАЛЬНЫЙ ФИКС ПОЛОСОК
    ============================================================ */
 .btn,
 .btn-primary,
@@ -350,7 +352,6 @@
 	box-shadow: none !important;
 }
 
-/* Убираем псевдо-элементы, которые могут рисовать полоски */
 .btn::after,
 .btn-primary::after,
 .btn-secondary::after,
@@ -369,10 +370,6 @@
 	content: none !important;
 }
 
-/* ✅ FIX: удалён ошибочный блок border-bottom-width: 1px.
-   Он не убирал полоски, а наоборот ставил 1px. Теперь border-bottom
-   управляется только базовыми правилами каждой кнопки (обычно none или 1px solid transparent). */
-
 /* ============================================================
    МОБИЛЬНЫЕ TOUCH-TARGETS
    ============================================================ */
@@ -388,7 +385,6 @@
 		width: 44px;
 		height: 44px;
 	}
-	/* ✅ FIX: FAB-позиция только здесь, дубли в badges.css/mobile.css удалены */
 	.fab-btn {
 		bottom: calc(80px + var(--safe-area-inset));
 		right: var(--space-4);

@@ -44,7 +44,6 @@ function switchTab(tab) {
 	render();
 }
 
-// ✅ Debounce для поиска (300 мс)
 let _searchDebounceTimer = null;
 function onSearchChange(val) {
 	clearTimeout(_searchDebounceTimer);
@@ -268,7 +267,6 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
 				adminActionsHtml += `<button class="action-icon-btn delete" title="Удалить" onclick="deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
 			}
 			const deptName = escapeHtml(getDisplayValue(item, actualFields.dept, 'dept'));
-			// ✅ getDeadlineDisplay уже возвращает безопасный HTML — НЕ экранируем повторно
 			const deadlineDisplay = getDeadlineDisplay(item[actualFields.deadlineZakup]);
 			const amount = escapeHtml(formatMoney(currentTotalAmount));
 			const mainTitle = escapeHtml(cleanText(item.title) || 'Без названия');
@@ -286,14 +284,13 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
 				mgrUnavailableBadge = `<span class="badge-unavailable">${ALERT_TRIANGLE_ICON} недоступен</span>`;
 			}
 			const card = document.createElement('div');
-			card.className = 'note-card';
+			card.className = 'note-card' + (isAdminUI ? ' admin-mode' : '');
 			card.setAttribute('data-stage-color', 'true');
 			card.setAttribute('data-id', safeId);
 			card.setAttribute('draggable', 'true');
 			card.style.setProperty('--stage-color', stageColor);
 			card.style.setProperty('--i', index);
 			card.onclick = () => openViewModal(safeId);
-			// ✅ isFullView = inbox (полная карточка), иначе — компактная
 			const isFullView = (activeTab === 'inbox');
 			const safeFileName = showInvoice ? escapeHtml(fileInfo.name.length > 15 ? fileInfo.name.substring(0, 12) + '...' : fileInfo.name) : '—';
 			const safeFileUrl = showInvoice ? escapeHtml(fileInfo.url) : '';
@@ -311,13 +308,18 @@ ${isFullView ? `
 ${isFullView && econComment ? `<div class="note-comment-box"><b>Комментарий:</b> ${econComment}</div>` : ''}
 ${isFullView && isAmountChanged ? `<div class="note-warning-box">${ALERT_TRIANGLE_ICON} Сумма изменена! Было согласовано: ${escapeHtml(formatMoney(savedAmount))}, сейчас: ${escapeHtml(formatMoney(currentTotalAmount))}</div>` : ''}
 `;
-			let badgeHtml = `<span class="note-badge" style="background:${stageColor}">${safeStageName}</span>`;
-			if (isPostponed) badgeHtml = `<span class="note-badge" style="background:${stageColor}">${safeStageName}</span>${CLOCK_ICON}`;
+			// Бейдж-статус — ВНЕ inner, лежит в вырезанном углу
+			let badgeHtml = `<div class="card-cut-corner"><span class="note-badge" style="background:${stageColor}">${safeStageName}</span></div>`;
+			if (isPostponed) badgeHtml = `<div class="card-cut-corner"><span class="note-badge" style="background:${stageColor}">${safeStageName}</span>${CLOCK_ICON}</div>`;
+			// Весь контент — внутри .note-card-inner (он режется clip-path)
 			card.innerHTML = `
-<div class="note-header"><h3 class="note-title">${mainTitle}${mgrUnavailableBadge}</h3>${badgeHtml}</div>
+${badgeHtml}
+<div class="note-card-inner">
+<div class="note-header"><h3 class="note-title">${mainTitle}${mgrUnavailableBadge}</h3></div>
 <div class="note-desc">${shortDesc}</div>
 ${infoHtml}
 <div class="note-footer">${buttonsHtml ? `<div class="note-actions">${buttonsHtml}</div>` : ''}${adminActionsHtml ? `<div class="note-admin-actions">${adminActionsHtml}</div>` : ''}</div>
+</div>
 `;
 			card.addEventListener('dragstart', handleDragStart);
 			card.addEventListener('dragover', handleDragOver);
@@ -344,7 +346,6 @@ function renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI) {
 		const isCreator = String(item.createdBy) === String(currentUser.ID);
 		const stageColor = /^#[0-9a-fA-F]{3,8}$/.test(String(stage.color || '')) ? stage.color : '#64748b';
 		const currentTotalAmount = Number(calculateTotalAmount(item)) || 0;
-		// ✅ Экранирование всех полей CRM
 		const deptName = escapeHtml(getDisplayValue(item, actualFields.dept, 'dept'));
 		const deadlineDisplay = getDeadlineDisplay(item[actualFields.deadlineZakup]);
 		const mainTitle = escapeHtml(cleanText(item.title) || 'Без названия');
