@@ -11,77 +11,68 @@
 /* ── САЙДБАР (стекло) ── */
 .sidebar {
 	width: 260px;
-	background: var(--glass-bg);
-	-webkit-backdrop-filter: var(--blur);
-	backdrop-filter: var(--blur);
-	border-right: 1px solid var(--border);
+	background: var(--bg-card);
+	border-right: 1px solid var(--border-light);
 	display: flex;
 	flex-direction: column;
 	flex-shrink: 0;
 	z-index: var(--z-sidebar);
-	box-shadow: var(--glass-shadow);
 }
+
 /* ── БРЕНД (плитка + логотип + вордмарк) ── */
 .brand {
 	display: flex;
 	align-items: center;
 	gap: var(--space-3);
-	padding: var(--space-4) var(--space-4);
-	background: linear-gradient(135deg, var(--brand) 0%, var(--brand-hover) 100%);
-	color: #fff;
-	border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+	padding: 24px 20px;
+	background: transparent;
+	color: var(--brand);
+	border-bottom: none;
 	flex-shrink: 0;
 }
 .brand-logo {
-	width: 26px;
-	height: 26px;
-	display: block;
+	width: 32px;
+	height: 32px;
 	flex-shrink: 0;
-	fill: currentColor;
 }
 .brand-wordmark {
-	font-size: var(--text-lg);
-	font-weight: var(--font-extrabold);
-	letter-spacing: 0.14em;
+	font-size: 16px;
+	font-weight: 800;
+	letter-spacing: 0.08em;
 	text-transform: uppercase;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
+	color: var(--text-main);
 }
 /* ── НАВИГАЦИЯ (вкладки) ── */
 .nav-tabs {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-2);
-	padding: var(--space-4);
+	gap: var(--space-1);
+	padding: 0 var(--space-3);
 	overflow-y: auto;
 }
 .tab-btn {
 	display: flex;
 	align-items: center;
 	gap: var(--space-3);
-	padding: var(--space-3) var(--space-4);
-	background: var(--bg-card);
-	border: 1px solid var(--border);
-	border-radius: var(--radius-btn);
+	padding: 12px 16px;
+	background: transparent;
+	border: none; /* Убрали обводку */
+	border-radius: var(--radius-xl);
 	font-size: var(--text-sm);
-	font-weight: var(--font-semibold);
-	color: var(--text-main);
+	font-weight: 600;
+	color: var(--text-muted);
 	cursor: pointer;
 	text-align: left;
-	white-space: nowrap;
 	transition: all var(--duration-fast) var(--ease-default);
-	min-height: var(--touch-target);
+	min-height: 44px;
 }
 .tab-btn:hover {
-	background: var(--bg-body);
-	border-color: var(--border-strong);
+	background: var(--bg-hover);
+	color: var(--text-main);
 }
 .tab-btn.active {
-	background: var(--brand);
-	color: var(--text-inverse);
-	border-color: var(--brand);
-	box-shadow: var(--shadow-sm);
+	background: var(--brand-light);
+	color: var(--brand);
 }
 .tab-btn:focus-visible {
 	outline: 2px solid var(--brand);
@@ -106,21 +97,18 @@
 }
 /* ── ТОПБАР (стекло, sticky над контентом) ── */
 .topbar {
-	background: var(--glass-bg-strong);
-	-webkit-backdrop-filter: var(--blur);
-	backdrop-filter: var(--blur);
-	border-bottom: 1px solid var(--border);
-	padding: var(--space-3) var(--space-5);
+	background: var(--bg-card);
+	border-bottom: 1px solid var(--border-light);
+	padding: 0 24px;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	gap: var(--space-4);
-	height: 64px;
+	min-height: 64px;
 	flex-shrink: 0;
 	position: sticky;
 	top: 0;
 	z-index: var(--z-topbar);
-	box-shadow: var(--glass-shadow);
 }
 /* Фолбэк без backdrop-filter: непрозрачная подложка
    ✅ FIX: скобки вокруг каждого not — требование CSS-грамматики и линтеров */
@@ -132,21 +120,20 @@
 .topbar-left {
 	display: flex;
 	align-items: center;
-	gap: var(--space-3);
+	gap: var(--space-4);
 	flex: 1;
-	min-width: 0;
+	max-width: 500px;
 }
 .topbar-right {
 	display: flex;
 	align-items: center;
-	gap: var(--space-2);
+	gap: 12px;
 	flex-shrink: 0;
 }
 /* ── ПОИСК ── */
 .search-bar {
 	position: relative;
-	width: 300px;
-	max-width: 100%;
+	width: 100%;
 }
 .search-icon {
 	position: absolute;
@@ -160,42 +147,59 @@
 }
 .search-bar input {
 	width: 100%;
-	padding: var(--space-2) var(--space-3) var(--space-2) 36px;
-	border: 1px solid var(--border);
-	border-radius: var(--radius-input);
+	padding: 10px 40px 10px 36px;
+	border: 1px solid transparent;
+	border-radius: var(--radius-xl);
 	font-size: var(--text-sm);
-	font-weight: var(--font-medium);
-	background: var(--bg-input);
+	background: var(--bg-body);
 	color: var(--text-main);
 	outline: none;
 	transition: all var(--duration-fast) var(--ease-default);
-	min-height: 36px;
+	min-height: 40px;
+}
+.search-bar input:hover {
+	border-color: var(--border-strong);
 }
 .search-bar input:focus {
-	border-color: var(--border-focus);
+	border-color: var(--brand);
+	background: var(--bg-card);
 	box-shadow: 0 0 0 3px var(--brand-light);
 }
 .search-bar input::placeholder {
 	color: var(--text-muted);
 }
+.search-kbd {
+	position: absolute;
+	right: 12px;
+	top: 50%;
+	transform: translateY(-50%);
+	background: var(--bg-card);
+	border: 1px solid var(--border-light);
+	border-radius: 6px;
+	padding: 2px 6px;
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--text-muted);
+	pointer-events: none;
+}
 /* ── АДМИН-КОНТРОЛЫ ── */
 .admin-controls {
 	display: flex;
 	align-items: center;
-	gap: var(--space-3);
-	flex-wrap: wrap;
+	gap: var(--space-4);
 }
 .test-mode-wrapper {
 	display: flex;
 	align-items: center;
 	gap: var(--space-2);
-	padding: var(--space-1) var(--space-3);
+	padding: 0 var(--space-3);
 	background: var(--brand-light);
 	border: 1px solid var(--border);
 	border-radius: var(--radius-btn);
 	font-size: var(--text-xs);
 	font-weight: var(--font-semibold);
 	color: var(--brand);
+	height: var(--control-h-md);
 }
 .test-mode-wrapper input[type="checkbox"] {
 	width: 16px;
@@ -236,6 +240,7 @@
 	font-weight: var(--font-semibold);
 	color: var(--text-main);
 	white-space: nowrap;
+	margin-left: var(--space-2);
 }
 /* ── ИКОНКИ-КНОПКИ В ТОПБАРЕ ── */
 .btn-icon-ghost {
@@ -457,6 +462,7 @@
 		width: 100%;
 		order: 3;
 		justify-content: flex-start;
+		flex-wrap: wrap;
 	}
 	/* ✅ FIX: padding-bottom только на мобильном — под FAB + нижнюю навигацию */
 	.main-content {

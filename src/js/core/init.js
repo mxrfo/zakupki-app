@@ -294,6 +294,10 @@ function init() {
 			if (res.isAdmin && !res.isAdmin.error()) {
 				actualRoles.isAdmin = res.isAdmin.data() === true;
 				if (actualRoles.isAdmin) {
+					const adminControls = document.getElementById('admin-controls');
+					if (adminControls) adminControls.style.display = 'flex';
+
+					// Остальной код оставляем как есть:
 					const btnSettings = document.getElementById('btn-settings');
 					const roleViewerContainer = document.getElementById('role-viewer-container');
 					const testModeContainer = document.getElementById('test-mode-container');

@@ -21,7 +21,7 @@
 	--gray-soft: #F8FAFC;
 
 	/* ── ФОН И ПОВЕРХНОСТИ ── */
-	--bg-body: #F5F7FA;
+	--bg-body: #F8FAFC;
 	--bg-card: #FFFFFF;
 	--bg-elevated: #FFFFFF;              /* Модалки, дропдауты */
 	--bg-input: #FFFFFF;
@@ -38,6 +38,7 @@
 	/* ── РАЗДЕЛИТЕЛИ ── */
 	--border: #E2E8F0;
 	--border-strong: #CBD5E1;
+	--border-light: rgba(15, 23, 42, 0.06);
 	--border-focus: var(--brand);
 
 	/* ── ТЕНИ ── */
@@ -64,6 +65,7 @@
 	--radius-card: 8px;                  /* Карточки */
 	--radius-modal: 10px;                /* Модалки */
 	--radius-input: 6px;                 /* Поля ввода */
+	--radius-xl: 12px;
 
 	/* ── СТАТУСНЫЕ ТОКЕНЫ (пастельный фон + контрастный текст) ── */
 	--status-neutral-bg: #F1F5F9;
@@ -231,7 +233,7 @@
 	--text-main: #E2E8F0;
 	--text-muted: #94A3B8;
 	--text-disabled: #64748B;
-	--text-inverse: #0F172A;
+	--text-inverse: #FFFFFF;
 
 	/* ── РАЗДЕЛИТЕЛИ ── */
 	--border: #243044;
