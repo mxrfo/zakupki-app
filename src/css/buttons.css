@@ -349,6 +349,7 @@
 .fab-btn,
 .btn-icon-ghost,
 .tab-btn {
+	/* stylelint-disable-next-line declaration-no-important */
 	box-shadow: none !important;
 }
 
@@ -366,7 +367,9 @@
 .fab-btn::after,
 .btn-icon-ghost::after,
 .tab-btn::after {
+	/* stylelint-disable-next-line declaration-no-important */
 	display: none !important;
+	/* stylelint-disable-next-line declaration-no-important */
 	content: none !important;
 }
 

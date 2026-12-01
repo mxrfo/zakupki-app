@@ -35,7 +35,14 @@
 	.create-stepper { padding: 12px 16px; }
 	.cs-steps { flex-direction: column; gap: 10px; }
 	.cs-steps::before { left: 14px; right: auto; top: 14px; bottom: 14px; width: 2px; height: auto; }
-	.cs-fill { left: 14px; top: 14px; width: 2px !important; height: 0; }
+	.cs-fill {
+		/* stylelint-disable-next-line declaration-no-important */
+		left: 14px;
+		/* stylelint-disable-next-line declaration-no-important */
+		top: 14px;
+		width: 2px !important;
+		height: 0;
+	}
 	.cs-step { flex-direction: row; align-items: center; gap: 10px; }
 
 	/* формы одноколоночные */

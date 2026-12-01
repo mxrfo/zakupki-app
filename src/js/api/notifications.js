@@ -99,7 +99,8 @@ function notifyInvoiceEvent(item, kind) {
 	if (!item) return;
 	const mgrArr = Array.isArray(item[actualFields.manager]) ? item[actualFields.manager] : (item[actualFields.manager] ? [item[actualFields.manager]] : []);
 	const mgrId = mgrArr.length ? parseInt(mgrArr[0]) : null;
-	const headId = parseInt(item.createdBy) || null;
+	// Используем resolveDeptHeadId для получения руководителя отдела (fallback на createdBy)
+	const headId = resolveDeptHeadId(item, true) || parseInt(item.createdBy) || null;
 	const map = {
 		approved: { kind: 'Счёт на оплату утверждён', to: [mgrId], links: [
 			{ text: '💳 Подтвердить оплату', url: buildAppLink('confirm_payment', item.id, 'inbox') },

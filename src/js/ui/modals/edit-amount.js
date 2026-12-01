@@ -12,7 +12,9 @@ function submitEditAmount(e) {
   e.preventDefault();
   const id = document.getElementById('edit-amount-id').value;
   const amount = document.getElementById('edit-amount-value').value;
-  const fields = { [actualFields.amountProduct]: amount ? parseFloat(amount) : 0 };
+  const parsed = parseAmount(amount);
+  const numeric = parsed === '' ? 0 : parseFloat(parsed);
+  const fields = { [actualFields.amountProduct]: numeric };
   logAction('Обновление суммы...', 'info');
   BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: id, fields: fields }, (res) => {
     if (res.error()) { logAction('Ошибка: ' + getApiErrorMessage(res), 'error'); showToast('Ошибка: ' + getApiErrorMessage(res), 'error'); }

@@ -1,78 +1,70 @@
 :root {
-	/* ✅ Браузер сам переключает системные элементы под тему */
 	color-scheme: light dark;
 
-	/* ── БРЕНД ── */
-	--brand: #003594;                    /* Pantone 661 C */
-	--brand-hover: #002570;              /* Тёмнее по AA */
-	--brand-active: #001a52;             /* Active/pressed */
-	--brand-light: #E6EDFB;              /* 10% прозрачности для фонов */
-	--brand-soft: #C5D5F5;               /* 25% для hover-состояний */
+	/* ✅ МОНОХРОМ: brand = ЧЁРНЫЙ во всём UI (кнопки, табы, ссылки, суммы).
+	   Синий бренд остался ТОЛЬКО у лого/аватара через --brand-logo. */
+	--brand: #0F172A;
+	--brand-hover: #000000;
+	--brand-active: #000000;
+	--brand-light: #F1F5F9;
+	--brand-soft: #E2E8F0;
 
-	/* ── AI-АКЦЕНТ (единственное исключение из 60/30/10) ── */
-	--accent-ai: #000000;
+	/* 🆕 Синий логотип/аватар (Pantone 661C) — не меняется при монохромном UI */
+	--brand-logo: #003594;
+
+	/* ✅ AI-акцент тоже монохром */
+	--accent-ai: #0F172A;
 	--accent-ai-hover: #000000;
-	--accent-ai-soft: #EDE9FE;
-	--accent-ai-text: #080808;
+	--accent-ai-soft: #F1F5F9;
+	--accent-ai-text: #0F172A;
 
-	/* ── НЕЙТРАЛЬНЫЕ ── */
-	--gray: #BDBFC1;                     /* Pantone 877 C */
+	--gray: #BDBFC1;
 	--gray-light: #F1F5F9;
 	--gray-soft: #F8FAFC;
 
-	/* ── ФОН И ПОВЕРХНОСТИ ── */
-	--bg-body: #F1F5F9;                  /* 🆕 Чуть темнее, чтобы белые карточки выделялись */
+	--bg-body: #F1F5F9;
 	--bg-card: #FFFFFF;
-	--bg-elevated: #FFFFFF;              /* Модалки, дропдауты */
+	--bg-elevated: #FFFFFF;
 	--bg-input: #FFFFFF;
 	--bg-input-disabled: #F1F5F9;
-	--bg-subtle: #F8FAFC;                /* Подложки секций/заголовков */
-	--bg-hover: #E2E8F0;                 /* Hover строк/кнопок */
+	--bg-subtle: #F8FAFC;
+	--bg-hover: #E2E8F0;
 
-	/* ── ТЕКСТ ── */
 	--text-main: #0F172A;
 	--text-muted: #64748B;
 	--text-disabled: #94A3B8;
 	--text-inverse: #FFFFFF;
 
-	/* ── РАЗДЕЛИТЕЛИ ── */
 	--border: #E2E8F0;
 	--border-strong: #CBD5E1;
 	--border-light: rgba(15, 23, 42, 0.06);
 	--border-focus: var(--brand);
 
-	/* ── ТЕНИ ── */
 	--shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
 	--shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
 	--shadow-md: 0 4px 6px rgba(15, 23, 42, 0.07);
 	--shadow-lg: 0 10px 15px rgba(15, 23, 42, 0.1);
 	--shadow-overlay: 0 20px 25px rgba(15, 23, 42, 0.12);
-	--shadow: var(--shadow-sm);          /* Алиас для компонентов */
+	--shadow: var(--shadow-sm);
 
-	/* ── СКРИМ (оверлей модалок) ── */
 	--scrim: rgba(15, 23, 42, 0.45);
 
-	/* ── СТЕКЛО (modern enterprise) ── */
 	--glass-bg: rgba(255, 255, 255, 0.72);
 	--glass-bg-strong: rgba(255, 255, 255, 0.88);
 	--glass-border: rgba(255, 255, 255, 0.6);
 	--glass-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
 	--blur: saturate(1.4) blur(14px);
 
-	/* ── СКРУГЛЕНИЯ (единый scale 2026) ── */
-	--radius-sm: 6px;                    /* Бейджи, чипы */
-	--radius-btn: 12px;                  /* Кнопки, селекты */
-	--radius-card: 12px;                 /* Карточки */
-	--radius-modal: 16px;                /* Модалки */
-	--radius-input: 12px;                /* Поля ввода */
+	--radius-sm: 6px;
+	--radius-btn: 12px;
+	--radius-card: 12px;
+	--radius-modal: 16px;
+	--radius-input: 12px;
 	--radius-xl: 12px;
+	--radius-card-lg: 24px;   /* bento-скругление как на референсе */
+	--radius-pill: 999px;
+	--radius-sheet: 24px;
 
-	/* 🆕 Дополнительные скругления под референс */
-	--radius-card-lg: 18px;              /* Большие карточки (note-card) */
-	--radius-pill: 999px;                /* Пилюли (чипы, badge-кнопки) */
-	--radius-sheet: 24px;                /* Лист приложения на полотне */
-
-	/* ── СТАТУСНЫЕ ТОКЕНЫ (пастельный фон + контрастный текст) ── */
 	--status-neutral-bg: #F1F5F9;
 	--status-neutral-text: #475569;
 	--status-neutral-border: #E2E8F0;
@@ -92,13 +84,12 @@
 	--status-brand-text: var(--brand);
 	--status-brand-border: var(--brand-soft);
 	--status-violet-bg: var(--accent-ai-soft);
-	--status-violet-text: #5B21B6;
-	--status-violet-border: #DDD6FE;
+	--status-violet-text: var(--accent-ai-text);
+	--status-violet-border: var(--brand-soft);
 	--status-gray-bg: #F8FAFC;
 	--status-gray-text: #64748B;
 	--status-gray-border: #E2E8F0;
 
-	/* Короткие алиасы st-* (используются в компонентах) */
 	--st-neutral-bg: var(--status-neutral-bg);
 	--st-neutral-text: var(--status-neutral-text);
 	--st-info-bg: var(--status-info-bg);
@@ -113,14 +104,13 @@
 	--st-brand-text: var(--status-brand-text);
 	--st-violet-bg: var(--status-violet-bg);
 	--st-violet-text: var(--status-violet-text);
-	/* ✅ FIX: добавлены алиасы --st-gray-* */
 	--st-gray-bg: var(--status-gray-bg);
 	--st-gray-text: var(--status-gray-text);
 	--st-gray-border: var(--status-gray-border);
 
-	/* ── ТИПОГРАФИКА ── */
-	--font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', 'Arial', sans-serif;
-	--font-mono: 'Consolas', 'Monaco', 'Courier New', monospace;
+	/* ✅ ШРИФТ: системный гротеск-стек (внешние шрифты запрещены CSP font-src 'self' data:) */
+	--font-family: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	--font-mono: "Consolas", "Monaco", "Courier New", monospace;
 	--text-xs: 11px;
 	--text-sm: 12px;
 	--text-base: 14px;
@@ -137,7 +127,6 @@
 	--leading-normal: 1.5;
 	--leading-relaxed: 1.6;
 
-	/* ── ОТСТУПЫ ── */
 	--space-1: 4px;
 	--space-2: 8px;
 	--space-3: 12px;
@@ -148,70 +137,59 @@
 	--space-10: 40px;
 	--space-12: 48px;
 
-	/* ✅ FIX: высоты контролов — единообразно в forms.css / buttons.css */
 	--control-h-sm: 32px;
 	--control-h-md: 36px;
 	--control-h-lg: 44px;
 
-	/* ── Z-INDEX ШКАЛА (расширена под реальные нужды) ── */
 	--z-base: 1;
-	--z-resize: 2;                      /* Resize-handle таблиц */
-	/* ✅ FIX: опущено ниже --z-overlay (1000), чтобы модалка перекрывала сайдбар/топбар/FAB */
-	--z-nav: 800;                       /* Мобильная нижняя навигация */
-	--z-sticky: 900;                    /* Сайдбар, топбар, sticky-табы (было 1010) */
+	--z-resize: 2;
+	--z-nav: 800;
+	--z-sticky: 900;
 	--z-sidebar: var(--z-sticky);
 	--z-topbar: var(--z-sticky);
-	--z-fab: 950;                       /* FAB (было 1060) */
-	--z-overlay: 1000;                  /* Оверлей модалок (базовый) */
-	--z-overlay-nested: 1100;           /* Вложенные оверлеи */
-	--z-overlay-top: 1200;              /* Верхний оверлей */
-	--z-overlay-scrim: 1001;            /* 🆕 Слой scrim/блюра поверх всего, под модалкой */
-	--z-dropdown: 1300;                 /* Автоподсказки, дропдауты */
-	--z-toast: 1400;                    /* Тосты */
+	--z-fab: 950;
+	--z-overlay: 1000;
+	--z-overlay-nested: 1100;
+	--z-overlay-top: 1200;
+	--z-overlay-scrim: 1001;
+	--z-dropdown: 1300;
+	--z-toast: 1400;
 
-	/* ── АНИМАЦИИ ── */
-	--ease-default: cubic-bezier(0.4, 0, 0.2, 1);   /* Стандарт Material */
+	--ease-default: cubic-bezier(0.4, 0, 0.2, 1);
 	--ease-in: cubic-bezier(0.4, 0, 1, 1);
 	--ease-out: cubic-bezier(0, 0, 0.2, 1);
-	--ease-enter: cubic-bezier(0.22, 1, 0.36, 1);   /* Быстрый вход (decelerate) */
-	--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* Лёгкий overshoot */
+	--ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+	--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 	--duration-fast: 150ms;
 	--duration-normal: 200ms;
 	--duration-slow: 300ms;
-	/* Алиасы для компонентов (НЕ менять имена — на них завязаны cards/table/forms/...) */
 	--ease: var(--ease-default);
 	--dur: var(--duration-normal);
 	--dur-1: var(--duration-fast);
 	--dur-2: var(--duration-normal);
 	--dur-3: var(--duration-slow);
 
-	/* ── TOUCH TARGETS (мобильные) ── */
 	--touch-target: 44px;
-
-	/* ✅ FIX: safe-area-bottom теперь учитывает env() — не захардкожен */
 	--safe-area-inset: env(safe-area-inset-bottom, 0px);
 	--safe-area-bottom: calc(80px + var(--safe-area-inset));
 
-	/* ── BREAKPOINTS (для JS, не для CSS media queries) ── */
 	--breakpoint-mobile: 480px;
 	--breakpoint-tablet: 767px;
 	--breakpoint-narrow: 999px;
 	--breakpoint-compact: 1199px;
 	--breakpoint-desktop: 1200px;
 
-	/* ── КОНТЕЙНЕРЫ BX24 ── */
 	--bx24-narrow: 988px;
 	--bx24-wide: 1650px;
 
-	/* 🆕 ПОЛОТНО — радиальная серая дымка (как на референсе с лаймовым интерфейсом) */
-	--canvas: radial-gradient(ellipse at center, #ffffff 0%, #f1f2f3 100%);
-	--canvas-grid: transparent;          /* 🆕 Сетка убрана — только дымка */
+	/* Полотно: светлая тема = радиальная серая дымка (как на референсе) */
+	--canvas: radial-gradient(ellipse at center, #F8FAFC 0%, #E2E8F0 100%);
+	--canvas-grid: transparent;
 	--canvas-grid-size: 44px;
-	--canvas-glow: transparent;          /* 🆕 Свечение убрано — вместо него дымка */
+	--canvas-glow: transparent;
 	--canvas-glow-size: 640px 420px;
 	--canvas-glow-position: 6% 96%;
 
-	/* 🆕 РЕЛЬС (боковая панель-точки) */
 	--rail-w: 64px;
 	--dot: 40px;
 }
@@ -220,46 +198,43 @@
 ТЁМНАЯ ТЕМА (монохромная, контрастная)
 ============================================================ */
 [data-theme="dark"] {
-	/* ── БРЕНД (белый — кнопки и FAB белые, как на скрине) ── */
+	/* ✅ МОНОХРОМ: brand = БЕЛЫЙ */
 	--brand: #FFFFFF;
 	--brand-hover: #E5E5E5;
 	--brand-active: #CCCCCC;
-	--brand-light: #1A1A1A;
+	--brand-light: #1F1F1F;
 	--brand-soft: #2A2A2A;
 
-	/* ── AI-АКЦЕНТ (фиолетовый убран, белый) ── */
+	/* 🆕 Синий логотип/аватар в тёмной теме (светлее для контраста) */
+	--brand-logo: #4C7FD9;
+
 	--accent-ai: #FFFFFF;
 	--accent-ai-hover: #E5E5E5;
-	--accent-ai-soft: #2A2A2A;
+	--accent-ai-soft: #1F1F1F;
 	--accent-ai-text: #FFFFFF;
 
-	/* ── НЕЙТРАЛЬНЫЕ ── */
 	--gray: #404040;
 	--gray-light: #1A1A1A;
 	--gray-soft: #0F0F0F;
 
-	/* ── ФОН И ПОВЕРХНОСТИ (угольно-чёрные, контрастные) ── */
 	--bg-body: #0A0A0A;
-	--bg-card: #1A1A1A;                  /* 🆕 Контрастнее к --bg-body */
-	--bg-elevated: #242424;              /* 🆕 Модалки, дропдауты */
+	--bg-card: #1A1A1A;
+	--bg-elevated: #242424;
 	--bg-input: #1A1A1A;
 	--bg-input-disabled: #0F0F0F;
-	--bg-subtle: #141414;                /* Подложки секций/заголовков */
-	--bg-hover: #2A2A2A;                 /* Hover строк/кнопок */
+	--bg-subtle: #141414;
+	--bg-hover: #2A2A2A;
 
-	/* ── ТЕКСТ (контрастный) ── */
-	--text-main: #FFFFFF;                /* 🆕 Белый, не #E5E5E5 */
-	--text-muted: #A3A3A3;               /* 🆕 Читаемее, не #8A8A8A */
+	--text-main: #FFFFFF;
+	--text-muted: #A3A3A3;
 	--text-disabled: #5A5A5A;
-	--text-inverse: #0A0A0A;             /* 🆕 Чёрный на белом фоне (кнопки) */
+	--text-inverse: #0A0A0A;
 
-	/* ── РАЗДЕЛИТЕЛИ ── */
 	--border: #2A2A2A;
 	--border-strong: #404040;
 	--border-light: rgba(255, 255, 255, 0.08);
 	--border-focus: var(--brand);
 
-	/* ── ТЕНИ ── */
 	--shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
 	--shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.5);
 	--shadow-md: 0 4px 8px rgba(0, 0, 0, 0.6);
@@ -267,16 +242,13 @@
 	--shadow-overlay: 0 16px 32px rgba(0, 0, 0, 0.8);
 	--shadow: var(--shadow-sm);
 
-	/* ── СКРИМ ── */
 	--scrim: rgba(0, 0, 0, 0.8);
 
-	/* ── СТЕКЛО ── */
 	--glass-bg: rgba(20, 20, 20, 0.72);
 	--glass-bg-strong: rgba(20, 20, 20, 0.88);
 	--glass-border: rgba(255, 255, 255, 0.08);
 	--glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 
-	/* ── СТАТУСНЫЕ ТОКЕНЫ (приглушённые цветные) ── */
 	--status-neutral-bg: #1A1A1A;
 	--status-neutral-text: #B0B0B0;
 	--status-neutral-border: #2A2A2A;
@@ -296,13 +268,12 @@
 	--status-brand-text: var(--brand);
 	--status-brand-border: var(--brand-soft);
 	--status-violet-bg: var(--accent-ai-soft);
-	--status-violet-text: #FFFFFF;
-	--status-violet-border: #404040;
+	--status-violet-text: var(--accent-ai-text);
+	--status-violet-border: var(--brand-soft);
 	--status-gray-bg: #0F0F0F;
 	--status-gray-text: #A3A3A3;
 	--status-gray-border: #1A1A1A;
 
-	/* Короткие алиасы st-* */
 	--st-neutral-bg: var(--status-neutral-bg);
 	--st-neutral-text: var(--status-neutral-text);
 	--st-info-bg: var(--status-info-bg);
@@ -321,7 +292,6 @@
 	--st-gray-text: var(--status-gray-text);
 	--st-gray-border: var(--status-gray-border);
 
-	/* 🆕 Полотно — угольно-чёрное с нейтрально-белым слабым свечением */
 	--canvas: #0A0A0A;
 	--canvas-grid: rgba(255, 255, 255, 0.03);
 	--canvas-glow: rgba(255, 255, 255, 0.04);

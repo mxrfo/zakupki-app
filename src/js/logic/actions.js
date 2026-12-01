@@ -29,8 +29,8 @@ function getStageIdByName(keyword) {
 		'ожидание':       ['ожидание', 'ожидан', 'pending', 'ожидает'],
 		'получение':      ['получение', 'получен', 'received'],
 		'отмен':          ['отмен', 'провал', 'cancel', 'rejected', 'отклонен'],
-		'успех':          ['успех', 'исполн', 'заверш', 'success', 'done', 'completed', 'оплачен'],
-		'исполн':         ['исполн', 'успех', 'заверш', 'success', 'done']
+		'успех':          ['успех', 'заверш', 'success', 'done', 'completed', 'оплачен'],
+		'исполн':         ['исполн', 'исполнен', 'executed', 'finished']
 	};
 	var stage = spStagesSorted.find(function (s) {
 		var n = s.name.toLowerCase().replace(/ё/g, 'е');
@@ -290,7 +290,7 @@ ${shortDescText}`,
 	} else if (type === 'approve_invoice') {
 		approvedInvoices[id] = true;
 		saveApprovedInvoices();
-		targetStageId = item.stageId;
+		targetStageId = getStageIdByName('обработка') || item.stageId;
 	} else if (type === 'reject_invoice') {
 		targetStageId = getStageIdByName('отмен') || getStageIdByName('провал');
 	} else if (type === 'confirm_payment') {

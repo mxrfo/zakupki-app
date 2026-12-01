@@ -126,7 +126,9 @@
   *,
   *::before,
   *::after {
+    /* stylelint-disable-next-line declaration-no-important */
     animation: none !important;
+    /* stylelint-disable-next-line declaration-no-important */
     transition-duration: 0.01ms !important;
   }
 }

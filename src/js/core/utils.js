@@ -229,6 +229,19 @@ function updateThemeIcons() {
 	}
 })();
 
+// Очистка панели логов (вызывается из index.html по клику кнопки "Очистить")
+function clearLogPanel() {
+	const logContainer = document.getElementById('logs-container');
+	const countEl = document.getElementById('logs-count');
+	if (logContainer) {
+		logContainer.innerHTML = '';
+	}
+	if (countEl) {
+		countEl.textContent = '0 записей';
+	}
+	logAction('Лог очищен', 'info');
+}
+
 // Экспорт в глобальную область
 window.getApiErrorMessage = getApiErrorMessage;
 window.escapeHtml = escapeHtml;
@@ -245,3 +258,4 @@ window.getFileInfo = getFileInfo;
 window.parseAmount = parseAmount;
 window.buildBody = buildBody;
 window.toggleTheme = toggleTheme;
+window.clearLogPanel = clearLogPanel;
