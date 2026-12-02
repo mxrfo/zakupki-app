@@ -5,7 +5,12 @@
 /*.json text eol=lf
 /*.mjs text eol=lf
 /*.md text eol=lf
+/*.html text eol=lf
 /.prettierignore text eol=lf
+
+# Binary assets must never be line-ending normalized.
+*.woff2 binary
+*.woff binary
 
 # The generated context embeds verbatim source, including intentional/tracked
 # trailing whitespace and original line endings inside code blocks.

@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Пилот: карточка закупки (design v2)</title>
+    <link rel="stylesheet" href="src/css/fonts.css" />
+    <link rel="stylesheet" href="src/css/design-v2.css" />
+    <style>
+      /* Только для демо-страницы, в приложение не переносить */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: var(--card-board-bg, #fff);
+      }
+
+      .pilot {
+        display: flex;
+        min-height: 100%;
+        flex-direction: column;
+        align-items: center;
+        gap: 40px;
+        padding: 32px 24px 120px;
+        background: var(--card-board-bg, #fff);
+      }
+
+      .pilot__title {
+        margin: 0;
+        color: #2b2c3f;
+        font: 600 13px/1.4 var(--font-display);
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+
+      .pilot__switch {
+        display: flex;
+        max-width: 900px;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .pilot__switch button {
+        padding: 8px 12px;
+        border: 1px solid #d7d9e0;
+        border-radius: 999px;
+        background: #fff;
+        color: #2b2c3f;
+        cursor: pointer;
+        font: 500 11px/1 var(--font-display);
+      }
+
+      .pilot__switch button[aria-pressed='true'] {
+        border-color: #2b2c3f;
+        background: #2b2c3f;
+        color: #fff;
+      }
+
+      .pilot__hint {
+        margin: 0;
+        color: #6b6d7c;
+        font: 400 11px/1.5 var(--font-display);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="pilot">
+      <h1 class="pilot__title">Пилот · карточка закупки</h1>
+
+      <div class="pilot__switch" role="group" aria-label="Статус карточки">
+        <button type="button" data-status="created" aria-pressed="false">Создание</button>
+        <button type="button" data-status="approval" aria-pressed="true">Согласование</button>
+        <button type="button" data-status="invoice-in" aria-pressed="false">Загрузка счёта</button>
+        <button type="button" data-status="invoice-proc" aria-pressed="false">
+          Обработка счёта
+        </button>
+        <button type="button" data-status="collect" aria-pressed="false">Сбор данных</button>
+        <button type="button" data-status="mapping" aria-pressed="false">Картирование</button>
+        <button type="button" data-status="delivery" aria-pressed="false">Доставка</button>
+        <button type="button" data-status="done" aria-pressed="false">Выполнено</button>
+        <button type="button" data-status="cancelled" aria-pressed="false">Отменено</button>
+      </div>
+
+      <p class="pilot__hint">Наведи курсор на карточку — слева выедет панель админ-кнопок</p>
+
+      <article class="purchase-card" data-status="approval" aria-label="Карточка закупки">
+        <nav class="purchase-card__side-panel" aria-label="Управление закупкой">
+          <button
+            class="purchase-card__side-action"
+            type="button"
+            aria-label="Редактировать"
+            title="Редактировать"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
+            </svg>
+          </button>
+          <button
+            class="purchase-card__side-action"
+            type="button"
+            aria-label="Вернуть"
+            title="Вернуть"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m9 14-5-5 5-5" />
+              <path d="M4 9h10a6 6 0 0 1 6 6v1" />
+            </svg>
+          </button>
+          <button
+            class="purchase-card__side-action"
+            type="button"
+            aria-label="Повторить"
+            title="Повторить"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m15 14 5-5-5-5" />
+              <path d="M20 9H10a6 6 0 0 0-6 6v1" />
+            </svg>
+          </button>
+          <button
+            class="purchase-card__side-action"
+            type="button"
+            aria-label="Участники"
+            title="Участники"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="10" cy="7" r="4" />
+              <path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+          </button>
+          <button
+            class="purchase-card__side-action purchase-card__side-action--delete"
+            type="button"
+            aria-label="Удалить"
+            title="Удалить"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6" />
+            </svg>
+          </button>
+        </nav>
+
+        <div class="purchase-card__surface"></div>
+
+        <div class="purchase-card__amount">
+          <span class="purchase-card__amount-label">Сумма</span>
+          <span class="purchase-card__amount-value">12 123 ₽</span>
+        </div>
+
+        <h2 class="purchase-card__heading">ЗАКУПКА №2045<br />ОТДЕЛОМ ОИТ ОТ<br />30.11.2026</h2>
+
+        <div class="purchase-card__status">Согласование условий</div>
+
+        <section class="purchase-card__details" aria-label="Раздел и направление">
+          <div class="purchase-card__detail-column">
+            <span class="purchase-card__detail-label">Раздел</span>
+            <span class="purchase-card__detail-value">Ремонт</span>
+          </div>
+          <span class="purchase-card__detail-divider" aria-hidden="true"></span>
+          <div class="purchase-card__detail-column">
+            <span class="purchase-card__detail-label">Направление</span>
+            <span class="purchase-card__detail-value">Станки для<br />профилирования</span>
+          </div>
+        </section>
+
+        <div class="purchase-card__deadline">
+          <span class="purchase-card__hourglass" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M6 2h12M6 22h12M7 2v4l5 5 5-5V2M7 22v-4l5-5 5 5v4" />
+            </svg>
+          </span>
+          <span>
+            <span class="purchase-card__deadline-label">Срок</span>
+            <span class="purchase-card__deadline-value">03.12.2026</span>
+          </span>
+        </div>
+
+        <div class="purchase-card__owner">
+          <span class="purchase-card__owner-label">Исполнитель/Заказчик</span>
+          <span class="purchase-card__owner-value">ITD / IT департамент</span>
+        </div>
+
+        <!-- Действия по статусам -->
+        <div class="purchase-card__actions purchase-card__actions--created">
+          <button class="purchase-card__pill" type="button">В работу</button>
+        </div>
+
+        <div class="purchase-card__actions purchase-card__actions--approval">
+          <button
+            class="purchase-card__action purchase-card__action--approve"
+            type="button"
+            aria-label="Принять"
+            title="Принять"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m20 6-11 11-5-5" />
+            </svg>
+          </button>
+          <button
+            class="purchase-card__action purchase-card__action--question"
+            type="button"
+            aria-label="Задать вопрос"
+            title="Задать вопрос"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.6 9a2.5 2.5 0 1 1 4.7 1.2c-.8 1.2-2.3 1.4-2.3 3.3M12 17.2h.01" />
+            </svg>
+          </button>
+          <button
+            class="purchase-card__action purchase-card__action--reject"
+            type="button"
+            aria-label="Отклонить"
+            title="Отклонить"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m18 6-12 12M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="purchase-card__actions purchase-card__actions--upload">
+          <button class="purchase-card__pill" type="button">Загрузить счёт</button>
+        </div>
+
+        <a class="purchase-card__invoice-link" href="#invoice">
+          <span>Счёт</span>
+          <span>Скачать</span>
+        </a>
+
+        <div class="purchase-card__actions purchase-card__actions--collect">
+          <button class="purchase-card__pill" type="button">Заполнить</button>
+        </div>
+
+        <div class="purchase-card__actions purchase-card__actions--mapping">
+          <button class="purchase-card__pill" type="button">Исправить</button>
+        </div>
+
+        <div class="purchase-card__actions purchase-card__actions--delivery">
+          <button class="purchase-card__pill" type="button">Подтвердить</button>
+        </div>
+      </article>
+    </main>
+
+    <script>
+      const TITLES = {
+        created: 'Создание запроса',
+        approval: 'Согласование условий',
+        'invoice-in': 'Загрузка входного счёта',
+        'invoice-proc': 'Обработка входного счёта',
+        collect: 'Сбор данных и расчёт',
+        mapping: 'Картирование данных',
+        delivery: 'Доставка',
+        done: 'Выполнено',
+        cancelled: 'Отменено',
+      };
+
+      const card = document.querySelector('.purchase-card');
+      const chip = card.querySelector('.purchase-card__status');
+      const buttons = document.querySelectorAll('.pilot__switch button');
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const status = btn.dataset.status;
+          card.dataset.status = status;
+          chip.textContent = TITLES[status];
+          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        });
+      });
+    </script>
+  </body>
+</html>
