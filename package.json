@@ -17,7 +17,10 @@
     "clean": "rm -rf dist",
     "release": "npm run clean && npm run build && npm run check",
     "start": "npm run watch",
-    "split": "node scripts/split-file.js"
+    "split": "node scripts/split-file.js",
+    "context:update": "node scripts/update-project-context.js",
+    "context:watch": "nodemon --watch . --ignore .git/** --ignore node_modules/** --ignore dist/** --ignore backup/** --ignore backup_before_refactor/** --ignore docs/PROJECT_CONTEXT.md --ignore docs/PROJECT_CONTEXT.md.tmp --ignore docs/context-chunks/** --ignore css-audit-report.md --ignore used-classes.txt --ext js,mjs,cjs,css,html,json,md,mdx,txt,yml,yaml,svg,ts,tsx,jsx,xml,py,sh,ps1,sql,ini,bat,cmd,go,rs,java,c,cpp,h --delay 500ms --exec \"npm run context:update && npm run context:split\"",
+    "context:split": "node scripts/split-project-context.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

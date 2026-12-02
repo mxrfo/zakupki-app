@@ -1,7 +1,10 @@
 node_modules/
 dist/
-backup/
+/backup/*
+!/backup/styles.css
 backup_before_refactor/
 used-classes.txt
 *.log
 .DS_Store
+/docs/context-chunks/
+/css-audit-report.md
