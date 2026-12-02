@@ -13,13 +13,15 @@
 
   --st-created: #e3eeff;
   --st-approval: #93e8ff;
-  --st-invoice-in: #ff5869;
+  --st-invoice-in: #ff93a5;
   --st-invoice-proc: #b793ff;
-  --st-collect: #efff93;
-  --st-mapping: #ffa883;
-  --st-delivery: #d9ff00;
+  --st-collect: #ffd993;
+  --st-correction: #ffa883;
+  --st-delivery: #efff93;
   --st-done: #8bfa85;
-  --st-red-soft: #ff93a5;
+  --st-cancelled: #ff5869;
+
+  --c-link: #0033ff;
 
   /* «Доска» под карточками: тот же цвет, что и вырез */
   --card-board-bg: #ffffff;
@@ -29,6 +31,10 @@
   --pc-radius: 24px;
   --pc-cut-w: 153px;
   --pc-cut-h: 96px;
+
+  /* Motion */
+  --pc-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --pc-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 [data-theme="dark"] {
@@ -49,18 +55,20 @@
   --pc-stage-color: var(--st-approval);
   --pc-panel-bg: var(--c-ink);
   --pc-panel-text: var(--c-white);
-  --pc-panel-label: #bdbdbd;
+  --pc-panel-label: var(--c-gray);
   --pc-canvas: var(--card-board-bg);
 
   position: relative;
   isolation: isolate;
+  box-sizing: border-box;
   width: 403px;
-  height: 412px;
+  min-height: 412px;
   flex-shrink: 0;
+  padding: 304px 24px 41px;
   color: var(--c-ink);
   font-family: var(--font-display);
   font-synthesis: none;
-  filter: drop-shadow(0 16px 32px rgb(43 44 63 / 14%));
+  animation: pc-card-in 560ms var(--pc-ease-out) both;
 }
 
 .purchase-card *,
@@ -69,60 +77,33 @@
   box-sizing: border-box;
 }
 
-/* ── Статусы: цвет поверхности и вариант панели ── */
+/* ── Статусы: только цвет поверхности, панель всегда тёмная ── */
 .purchase-card[data-status="created"] {
   --pc-stage-color: var(--st-created);
-  --pc-panel-bg: var(--c-ink);
-  --pc-panel-text: var(--c-white);
-  --pc-panel-label: #bdbdbd;
 }
 .purchase-card[data-status="approval"] {
   --pc-stage-color: var(--st-approval);
-  --pc-panel-bg: var(--c-ink);
-  --pc-panel-text: var(--c-white);
-  --pc-panel-label: #bdbdbd;
 }
 .purchase-card[data-status="invoice-in"] {
   --pc-stage-color: var(--st-invoice-in);
-  --pc-panel-bg: var(--c-ink);
-  --pc-panel-text: var(--c-white);
-  --pc-panel-label: #bdbdbd;
 }
 .purchase-card[data-status="invoice-proc"] {
   --pc-stage-color: var(--st-invoice-proc);
-  --pc-panel-bg: var(--c-ink);
-  --pc-panel-text: var(--c-white);
-  --pc-panel-label: #bdbdbd;
 }
 .purchase-card[data-status="collect"] {
   --pc-stage-color: var(--st-collect);
-  --pc-panel-bg: var(--c-paper);
-  --pc-panel-text: var(--c-ink);
-  --pc-panel-label: rgb(43 44 63 / 55%);
 }
-.purchase-card[data-status="mapping"] {
-  --pc-stage-color: var(--st-mapping);
-  --pc-panel-bg: var(--c-paper);
-  --pc-panel-text: var(--c-ink);
-  --pc-panel-label: rgb(43 44 63 / 55%);
+.purchase-card[data-status="correction"] {
+  --pc-stage-color: var(--st-correction);
 }
 .purchase-card[data-status="delivery"] {
   --pc-stage-color: var(--st-delivery);
-  --pc-panel-bg: var(--c-paper);
-  --pc-panel-text: var(--c-ink);
-  --pc-panel-label: rgb(43 44 63 / 55%);
 }
 .purchase-card[data-status="done"] {
   --pc-stage-color: var(--st-done);
-  --pc-panel-bg: var(--c-paper);
-  --pc-panel-text: var(--c-ink);
-  --pc-panel-label: rgb(43 44 63 / 55%);
 }
 .purchase-card[data-status="cancelled"] {
-  --pc-stage-color: var(--st-invoice-in);
-  --pc-panel-bg: var(--c-ink);
-  --pc-panel-text: var(--c-white);
-  --pc-panel-label: #bdbdbd;
+  --pc-stage-color: var(--st-cancelled);
 }
 
 /* ── Поверхность с вырезом ── */
@@ -134,6 +115,7 @@
   border-radius: var(--pc-radius);
   clip-path: inset(0 round var(--pc-radius));
   background: var(--pc-stage-color);
+  transition: background-color 320ms ease;
 }
 
 /* Мнимый вырез: закрашен цветом доски */
@@ -209,6 +191,8 @@
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.25;
+  transform-origin: left center;
+  transition: color 320ms ease;
   white-space: nowrap;
 }
 
@@ -246,6 +230,7 @@
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1;
+  transform-origin: left center;
   white-space: nowrap;
 }
 
@@ -335,6 +320,10 @@
   height: 27px;
 }
 
+.purchase-card:hover .purchase-card__hourglass svg {
+  animation: pc-hourglass-tilt 900ms var(--pc-ease-out);
+}
+
 .purchase-card__deadline-label {
   display: block;
   margin: 0 0 5px;
@@ -353,133 +342,205 @@
   line-height: 1.25;
 }
 
-/* ── Исполнитель / заказчик ── */
-.purchase-card__owner {
-  position: absolute;
+/* ── Оборудование: белое поле на всю ширину, высота по тексту ── */
+.purchase-card__equipment {
+  position: relative;
   z-index: 2;
-  top: 304px;
-  left: 23px;
   display: flex;
-  width: 213px;
-  height: 67px;
-  flex-direction: column;
-  justify-content: center;
-  padding: 10px 15px;
+  width: 100%;
+  min-height: 67px;
+  align-items: center;
+  padding: 14px 16px;
   border-radius: 14px;
   background: var(--c-white);
-}
-
-.purchase-card__owner-label {
-  display: block;
-  margin: 0 0 5px;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0;
-  line-height: 1.15;
-  text-transform: uppercase;
-}
-
-.purchase-card__owner-value {
-  display: block;
-  font-size: 11px;
+  color: var(--c-ink);
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: -0.02em;
-  line-height: 1.25;
-  white-space: nowrap;
+  line-height: 1.35;
 }
 
-/* ── Действия под карточкой ── */
+/* ── Действия: выступают под карточкой на 28px ── */
 .purchase-card__actions {
   position: absolute;
   z-index: 5;
-  bottom: -22px;
+  bottom: -28px;
   left: 50%;
   display: none;
   align-items: center;
-  gap: 20px;
+  justify-content: center;
+  gap: 21px;
   transform: translateX(-50%);
 }
 
 .purchase-card[data-status="created"] .purchase-card__actions--created,
 .purchase-card[data-status="approval"] .purchase-card__actions--approval,
 .purchase-card[data-status="invoice-in"] .purchase-card__actions--upload,
+.purchase-card[data-status="invoice-proc"] .purchase-card__actions--invoice-proc,
 .purchase-card[data-status="collect"] .purchase-card__actions--collect,
-.purchase-card[data-status="mapping"] .purchase-card__actions--mapping,
+.purchase-card[data-status="correction"] .purchase-card__actions--correction,
 .purchase-card[data-status="delivery"] .purchase-card__actions--delivery {
   display: flex;
 }
 
+/* В референсе у пары «принять / отклонить счёт» шаг шире */
+.purchase-card[data-status="invoice-proc"] .purchase-card__actions {
+  gap: 32px;
+}
+
+/* Кнопки входят каскадом при смене статуса */
+.purchase-card__actions > * {
+  animation: pc-action-in 460ms var(--pc-ease-spring) backwards;
+}
+
+.purchase-card__actions > :nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.purchase-card__actions > :nth-child(3) {
+  animation-delay: 90ms;
+}
+
 .purchase-card__action {
   display: grid;
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 56px;
   padding: 0;
   place-items: center;
   border: 0;
-  border-radius: 13px;
+  border-radius: 50%;
   background: var(--c-ink);
   color: var(--c-white);
   cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    box-shadow 0.24s ease,
+    transform 0.24s var(--pc-ease-spring);
 }
 
 .purchase-card__action svg {
-  width: 25px;
-  height: 25px;
+  width: 26px;
+  height: 26px;
+  transition: transform 0.24s var(--pc-ease-spring);
+}
+
+.purchase-card__action:hover,
+.purchase-card__action:focus-visible {
+  background: #35364d;
+  transform: translateY(-2px) scale(1.06);
+}
+
+.purchase-card__action:hover svg,
+.purchase-card__action:focus-visible svg {
+  transform: scale(1.07);
+}
+
+.purchase-card__action:active {
+  transform: translateY(0) scale(0.94);
+  transition-duration: 0.08s;
 }
 
 .purchase-card__action--approve {
-  color: #8bfa85;
+  color: #d9ff00;
 }
 .purchase-card__action--question {
-  color: var(--st-delivery);
+  color: var(--st-approval);
 }
 .purchase-card__action--reject {
-  color: #ff5869;
+  color: var(--st-cancelled);
+}
+
+.purchase-card__action--approve:hover,
+.purchase-card__action--approve:focus-visible {
+  box-shadow:
+    0 0 0 5px rgb(217 255 0 / 16%),
+    0 10px 22px rgb(43 44 63 / 16%);
+}
+
+.purchase-card__action--question:hover,
+.purchase-card__action--question:focus-visible {
+  box-shadow:
+    0 0 0 5px rgb(147 232 255 / 22%),
+    0 10px 22px rgb(43 44 63 / 16%);
+}
+
+.purchase-card__action--reject:hover,
+.purchase-card__action--reject:focus-visible {
+  box-shadow:
+    0 0 0 5px rgb(255 88 105 / 18%),
+    0 10px 22px rgb(43 44 63 / 16%);
 }
 
 .purchase-card__pill {
   display: inline-flex;
-  height: 43px;
+  width: 192px;
+  height: 56px;
   align-items: center;
   justify-content: center;
   padding: 0 24px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 999px;
   background: var(--c-ink);
   color: var(--c-white);
   cursor: pointer;
-  font: 600 11px/1 var(--font-display);
+  font: 600 16px/1 var(--font-display);
+  transition:
+    background-color 0.18s ease,
+    box-shadow 0.24s ease,
+    transform 0.24s var(--pc-ease-spring);
   white-space: nowrap;
 }
 
-.purchase-card__actions--upload .purchase-card__pill {
-  width: 192px;
-  padding: 0 12px;
+.purchase-card__pill:hover,
+.purchase-card__pill:focus-visible {
+  background: #35364d;
+  box-shadow: 0 12px 24px -8px rgb(43 44 63 / 32%);
+  transform: translateY(-2px);
 }
 
-/* Ссылка на счёт — справа внизу, как в примере */
+.purchase-card__pill:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 0.08s;
+}
+
+/* Ссылка на счёт — в строке срока, справа */
 .purchase-card__invoice-link {
   position: absolute;
   z-index: 3;
-  top: 322px;
-  right: 15px;
+  top: 242px;
+  right: 41px;
   display: none;
   flex-direction: column;
-  gap: 3px;
+  gap: 6px;
   color: var(--c-ink);
   font: 600 10px/1.2 var(--font-display);
   text-decoration: none;
+}
+
+.purchase-card[data-status="invoice-proc"] .purchase-card__invoice-link {
+  display: flex;
+  animation: pc-link-in 380ms var(--pc-ease-out) 60ms backwards;
+}
+
+.purchase-card__invoice-link span:first-child {
+  font-size: 9px;
   text-transform: uppercase;
 }
 
-.purchase-card[data-status="invoice-in"] .purchase-card__invoice-link,
-.purchase-card[data-status="invoice-proc"] .purchase-card__invoice-link {
-  display: flex;
-}
-
 .purchase-card__invoice-link span:last-child {
+  color: var(--c-link);
+  font-size: 13px;
   text-decoration: underline;
   text-underline-offset: 2px;
+  transition:
+    color 0.18s ease,
+    text-underline-offset 0.18s ease;
+}
+
+.purchase-card__invoice-link:hover span:last-child,
+.purchase-card__invoice-link:focus-visible span:last-child {
+  color: #001fcc;
+  text-underline-offset: 4px;
 }
 
 /* ── Рейл админ-кнопок (у всех статусов) ── */
@@ -487,14 +548,14 @@
   position: absolute;
   z-index: 0;
   top: 0;
+  bottom: 0;
   left: -43px;
   display: flex;
-  width: 43px;
-  height: 412px;
+  width: 67px;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 99px 0 0;
+  gap: 18px;
+  padding: 116px 24px 0 0;
   border-radius: var(--pc-radius) 0 0 var(--pc-radius);
   background: var(--c-ink);
   opacity: 0;
@@ -519,6 +580,27 @@
   visibility: visible;
 }
 
+/* Иконки рейла поднимаются по очереди */
+.purchase-card:hover .purchase-card__side-action,
+.purchase-card:focus-within .purchase-card__side-action {
+  animation: pc-rail-item-in 320ms var(--pc-ease-out) backwards;
+}
+
+.purchase-card:hover .purchase-card__side-action:nth-child(2),
+.purchase-card:focus-within .purchase-card__side-action:nth-child(2) {
+  animation-delay: 35ms;
+}
+
+.purchase-card:hover .purchase-card__side-action:nth-child(3),
+.purchase-card:focus-within .purchase-card__side-action:nth-child(3) {
+  animation-delay: 70ms;
+}
+
+.purchase-card:hover .purchase-card__side-action:nth-child(4),
+.purchase-card:focus-within .purchase-card__side-action:nth-child(4) {
+  animation-delay: 105ms;
+}
+
 .purchase-card__side-action {
   display: grid;
   width: 30px;
@@ -540,7 +622,6 @@
   width: 20px;
   height: 20px;
 }
-
 .purchase-card__side-action:hover,
 .purchase-card__side-action:focus-visible {
   background: #292929;
@@ -560,6 +641,127 @@
   outline-offset: 3px;
 }
 
+/* ── Анимации ── */
+.purchase-card.is-switching .purchase-card__status {
+  animation: pc-chip-pop 420ms var(--pc-ease-spring);
+}
+
+.purchase-card.is-switching .purchase-card__status::before {
+  animation: pc-dot-pulse 520ms ease;
+}
+
+.purchase-card.is-switching .purchase-card__amount-value {
+  animation: pc-value-pop 460ms var(--pc-ease-out);
+}
+
+@keyframes pc-card-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes pc-chip-pop {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.94);
+  }
+
+  60% {
+    transform: scale(1.02);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pc-dot-pulse {
+  0% {
+    transform: scale(0.5);
+  }
+
+  55% {
+    transform: scale(1.6);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes pc-value-pop {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pc-action-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.82);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pc-link-in {
+  from {
+    opacity: 0;
+    translate: 6px 0;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes pc-rail-item-in {
+  from {
+    opacity: 0;
+    translate: -7px 0;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes pc-hourglass-tilt {
+  0% {
+    transform: rotate(0);
+  }
+
+  30% {
+    transform: rotate(-9deg);
+  }
+
+  60% {
+    transform: rotate(7deg);
+  }
+
+  100% {
+    transform: rotate(0);
+  }
+}
+
 /* ── Мобильная версия ── */
 @media (width <= 520px) {
   .pc-stage {
@@ -570,5 +772,16 @@
     margin-left: 21px;
     transform: scale(0.82);
     transform-origin: top center;
+  }
+}
+
+/* ── Для пользователей, отключивших анимацию ── */
+@media (prefers-reduced-motion: reduce) {
+  .purchase-card,
+  .purchase-card *,
+  .purchase-card *::before,
+  .purchase-card *::after {
+    animation: none;
+    transition: none;
   }
 }

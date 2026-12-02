@@ -49,6 +49,20 @@
         color: #2b2c3f;
         cursor: pointer;
         font: 500 11px/1 var(--font-display);
+        transition:
+          border-color 0.18s ease,
+          background-color 0.18s ease,
+          color 0.18s ease,
+          transform 0.18s ease;
+      }
+
+      .pilot__switch button:hover {
+        border-color: #2b2c3f;
+        transform: translateY(-1px);
+      }
+
+      .pilot__switch button:active {
+        transform: scale(0.97);
       }
 
       .pilot__switch button[aria-pressed='true'] {
@@ -76,7 +90,7 @@
           Обработка счёта
         </button>
         <button type="button" data-status="collect" aria-pressed="false">Сбор данных</button>
-        <button type="button" data-status="mapping" aria-pressed="false">Картирование</button>
+        <button type="button" data-status="correction" aria-pressed="false">Корректировка</button>
         <button type="button" data-status="delivery" aria-pressed="false">Доставка</button>
         <button type="button" data-status="done" aria-pressed="false">Выполнено</button>
         <button type="button" data-status="cancelled" aria-pressed="false">Отменено</button>
@@ -100,8 +114,10 @@
               stroke-linecap="round"
               stroke-linejoin="round"
             >
-              <path d="M12 20h9" />
-              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
+              <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+              <path
+                d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"
+              />
             </svg>
           </button>
           <button
@@ -118,26 +134,8 @@
               stroke-linecap="round"
               stroke-linejoin="round"
             >
-              <path d="m9 14-5-5 5-5" />
-              <path d="M4 9h10a6 6 0 0 1 6 6v1" />
-            </svg>
-          </button>
-          <button
-            class="purchase-card__side-action"
-            type="button"
-            aria-label="Повторить"
-            title="Повторить"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="m15 14 5-5-5-5" />
-              <path d="M20 9H10a6 6 0 0 0-6 6v1" />
+              <path d="M9 14 4 9l5-5" />
+              <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" />
             </svg>
           </button>
           <button
@@ -154,9 +152,10 @@
               stroke-linecap="round"
               stroke-linejoin="round"
             >
-              <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="10" cy="7" r="4" />
-              <path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <path d="M16 3.128a4 4 0 0 1 0 7.744" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <circle cx="9" cy="7" r="4" />
             </svg>
           </button>
           <button
@@ -173,7 +172,11 @@
               stroke-linecap="round"
               stroke-linejoin="round"
             >
-              <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6" />
+              <path d="M10 11v6" />
+              <path d="M14 11v6" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+              <path d="M3 6h18" />
+              <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
             </svg>
           </button>
         </nav>
@@ -211,7 +214,12 @@
               stroke-linecap="round"
               stroke-linejoin="round"
             >
-              <path d="M6 2h12M6 22h12M7 2v4l5 5 5-5V2M7 22v-4l5-5 5 5v4" />
+              <path d="M5 22h14" />
+              <path d="M5 2h14" />
+              <path
+                d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"
+              />
+              <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />
             </svg>
           </span>
           <span>
@@ -220,9 +228,8 @@
           </span>
         </div>
 
-        <div class="purchase-card__owner">
-          <span class="purchase-card__owner-label">Исполнитель/Заказчик</span>
-          <span class="purchase-card__owner-value">ITD / IT департамент</span>
+        <div class="purchase-card__equipment">
+          Тестовое оборудование тестовое оборудование тестовое оборудование
         </div>
 
         <!-- Действия по статусам -->
@@ -245,7 +252,7 @@
               stroke-linecap="round"
               stroke-linejoin="round"
             >
-              <path d="m20 6-11 11-5-5" />
+              <path d="M20 6 9 17l-5-5" />
             </svg>
           </button>
           <button
@@ -262,8 +269,11 @@
               stroke-linecap="round"
               stroke-linejoin="round"
             >
-              <circle cx="12" cy="12" r="9" />
-              <path d="M9.6 9a2.5 2.5 0 1 1 4.7 1.2c-.8 1.2-2.3 1.4-2.3 3.3M12 17.2h.01" />
+              <path
+                d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+              />
+              <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" />
+              <path d="M12 17h.01" />
             </svg>
           </button>
           <button
@@ -280,13 +290,52 @@
               stroke-linecap="round"
               stroke-linejoin="round"
             >
-              <path d="m18 6-12 12M6 6l12 12" />
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
             </svg>
           </button>
         </div>
 
         <div class="purchase-card__actions purchase-card__actions--upload">
           <button class="purchase-card__pill" type="button">Загрузить счёт</button>
+        </div>
+
+        <div class="purchase-card__actions purchase-card__actions--invoice-proc">
+          <button
+            class="purchase-card__action purchase-card__action--approve"
+            type="button"
+            aria-label="Принять счёт"
+            title="Принять счёт"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </button>
+          <button
+            class="purchase-card__action purchase-card__action--reject"
+            type="button"
+            aria-label="Отклонить счёт"
+            title="Отклонить счёт"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
         </div>
 
         <a class="purchase-card__invoice-link" href="#invoice">
@@ -298,7 +347,7 @@
           <button class="purchase-card__pill" type="button">Заполнить</button>
         </div>
 
-        <div class="purchase-card__actions purchase-card__actions--mapping">
+        <div class="purchase-card__actions purchase-card__actions--correction">
           <button class="purchase-card__pill" type="button">Исправить</button>
         </div>
 
@@ -315,7 +364,7 @@
         'invoice-in': 'Загрузка входного счёта',
         'invoice-proc': 'Обработка входного счёта',
         collect: 'Сбор данных и расчёт',
-        mapping: 'Картирование данных',
+        correction: 'Корректировка данных',
         delivery: 'Доставка',
         done: 'Выполнено',
         cancelled: 'Отменено',
@@ -324,13 +373,23 @@
       const card = document.querySelector('.purchase-card');
       const chip = card.querySelector('.purchase-card__status');
       const buttons = document.querySelectorAll('.pilot__switch button');
+      let switchTimer;
 
       buttons.forEach((btn) => {
         btn.addEventListener('click', () => {
           const status = btn.dataset.status;
+
+          if (card.dataset.status === status) return;
+
+          card.classList.remove('is-switching');
+          card.offsetWidth;
           card.dataset.status = status;
           chip.textContent = TITLES[status];
           buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+
+          card.classList.add('is-switching');
+          clearTimeout(switchTimer);
+          switchTimer = setTimeout(() => card.classList.remove('is-switching'), 650);
         });
       });
     </script>
