@@ -543,10 +543,22 @@
   text-underline-offset: 4px;
 }
 
+/* ── Область наведения рейла: только левый край карточки ── */
+.purchase-card__rail-hit {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 24px;
+  z-index: 2;
+  pointer-events: auto;
+  border-radius: var(--pc-radius) 0 0 var(--pc-radius);
+}
+
 /* ── Рейл админ-кнопок (у всех статусов) ── */
 .purchase-card__side-panel {
   position: absolute;
-  z-index: 0;
+  z-index: 3;
   top: 0;
   bottom: 0;
   left: -43px;
@@ -568,8 +580,12 @@
   visibility: hidden;
 }
 
-.purchase-card:hover .purchase-card__side-panel,
-.purchase-card:focus-within .purchase-card__side-panel {
+/* Открытие панели: наведение только по левому краю карточки
+   (.purchase-card__rail-hit) или сама панель, когда уже открыта. */
+.purchase-card__rail-hit:hover .purchase-card__side-panel,
+.purchase-card__side-panel:hover,
+.purchase-card__side-panel:focus-within,
+.purchase-card:focus-within {
   opacity: 1;
   pointer-events: auto;
   transform: translateX(0);
@@ -580,23 +596,32 @@
   visibility: visible;
 }
 
-/* Иконки рейла поднимаются по очереди */
-.purchase-card:hover .purchase-card__side-action,
+/* Иконки рейла поднимаются по очереди:
+   срабатывают при наведении на левый край карточки или на открытую панель */
+.purchase-card__rail-hit:hover .purchase-card__side-action,
+.purchase-card__side-panel:hover .purchase-card__side-action,
+.purchase-card__side-panel:focus-within .purchase-card__side-action,
 .purchase-card:focus-within .purchase-card__side-action {
   animation: pc-rail-item-in 320ms var(--pc-ease-out) backwards;
 }
 
-.purchase-card:hover .purchase-card__side-action:nth-child(2),
+.purchase-card__rail-hit:hover .purchase-card__side-action:nth-child(2),
+.purchase-card__side-panel:hover .purchase-card__side-action:nth-child(2),
+.purchase-card__side-panel:focus-within .purchase-card__side-action:nth-child(2),
 .purchase-card:focus-within .purchase-card__side-action:nth-child(2) {
   animation-delay: 35ms;
 }
 
-.purchase-card:hover .purchase-card__side-action:nth-child(3),
+.purchase-card__rail-hit:hover .purchase-card__side-action:nth-child(3),
+.purchase-card__side-panel:hover .purchase-card__side-action:nth-child(3),
+.purchase-card__side-panel:focus-within .purchase-card__side-action:nth-child(3),
 .purchase-card:focus-within .purchase-card__side-action:nth-child(3) {
   animation-delay: 70ms;
 }
 
-.purchase-card:hover .purchase-card__side-action:nth-child(4),
+.purchase-card__rail-hit:hover .purchase-card__side-action:nth-child(4),
+.purchase-card__side-panel:hover .purchase-card__side-action:nth-child(4),
+.purchase-card__side-panel:focus-within .purchase-card__side-action:nth-child(4),
 .purchase-card:focus-within .purchase-card__side-action:nth-child(4) {
   animation-delay: 105ms;
 }

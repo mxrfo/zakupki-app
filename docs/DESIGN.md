@@ -391,16 +391,29 @@
 Поведение:
 
 - Скрыт: `translateX(31px)`, `opacity: 0`, `visibility: hidden`.
-- Показ **только по `:hover` и `:focus-within` карточки** (решение согласовано).
+- Показ **только при наведении слева** — по левому краю карточки (элемент
+  `.purchase-card__rail-hit`, ширина 24px) либо по открытой панели / `:focus-within`.
+  Наведение по остальной части карточки панель **не** открывает.
 - У активной карточки рейл сам по себе не показывается — тоже только по наведению.
 - Удаление при hover — красный глиф на `#292929`.
 - Доступность: кнопки с `aria-label`, фокус видимый, рейл не ловит клики,
   пока скрыт (`pointer-events: none`).
 
 ```css
+.purchase-card__rail-hit {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 24px;
+  z-index: 2;
+  pointer-events: auto;
+  border-radius: var(--pc-radius) 0 0 var(--pc-radius);
+}
+
 .purchase-card__side-panel {
   position: absolute;
-  z-index: 0;
+  z-index: 3;
   top: 0;
   bottom: 0;
   left: -43px;
@@ -418,8 +431,10 @@
     visibility 0s linear 0.28s;
 }
 
-.purchase-card:hover .purchase-card__side-panel,
-.purchase-card:focus-within .purchase-card__side-panel {
+.purchase-card__rail-hit:hover .purchase-card__side-panel,
+.purchase-card__side-panel:hover,
+.purchase-card__side-panel:focus-within,
+.purchase-card:focus-within {
   transform: translateX(0);
   opacity: 1;
   visibility: visible;
@@ -662,8 +677,12 @@ export const STATUS_THEME = {
 - Все 9 статусов переключаются; максимальная ширина чипа — **201px**
   («Обработка входного счёта»), лимит 250px.
 - Заголовок в 3 строки не обрезается (59px из 59px).
-- Рейл выезжает по hover: `x = −43px`, `opacity: 1`, поверхность карточки
-  перекрывает его при выезде (z-index 0 + порядок DOM), как в примере.
+- Рейл выезжает по наведению **слева** (левый край карточки через
+  `.purchase-card__rail-hit` шириной 24px) либо по открытой панели / фокусу:
+  `x = −43px`, `opacity: 1`, поверхность карточки перекрывает его при выезде
+  (z-index + порядок DOM), как в примере.
+- Наведение по остальной части карточки (заголовок, оборудование, панель и т.д.)
+  рейл **не** открывает — открытие только с левого края.
 - Кнопки выступают на −28px (выступает наполовину от высоты кнопки); для ленты нужен горизонтальный зазор не меньше
   64px, иначе рейл и кнопки соседних карточек пересекутся.
 - Для «Загрузка входного счёта» показываются и кнопка «Загрузить счёт» (192px),
