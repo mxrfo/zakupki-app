@@ -10,22 +10,49 @@ const OUTPUT_DIR = path.join(ROOT, 'docs');
 const OUTPUT_FILE = path.join(OUTPUT_DIR, 'PROJECT_CONTEXT.md');
 
 const INCLUDED_EXTENSIONS = new Set([
-  '.bat', '.c', '.cmd', '.cpp', '.css', '.cjs', '.go', '.h', '.htm',
-  '.html', '.ini', '.java', '.js', '.json', '.jsx', '.md', '.mdx',
-  '.mjs', '.ps1', '.py', '.rs', '.sh', '.sql', '.svg', '.ts', '.tsx',
-  '.txt', '.vue', '.xml', '.yaml', '.yml'
+  '.bat',
+  '.c',
+  '.cmd',
+  '.cpp',
+  '.css',
+  '.cjs',
+  '.go',
+  '.h',
+  '.htm',
+  '.html',
+  '.ini',
+  '.java',
+  '.js',
+  '.json',
+  '.jsx',
+  '.md',
+  '.mdx',
+  '.mjs',
+  '.ps1',
+  '.py',
+  '.rs',
+  '.sh',
+  '.sql',
+  '.svg',
+  '.ts',
+  '.tsx',
+  '.txt',
+  '.vue',
+  '.xml',
+  '.yaml',
+  '.yml',
 ]);
 const INCLUDED_DOTFILES = new Set([
-  '.editorconfig', '.gitignore', '.npmrc', '.nvmrc', '.prettierignore',
-  '.prettierrc', '.stylelintrc'
+  '.editorconfig',
+  '.gitignore',
+  '.npmrc',
+  '.nvmrc',
+  '.prettierignore',
+  '.prettierrc',
+  '.stylelintrc',
 ]);
-const EXCLUDED_DIRS = new Set([
-  '.git', 'backup_before_refactor', 'dist', 'node_modules'
-]);
-const EXCLUDED_FILES = new Set([
-  'css-audit-report.md',
-  'used-classes.txt'
-]);
+const EXCLUDED_DIRS = new Set(['.git', 'backup_before_refactor', 'dist', 'node_modules']);
+const EXCLUDED_FILES = new Set(['css-audit-report.md', 'used-classes.txt']);
 const CONTEXT_RELATIVE_PATH = path.join('docs', 'PROJECT_CONTEXT.md');
 
 function isIncludedFile(filePath) {
@@ -42,7 +69,8 @@ function isIncludedFile(filePath) {
 }
 
 function walk(directory) {
-  const entries = fs.readdirSync(directory, { withFileTypes: true })
+  const entries = fs
+    .readdirSync(directory, { withFileTypes: true })
     .sort((a, b) => a.name.localeCompare(b.name, 'en'));
   const files = [];
 
@@ -185,7 +213,7 @@ function makeProjectOverview(fileCount, sourceBytes, inventory) {
 
 ## Независимые HTML/CSS-эскизы
 
-Корневые purchase-cards.html, purchase-cards.css и test.html — демонстрационные/экспериментальные макеты карточек; сборщик приложения их не подключает.
+Файлы в examples/ — демонстрационные/экспериментальные макеты карточек; сборщик приложения их не подключает.
 
 ## Реестр включённых файлов и целостность
 
@@ -221,16 +249,15 @@ function build() {
     const fence = codeFence(content);
     sourceSections.push(
       `## ${relativePath}\n\n` +
-      `**Размер:** ${raw.length} байт · **Строк:** ${lines} · **SHA-256:** \`${sha256}\`\n\n` +
-      `${fence}${extension}\n${content}${content.endsWith('\n') ? '' : '\n'}${fence}\n`
+        `**Размер:** ${raw.length} байт · **Строк:** ${lines} · **SHA-256:** \`${sha256}\`\n\n` +
+        `${fence}${extension}\n${content}${content.endsWith('\n') ? '' : '\n'}${fence}\n`,
     );
   }
 
-  const overview = makeProjectOverview(
-    files.length,
-    sourceBytes,
-    inventory.join('\n')
-  ).replace('zakupki-app@7.0.0', `${packageJson.name}@${packageJson.version}`);
+  const overview = makeProjectOverview(files.length, sourceBytes, inventory.join('\n')).replace(
+    'zakupki-app@7.0.0',
+    `${packageJson.name}@${packageJson.version}`,
+  );
   const document = `${overview}\n\n${sourceSections.join('\n')}`;
 
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
@@ -244,14 +271,12 @@ function build() {
     return !written.includes(original);
   });
   if (missingFiles.length > 0) {
-    throw new Error(
-      `Контроль полноты не пройден: ${missingFiles.map(relativePosix).join(', ')}`
-    );
+    throw new Error(`Контроль полноты не пройден: ${missingFiles.map(relativePosix).join(', ')}`);
   }
 
   console.log(
     `Контекст обновлён: ${relativePosix(OUTPUT_FILE)}; ` +
-    `${files.length} файлов, ${sourceBytes} байт исходников.`
+      `${files.length} файлов, ${sourceBytes} байт исходников.`,
   );
 }
 

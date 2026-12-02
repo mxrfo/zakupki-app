@@ -1,0 +1,9 @@
+node_modules/
+.git/
+.audit/
+backup/
+backup_before_refactor/
+dist/
+docs/PROJECT_CONTEXT.md
+docs/context-chunks/
+css-audit-report.md

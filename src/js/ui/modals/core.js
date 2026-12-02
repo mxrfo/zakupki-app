@@ -8,8 +8,9 @@
 (function setupModalIsolation() {
   // Проверяем, есть ли хоть одна открытая модалка
   function anyModalOpen() {
-    return Array.from(document.querySelectorAll('.modal-overlay'))
-      .some(function (o) { return o.style.display === 'flex'; });
+    return Array.from(document.querySelectorAll('.modal-overlay')).some(function (o) {
+      return o.style.display === 'flex';
+    });
   }
 
   // Синхронизирует состояние body / app-layout
@@ -18,9 +19,7 @@
     document.body.classList.toggle('modal-open', open);
 
     // inert — убирает фоновые элементы из tab-order и клика
-    var inertTargets = document.querySelectorAll(
-      '.app-layout, .fab-btn, .mobile-nav'
-    );
+    var inertTargets = document.querySelectorAll('.app-layout, .fab-btn, .mobile-nav');
     for (var i = 0; i < inertTargets.length; i++) {
       if (open) inertTargets[i].setAttribute('inert', '');
       else inertTargets[i].removeAttribute('inert');
@@ -38,13 +37,13 @@
     for (var i = 0; i < overlays.length; i++) {
       observer.observe(overlays[i], {
         attributes: true,
-        attributeFilter: ['style']
+        attributeFilter: ['style'],
       });
     }
     // Также следим за добавлением новых оверлеев (на случай динамических)
     observer.observe(document.body, {
       childList: true,
-      subtree: true
+      subtree: true,
     });
   }
 
@@ -73,7 +72,9 @@ function closeModal(id) {
   // Возвращаем фокус на элемент, который открыл модалку (если запомнили)
   var opener = overlay._opener;
   if (opener && typeof opener.focus === 'function') {
-    try { opener.focus(); } catch (e) {}
+    try {
+      opener.focus();
+    } catch (e) {}
   }
 
   // 🆕 Синхронизируем состояние изоляции
@@ -92,10 +93,14 @@ function openModal(id, openerEl) {
 
   // Фокус на первый интерактивный элемент внутри модалки
   var focusable = overlay.querySelector(
-    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
   );
   if (focusable && typeof focusable.focus === 'function') {
-    try { setTimeout(function () { focusable.focus(); }, 50); } catch (e) {}
+    try {
+      setTimeout(function () {
+        focusable.focus();
+      }, 50);
+    } catch (e) {}
   }
 
   // 🆕 Синхронизируем состояние изоляции
@@ -123,7 +128,7 @@ document.addEventListener('keydown', function (e) {
   if (!openOverlay) return;
 
   var focusable = openOverlay.querySelectorAll(
-    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
   );
   if (focusable.length === 0) return;
 
@@ -132,9 +137,15 @@ document.addEventListener('keydown', function (e) {
   var active = document.activeElement;
 
   if (e.shiftKey) {
-    if (active === first) { e.preventDefault(); last.focus(); }
+    if (active === first) {
+      e.preventDefault();
+      last.focus();
+    }
   } else {
-    if (active === last) { e.preventDefault(); first.focus(); }
+    if (active === last) {
+      e.preventDefault();
+      first.focus();
+    }
   }
 });
 

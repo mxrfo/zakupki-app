@@ -14,7 +14,7 @@ function openActionModal(id, type) {
   let btnHtml = `<button type="button" class="btn" onclick="closeModal('modal-action')">Отмена</button>`;
 
   if (type === 'send_to_work') {
-    const item = items.find(i => i.id == id);
+    const item = items.find((i) => i.id == id);
     const existingTaskId = item ? item[actualFields.taskVyborSotr] : null;
     if (existingTaskId && String(existingTaskId).match(/^\d+$/)) {
       title.innerText = 'Задача уже создана';

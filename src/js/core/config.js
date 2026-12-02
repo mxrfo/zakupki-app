@@ -33,7 +33,7 @@ const DEFAULT_MAPPING = {
   taskVyborSotr: 'ufCrm17_TECH_ZAD_VYBSOTR',
   taskSbor: 'ufCrm17_TECH_ZAD_SBOR',
   taskZagruz: 'ufCrm17_TECH_ZAD_ZAGRUZ',
-  delegateHistory: 'ufCrm17_TECH_DELEG'
+  delegateHistory: 'ufCrm17_TECH_DELEG',
 };
 
 const CACHE_KEY = 'purchase_app_meta_cache_1088';
@@ -60,5 +60,5 @@ let settings = {
   deadlineYellowDays: 7,
   unavailableUsers: [],
   lastBuildId: '',
-  lastHandlerUrl: ''
+  lastHandlerUrl: '',
 };

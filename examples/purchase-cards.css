@@ -1,4 +1,4 @@
-/* Purchase cards — isolated component styles. No global selectors. */
+/* Демонстрационные стили карточек; не подключаются в production-приложении. */
 .purchase-card-demo {
   --pc-blue: #93e8ff;
   --pc-pink: #ff93e8;
@@ -23,7 +23,9 @@
 }
 
 .purchase-card,
-.purchase-card * { box-sizing: border-box; }
+.purchase-card * {
+  box-sizing: border-box;
+}
 
 .purchase-card {
   --pc-stage: var(--pc-blue);
@@ -37,7 +39,9 @@
   font-synthesis: none;
 }
 
-.purchase-card--invoice { --pc-stage: var(--pc-pink); }
+.purchase-card--invoice {
+  --pc-stage: var(--pc-pink);
+}
 
 .purchase-card__surface {
   position: absolute;
@@ -80,8 +84,18 @@
   height: calc(var(--pc-cut-h) + var(--pc-radius));
   pointer-events: none;
   background:
-    radial-gradient(circle at 0 100%, transparent var(--pc-radius), var(--pc-canvas, #fff) calc(var(--pc-radius) + .5px)) top left / var(--pc-radius) var(--pc-radius) no-repeat,
-    radial-gradient(circle at 0 100%, transparent var(--pc-radius), var(--pc-canvas, #fff) calc(var(--pc-radius) + .5px)) bottom right / var(--pc-radius) var(--pc-radius) no-repeat;
+    radial-gradient(
+        circle at 0 100%,
+        transparent var(--pc-radius),
+        var(--pc-canvas, #fff) calc(var(--pc-radius) + 0.5px)
+      )
+      top left / var(--pc-radius) var(--pc-radius) no-repeat,
+    radial-gradient(
+        circle at 0 100%,
+        transparent var(--pc-radius),
+        var(--pc-canvas, #fff) calc(var(--pc-radius) + 0.5px)
+      )
+      bottom right / var(--pc-radius) var(--pc-radius) no-repeat;
 }
 
 .purchase-card__amount {
@@ -103,7 +117,7 @@
   font-size: 9px;
   line-height: 1.15;
   font-weight: 600;
-  letter-spacing: -.15px;
+  letter-spacing: -0.15px;
 }
 
 .purchase-card__amount-value {
@@ -112,7 +126,7 @@
   font-size: 16px;
   line-height: 1.25;
   font-weight: 600;
-  letter-spacing: -.45px;
+  letter-spacing: -0.45px;
   white-space: nowrap;
 }
 
@@ -126,7 +140,7 @@
   font-size: 13px;
   line-height: 1.52;
   font-weight: 600;
-  letter-spacing: -.35px;
+  letter-spacing: -0.35px;
   text-transform: uppercase;
 }
 
@@ -146,7 +160,7 @@
   font-size: 8px;
   line-height: 1;
   font-weight: 600;
-  letter-spacing: -.1px;
+  letter-spacing: -0.1px;
   white-space: nowrap;
 }
 
@@ -192,16 +206,18 @@
   line-height: 1.35;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: -.25px;
+  letter-spacing: -0.25px;
 }
 
 .purchase-card__detail-divider {
   width: 1px;
   height: 56px;
-  background: rgba(255,255,255,.72);
+  background: rgba(255, 255, 255, 0.72);
 }
 
-.purchase-card__detail-column:last-child { padding-left: 23px; }
+.purchase-card__detail-column:last-child {
+  padding-left: 23px;
+}
 
 .purchase-card__deadline {
   position: absolute;
@@ -225,7 +241,10 @@
   color: var(--pc-white);
 }
 
-.purchase-card__hourglass svg { width: 27px; height: 27px; }
+.purchase-card__hourglass svg {
+  width: 27px;
+  height: 27px;
+}
 
 .purchase-card__deadline-label {
   display: block;
@@ -241,7 +260,7 @@
   font-size: 13px;
   line-height: 1.25;
   font-weight: 600;
-  letter-spacing: -.25px;
+  letter-spacing: -0.25px;
 }
 
 .purchase-card__owner {
@@ -266,7 +285,7 @@
   line-height: 1.15;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: -.15px;
+  letter-spacing: -0.15px;
 }
 
 .purchase-card__owner-value {
@@ -274,7 +293,7 @@
   font-size: 12px;
   line-height: 1.25;
   font-weight: 500;
-  letter-spacing: -.3px;
+  letter-spacing: -0.3px;
   white-space: nowrap;
 }
 
@@ -302,10 +321,19 @@
   cursor: pointer;
 }
 
-.purchase-card__action svg { width: 25px; height: 25px; }
-.purchase-card__action--approve { color: var(--pc-green); }
-.purchase-card__action--question { color: var(--pc-yellow); }
-.purchase-card__action--reject { color: var(--pc-red); }
+.purchase-card__action svg {
+  width: 25px;
+  height: 25px;
+}
+.purchase-card__action--approve {
+  color: var(--pc-green);
+}
+.purchase-card__action--question {
+  color: var(--pc-yellow);
+}
+.purchase-card__action--reject {
+  color: var(--pc-red);
+}
 
 /* Admin rail starts tucked behind the card and slides out on hover/focus. */
 .purchase-card__side-panel {
@@ -326,7 +354,10 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: transform .28s cubic-bezier(.22, 1, .36, 1), opacity .2s ease, visibility 0s linear .28s;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    visibility 0s linear 0.28s;
 }
 
 .purchase-card--invoice:hover .purchase-card__side-panel,
@@ -335,7 +366,10 @@
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition: transform .28s cubic-bezier(.22, 1, .36, 1), opacity .2s ease, visibility 0s;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    visibility 0s;
 }
 
 .purchase-card__side-action {
@@ -349,10 +383,16 @@
   background: transparent;
   color: var(--pc-white);
   cursor: pointer;
-  transition: color .18s ease, background-color .18s ease, transform .18s ease;
+  transition:
+    color 0.18s ease,
+    background-color 0.18s ease,
+    transform 0.18s ease;
 }
 
-.purchase-card__side-action svg { width: 20px; height: 20px; }
+.purchase-card__side-action svg {
+  width: 20px;
+  height: 20px;
+}
 .purchase-card__side-action:hover,
 .purchase-card__side-action:focus-visible {
   background: #292929;
@@ -361,7 +401,10 @@
 }
 
 /* Trash is neutral until hovered; then the glyph turns red inside a small circle. */
-.purchase-card__side-action--delete { color: var(--pc-white); background: transparent; }
+.purchase-card__side-action--delete {
+  color: var(--pc-white);
+  background: transparent;
+}
 .purchase-card__side-action--delete:hover,
 .purchase-card__side-action--delete:focus-visible {
   color: #ff303d;
@@ -384,7 +427,10 @@
   text-transform: uppercase;
 }
 
-.purchase-card__invoice-link span:last-child { text-decoration: underline; text-underline-offset: 2px; }
+.purchase-card__invoice-link span:last-child {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 
 .purchase-card__upload {
   position: absolute;
@@ -414,6 +460,13 @@
 }
 
 @media (max-width: 520px) {
-  .purchase-card-demo { gap: 58px; padding: 24px 12px; }
-  .purchase-card { transform: scale(.88); transform-origin: top center; margin-bottom: -49px; }
+  .purchase-card-demo {
+    gap: 58px;
+    padding: 24px 12px;
+  }
+  .purchase-card {
+    transform: scale(0.88);
+    transform-origin: top center;
+    margin-bottom: -49px;
+  }
 }

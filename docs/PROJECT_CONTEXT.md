@@ -2,7 +2,7 @@
 
 > **Назначение:** передать контекст проекта другой нейросети для анализа, отладки и подготовки полных заменяемых файлов. Это снимок репозитория, а не исполняемая спецификация. Исходники ниже — первичный источник истины; тексты файлов включены целиком, без ручных сокращений.
 >
-> **Снимок:** 2026-12-02T11:33:22.387Z · **Пакет:** zakupki-app@7.0.0 · **Node.js:** 20+ · **Включено файлов:** 82 · **Размер исходников:** 903 837 байт.
+> **Снимок:** 2026-12-02T12:08:13.059Z · **Пакет:** zakupki-app@7.0.0 · **Node.js:** 20+ · **Включено файлов:** 84 · **Размер исходников:** 942 810 байт.
 
 ## Как пользоваться этим контекстом
 
@@ -109,7 +109,7 @@
 
 ## Независимые HTML/CSS-эскизы
 
-Корневые purchase-cards.html, purchase-cards.css и test.html — демонстрационные/экспериментальные макеты карточек; сборщик приложения их не подключает.
+Файлы в examples/ — демонстрационные/экспериментальные макеты карточек; сборщик приложения их не подключает.
 
 ## Реестр включённых файлов и целостность
 
@@ -123,82 +123,84 @@
 | `.audit/03_data_integrity.md` | 188 | 18411 | `81e395e85c5303723a9f7b8302cd861e37376dd90994398777baa5211b56e8f2` |
 | `.audit/04_security.md` | 105 | 8852 | `884c63525c45ef862c42e9ae2e8a7e7be0430cf35a8437726b77e90050576808` |
 | `.audit/05_performance.md` | 111 | 12079 | `9c32bbc6df1e65715f7783214be060316d402b850e3071111f3a3e997947de19` |
+| `.audit/06_full_project_review.md` | 53 | 7182 | `45b8df015b49a1b2816a705e56bb05d3e5a7460596bcaf5f363ec5d6c5abd812` |
 | `.gitignore` | 10 | 158 | `560a74461fe4d4a62c186b6b721d017180576f03510c6fb4cdb0e3878c1d3137` |
-| `.stylelintrc.json` | 47 | 1776 | `c5b593837b4c51830765254234e314c887cd6b4633f242f13c707fb2060bd8ae` |
+| `.prettierignore` | 9 | 140 | `40b685d04e24bb0c1c1214504c59dd84187fb677518d0df850bcc2d35c8ab702` |
+| `.prettierrc.json` | 18 | 287 | `da2ccee885550dce0ae09209df4b92556722213cb9ff30ca58fd4a51e36e3690` |
+| `.stylelintrc.json` | 47 | 1731 | `efb47b00ba608871ad4f2916a19071255a82c9ee9f619f3abf2c4f1802dcf006` |
 | `backup/styles.css` | 1077 | 61815 | `85de1d680c220427c8ab84ca7d8b2a25e20e4326969c064e12b3275b8302ba1c` |
-| `eslint.config.mjs` | 237 | 6172 | `7ec084b261cef1e24595e3ac0ee220bd3d6e38d38b6ef4d9fe71e92016f6e0e5` |
-| `package-lock.json` | 3509 | 126270 | `58a75cb2a174e6909071785aca805c00a1a4a6c3d4236837f0e81c00a04dc39b` |
-| `package.json` | 48 | 2047 | `58a2e946399fd2413182116dd847942ebc16ac11e4d499ed52795f3de971b8ee` |
-| `purchase-cards.css` | 419 | 9523 | `41b3d7557224222e80b236d2b635dadb53cd9338104479894b897b53a23f694b` |
-| `purchase-cards.html` | 111 | 7822 | `d406fc2093a570e56a060d3146ce4bf5729021e0aaf653d604991f38133104ea` |
-| `README.md` | 169 | 12688 | `c9a60e1982feb675616e13d3dd5d002b481fb6d374f3cc91c0ec4de6147d1602` |
-| `scripts/audit-css.js` | 506 | 23376 | `2ddd83ddc46d4bdf17794a15738b0c32e02df8adef17d224640b1093b22385d1` |
-| `scripts/build.js` | 231 | 8098 | `7cbedc8767b4c900872f29f640650c496cc8849e6ab4c5710644ce3f1549a501` |
-| `scripts/extract-classes.js` | 74 | 2785 | `130fe1ce0266943f407a3ce63175dcdb227243d9b515d760bbc91bbbf15fa29b` |
-| `scripts/organize-css.js` | 105 | 3229 | `2f5e9924cb0b0d7821dc09a45615a5fb3f25f31a21acd43b386159a088955218` |
-| `scripts/split-file.js` | 49 | 2014 | `a2ab5952faa62e6db4febf45e4ef255ad8023cd323ad77b81e39417f6f1fc7eb` |
-| `scripts/split-project-context.js` | 323 | 13304 | `d9e490a1d46a97fb1f82e35669f5be04437e0772401b8b55471c93f341929358` |
-| `scripts/update-project-context.js` | 263 | 22348 | `a42cbe81f534b43843969852408a63b5747e07b303fb82a84ff2d73c57c64498` |
-| `src/css/admin.css` | 69 | 7521 | `2ed4962f3f40de1ad6421cf514d6058a55cb2c545f92692352f2a9ca9a78a43d` |
-| `src/css/ai.css` | 38 | 3624 | `60bd2aa5bb3b5152664b71d2bb05039da6148652eb3d5ec0fcd5748aaad6cbbc` |
-| `src/css/animations.css` | 134 | 3435 | `b95a0f4691cde626659ff6bb855210fe276af2b1d966a275c402bd8dcc93c163` |
-| `src/css/badges.css` | 210 | 5692 | `43631e14d652ed3d99ae08c842b8ce0c985ce47b62fc59400f627ea8a3b27eb2` |
-| `src/css/buttons.css` | 397 | 9758 | `5436bdd25e2f08c72d23bc564d8721f19306d5d22f19057f25843295ae6c822a` |
-| `src/css/cards.css` | 152 | 5521 | `a7fd055545644d79020a53850fbdeedee0c94756e3585a49453f3b81039daec9` |
-| `src/css/forms.css` | 201 | 15783 | `c36548d06ce3e9eb8240b760820f63d997313a934a2e4a583a3a08ad5b70e88b` |
-| `src/css/layout.css` | 749 | 17517 | `61627f2e6755c04c8d01799f9a2ae7ea1abfed65e1d62b8b1b7097f8185d43b1` |
-| `src/css/mobile.css` | 70 | 3321 | `152ce83a9a23806257906f860bc2151f7884903a9a5f3e56050a103be1ab6214` |
-| `src/css/modals.css` | 348 | 8078 | `2fd3846cf59edb5fdfdd0fdf6a7d9d4ba8b1dd7dcc8d2c2e3e181a16d45bc17d` |
-| `src/css/reset.css` | 119 | 2700 | `0a7455c1c5161d26e369f0802c7eb41e053e6942f3df5bc625b9363f14c45a8f` |
-| `src/css/styles.css` | 20 | 640 | `d7732ad3ebcb64e3767c1e0871d488e51c787552c7a5d43bc6bbcdd6c17ed66e` |
-| `src/css/suggest.css` | 41 | 839 | `48134a746fb29781359a9f7d9daf4b0892240d5919e50a252cee3141092618e9` |
-| `src/css/table.css` | 116 | 2915 | `de0f882d1ee5e4b600d7595f8dfb9522f24be75ecd0dcc12ed3c11e1e5d71f65` |
-| `src/css/toasts.css` | 41 | 1008 | `f8e596c8eda7d9782a43cb4f39763f0f3c925cc379011993a76554d5d65c557c` |
-| `src/css/tokens.css` | 300 | 9479 | `1eb939c59936719a212bd528c4519ee5fd90e58d13352330f61960ea9c4350d9` |
-| `src/css/typography.css` | 168 | 2681 | `863522da27fdeaabd2752f96d532e15c29ad6e236fffa24dd92c130ef663fb6d` |
-| `src/css/utilities.css` | 45 | 3343 | `f2e1c360f0b52eab1d59f2c2241c53e496c2d99f36b82fc0c829220b42677945` |
-| `src/index.html` | 667 | 43665 | `35fc59d145f67f8ae5b2e2f56cfce41e8527a57d2f69b5d550b8c9551b865da5` |
-| `src/js/api/absence.js` | 95 | 4471 | `7fe7e6f79b5d6882d1205261205b7e683a0e06d195a62fae6aa9ade1ff299826` |
-| `src/js/api/bot.js` | 674 | 27485 | `e2bba657baf0842964745799d878065cfd9fceb4c0a2ce653b5090283e3a53d3` |
-| `src/js/api/cache.js` | 73 | 2405 | `a5ce63082e3b5f7879229b4a2c4ed9248ad9485b21b3f717e8f39da26c1d9de0` |
-| `src/js/api/core.js` | 127 | 5935 | `aeebb0d56555c344c9564b22525eb97b8a28078bfd9cbd9bd9d029e53b471a4b` |
-| `src/js/api/delegate.js` | 50 | 3536 | `5df408d47410f032590b1f70befe3e856fe3e87fe919cb3961211cd7eff5d629` |
-| `src/js/api/group-status.js` | 54 | 3625 | `0ed6125a6be76d95e64a2ce772e740f9508ccf3c5e41065b1bb4dfb60d76ec07` |
-| `src/js/api/notifications.js` | 135 | 8478 | `0ce9b15743a0384b4c83c343a8271b88a5a02bbd8e4143c1f6ed8fd1086a7a8c` |
-| `src/js/api/scenarios.js` | 27 | 1742 | `ebb6a54bfd664d30f2171bbc554345c28ea8d943b1ddf72103dc112aca471679` |
-| `src/js/api/sync.js` | 188 | 9076 | `e32d3732abf17bdfba3356da6be9ed3bbfb192629bfc71b2bf4eb770e39f9507` |
-| `src/js/api/url-handler.js` | 97 | 3817 | `29f41cfa9974b0162fb2023538e534a5c7b66a25e031ed0290cb3ff050bd3983` |
-| `src/js/core/config.js` | 64 | 1874 | `4b72436dd945612cc4b165703193f20bfc209f1643f3ae2e6a00395b0769a96a` |
-| `src/js/core/init.js` | 563 | 22353 | `135e9e03a981fcce1185a9ef97491ff743b388a351e891f340748f1745b34ee3` |
-| `src/js/core/state.js` | 47 | 1856 | `9ef61256610f4f45f3aa3b192276f2aa0e2f2f5a8c21d4cbcb9ea0b385ff7291` |
-| `src/js/core/utils.js` | 261 | 10720 | `5e5445814ca4ddd81b2a9e2a89b098f8a000a57d85cc60300f25d740503d96a5` |
-| `src/js/logic/actions.js` | 408 | 16699 | `7bb8c0045c554ae6910f26749be76cf35d5146b8927c6d3dda129020ca72a7a9` |
-| `src/js/logic/roles.js` | 116 | 5483 | `052b09474e77be61a40d2e807c17b274a2fee9c24ed8464ed26de27ce5e05832` |
-| `src/js/logic/settings/absence.js` | 60 | 2326 | `0f21a664411226fafe9687ad0ac0171ba4a3820d4185d30432b936d303183874` |
-| `src/js/logic/settings/bot.js` | 79 | 4708 | `d475142438b1e22b7c25a89a1942275992c1910db47267a014a1439d028f6619` |
-| `src/js/logic/settings/core.js` | 147 | 6732 | `1736357972b56bb453bb4476d777da7322c649ede52207c404ffa644d1b7c7b2` |
-| `src/js/logic/settings/crm.js` | 168 | 7586 | `ac7fd61c598e796f95489e71c556bf374acfd6cca061e288712804b9ef04f2dd` |
-| `src/js/logic/settings/deps.js` | 55 | 1941 | `5e5aa29f4f79874a90cd618d8b9fc8b51a51175d3514b9da6359abc2e69cf635` |
-| `src/js/logic/settings/roles.js` | 125 | 4750 | `943978c8835a1dabaa6b2895e91a1245e00bb51a55a47a39b0f6946e5fd3e3df` |
-| `src/js/ui/dragdrop.js` | 57 | 2242 | `6008c8989f8ec5f8af8c01b9b0c16ba3590ad9f26edb5728aeb0297b18f9e4f3` |
-| `src/js/ui/forms/positions.js` | 267 | 12957 | `aba5d0e8287c7f8687e44e869fe2364876d681c9d551eb52058eff018230e590` |
-| `src/js/ui/forms/smart-parse.js` | 103 | 4398 | `21117dd2607b48ddf73223e473904e721662edd4aedc6583633b40d5a11ad678` |
-| `src/js/ui/forms/submit.js` | 226 | 12163 | `59fb2ebf71fb6dc6724f25940ee45f6c381dd851bcdda2f5b5185b0878e16eca` |
-| `src/js/ui/forms/suggestions.js` | 230 | 9524 | `f81ce84c8a9686ac47a682b40b77e30dcfede0b76b6eb4ed2d13a9615e02e5ee` |
-| `src/js/ui/forms/wizard.js` | 274 | 13106 | `0a84dc1b5660438a1c754f7af3aaa128db6939ce85bea99c763e6315ddd34f92` |
-| `src/js/ui/modals/action.js` | 69 | 3986 | `c2d46aff9a70722342c71fe09ff1f1deab5df278d558d3def4e9693350444ab9` |
-| `src/js/ui/modals/core.js` | 160 | 6171 | `759d5d71c82c0658d7db7b90e380a77d5555019e82d0ea26de93b54e8823de83` |
-| `src/js/ui/modals/data.js` | 72 | 5090 | `29b223932c7833fe28e874075f7fc0e20f87e877fcb062055aeb716cbc1973fc` |
-| `src/js/ui/modals/delegate.js` | 78 | 3570 | `04a2a1adfdbfa37a174905b7e92420d0467070aa8de16560cb7642299949402f` |
-| `src/js/ui/modals/edit-amount.js` | 26 | 1390 | `a6777b946e8292c8754789be956aaac767d1be0689c138baaff418cdaa3b5023` |
-| `src/js/ui/modals/executor.js` | 197 | 7835 | `3f1e74c2ef597b0252d670c73acd2c0e52b91ef318e67214ecb532bfad35476a` |
-| `src/js/ui/modals/past.js` | 53 | 2461 | `b68960114220c27429480c56dbe3e80143ebf7b33024deac218d599c7d7f0c27` |
-| `src/js/ui/modals/upload.js` | 109 | 5033 | `c9de62b70944d44037edafedf155eaa41c74e576b0331a0941f259ea86a97664` |
-| `src/js/ui/modals/view.js` | 126 | 8110 | `33780cc5adea2798aa468f50f2424a3428462a964db6f40beb1a06dcb64be2de` |
-| `src/js/ui/parsers/ai-parser.js` | 837 | 33297 | `cf7bfe908fe33a6e2a3dfb43b82f0426cbee81cc61cfb8b920389d8dcc4f9e09` |
-| `src/js/ui/parsers/link-parser.js` | 211 | 9918 | `b2386be3771f9618dd3c50b8cf078b8867ededfd4922dbea9ee6cf9aa738cd4b` |
-| `src/js/ui/render.js` | 426 | 35129 | `d15b19b0009768fd549b8a6a395c5ba9bd562c58d222a2415652e2c1991ba340` |
-| `test.html` | 327 | 8695 | `2dd65fcedb7f67e05c72d0e109a23ea398b74de2002ba6e4f8f516fa2645b1bf` |
+| `eslint.config.mjs` | 239 | 6267 | `bbbadfdcbab99720b6765e17147b23725b4dd8b8fc35739c465626c34e8f7dbb` |
+| `examples/card-experiment.html` | 378 | 10239 | `7df52867ca6c256c833456ced0db6e89f6337e545b6cd4e82fca26b53a5b34ab` |
+| `examples/purchase-cards.css` | 472 | 9779 | `051dda7765d74f74d0a5736c0d36a7b77be229ce7999e389a6e63ee2603d7f5f` |
+| `examples/purchase-cards.html` | 249 | 9830 | `02086ab720bb951381201eaaa88494a90544f9d0d8f9f9dff0a4d040f081de6d` |
+| `package-lock.json` | 3527 | 123326 | `ec4f9772d1bfdf41a14a1d3b932e321690e51e33ebf57c023f9b4a193fe7b6e5` |
+| `package.json` | 52 | 2254 | `827b33266f9a46b1f07b11bd2defc2f6d2177d8d37e73d5f609eb558ef8d1aec` |
+| `README.md` | 184 | 15777 | `871cfc79799009cc6e05e54ae72f26619a41761d4ae990939585f1c93d795a89` |
+| `scripts/audit-css.js` | 642 | 23651 | `a43ccbe7cad17b981b3147c76e3c29db82666196b10868e0269338943076c9dc` |
+| `scripts/build.js` | 213 | 7497 | `a6054d00d04cb92cad32d1013c92ff84aec73c84e4c27332e4451552fb82b35e` |
+| `scripts/extract-classes.js` | 78 | 2806 | `4e1331eac82434c09f6724bbf32bcd8b63b664104a155fae0df71d3cf6464978` |
+| `scripts/split-file.js` | 48 | 1963 | `125d0dfab23bb5c646cf7a5466b169f2095071750c1a5a6574a40ac35d270ca7` |
+| `scripts/split-project-context.js` | 326 | 13020 | `0f4fd0c41da46267deac0a99c7c8472fbaf6093d869230d16f21960d65258e7f` |
+| `scripts/update-project-context.js` | 288 | 22093 | `bac6b8223ce3947dc569500b2b8670110eab2f3e34974e34904e97fcf3c05c6b` |
+| `src/css/admin.css` | 364 | 7936 | `da326d4d9a251166fb50a21e069e35ebf70fb8dc7ddc410fb644c74b4f8c0f2a` |
+| `src/css/ai.css` | 193 | 3846 | `49e38d70876dcb4caeab141a24a020344a8cd2a068108c44d6620369f883f6c1` |
+| `src/css/animations.css` | 168 | 3391 | `7d6e5e8ac820304152d12c56482570712bc6f821dde8c4ea91a2dbe0277e7fe3` |
+| `src/css/badges.css` | 210 | 5625 | `ca20ecf3dbbd19fb385a3618c67acf9bcf037d666ec6cbcbdf2e6377e4df1d77` |
+| `src/css/buttons.css` | 397 | 9574 | `57954b808f5b00793c75e60b950cbef13c1df6e85f370bc6e3e27200c68ac9a3` |
+| `src/css/cards.css` | 262 | 5653 | `85a80ac5dc9715c0a41bc1183f52e33405e8576b197d7b81894cf706c1cdc312` |
+| `src/css/forms.css` | 767 | 16529 | `72be9fe31119d0367d9fe57b9f0420175500151fb5e717786eccfb26f3e64979` |
+| `src/css/layout.css` | 761 | 17324 | `1c97abdbc5059a8807910d2b23763d81c1ddf90b0de94ffe9b5d4612de441e1a` |
+| `src/css/mobile.css` | 169 | 3570 | `a9bd876a771132fc6f3f831f06032507d7dca41b5bd24913226c7bbeb7d1bce1` |
+| `src/css/modals.css` | 397 | 7849 | `fcd7b1e896a74989a0f803456b15387ee80165278d10d47ee36e835259c5fde6` |
+| `src/css/reset.css` | 119 | 2639 | `ab7871db571cf730c08569398a7cfaa493d84469fe8f9ab156d19b6160501325` |
+| `src/css/styles.css` | 20 | 622 | `9580427e816832aa903674f1569f98baeb404ed49bc4455767bcb688116926d2` |
+| `src/css/suggest.css` | 41 | 824 | `3c450da0f9fbb37a7e8d966cc55ace9298a08338d1b2848580a914849ac7d5f6` |
+| `src/css/table.css` | 116 | 2862 | `ee2ab72d4b180b297bd8e549534d066574103873196b11c4d132c5b7497d2361` |
+| `src/css/toasts.css` | 49 | 1018 | `5552c78bf6403f1385fe98db48454922cf1b47637b956c483f7f0a034aa9c9dc` |
+| `src/css/tokens.css` | 302 | 9443 | `0874403cddfc03c3bc1395bb608860caa5c38c010e067eed1297ccaa619372f9` |
+| `src/css/typography.css` | 173 | 2515 | `8741715c0f1be3ce80fe45d292b71c6c6196544f17e148ee40f2776aa5fed75d` |
+| `src/css/utilities.css` | 224 | 3533 | `c9215c0739daaac919d342c699c911d7bd459f89bb6ebfb4d74f0eb7d598b1ce` |
+| `src/index.html` | 1393 | 62118 | `4fd66a02d7afd28128da5d008c4b1c5d3b1b745cd09bd84f9cbd4c25735de8f2` |
+| `src/js/api/absence.js` | 126 | 4583 | `636cb858a64501fb12771bae8f908273de26aec49cc75aa60ecbc31633ac4ecd` |
+| `src/js/api/bot.js` | 953 | 30297 | `1c8676365f36bfc9f0876a8d460104235c3bdda392f98c4c6042047b6c611065` |
+| `src/js/api/cache.js` | 78 | 2389 | `a5fb933a0ef118f5f61a29cf89d2680112c52d88fcb30ab3b97c0795a8ec1eab` |
+| `src/js/api/core.js` | 211 | 6207 | `1a5cee800c207dc61fc52ad60126acd3fdf3b5e1fc132f9e44910e3ae287f6bc` |
+| `src/js/api/delegate.js` | 99 | 3932 | `845ea69c10e7899303ad6c639b569ec0ecf029d15d5b5fcc3a997c8d7d991ed3` |
+| `src/js/api/group-status.js` | 102 | 3812 | `d4ff35272d1bf7a751c17e36324cb99d4eb1b1019f0262f96686546759a4d94a` |
+| `src/js/api/notifications.js` | 204 | 8880 | `a2ce08bd6bb03d2bda468e1a52753c8ab69338ea951f6a4015d3516ceab86d05` |
+| `src/js/api/scenarios.js` | 51 | 1830 | `69c95b4ca3041cf629d78d1b7efd51584525b8c6a55e7653ee8d243fbf90b012` |
+| `src/js/api/sync.js` | 304 | 11239 | `0ea6aa100d6275655b57f9bbc6d51cd4edb8201767481a5a80d3004bd20f7105` |
+| `src/js/api/url-handler.js` | 114 | 4004 | `89509543b5a496a8bbc708d677bef619b99250f26a1deb46bb6b07f77071451b` |
+| `src/js/core/config.js` | 64 | 1814 | `f19f7508c16a72b882a9cdf0ac4e0a82198d2eb54fda4a76ca339bf65e3255c6` |
+| `src/js/core/init.js` | 641 | 24309 | `bc8ede41a8a530dd9df7490e36af7923717b41e27fa8a10adc5329b4cfe6b2cd` |
+| `src/js/core/state.js` | 47 | 1811 | `8fc401ceae6a976165e5ea991b523865dea0e825a0c1f404fed3afb8da5d5bf2` |
+| `src/js/core/utils.js` | 274 | 10681 | `cf7f13c2c0f74d4eb15c58d38664648587447db206477dcb9ace0d87e40f8acf` |
+| `src/js/logic/actions.js` | 482 | 17926 | `c92b41a5a856f307ca6937df95b6a2a52a084dd2b67216a1b6740f2d3f96217a` |
+| `src/js/logic/roles.js` | 139 | 5621 | `7cbec5226ef179afdabb8790296544fcda4fafe2d6cf6acbe8fffad3130c5036` |
+| `src/js/logic/settings/absence.js` | 69 | 2385 | `5c8f198a3aba8e8f002a165dd4aaa3b3081e1a9b11daf01e805d20062e74e649` |
+| `src/js/logic/settings/bot.js` | 95 | 4715 | `52acdf6b6aa296f0b02cb87450b1118f05b9efed37646883131b16c5a948c19c` |
+| `src/js/logic/settings/core.js` | 149 | 6817 | `3888707174f10dc67cd8e1a5f16fe269085d9b8fca02e51f05723eba4a15ace3` |
+| `src/js/logic/settings/crm.js` | 213 | 7905 | `52e8737ebf2e9356f0d7ca979c5c9056546d2e17b05f58285b588ba05f34664d` |
+| `src/js/logic/settings/deps.js` | 55 | 1975 | `65ae81c9e1450681312cb09293147da641c6e5a0e765651b81a3c1a30532704a` |
+| `src/js/logic/settings/roles.js` | 125 | 4847 | `a457f2a3f50eaec2ed88fa5962562dde08072b32c0364908c77ab3870bbca2c8` |
+| `src/js/ui/dragdrop.js` | 57 | 2263 | `f5d72a8e546853f78a39ea1db1efb2ba2a51155bdd6a7de0af7d4d124fa6edd1` |
+| `src/js/ui/forms/positions.js` | 283 | 12522 | `9599ad5ae4030d8794734dbd7b3829fbe74000bbdc74da5a879d220d79bf16c9` |
+| `src/js/ui/forms/smart-parse.js` | 121 | 4552 | `c0125170ffd5d03d1b8113fcb6c92e93e6f41d66cb80e94240581d531e22ba67` |
+| `src/js/ui/forms/submit.js` | 317 | 13278 | `07cfb3a33bb8dfcecbe513c6943cc95b52f5f5fcceec85df0746ffefcc9ddfbc` |
+| `src/js/ui/forms/suggestions.js` | 290 | 10034 | `8681608c9adaa2444b356047c671c7469decb99ce3b906bb90562d1403f0d258` |
+| `src/js/ui/forms/wizard.js` | 326 | 13101 | `e21ec07cbaef1b2ed8b2426c0fdaebc29483fa57d58f91bc93d03e6df07506f1` |
+| `src/js/ui/modals/action.js` | 69 | 3921 | `9659f0f7d4e00201cbd31841c213343775beb5b0655dd669f9aa781412fec0e3` |
+| `src/js/ui/modals/core.js` | 171 | 6074 | `8f99b5f64f9d51bbba558163c300bb9e54447e843b6066f9fccd346f99befb9a` |
+| `src/js/ui/modals/data.js` | 95 | 5208 | `ad00ef3a7bf261db0b844ac2f8ffa6249e8b41fae7ee1d5c4ddc22fa9abbc8b7` |
+| `src/js/ui/modals/delegate.js` | 97 | 3733 | `6afc01330d3ed78fea19489b47b86dc1d10b2de716f1618af8915f61a946f6cf` |
+| `src/js/ui/modals/edit-amount.js` | 39 | 1457 | `2d972f2aea34a2380a206c3b4f5cb91a2483d82486dede57ddbab7be603508ec` |
+| `src/js/ui/modals/executor.js` | 219 | 8141 | `b5c9caafc001af4ac8b188b69523e1b4e43b3db9c4113cdb0c365829bcaa27ea` |
+| `src/js/ui/modals/past.js` | 67 | 2509 | `509885d62c2d057eb3e6e362950dddd2cce6917b5ff9269f279be7f1f12d602c` |
+| `src/js/ui/modals/upload.js` | 122 | 5306 | `66d3f2ad02cd3259c087a8f601ba89e89f3490939a9ee83ea7a35ea8ca067694` |
+| `src/js/ui/modals/view.js` | 143 | 8243 | `4af3b5d05f8d64880968a0a83b1d1013ae7d9b90b62f26d0f1dd0585bef11d8c` |
+| `src/js/ui/parsers/ai-parser.js` | 767 | 31682 | `7d0154bc6eb6cc3e93e65a40952f9e15ee34ddcf658dfea5b6c9541da523c626` |
+| `src/js/ui/parsers/link-parser.js` | 248 | 9451 | `35498d119088eb86bfa3843657b42749a01039141c193ec3b9c8d2e549660d4d` |
+| `src/js/ui/render.js` | 549 | 36451 | `5bbf724abaf1d0713eea262fee28b6c16fc6ce15e4631176933fff781c61efd5` |
 
 ## Исходники целиком
 
@@ -1099,6 +1101,66 @@ Worker возвращает только CORS-заголовки.
 > ⚠️ **Примечание.** Монолитная архитектура `index.html` типична для локальных приложений Битрикс24, где важна простота установки. Радикальный переход на Webpack/Vite может быть нецелесообразен. В первую очередь стоит оптимизировать выполнение JavaScript (пагинация, DOM-фрагменты, таймауты), а не менять структуру сборки.
 ```
 
+## .audit/06_full_project_review.md
+
+**Размер:** 7182 байт · **Строк:** 53 · **SHA-256:** `45b8df015b49a1b2816a705e56bb05d3e5a7460596bcaf5f363ec5d6c5abd812`
+
+```md
+# Полный технический аудит проекта
+
+> Дата: 02.12.2026
+> Проверена рабочая копия после очистки и унификации форматирования.
+> Резервные копии исключены; сборка проверена отдельно.
+
+## Результат
+
+Сборка создаёт читаемый `dist/index.html`: в нём остаются форматированные CSS/JavaScript и короткие указатели на исходные JS-модули. Порядок модулей берётся из `src/index.html`, поэтому отдельный список порядка в сборщике больше не расходится с HTML. CSS-импорты, отсутствующий исходный файл, повторные script-теги и отсутствие маркера `APP_BUILD_ID` теперь приводят к явной ошибке сборки.
+
+Активные исходники, скрипты, примеры и конфигурация форматируются Prettier. В README зафиксировано единое правило для новых комментариев: краткие пояснения — обычными комментариями, документационные блоки — для контрактов и публичных точек входа. Содержимое существующих комментариев массово не переписывалось. Исторические отчёты, резервные копии и сгенерированный контекст намеренно не переформатируются.
+
+## Проверки
+
+| Проверка | Результат |
+|---|---|
+| `npm run format:check` | Успешно |
+| `npm run lint` | Успешно |
+| `npm run build` | Успешно; сформированы `dist/index.html` и ZIP |
+| Проверка JS-бандла через `vm.Script` | Успешно; синтаксис собранного кода корректен |
+| Проверка инлайнинга | 40 локальных JS-модулей, один inline-бандл; локальных script-ссылок и CSS `@import` в результате нет |
+| `npm audit` | Успешно; уязвимостей не найдено |
+| `npm run audit:css` | Не проходит: сообщает о находках ниже |
+
+## Оставшиеся замечания
+
+### Средний приоритет: CSS-аудит находит несовпадения с эталоном
+
+Последний запуск `npm run audit:css` сообщает о 17 потерянных и 7 переименованных селекторах, 4 запрещённых паттернах с `!important`, двух переменных без определения и 24 классах без прямого CSS-покрытия. Среди потерянных селекторов — правила состояния перетаскивания карточки, отдельных ячеек таблицы и старой панели логов.
+
+Часть изменений может быть намеренной заменой компонентов; отчёт сравнивает текущий CSS с устаревшей монолитной таблицей. Перед удалением или восстановлением правил следует сопоставить каждый селектор с актуальной разметкой и поведением приложения. Имена переменных, отмеченных аудитом: `--steps-count` и `--logo-url`; проверить также динамическую установку этих свойств из JavaScript.
+
+### Средний приоритет: нет автоматизированных поведенческих тестов
+
+В проекте отсутствуют тестовый раннер, тесты и команда `npm test`. Сборка и статические проверки не проверяют сценарии работы с CRM, ролями, кэшированием и финансовыми данными в браузере портала.
+
+### Низкий приоритет: дублирующиеся CSS-правила и неиспользуемые токены
+
+CSS-аудит находит 36 повторов селекторов внутри файлов, 23 пересечения между файлами и 32 неиспользуемых токена. Не все повторы являются ошибками — часть представляет собой адаптивные или тематические переопределения; чистить их следует только после проверки каскада.
+
+### Требует уточнения интеграции: API кэша метаданных
+
+`src/js/api/cache.js` сохранён и включён в сборку. В активном коде не обнаружены вызовы `applyCache()` и `saveToCache()`, тогда как `src/js/core/init.js` содержит отдельное сохранение кэша. Модуль не удалялся; перед рефакторингом нужно подтвердить ожидаемые точки вызова и источник актуального кэша.
+
+## Изменения по итогам аудита
+
+- Добавлены единые правила Prettier и команды `format`, `format:check`; проверка форматирования включена в `npm run check`.
+- ESLint получил объявления для существующих межфайловых глобалов; `npm run lint` теперь проходит.
+- Сборщик сохраняет читаемую структуру, удаляет повторяющиеся декоративные разделители, извлекает порядок модулей из HTML и сообщает об ошибках вместо неполной успешной сборки.
+- Команда очистки `dist` переведена на Node.js API для работы в Windows.
+- Исправлена критическая уязвимость транзитивной dev-зависимости `cross-spawn`; повторный `npm audit` не находит уязвимостей.
+
+Предыдущие документы в `.audit/` содержат более ранние выводы по архитектуре, производительности, безопасности и целостности данных. Их замечания не следует считать повторно подтверждёнными этим запуском без отдельной проверки текущего кода и внешней конфигурации портала/Worker.
+```
+
 ## .gitignore
 
 **Размер:** 158 байт · **Строк:** 10 · **SHA-256:** `560a74461fe4d4a62c186b6b721d017180576f03510c6fb4cdb0e3878c1d3137`
@@ -1116,9 +1178,50 @@ used-classes.txt
 /css-audit-report.md
 ```
 
+## .prettierignore
+
+**Размер:** 140 байт · **Строк:** 9 · **SHA-256:** `40b685d04e24bb0c1c1214504c59dd84187fb677518d0df850bcc2d35c8ab702`
+
+```
+node_modules/
+.git/
+.audit/
+backup/
+backup_before_refactor/
+dist/
+docs/PROJECT_CONTEXT.md
+docs/context-chunks/
+css-audit-report.md
+```
+
+## .prettierrc.json
+
+**Размер:** 287 байт · **Строк:** 18 · **SHA-256:** `da2ccee885550dce0ae09209df4b92556722213cb9ff30ca58fd4a51e36e3690`
+
+```json
+{
+  "printWidth": 100,
+  "tabWidth": 2,
+  "useTabs": false,
+  "semi": true,
+  "singleQuote": true,
+  "trailingComma": "all",
+  "bracketSpacing": true,
+  "endOfLine": "lf",
+  "overrides": [
+    {
+      "files": "*.css",
+      "options": {
+        "singleQuote": false
+      }
+    }
+  ]
+}
+```
+
 ## .stylelintrc.json
 
-**Размер:** 1776 байт · **Строк:** 47 · **SHA-256:** `c5b593837b4c51830765254234e314c887cd6b4633f242f13c707fb2060bd8ae`
+**Размер:** 1731 байт · **Строк:** 47 · **SHA-256:** `efb47b00ba608871ad4f2916a19071255a82c9ee9f619f3abf2c4f1802dcf006`
 
 ```json
 {
@@ -2256,218 +2359,220 @@ body {
 
 ## eslint.config.mjs
 
-**Размер:** 6172 байт · **Строк:** 237 · **SHA-256:** `7ec084b261cef1e24595e3ac0ee220bd3d6e38d38b6ef4d9fe71e92016f6e0e5`
+**Размер:** 6267 байт · **Строк:** 239 · **SHA-256:** `bbbadfdcbab99720b6765e17147b23725b4dd8b8fc35739c465626c34e8f7dbb`
 
 ```mjs
-import js from "@eslint/js";
-import globals from "globals";
-import { defineConfig } from "eslint/config";
+import js from '@eslint/js';
+import globals from 'globals';
+import { defineConfig } from 'eslint/config';
 
 // Глобалы проекта (vanilla JS, всё в window)
 const projectGlobals = {
   // config.js (writable — init.js перезаписывает при старте)
-  ENTITY_TYPE_ID: "writable",
-  currentCategoryId: "writable",
-  systemUserId: "writable",
-  APP_BUILD_ID: "readonly",
-  DEFAULT_MAPPING: "writable",
-  CACHE_KEY: "readonly",
-  BOT_NAME: "readonly",
-  GROUP_CHAT_TITLE: "readonly",
+  ENTITY_TYPE_ID: 'writable',
+  currentCategoryId: 'writable',
+  systemUserId: 'writable',
+  APP_BUILD_ID: 'readonly',
+  DEFAULT_MAPPING: 'writable',
+  CACHE_KEY: 'readonly',
+  BOT_NAME: 'readonly',
+  GROUP_CHAT_TITLE: 'readonly',
 
   // state.js
-  items: "writable",
-  currentUser: "writable",
-  currentRole: "writable",
-  settings: "writable",
-  departments: "writable",
-  allUsers: "writable",
-  userNames: "writable",
-  userDepts: "writable",
-  spStages: "writable",
-  spStagesSorted: "writable",
-  actualFields: "writable",
-  fieldDefs: "writable",
-  activeTab: "writable",
-  currentSort: "writable",
-  currentView: "writable",
-  searchQuery: "writable",
-  customOrder: "writable",
-  isTestMode: "writable",
-  currentScenario: "writable",
-  simulatedHeadDeptId: "writable",
-  adminActiveTab: "writable",
-  approvedAmounts: "writable",
-  approvedInvoices: "writable",
-  lastBotStatus: "writable",
-  _topPurposes: "writable",
-  _topSuppliers: "writable",
-  actualRoles: "writable",
+  items: 'writable',
+  currentUser: 'writable',
+  currentRole: 'writable',
+  settings: 'writable',
+  departments: 'writable',
+  allUsers: 'writable',
+  userNames: 'writable',
+  userDepts: 'writable',
+  spStages: 'writable',
+  spStagesSorted: 'writable',
+  actualFields: 'writable',
+  fieldDefs: 'writable',
+  activeTab: 'writable',
+  currentSort: 'writable',
+  currentView: 'writable',
+  searchQuery: 'writable',
+  customOrder: 'writable',
+  isTestMode: 'writable',
+  currentScenario: 'writable',
+  simulatedHeadDeptId: 'writable',
+  adminActiveTab: 'writable',
+  approvedAmounts: 'writable',
+  approvedInvoices: 'writable',
+  lastBotStatus: 'writable',
+  _topPurposes: 'writable',
+  _topSuppliers: 'writable',
+  actualRoles: 'writable',
 
   // utils.js
-  parseAmount: "readonly",
-  formatMoney: "readonly",
-  cleanText: "readonly",
-  getShortDesc: "readonly",
-  getDisplayValue: "readonly",
-  getDeadlineDisplay: "readonly",
-  getFileInfo: "readonly",
-  resolveCombinedDir: "readonly",
-  calculateTotalAmount: "readonly",
-  calculateRowTotal: "readonly",
-  escapeHtml: "readonly",
-  getApiErrorMessage: "readonly",
-  getStageIdByName: "readonly",
-  getCreatorInfo: "readonly",
-  isUserUnavailable: "readonly",
-  resolveDeptHeadId: "readonly",
-  updateHeaderSum: "readonly",
-  buildItemSuggestions: "readonly",
-  renderEmptyState: "readonly",
-  calculateAllTotals: "readonly",
-  maybeAutoFillShortDesc: "readonly",
-  createStep: "readonly",
-  renderCreateSummary: "readonly",
-  addDetailRow: "readonly",
-  onDetNameInput: "readonly",
-  ICON_AI: "readonly",
+  parseAmount: 'readonly',
+  formatMoney: 'readonly',
+  cleanText: 'readonly',
+  getShortDesc: 'readonly',
+  getDisplayValue: 'readonly',
+  getDeadlineDisplay: 'readonly',
+  getFileInfo: 'readonly',
+  resolveCombinedDir: 'readonly',
+  calculateTotalAmount: 'readonly',
+  calculateRowTotal: 'readonly',
+  escapeHtml: 'readonly',
+  getApiErrorMessage: 'readonly',
+  getStageIdByName: 'readonly',
+  getCreatorInfo: 'readonly',
+  isUserUnavailable: 'readonly',
+  resolveDeptHeadId: 'readonly',
+  updateHeaderSum: 'readonly',
+  buildItemSuggestions: 'readonly',
+  renderEmptyState: 'readonly',
+  calculateAllTotals: 'readonly',
+  maybeAutoFillShortDesc: 'readonly',
+  updateFilledState: 'readonly',
+  isSafeHttpUrl: 'readonly',
+  syncModalLock: 'readonly',
+  createStep: 'readonly',
+  renderCreateSummary: 'readonly',
+  addDetailRow: 'readonly',
+  onDetNameInput: 'readonly',
+  _batchPaste: 'writable',
 
   // api/bot.js + notifications
-  notifyUserViaBot: "readonly",
-  notifyGroupStatus: "readonly",
-  notifySelectExecutor: "readonly",
-  notifyReworkNeeded: "readonly",
-  notifyAfterDecision: "readonly",
-  notifyInvoiceEvent: "readonly",
-  notifyInvoiceUploaded: "readonly",
-  notifyDataChangedOnApproval: "readonly",
-  notifyApprovalNeeded: "readonly",
-  notifyCollectData: "readonly",
-  groupStatusNotify: "readonly",
-  buildAppLink: "readonly",
-  getBotHandlerUrl: "readonly",
-  resetAutoChat: "readonly",
-  sendBotNotification: "readonly",
-  buildTitle: "readonly",
-  greetUser: "readonly",
-  buildBody: "readonly",
-  getPortalDomain: "readonly",
-  clearBotCache: "readonly",
+  notifyUserViaBot: 'readonly',
+  notifyGroupStatus: 'readonly',
+  notifySelectExecutor: 'readonly',
+  notifyReworkNeeded: 'readonly',
+  notifyAfterDecision: 'readonly',
+  notifyInvoiceEvent: 'readonly',
+  notifyInvoiceUploaded: 'readonly',
+  notifyDataChangedOnApproval: 'readonly',
+  notifyApprovalNeeded: 'readonly',
+  notifyCollectData: 'readonly',
+  groupStatusNotify: 'readonly',
+  buildAppLink: 'readonly',
+  getBotHandlerUrl: 'readonly',
+  resetAutoChat: 'readonly',
+  sendBotNotification: 'readonly',
+  buildTitle: 'readonly',
+  greetUser: 'readonly',
+  buildBody: 'readonly',
+  getPortalDomain: 'readonly',
+  clearBotCache: 'readonly',
 
   // api/core.js
-  BX24: "readonly",
+  BX24: 'readonly',
 
   // api/cache.js
-  invalidateSuggestions: "readonly",
+  invalidateSuggestions: 'readonly',
 
   // api/sync.js
-  b24Ready: "writable",
-  loadAllDataInProgress: "writable",
-  syncManagersInProgress: "writable",
-  deleteInProgress: "writable",
+  b24Ready: 'writable',
+  loadAllDataInProgress: 'writable',
+  syncManagersInProgress: 'writable',
+  deleteInProgress: 'writable',
 
   // api/scenarios.js
-  scenarioRunning: "writable",
-  runScenarioAfterCreate: "readonly",
+  scenarioRunning: 'writable',
+  runScenarioAfterCreate: 'readonly',
 
   // api/url-handler.js
-  handleUrlParams: "readonly",
-  lastHandledItemId: "writable",
-  urlParamsProcessed: "writable",
+  handleUrlParams: 'readonly',
+  lastHandledItemId: 'writable',
+  urlParamsProcessed: 'writable',
 
   // api/delegate.js
-  delegateHistory: "writable",
+  delegateHistory: 'writable',
 
   // api/group-status.js
-  formatDeadline: "readonly",
-  getMgrInfo: "readonly",
+  formatDeadline: 'readonly',
+  getMgrInfo: 'readonly',
 
   // api/absence.js + bot.js
-  saveSettingsToBoth: "readonly",
+  saveSettingsToBoth: 'readonly',
 
   // logic/roles.js
-  toggleTestMode: "readonly",
-  simulateRole: "readonly",
-  isManagerRole: "readonly",
-  render: "readonly",
-  checkUserRoles: "readonly",
-  refreshUnavailableUsers: "readonly",
+  toggleTestMode: 'readonly',
+  simulateRole: 'readonly',
+  isManagerRole: 'readonly',
+  render: 'readonly',
+  checkUserRoles: 'readonly',
+  refreshUnavailableUsers: 'readonly',
 
   // logic/actions.js
-  sendToWorkInProgress: "readonly",
-  rollbackItem: "readonly",
+  sendToWorkInProgress: 'readonly',
+  rollbackItem: 'readonly',
 
   // logic/settings/*
-  saveSettings: "readonly",
-  switchAdminTab: "readonly",
-  renderSettingsTable: "readonly",
-  renderListDependencies: "readonly",
-  renderMappingSettings: "readonly",
-  renderFieldsStatus: "readonly",
-  renderUnavailableUsers: "readonly",
-  renderBotStatus: "readonly",
-  refreshUnavailableUsersForce: "readonly",
-  autoMapFields: "readonly",
-  createField: "readonly",
-  runManualAbsenceCheck: "readonly",
-  forceCreateBot: "readonly",
-  testBotSend: "readonly",
-  resetBotChat: "readonly",
+  saveSettings: 'readonly',
+  switchAdminTab: 'readonly',
+  renderSettingsTable: 'readonly',
+  renderListDependencies: 'readonly',
+  renderMappingSettings: 'readonly',
+  renderFieldsStatus: 'readonly',
+  renderUnavailableUsers: 'readonly',
+  renderBotStatus: 'readonly',
+  refreshUnavailableUsersForce: 'readonly',
+  autoMapFields: 'readonly',
+  createField: 'readonly',
+  runManualAbsenceCheck: 'readonly',
+  forceCreateBot: 'readonly',
+  testBotSend: 'readonly',
+  resetBotChat: 'readonly',
 
   // ui/dragdrop.js
-  handleDragStart: "readonly",
-  handleDragOver: "readonly",
-  handleDrop: "readonly",
-  handleDragEnd: "readonly",
+  handleDragStart: 'readonly',
+  handleDragOver: 'readonly',
+  handleDrop: 'readonly',
+  handleDragEnd: 'readonly',
 
   // ui/render.js
-  renderGrid: "readonly",
-  renderTable: "readonly",
-  switchTab: "readonly",
-  onSearchChange: "readonly",
-  changeSort: "readonly",
-  switchView: "readonly",
+  renderGrid: 'readonly',
+  renderTable: 'readonly',
+  switchTab: 'readonly',
+  onSearchChange: 'readonly',
+  changeSort: 'readonly',
+  switchView: 'readonly',
 
   // ui/modals/*
-  closeModal: "readonly",
-  deleteItem: "readonly",
-  deletePurchaseWithCleanup: "readonly",
-  openViewModal: "readonly",
-  openActionModal: "readonly",
-  openDelegateModal: "readonly",
-  openExecutorModal: "readonly",
-  openDataModal: "readonly",
-  openUploadModal: "readonly",
-  openEditAmountModal: "readonly",
-  openPastItemsModal: "readonly",
-  addSelectedPastItems: "readonly",
-  renderPastItems: "readonly",
-  delegatePurchase: "readonly",
-  initResizableTable: "readonly",
+  closeModal: 'readonly',
+  deleteItem: 'readonly',
+  deletePurchaseWithCleanup: 'readonly',
+  openViewModal: 'readonly',
+  openActionModal: 'readonly',
+  openDelegateModal: 'readonly',
+  openExecutorModal: 'readonly',
+  openDataModal: 'readonly',
+  openUploadModal: 'readonly',
+  openEditAmountModal: 'readonly',
+  openPastItemsModal: 'readonly',
+  addSelectedPastItems: 'readonly',
+  renderPastItems: 'readonly',
+  delegatePurchase: 'readonly',
+  initResizableTable: 'readonly',
 
   // ui/forms/*
-  submitCreateRequest: "readonly",
-  validateCreateStep: "readonly",
-  goCreateStep: "readonly",
-  nextCreateStep: "readonly",
-  prevCreateStep: "readonly",
-  tryGoCreateStep: "readonly",
+  submitCreateRequest: 'readonly',
+  validateCreateStep: 'readonly',
+  goCreateStep: 'readonly',
+  nextCreateStep: 'readonly',
+  prevCreateStep: 'readonly',
+  tryGoCreateStep: 'readonly',
 
   // core/init.js
-  loadAllData: "readonly",
-  showToast: "readonly",
-  logAction: "readonly",
-  toggleTheme: "readonly",
+  loadAllData: 'readonly',
+  showToast: 'readonly',
+  logAction: 'readonly',
+  toggleTheme: 'readonly',
 };
-
 
 export default defineConfig([
   // Основное приложение — браузерная среда
   {
-    files: ["**/*.{js,mjs,cjs}"],
-    ignores: ["scripts/**"],
+    files: ['**/*.{js,mjs,cjs}'],
+    ignores: ['scripts/**'],
     plugins: { js },
-    extends: ["js/recommended"],
+    extends: ['js/recommended'],
     languageOptions: {
       globals: {
         ...globals.browser,
@@ -2475,32 +2580,1152 @@ export default defineConfig([
       },
     },
     rules: {
-      "no-unused-vars": "off",
-      "no-empty": ["error", { allowEmptyCatch: true }],
+      'no-unused-vars': 'off',
+      'no-empty': ['error', { allowEmptyCatch: true }],
     },
   },
 
   // Служебные скрипты — Node.js
   {
-    files: ["scripts/**/*.{js,mjs,cjs}"],
+    files: ['scripts/**/*.{js,mjs,cjs}'],
     plugins: { js },
-    extends: ["js/recommended"],
+    extends: ['js/recommended'],
     languageOptions: {
       globals: {
         ...globals.node,
       },
     },
     rules: {
-      "no-unused-vars": "off",
-      "no-empty": ["error", { allowEmptyCatch: true }],
+      'no-unused-vars': 'off',
+      'no-empty': ['error', { allowEmptyCatch: true }],
     },
   },
 ]);
 ```
 
+## examples/card-experiment.html
+
+**Размер:** 10239 байт · **Строк:** 378 · **SHA-256:** `7df52867ca6c256c833456ced0db6e89f6337e545b6cd4e82fca26b53a5b34ab`
+
+```html
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Экспериментальный макет карточки закупки</title>
+    <link rel="preconnect" href="https://googleapis.com" />
+    <link rel="preconnect" href="https://gstatic.com" crossorigin />
+    <link
+      href="https://googleapis.com/css2?family=Unbounded:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: 'Unbounded', sans-serif;
+        font-weight: 500;
+        background: #ffffff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .card-wrapper {
+        /* Меняйте цвет карточки здесь — цвет суммы обновится сам */
+        --card-bg: #97e9ff;
+        --page-bg: #ffffff;
+        --cut-w: 162px;
+        --cut-h: 106px;
+        --r: 24px;
+
+        position: relative;
+        width: 390px;
+        padding-bottom: 24px;
+      }
+
+      .card {
+        position: relative;
+        width: 100%;
+        background: var(--card-bg);
+        border-radius: var(--r);
+        padding: 26px 22px 44px;
+        color: #050505;
+      }
+
+      /* Вырез справа сверху */
+      .card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: var(--cut-w);
+        height: var(--cut-h);
+        background: var(--page-bg);
+        border-bottom-left-radius: var(--r);
+      }
+
+      /* Внешние скругления на стыках выреза */
+      .card::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: calc(var(--cut-w) + var(--r));
+        height: calc(var(--cut-h) + var(--r));
+        pointer-events: none;
+        background:
+          radial-gradient(
+              circle at 0 100%,
+              transparent var(--r),
+              var(--page-bg) calc(var(--r) + 0.5px)
+            )
+            top left / var(--r) var(--r) no-repeat,
+          radial-gradient(
+              circle at 0 100%,
+              transparent var(--r),
+              var(--page-bg) calc(var(--r) + 0.5px)
+            )
+            bottom right / var(--r) var(--r) no-repeat;
+      }
+
+      /* Плашка суммы в вырезе */
+      .sum-badge {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 150px;
+        height: 94px;
+        background: #050505;
+        color: #ffffff;
+        border-radius: 20px;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        z-index: 2;
+      }
+
+      .sum-badge__label {
+        font-size: 9px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        opacity: 0.85;
+        margin-bottom: 6px;
+      }
+
+      .sum-badge__value {
+        font-size: 19px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: var(--card-bg); /* Автоматически берет цвет карточки */
+      }
+
+      /* Заголовок */
+      .card__header {
+        max-width: 185px;
+      }
+
+      .card__title {
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.35;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #ffffff;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 500;
+      }
+
+      .status-pill::before {
+        content: '';
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #050505;
+      }
+
+      /* Черный блок с разделом и направлением */
+      .info-box {
+        margin-top: 22px;
+        background: #050505;
+        color: #ffffff;
+        border-radius: 16px;
+        padding: 16px 18px;
+        display: grid;
+        grid-template-columns: 98px 1fr;
+        gap: 14px;
+        align-items: center;
+      }
+
+      .info-box__col--right {
+        border-left: 1px solid rgba(255, 255, 255, 0.35);
+        padding-left: 14px;
+      }
+
+      .info-box__label {
+        font-size: 8px;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        opacity: 0.75;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+      }
+
+      .info-box__text {
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.3;
+        text-transform: uppercase;
+      }
+
+      /* Срок */
+      .deadline {
+        margin-top: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .deadline__icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: #050505;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .deadline__label {
+        font-size: 9px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        margin-bottom: 3px;
+      }
+
+      .deadline__date {
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      /* Белый блок исполнителя */
+      .executor-box {
+        margin-top: 20px;
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 14px 18px;
+        max-width: 270px;
+      }
+
+      .executor-box__label {
+        font-size: 8px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+      }
+
+      .executor-box__name {
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      /* Нижние кнопки */
+      .actions {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 18px;
+        z-index: 2;
+      }
+
+      .action-btn {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        background: #050505;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.15s ease;
+      }
+
+      .action-btn:hover {
+        transform: translateY(-2px);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Для карточки другого цвета достаточно задать style="--card-bg: #ffd166;" -->
+    <div class="card-wrapper">
+      <div class="sum-badge">
+        <span class="sum-badge__label">СУММА</span>
+        <span class="sum-badge__value">12 123 ₽</span>
+      </div>
+
+      <div class="card">
+        <div class="card__header">
+          <div class="card__title">
+            Закупка №2045<br />
+            отделом ОИТ от<br />
+            30.11.2026
+          </div>
+          <div class="status-pill">Согласование условий</div>
+        </div>
+
+        <div class="info-box">
+          <div>
+            <div class="info-box__label">Раздел</div>
+            <div class="info-box__text">Ремонт</div>
+          </div>
+          <div class="info-box__col--right">
+            <div class="info-box__label">Направление</div>
+            <div class="info-box__text">Станки для профилирования</div>
+          </div>
+        </div>
+
+        <div class="deadline">
+          <div class="deadline__icon">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#ffffff"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"
+              />
+            </svg>
+          </div>
+          <div>
+            <div class="deadline__label">СРОК</div>
+            <div class="deadline__date">03.12.2026</div>
+          </div>
+        </div>
+
+        <div class="executor-box">
+          <div class="executor-box__label">Исполнитель/заказчик</div>
+          <div class="executor-box__name">ITD / IT департамент</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="action-btn" aria-label="Принять">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#22c55e"
+            stroke-width="2.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </button>
+        <button class="action-btn" aria-label="Вопрос">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#f59e0b"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"
+            />
+            <path d="M9.5 9.5a2.5 2.5 0 0 1 4.8.8c0 1.7-2.3 2.2-2.3 2.2" />
+            <circle cx="12" cy="16" r="0.5" fill="#f59e0b" />
+          </svg>
+        </button>
+        <button class="action-btn" aria-label="Отклонить">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#ef4444"
+            stroke-width="2.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </body>
+</html>
+```
+
+## examples/purchase-cards.css
+
+**Размер:** 9779 байт · **Строк:** 472 · **SHA-256:** `051dda7765d74f74d0a5736c0d36a7b77be229ce7999e389a6e63ee2603d7f5f`
+
+```css
+/* Демонстрационные стили карточек; не подключаются в production-приложении. */
+.purchase-card-demo {
+  --pc-blue: #93e8ff;
+  --pc-pink: #ff93e8;
+  --pc-black: #000;
+  --pc-white: #fff;
+  --pc-green: #20e35a;
+  --pc-yellow: #ffb800;
+  --pc-red: #ff2638;
+  --pc-link: #684cff;
+  --pc-font: "Unbounded", Arial, sans-serif;
+  --pc-cut-w: 153px;
+  --pc-cut-h: 96px;
+  --pc-radius: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 64px;
+  padding: 32px;
+  color: var(--pc-black);
+  font-family: var(--pc-font);
+}
+
+.purchase-card,
+.purchase-card * {
+  box-sizing: border-box;
+}
+
+.purchase-card {
+  --pc-stage: var(--pc-blue);
+  position: relative;
+  isolation: isolate;
+  width: 403px;
+  height: 412px;
+  flex: 0 0 403px;
+  color: var(--pc-black);
+  font-family: var(--pc-font);
+  font-synthesis: none;
+}
+
+.purchase-card--invoice {
+  --pc-stage: var(--pc-pink);
+}
+
+.purchase-card__surface {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  /* Keep all four outer silhouette corners rounded, including when the
+     amount-notch layer is painted over the upper-right area. */
+  border-radius: var(--pc-radius);
+  clip-path: inset(0 round var(--pc-radius));
+  background: var(--pc-stage);
+}
+
+/* Transparent notch behind the amount tab. Canvas color is configurable. */
+.purchase-card__surface::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  width: var(--pc-cut-w);
+  height: var(--pc-cut-h);
+  background: var(--pc-canvas, #fff);
+  /* Concave lower-left transition of the notch. */
+  border-bottom-left-radius: var(--pc-radius);
+}
+
+/*
+ * Rounded outer transitions around the notch.
+ * This reproduces the proven two-radial-gradient construction supplied by
+ * the user. Keep it separate from ::before so the two corner arcs remain
+ * independently tunable and don't depend on mask-composite support.
+ */
+.purchase-card__surface::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  width: calc(var(--pc-cut-w) + var(--pc-radius));
+  height: calc(var(--pc-cut-h) + var(--pc-radius));
+  pointer-events: none;
+  background:
+    radial-gradient(
+        circle at 0 100%,
+        transparent var(--pc-radius),
+        var(--pc-canvas, #fff) calc(var(--pc-radius) + 0.5px)
+      )
+      top left / var(--pc-radius) var(--pc-radius) no-repeat,
+    radial-gradient(
+        circle at 0 100%,
+        transparent var(--pc-radius),
+        var(--pc-canvas, #fff) calc(var(--pc-radius) + 0.5px)
+      )
+      bottom right / var(--pc-radius) var(--pc-radius) no-repeat;
+}
+
+.purchase-card__amount {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  right: 0;
+  width: 137px;
+  height: 80px;
+  padding: 13px 15px 10px;
+  border-radius: 20px;
+  background: var(--pc-black);
+  color: var(--pc-white);
+}
+
+.purchase-card__amount-label {
+  display: block;
+  margin: 0 0 7px;
+  font-size: 9px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.15px;
+}
+
+.purchase-card__amount-value {
+  display: block;
+  color: var(--pc-stage);
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.45px;
+  white-space: nowrap;
+}
+
+.purchase-card__heading {
+  position: absolute;
+  z-index: 2;
+  top: 22px;
+  left: 24px;
+  width: 222px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.52;
+  font-weight: 600;
+  letter-spacing: -0.35px;
+  text-transform: uppercase;
+}
+
+.purchase-card__status {
+  position: absolute;
+  z-index: 2;
+  top: 89px;
+  left: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 23px;
+  max-width: 250px;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: var(--pc-white);
+  font-size: 8px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  white-space: nowrap;
+}
+
+.purchase-card__status::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
+  border-radius: 50%;
+  background: var(--pc-black);
+}
+
+.purchase-card__details {
+  position: absolute;
+  z-index: 2;
+  top: 128px;
+  left: 24px;
+  display: grid;
+  grid-template-columns: 93px 1px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0;
+  width: 355px;
+  height: 88px;
+  padding: 16px 13px;
+  border-radius: 14px;
+  background: var(--pc-black);
+  color: var(--pc-white);
+}
+
+.purchase-card__detail-label {
+  display: block;
+  margin: 0 0 8px;
+  color: #bdbdbd;
+  font-size: 8px;
+  line-height: 1.2;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.purchase-card__detail-value {
+  display: block;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: -0.25px;
+}
+
+.purchase-card__detail-divider {
+  width: 1px;
+  height: 56px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.purchase-card__detail-column:last-child {
+  padding-left: 23px;
+}
+
+.purchase-card__deadline {
+  position: absolute;
+  z-index: 2;
+  top: 237px;
+  left: 23px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+}
+
+.purchase-card__hourglass {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pc-black);
+  color: var(--pc-white);
+}
+
+.purchase-card__hourglass svg {
+  width: 27px;
+  height: 27px;
+}
+
+.purchase-card__deadline-label {
+  display: block;
+  margin: 0 0 5px;
+  font-size: 9px;
+  line-height: 1.1;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.purchase-card__deadline-value {
+  display: block;
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.25px;
+}
+
+.purchase-card__owner {
+  position: absolute;
+  z-index: 2;
+  top: 304px;
+  left: 23px;
+  display: flex;
+  width: 213px;
+  height: 67px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px 15px;
+  border-radius: 14px;
+  background: var(--pc-white);
+}
+
+.purchase-card__owner-label {
+  display: block;
+  margin: 0 0 5px;
+  font-size: 8px;
+  line-height: 1.15;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: -0.15px;
+}
+
+.purchase-card__owner-value {
+  display: block;
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+}
+
+/* Approval controls intentionally protrude below the card. */
+.purchase-card__approval-actions {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: -22px;
+  display: flex;
+  gap: 20px;
+  transform: translateX(-50%);
+}
+
+.purchase-card__action {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 13px;
+  background: var(--pc-black);
+  color: var(--pc-white);
+  cursor: pointer;
+}
+
+.purchase-card__action svg {
+  width: 25px;
+  height: 25px;
+}
+.purchase-card__action--approve {
+  color: var(--pc-green);
+}
+.purchase-card__action--question {
+  color: var(--pc-yellow);
+}
+.purchase-card__action--reject {
+  color: var(--pc-red);
+}
+
+/* Admin rail starts tucked behind the card and slides out on hover/focus. */
+.purchase-card__side-panel {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: -43px;
+  display: flex;
+  width: 43px;
+  height: 412px;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 99px 0 0;
+  border-radius: var(--pc-radius) 0 0 var(--pc-radius);
+  background: var(--pc-black);
+  transform: translateX(31px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    visibility 0s linear 0.28s;
+}
+
+.purchase-card--invoice:hover .purchase-card__side-panel,
+.purchase-card--invoice:focus-within .purchase-card__side-panel {
+  transform: translateX(0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    visibility 0s;
+}
+
+.purchase-card__side-action {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--pc-white);
+  cursor: pointer;
+  transition:
+    color 0.18s ease,
+    background-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.purchase-card__side-action svg {
+  width: 20px;
+  height: 20px;
+}
+.purchase-card__side-action:hover,
+.purchase-card__side-action:focus-visible {
+  background: #292929;
+  color: #fff;
+  transform: scale(1.06);
+}
+
+/* Trash is neutral until hovered; then the glyph turns red inside a small circle. */
+.purchase-card__side-action--delete {
+  color: var(--pc-white);
+  background: transparent;
+}
+.purchase-card__side-action--delete:hover,
+.purchase-card__side-action--delete:focus-visible {
+  color: #ff303d;
+  background: #292929;
+}
+
+.purchase-card__invoice-link {
+  position: absolute;
+  z-index: 3;
+  top: 322px;
+  right: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--pc-link);
+  font-size: 10px;
+  line-height: 1.2;
+  font-weight: 600;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.purchase-card__invoice-link span:last-child {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.purchase-card__upload {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: -22px;
+  display: flex;
+  width: 192px;
+  height: 43px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--pc-black);
+  color: var(--pc-white);
+  font: 600 11px/1 var(--pc-font);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+.purchase-card button:focus-visible,
+.purchase-card a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  .purchase-card-demo {
+    gap: 58px;
+    padding: 24px 12px;
+  }
+  .purchase-card {
+    transform: scale(0.88);
+    transform-origin: top center;
+    margin-bottom: -49px;
+  }
+}
+```
+
+## examples/purchase-cards.html
+
+**Размер:** 9830 байт · **Строк:** 249 · **SHA-256:** `02086ab720bb951381201eaaa88494a90544f9d0d8f9f9dff0a4d040f081de6d`
+
+```html
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Пример карточек закупок</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="purchase-cards.css" />
+    <style>
+      /* Demo canvas only. Do not copy these page styles into Bitrix. */
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #fff;
+      }
+      .purchase-card-demo {
+        --pc-canvas: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="purchase-card-demo">
+      <!-- STAGE: APPROVAL -->
+      <article class="purchase-card purchase-card--approval" aria-label="Закупка на согласовании">
+        <div class="purchase-card__surface"></div>
+        <div class="purchase-card__amount">
+          <span class="purchase-card__amount-label">СУММА</span>
+          <span class="purchase-card__amount-value">12 123 ₽</span>
+        </div>
+        <h2 class="purchase-card__heading">ЗАКУПКА №2045<br />ОТДЕЛОМ ОИТ ОТ<br />30.11.2026</h2>
+        <div class="purchase-card__status">Согласование условий</div>
+        <section class="purchase-card__details" aria-label="Раздел и направление">
+          <div class="purchase-card__detail-column">
+            <span class="purchase-card__detail-label">РАЗДЕЛ</span>
+            <span class="purchase-card__detail-value">РЕМОНТ</span>
+          </div>
+          <span class="purchase-card__detail-divider" aria-hidden="true"></span>
+          <div class="purchase-card__detail-column">
+            <span class="purchase-card__detail-label">НАПРАВЛЕНИЕ</span>
+            <span class="purchase-card__detail-value">СТАНКИ ДЛЯ<br />ПРОФИЛИРОВАНИЯ</span>
+          </div>
+        </section>
+        <div class="purchase-card__deadline">
+          <span class="purchase-card__hourglass" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M6 2h12M6 22h12M7 2v4l5 5 5-5V2M7 22v-4l5-5 5 5v4" />
+            </svg>
+          </span>
+          <span
+            ><span class="purchase-card__deadline-label">СРОК</span
+            ><span class="purchase-card__deadline-value">03.12.2026</span></span
+          >
+        </div>
+        <div class="purchase-card__owner">
+          <span class="purchase-card__owner-label">ИСПОЛНИТЕЛЬ/ЗАКАЗЧИК</span>
+          <span class="purchase-card__owner-value">ITD / IT департамент</span>
+        </div>
+        <div class="purchase-card__approval-actions" aria-label="Действия согласования">
+          <button
+            class="purchase-card__action purchase-card__action--approve"
+            type="button"
+            aria-label="Принять"
+            title="Принять"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m20 6-11 11-5-5" />
+            </svg>
+          </button>
+          <button
+            class="purchase-card__action purchase-card__action--question"
+            type="button"
+            aria-label="Задать вопрос"
+            title="Задать вопрос"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.6 9a2.5 2.5 0 1 1 4.7 1.2c-.8 1.2-2.3 1.4-2.3 3.3M12 17.2h.01" />
+            </svg>
+          </button>
+          <button
+            class="purchase-card__action purchase-card__action--reject"
+            type="button"
+            aria-label="Отклонить"
+            title="Отклонить"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m18 6-12 12M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </article>
+
+      <!-- STAGE: INVOICE -->
+      <article class="purchase-card purchase-card--invoice" aria-label="Закупка: загрузка счёта">
+        <nav class="purchase-card__side-panel" aria-label="Управление закупкой">
+          <button
+            class="purchase-card__side-action"
+            type="button"
+            aria-label="Редактировать"
+            title="Редактировать"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
+            </svg>
+          </button>
+          <button
+            class="purchase-card__side-action"
+            type="button"
+            aria-label="Вернуть"
+            title="Вернуть"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m9 14-5-5 5-5" />
+              <path d="M4 9h10a6 6 0 0 1 6 6v1" />
+            </svg>
+          </button>
+          <button
+            class="purchase-card__side-action"
+            type="button"
+            aria-label="Участники"
+            title="Участники"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="10" cy="7" r="4" />
+              <path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+          </button>
+          <button
+            class="purchase-card__side-action purchase-card__side-action--delete"
+            type="button"
+            aria-label="Удалить"
+            title="Удалить"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6" />
+            </svg>
+          </button>
+        </nav>
+        <div class="purchase-card__surface"></div>
+        <div class="purchase-card__amount">
+          <span class="purchase-card__amount-label">СУММА</span>
+          <span class="purchase-card__amount-value">12 123 123 ₽</span>
+        </div>
+        <h2 class="purchase-card__heading">ЗАКУПКА №2045<br />ОТДЕЛОМ ОИТ ОТ<br />30.11.2026</h2>
+        <div class="purchase-card__status">Загрузка входящего счёта</div>
+        <section class="purchase-card__details" aria-label="Раздел и направление">
+          <div class="purchase-card__detail-column">
+            <span class="purchase-card__detail-label">РАЗДЕЛ</span>
+            <span class="purchase-card__detail-value">РЕМОНТ</span>
+          </div>
+          <span class="purchase-card__detail-divider" aria-hidden="true"></span>
+          <div class="purchase-card__detail-column">
+            <span class="purchase-card__detail-label">НАПРАВЛЕНИЕ</span>
+            <span class="purchase-card__detail-value">СТАНКИ ДЛЯ<br />ПРОФИЛИРОВАНИЯ</span>
+          </div>
+        </section>
+        <div class="purchase-card__deadline">
+          <span class="purchase-card__hourglass" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M6 2h12M6 22h12M7 2v4l5 5 5-5V2M7 22v-4l5-5 5 5v4" />
+            </svg>
+          </span>
+          <span
+            ><span class="purchase-card__deadline-label">СРОК</span
+            ><span class="purchase-card__deadline-value">29.12.2026</span></span
+          >
+        </div>
+        <div class="purchase-card__owner">
+          <span class="purchase-card__owner-label">ИСПОЛНИТЕЛЬ/ЗАКАЗЧИК</span>
+          <span class="purchase-card__owner-value">ITD / IT департамент</span>
+        </div>
+        <a class="purchase-card__invoice-link" href="#invoice"
+          ><span>СЧЁТ</span><span>СКАЧАТЬ</span></a
+        >
+        <button class="purchase-card__upload" type="button">Загрузить счёт</button>
+      </article>
+    </main>
+  </body>
+</html>
+```
+
 ## package-lock.json
 
-**Размер:** 126270 байт · **Строк:** 3509 · **SHA-256:** `58a75cb2a174e6909071785aca805c00a1a4a6c3d4236837f0e81c00a04dc39b`
+**Размер:** 123326 байт · **Строк:** 3527 · **SHA-256:** `ec4f9772d1bfdf41a14a1d3b932e321690e51e33ebf57c023f9b4a193fe7b6e5`
 
 ```json
 {
@@ -2522,6 +3747,7 @@ export default defineConfig([
         "eslint": "^9.39.0",
         "globals": "^15.15.0",
         "nodemon": "^3.1.0",
+        "prettier": "^3.10.1",
         "stylelint": "^16.26.1",
         "stylelint-config-standard": "^36.0.1"
       },
@@ -3947,10 +5173,11 @@ export default defineConfig([
       }
     },
     "node_modules/cross-spawn": {
-      "version": "7.0.6",
-      "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.0.6.tgz",
-      "integrity": "sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz",
+      "integrity": "sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==",
       "dev": true,
+      "license": "MIT",
       "dependencies": {
         "path-key": "^3.1.0",
         "shebang-command": "^2.0.0",
@@ -5306,6 +6533,22 @@ export default defineConfig([
         "node": ">= 0.8.0"
       }
     },
+    "node_modules/prettier": {
+      "version": "3.10.1",
+      "resolved": "https://registry.npmjs.org/prettier/-/prettier-3.10.1.tgz",
+      "integrity": "sha512-70vp3ZUYoPlFbF9uiTdXHUUCGEIp7d4+6p+8DYbkm2jP7x/3i/paXVF6dopSI3zd/CEitrZN1rc4i85xWmmXlg==",
+      "dev": true,
+      "license": "MIT",
+      "bin": {
+        "prettier": "bin/prettier.cjs"
+      },
+      "engines": {
+        "node": ">=14"
+      },
+      "funding": {
+        "url": "https://github.com/prettier/prettier?sponsor=1"
+      }
+    },
     "node_modules/process": {
       "version": "0.11.10",
       "resolved": "https://registry.npmjs.org/process/-/process-0.11.10.tgz",
@@ -6016,7 +7259,7 @@ export default defineConfig([
 
 ## package.json
 
-**Размер:** 2047 байт · **Строк:** 48 · **SHA-256:** `58a2e946399fd2413182116dd847942ebc16ac11e4d499ed52795f3de971b8ee`
+**Размер:** 2254 байт · **Строк:** 52 · **SHA-256:** `827b33266f9a46b1f07b11bd2defc2f6d2177d8d37e73d5f609eb558ef8d1aec`
 
 ```json
 {
@@ -6033,9 +7276,12 @@ export default defineConfig([
     "lint:js": "eslint \"src/js/**/*.js\"",
     "lint:js:fix": "eslint \"src/js/**/*.js\" --fix",
     "lint": "npm run lint:css && npm run lint:js",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "audit:css": "node scripts/audit-css.js",
-    "check": "npm run lint && npm run audit:css",
-    "clean": "rm -rf dist",
+    "extract:classes": "node scripts/extract-classes.js",
+    "check": "npm run format:check && npm run lint && npm run audit:css",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "release": "npm run clean && npm run build && npm run check",
     "start": "npm run watch",
     "split": "node scripts/split-file.js",
@@ -6050,6 +7296,7 @@ export default defineConfig([
     "eslint": "^9.39.0",
     "globals": "^15.15.0",
     "nodemon": "^3.1.0",
+    "prettier": "^3.10.1",
     "stylelint": "^16.26.1",
     "stylelint-config-standard": "^36.0.1"
   },
@@ -6069,553 +7316,9 @@ export default defineConfig([
 }
 ```
 
-## purchase-cards.css
-
-**Размер:** 9523 байт · **Строк:** 419 · **SHA-256:** `41b3d7557224222e80b236d2b635dadb53cd9338104479894b897b53a23f694b`
-
-```css
-/* Purchase cards — isolated component styles. No global selectors. */
-.purchase-card-demo {
-  --pc-blue: #93e8ff;
-  --pc-pink: #ff93e8;
-  --pc-black: #000;
-  --pc-white: #fff;
-  --pc-green: #20e35a;
-  --pc-yellow: #ffb800;
-  --pc-red: #ff2638;
-  --pc-link: #684cff;
-  --pc-font: "Unbounded", Arial, sans-serif;
-  --pc-cut-w: 153px;
-  --pc-cut-h: 96px;
-  --pc-radius: 24px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 64px;
-  padding: 32px;
-  color: var(--pc-black);
-  font-family: var(--pc-font);
-}
-
-.purchase-card,
-.purchase-card * { box-sizing: border-box; }
-
-.purchase-card {
-  --pc-stage: var(--pc-blue);
-  position: relative;
-  isolation: isolate;
-  width: 403px;
-  height: 412px;
-  flex: 0 0 403px;
-  color: var(--pc-black);
-  font-family: var(--pc-font);
-  font-synthesis: none;
-}
-
-.purchase-card--invoice { --pc-stage: var(--pc-pink); }
-
-.purchase-card__surface {
-  position: absolute;
-  inset: 0;
-  overflow: visible;
-  /* Keep all four outer silhouette corners rounded, including when the
-     amount-notch layer is painted over the upper-right area. */
-  border-radius: var(--pc-radius);
-  clip-path: inset(0 round var(--pc-radius));
-  background: var(--pc-stage);
-}
-
-/* Transparent notch behind the amount tab. Canvas color is configurable. */
-.purchase-card__surface::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  right: 0;
-  width: var(--pc-cut-w);
-  height: var(--pc-cut-h);
-  background: var(--pc-canvas, #fff);
-  /* Concave lower-left transition of the notch. */
-  border-bottom-left-radius: var(--pc-radius);
-}
-
-/*
- * Rounded outer transitions around the notch.
- * This reproduces the proven two-radial-gradient construction supplied by
- * the user. Keep it separate from ::before so the two corner arcs remain
- * independently tunable and don't depend on mask-composite support.
- */
-.purchase-card__surface::after {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  right: 0;
-  width: calc(var(--pc-cut-w) + var(--pc-radius));
-  height: calc(var(--pc-cut-h) + var(--pc-radius));
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 0 100%, transparent var(--pc-radius), var(--pc-canvas, #fff) calc(var(--pc-radius) + .5px)) top left / var(--pc-radius) var(--pc-radius) no-repeat,
-    radial-gradient(circle at 0 100%, transparent var(--pc-radius), var(--pc-canvas, #fff) calc(var(--pc-radius) + .5px)) bottom right / var(--pc-radius) var(--pc-radius) no-repeat;
-}
-
-.purchase-card__amount {
-  position: absolute;
-  z-index: 4;
-  top: 0;
-  right: 0;
-  width: 137px;
-  height: 80px;
-  padding: 13px 15px 10px;
-  border-radius: 20px;
-  background: var(--pc-black);
-  color: var(--pc-white);
-}
-
-.purchase-card__amount-label {
-  display: block;
-  margin: 0 0 7px;
-  font-size: 9px;
-  line-height: 1.15;
-  font-weight: 600;
-  letter-spacing: -.15px;
-}
-
-.purchase-card__amount-value {
-  display: block;
-  color: var(--pc-stage);
-  font-size: 16px;
-  line-height: 1.25;
-  font-weight: 600;
-  letter-spacing: -.45px;
-  white-space: nowrap;
-}
-
-.purchase-card__heading {
-  position: absolute;
-  z-index: 2;
-  top: 22px;
-  left: 24px;
-  width: 222px;
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.52;
-  font-weight: 600;
-  letter-spacing: -.35px;
-  text-transform: uppercase;
-}
-
-.purchase-card__status {
-  position: absolute;
-  z-index: 2;
-  top: 89px;
-  left: 24px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 23px;
-  max-width: 250px;
-  padding: 0 10px;
-  border-radius: 7px;
-  background: var(--pc-white);
-  font-size: 8px;
-  line-height: 1;
-  font-weight: 600;
-  letter-spacing: -.1px;
-  white-space: nowrap;
-}
-
-.purchase-card__status::before {
-  content: "";
-  width: 5px;
-  height: 5px;
-  flex: 0 0 5px;
-  border-radius: 50%;
-  background: var(--pc-black);
-}
-
-.purchase-card__details {
-  position: absolute;
-  z-index: 2;
-  top: 128px;
-  left: 24px;
-  display: grid;
-  grid-template-columns: 93px 1px minmax(0, 1fr);
-  align-items: stretch;
-  gap: 0;
-  width: 355px;
-  height: 88px;
-  padding: 16px 13px;
-  border-radius: 14px;
-  background: var(--pc-black);
-  color: var(--pc-white);
-}
-
-.purchase-card__detail-label {
-  display: block;
-  margin: 0 0 8px;
-  color: #bdbdbd;
-  font-size: 8px;
-  line-height: 1.2;
-  font-weight: 500;
-  text-transform: uppercase;
-}
-
-.purchase-card__detail-value {
-  display: block;
-  font-size: 13px;
-  line-height: 1.35;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: -.25px;
-}
-
-.purchase-card__detail-divider {
-  width: 1px;
-  height: 56px;
-  background: rgba(255,255,255,.72);
-}
-
-.purchase-card__detail-column:last-child { padding-left: 23px; }
-
-.purchase-card__deadline {
-  position: absolute;
-  z-index: 2;
-  top: 237px;
-  left: 23px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 44px;
-}
-
-.purchase-card__hourglass {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 44px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--pc-black);
-  color: var(--pc-white);
-}
-
-.purchase-card__hourglass svg { width: 27px; height: 27px; }
-
-.purchase-card__deadline-label {
-  display: block;
-  margin: 0 0 5px;
-  font-size: 9px;
-  line-height: 1.1;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.purchase-card__deadline-value {
-  display: block;
-  font-size: 13px;
-  line-height: 1.25;
-  font-weight: 600;
-  letter-spacing: -.25px;
-}
-
-.purchase-card__owner {
-  position: absolute;
-  z-index: 2;
-  top: 304px;
-  left: 23px;
-  display: flex;
-  width: 213px;
-  height: 67px;
-  flex-direction: column;
-  justify-content: center;
-  padding: 10px 15px;
-  border-radius: 14px;
-  background: var(--pc-white);
-}
-
-.purchase-card__owner-label {
-  display: block;
-  margin: 0 0 5px;
-  font-size: 8px;
-  line-height: 1.15;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: -.15px;
-}
-
-.purchase-card__owner-value {
-  display: block;
-  font-size: 12px;
-  line-height: 1.25;
-  font-weight: 500;
-  letter-spacing: -.3px;
-  white-space: nowrap;
-}
-
-/* Approval controls intentionally protrude below the card. */
-.purchase-card__approval-actions {
-  position: absolute;
-  z-index: 5;
-  left: 50%;
-  bottom: -22px;
-  display: flex;
-  gap: 20px;
-  transform: translateX(-50%);
-}
-
-.purchase-card__action {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  place-items: center;
-  border: 0;
-  border-radius: 13px;
-  background: var(--pc-black);
-  color: var(--pc-white);
-  cursor: pointer;
-}
-
-.purchase-card__action svg { width: 25px; height: 25px; }
-.purchase-card__action--approve { color: var(--pc-green); }
-.purchase-card__action--question { color: var(--pc-yellow); }
-.purchase-card__action--reject { color: var(--pc-red); }
-
-/* Admin rail starts tucked behind the card and slides out on hover/focus. */
-.purchase-card__side-panel {
-  position: absolute;
-  z-index: 0;
-  top: 0;
-  left: -43px;
-  display: flex;
-  width: 43px;
-  height: 412px;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 99px 0 0;
-  border-radius: var(--pc-radius) 0 0 var(--pc-radius);
-  background: var(--pc-black);
-  transform: translateX(31px);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: transform .28s cubic-bezier(.22, 1, .36, 1), opacity .2s ease, visibility 0s linear .28s;
-}
-
-.purchase-card--invoice:hover .purchase-card__side-panel,
-.purchase-card--invoice:focus-within .purchase-card__side-panel {
-  transform: translateX(0);
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transition: transform .28s cubic-bezier(.22, 1, .36, 1), opacity .2s ease, visibility 0s;
-}
-
-.purchase-card__side-action {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--pc-white);
-  cursor: pointer;
-  transition: color .18s ease, background-color .18s ease, transform .18s ease;
-}
-
-.purchase-card__side-action svg { width: 20px; height: 20px; }
-.purchase-card__side-action:hover,
-.purchase-card__side-action:focus-visible {
-  background: #292929;
-  color: #fff;
-  transform: scale(1.06);
-}
-
-/* Trash is neutral until hovered; then the glyph turns red inside a small circle. */
-.purchase-card__side-action--delete { color: var(--pc-white); background: transparent; }
-.purchase-card__side-action--delete:hover,
-.purchase-card__side-action--delete:focus-visible {
-  color: #ff303d;
-  background: #292929;
-}
-
-.purchase-card__invoice-link {
-  position: absolute;
-  z-index: 3;
-  top: 322px;
-  right: 15px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  color: var(--pc-link);
-  font-size: 10px;
-  line-height: 1.2;
-  font-weight: 600;
-  text-decoration: none;
-  text-transform: uppercase;
-}
-
-.purchase-card__invoice-link span:last-child { text-decoration: underline; text-underline-offset: 2px; }
-
-.purchase-card__upload {
-  position: absolute;
-  z-index: 5;
-  left: 50%;
-  bottom: -22px;
-  display: flex;
-  width: 192px;
-  height: 43px;
-  align-items: center;
-  justify-content: center;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--pc-black);
-  color: var(--pc-white);
-  font: 600 11px/1 var(--pc-font);
-  white-space: nowrap;
-  transform: translateX(-50%);
-  cursor: pointer;
-}
-
-.purchase-card button:focus-visible,
-.purchase-card a:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
-}
-
-@media (max-width: 520px) {
-  .purchase-card-demo { gap: 58px; padding: 24px 12px; }
-  .purchase-card { transform: scale(.88); transform-origin: top center; margin-bottom: -49px; }
-}
-```
-
-## purchase-cards.html
-
-**Размер:** 7822 байт · **Строк:** 111 · **SHA-256:** `d406fc2093a570e56a060d3146ce4bf5729021e0aaf653d604991f38133104ea`
-
-```html
-<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Карточки закупок — HTML/CSS вырез</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="purchase-cards.css">
-  <style>
-    /* Demo canvas only. Do not copy these page styles into Bitrix. */
-    body { margin: 0; min-height: 100vh; background: #fff; }
-    .purchase-card-demo { --pc-canvas: #fff; }
-  </style>
-</head>
-<body>
-  <main class="purchase-card-demo">
-    <!-- STAGE: APPROVAL -->
-    <article class="purchase-card purchase-card--approval" aria-label="Закупка на согласовании">
-      <div class="purchase-card__surface"></div>
-      <div class="purchase-card__amount">
-        <span class="purchase-card__amount-label">СУММА</span>
-        <span class="purchase-card__amount-value">12 123 ₽</span>
-      </div>
-      <h2 class="purchase-card__heading">ЗАКУПКА №2045<br>ОТДЕЛОМ ОИТ ОТ<br>30.11.2026</h2>
-      <div class="purchase-card__status">Согласование условий</div>
-      <section class="purchase-card__details" aria-label="Раздел и направление">
-        <div class="purchase-card__detail-column">
-          <span class="purchase-card__detail-label">РАЗДЕЛ</span>
-          <span class="purchase-card__detail-value">РЕМОНТ</span>
-        </div>
-        <span class="purchase-card__detail-divider" aria-hidden="true"></span>
-        <div class="purchase-card__detail-column">
-          <span class="purchase-card__detail-label">НАПРАВЛЕНИЕ</span>
-          <span class="purchase-card__detail-value">СТАНКИ ДЛЯ<br>ПРОФИЛИРОВАНИЯ</span>
-        </div>
-      </section>
-      <div class="purchase-card__deadline">
-        <span class="purchase-card__hourglass" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12M6 22h12M7 2v4l5 5 5-5V2M7 22v-4l5-5 5 5v4"/></svg>
-        </span>
-        <span><span class="purchase-card__deadline-label">СРОК</span><span class="purchase-card__deadline-value">03.12.2026</span></span>
-      </div>
-      <div class="purchase-card__owner">
-        <span class="purchase-card__owner-label">ИСПОЛНИТЕЛЬ/ЗАКАЗЧИК</span>
-        <span class="purchase-card__owner-value">ITD / IT департамент</span>
-      </div>
-      <div class="purchase-card__approval-actions" aria-label="Действия согласования">
-        <button class="purchase-card__action purchase-card__action--approve" type="button" aria-label="Принять" title="Принять">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>
-        </button>
-        <button class="purchase-card__action purchase-card__action--question" type="button" aria-label="Задать вопрос" title="Задать вопрос">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.7 1.2c-.8 1.2-2.3 1.4-2.3 3.3M12 17.2h.01"/></svg>
-        </button>
-        <button class="purchase-card__action purchase-card__action--reject" type="button" aria-label="Отклонить" title="Отклонить">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12M6 6l12 12"/></svg>
-        </button>
-      </div>
-    </article>
-
-    <!-- STAGE: INVOICE -->
-    <article class="purchase-card purchase-card--invoice" aria-label="Закупка: загрузка счёта">
-      <nav class="purchase-card__side-panel" aria-label="Управление закупкой">
-        <button class="purchase-card__side-action" type="button" aria-label="Редактировать" title="Редактировать">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
-        </button>
-        <button class="purchase-card__side-action" type="button" aria-label="Вернуть" title="Вернуть">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 14-5-5 5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v1"/></svg>
-        </button>
-        <button class="purchase-card__side-action" type="button" aria-label="Участники" title="Участники">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        </button>
-        <button class="purchase-card__side-action purchase-card__side-action--delete" type="button" aria-label="Удалить" title="Удалить">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>
-        </button>
-      </nav>
-      <div class="purchase-card__surface"></div>
-      <div class="purchase-card__amount">
-        <span class="purchase-card__amount-label">СУММА</span>
-        <span class="purchase-card__amount-value">12 123 123 ₽</span>
-      </div>
-      <h2 class="purchase-card__heading">ЗАКУПКА №2045<br>ОТДЕЛОМ ОИТ ОТ<br>30.11.2026</h2>
-      <div class="purchase-card__status">Загрузка входящего счёта</div>
-      <section class="purchase-card__details" aria-label="Раздел и направление">
-        <div class="purchase-card__detail-column">
-          <span class="purchase-card__detail-label">РАЗДЕЛ</span>
-          <span class="purchase-card__detail-value">РЕМОНТ</span>
-        </div>
-        <span class="purchase-card__detail-divider" aria-hidden="true"></span>
-        <div class="purchase-card__detail-column">
-          <span class="purchase-card__detail-label">НАПРАВЛЕНИЕ</span>
-          <span class="purchase-card__detail-value">СТАНКИ ДЛЯ<br>ПРОФИЛИРОВАНИЯ</span>
-        </div>
-      </section>
-      <div class="purchase-card__deadline">
-        <span class="purchase-card__hourglass" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12M6 22h12M7 2v4l5 5 5-5V2M7 22v-4l5-5 5 5v4"/></svg>
-        </span>
-        <span><span class="purchase-card__deadline-label">СРОК</span><span class="purchase-card__deadline-value">29.12.2026</span></span>
-      </div>
-      <div class="purchase-card__owner">
-        <span class="purchase-card__owner-label">ИСПОЛНИТЕЛЬ/ЗАКАЗЧИК</span>
-        <span class="purchase-card__owner-value">ITD / IT департамент</span>
-      </div>
-      <a class="purchase-card__invoice-link" href="#invoice"><span>СЧЁТ</span><span>СКАЧАТЬ</span></a>
-      <button class="purchase-card__upload" type="button">Загрузить счёт</button>
-    </article>
-  </main>
-</body>
-</html>
-```
-
 ## README.md
 
-**Размер:** 12688 байт · **Строк:** 169 · **SHA-256:** `c9a60e1982feb675616e13d3dd5d002b481fb6d374f3cc91c0ec4de6147d1602`
+**Размер:** 15777 байт · **Строк:** 184 · **SHA-256:** `871cfc79799009cc6e05e54ae72f26619a41761d4ae990939585f1c93d795a89`
 
 ````md
 # АЛЬТЕРНАТИВА · Закупки
@@ -6630,6 +7333,7 @@ export default defineConfig([
 - [Как устроен проект](#как-устроен-проект)
 - [Начало работы](#начало-работы)
 - [Команды](#команды)
+- [Стиль кода](#стиль-кода)
 - [Сборка и установка в Битрикс24](#сборка-и-установка-в-битрикс24)
 - [Настройки портала](#настройки-портала)
 - [Технологии и проверки](#технологии-и-проверки)
@@ -6654,33 +7358,38 @@ export default defineConfig([
 │   ├── css/                     # Стили: токены, компоненты, страницы и адаптивность
 │   └── js/
 │       ├── core/                # Конфигурация, состояние, утилиты, запуск
-│       ├── api/                 # Интеграции с REST API Битрикс24, синхронизация, кэш
+│       ├── api/                 # Интеграции с REST API Битрикс24, синхронизация и кэш
 │       ├── logic/               # Бизнес-действия, роли и настройки
 │       └── ui/                  # Отображение, формы, модальные окна и парсеры
 ├── scripts/
 │   ├── build.js                 # Сборка HTML и ZIP-релиза
 │   ├── audit-css.js             # Аудит переноса CSS
 │   ├── extract-classes.js       # Поиск используемых CSS-классов
-│   ├── organize-css.js          # Вспомогательная организация CSS-файлов
-│   └── split-file.js            # Разбиение файла на части
+│   ├── split-file.js            # Разбиение произвольного файла на части
+│   ├── split-project-context.js # Нарезка контекста для моделей
+│   └── update-project-context.js # Обновление полного контекста
 ├── .audit/                      # Отчёты об архитектуре и аудитах
 ├── dist/                        # Результаты сборки (создаются локально)
+├── docs/                         # Полный контекст проекта
+├── examples/                     # Изолированные макеты карточек
 ├── eslint.config.mjs            # Конфигурация ESLint
 ├── .stylelintrc.json            # Конфигурация Stylelint
+├── .prettierrc.json             # Единые правила форматирования
+├── .prettierignore              # Исключения для форматирования
 └── package.json                 # Зависимости и команды npm
 ```
 
 ### Основные части приложения
 
-| Каталог | Назначение |
-|---|---|
-| `src/js/core/` | Параметры портала, глобальное состояние, общие функции и инициализация |
-| `src/js/api/` | Запросы к Битрикс24, работа с закупками и задачами, бот, уведомления и кэш |
-| `src/js/logic/` | Роли, действия над закупками и административные настройки |
-| `src/js/ui/` | Списки и таблицы, формы, модальные окна, подсказки и разбор ссылок/изображений |
-| `src/css/` | Разделённые по назначению стили; `styles.css` задаёт порядок их подключения |
-| `scripts/` | Сборка приложения, аудит CSS и утилиты для работы с файлами |
-| `.audit/` | Документация с результатами анализа проекта; не участвует в сборке |
+| Каталог         | Назначение                                                                     |
+| --------------- | ------------------------------------------------------------------------------ |
+| `src/js/core/`  | Параметры портала, глобальное состояние, общие функции и инициализация         |
+| `src/js/api/`   | Запросы к Битрикс24, работа с закупками и задачами, бот, уведомления и кэш     |
+| `src/js/logic/` | Роли, действия над закупками и административные настройки                      |
+| `src/js/ui/`    | Списки и таблицы, формы, модальные окна, подсказки и разбор ссылок/изображений |
+| `src/css/`      | Разделённые по назначению стили; `styles.css` задаёт порядок их подключения    |
+| `scripts/`      | Сборка приложения, аудит CSS и утилиты для работы с файлами                    |
+| `.audit/`       | Документация с результатами анализа проекта; не участвует в сборке             |
 
 Данные закупок и задач хранятся в Битрикс24. Настройки приложения и часть кэша сохраняются в `app.option` портала и `localStorage` браузера.
 
@@ -6704,28 +7413,37 @@ npm run watch
 
 ## Команды
 
-| Команда | Что делает |
-|---|---|
-| `npm run build` | Собирает HTML-приложение и ZIP-архив для установки |
-| `npm run lint` | Запускает Stylelint для CSS и ESLint для JavaScript |
-| `npm run lint:css` | Проверяет CSS |
-| `npm run lint:js` | Проверяет JavaScript |
-| `npm run audit:css` | Сравнивает текущие стили с эталонной таблицей `backup/styles.css` |
-| `npm run check` | Запускает оба линтера и аудит CSS |
-| `npm run release` | Очищает `dist/`, собирает приложение и запускает проверки |
-| `npm run split -- <файл> [строк-в-части]` | Разбивает указанный файл на текстовые части |
-| `npm run context:update` | Обновляет полный контекст проекта в `docs/PROJECT_CONTEXT.md` |
-| `npm run context:watch` | Следит за изменениями текстовых файлов проекта и обновляет контекст и его чанки |
-| `npm run context:split` | Делит контекст на Markdown-части в `docs/context-chunks/` |
+| Команда                                   | Что делает                                                                      |
+| ----------------------------------------- | ------------------------------------------------------------------------------- |
+| `npm run build`                           | Собирает HTML-приложение и ZIP-архив для установки                              |
+| `npm run lint`                            | Запускает Stylelint для CSS и ESLint для JavaScript                             |
+| `npm run lint:css`                        | Проверяет CSS                                                                   |
+| `npm run lint:js`                         | Проверяет JavaScript                                                            |
+| `npm run format`                          | Приводит исходный код и документацию к единому стилю                            |
+| `npm run format:check`                    | Проверяет форматирование без изменения файлов                                   |
+| `npm run extract:classes`                 | Собирает список CSS-классов из готового `dist/index.html`                       |
+| `npm run audit:css`                       | Сравнивает текущие стили с эталонной таблицей `backup/styles.css`               |
+| `npm run check`                           | Проверяет форматирование, запускает линтеры и аудит CSS                         |
+| `npm run release`                         | Очищает `dist/`, собирает приложение и запускает проверки                       |
+| `npm run split -- <файл> [строк-в-части]` | Разбивает указанный файл на текстовые части                                     |
+| `npm run context:update`                  | Обновляет полный контекст проекта в `docs/PROJECT_CONTEXT.md`                   |
+| `npm run context:watch`                   | Следит за изменениями текстовых файлов проекта и обновляет контекст и его чанки |
+| `npm run context:split`                   | Делит контекст на Markdown-части в `docs/context-chunks/`                       |
 
 > **Для CSS-аудита:** в Git сохраняется только `backup/styles.css` — эталон для `audit:css`. Остальные старые копии из `backup/` исключены.
->
-> **Windows:** команда `npm run clean` внутри `release` использует `rm -rf dist`. Если `rm` недоступна в вашей оболочке, очистите папку вручную перед релизной сборкой:
-> ```powershell
-> Remove-Item dist -Recurse -Force
-> ```
 
-В `scripts/` также находятся вспомогательные утилиты `extract-classes.js` и `organize-css.js`. Они не входят в стандартный цикл сборки.
+Перед запуском `npm run extract:classes` сначала выполните `npm run build`. Скрипт создаёт локальный `used-classes.txt`, который исключён из Git. Макеты из `examples/` не входят в сборку приложения.
+
+## Стиль кода
+
+Для HTML, CSS, JavaScript, JSON и Markdown используется Prettier: отступы — два пробела,
+строки в JavaScript — в одинарных кавычках, строки в CSS — в двойных, переносы строк — LF. Запускайте
+`npm run format` перед отправкой изменений; `npm run format:check` проверяет соблюдение стиля.
+
+Комментарии должны быть краткими и объяснять причину или неочевидное поведение. Для кратких
+пояснений используйте `//` в JavaScript и `/* ... */` в CSS; документационные блоки `/** ... */`
+оставляйте для описания контрактов и публичных точек входа. Не добавляйте комментарии,
+повторяющие код.
 
 Чтобы наблюдать за проектом и автоматически пересобирать контекст и чанки, оставьте запущенной команду:
 
@@ -6755,7 +7473,7 @@ npm run build
 - `index.html` — готовая страница приложения со встроенными CSS-стилями и JavaScript;
 - `releases/app_<дата>_<время>.zip` — архив с `index.html` для загрузки в Битрикс24.
 
-Сборка объединяет JavaScript-модули в порядке, заданном в `scripts/build.js`, разворачивает CSS `@import` и подставляет `APP_BUILD_ID`. Идентификатор берётся из Git; если Git недоступен, используется `dev`.
+Сборка берёт порядок JavaScript-модулей из локальных `<script>`-ссылок в `src/index.html`, разворачивает CSS `@import` и подставляет `APP_BUILD_ID`. В итоговом HTML сохраняются переносы строк и короткие указатели на исходные модули для удобства чтения. Идентификатор берётся из Git; если Git недоступен, используется `dev`.
 
 Далее создайте или обновите локальное приложение в Битрикс24 и загрузите ZIP-архив из `dist/releases/`. Убедитесь, что приложение открывается в контексте портала, а ему предоставлены необходимые права для используемых методов CRM, пользователей, задач и уведомлений.
 
@@ -6765,13 +7483,13 @@ npm run build
 
 Портально-зависимые значения задаются в [src/js/core/config.js](src/js/core/config.js). Перед переносом приложения на другой портал проверьте идентификаторы сущности и категории, системного пользователя и соответствие полей CRM в `DEFAULT_MAPPING`.
 
-| Параметр | Назначение |
-|---|---|
-| `ENTITY_TYPE_ID` | ID смарт-процесса закупок |
-| `currentCategoryId` | ID категории смарт-процесса |
-| `systemUserId` | ID системного пользователя |
-| `DEFAULT_MAPPING` | Связь логических полей приложения с полями CRM |
-| `CACHE_KEY` | Ключ кэша метаданных в `localStorage` |
+| Параметр            | Назначение                                     |
+| ------------------- | ---------------------------------------------- |
+| `ENTITY_TYPE_ID`    | ID смарт-процесса закупок                      |
+| `currentCategoryId` | ID категории смарт-процесса                    |
+| `systemUserId`      | ID системного пользователя                     |
+| `DEFAULT_MAPPING`   | Связь логических полей приложения с полями CRM |
+| `CACHE_KEY`         | Ключ кэша метаданных в `localStorage`          |
 
 Также в административной панели приложения настраиваются роли и отделы, сопоставление полей CRM, стадии, бот и параметры уведомлений.
 
@@ -6780,7 +7498,7 @@ npm run build
 - **Клиент:** HTML, CSS и Vanilla JavaScript без фронтенд-фреймворка.
 - **Платформа:** SDK и REST API Битрикс24.
 - **Сборка:** Node.js, `archiver`; модули в браузере подключаются в определённом порядке.
-- **Качество кода:** ESLint и Stylelint, дополнительные проверки CSS.
+- **Качество кода:** Prettier, ESLint, Stylelint и дополнительные проверки CSS.
 
 Автоматический тестовый раннер и команда `npm test` в проекте не настроены.
 
@@ -6791,7 +7509,7 @@ npm run build
 
 ## scripts/audit-css.js
 
-**Размер:** 23376 байт · **Строк:** 506 · **SHA-256:** `2ddd83ddc46d4bdf17794a15738b0c32e02df8adef17d224640b1093b22385d1`
+**Размер:** 23651 байт · **Строк:** 642 · **SHA-256:** `a43ccbe7cad17b981b3147c76e3c29db82666196b10868e0269338943076c9dc`
 
 ```js
 #!/usr/bin/env node
@@ -6859,7 +7577,15 @@ const REMOVED = {
   '.pos-head:focus-visible': 'P9',
 };
 
-const EXCLUDE_SELECTORS = new Set([':root', '*', 'body', 'html', 'body *', '*::before', '*::after']);
+const EXCLUDE_SELECTORS = new Set([
+  ':root',
+  '*',
+  'body',
+  'html',
+  'body *',
+  '*::before',
+  '*::after',
+]);
 const TOKEN_ALLOW = new Set(['--stage-color', '--i']);
 
 const KNOWN_DUP = [
@@ -6896,10 +7622,18 @@ const KNOWN_DUP = [
   ['h6', 'typography: групповое + размер'],
 ];
 
-const IMPORTANT_OK = [/\[hidden\]/, /link-hidden/, /prefers-reduced-motion/, /\.cs-fill/, /\.hidden/];
+const IMPORTANT_OK = [
+  /\[hidden\]/,
+  /link-hidden/,
+  /prefers-reduced-motion/,
+  /\.cs-fill/,
+  /\.hidden/,
+];
 
 const ALLOWED_BREAKPOINTS = [1200, 1000, 999, 767, 480];
-const ALLOWED_ZINDEX = [1, 2, 900, 1000, 1010, 1020, 1030, 1040, 1050, 1060, 1100, 1200, 1300, 1400];
+const ALLOWED_ZINDEX = [
+  1, 2, 900, 1000, 1010, 1020, 1030, 1040, 1050, 1060, 1100, 1200, 1300, 1400,
+];
 
 const FORBIDDEN = [
   { re: /steps\(/g, msg: 'steps()-анимации (P7)' },
@@ -6915,7 +7649,10 @@ const FORBIDDEN = [
   { re: /z-index:\s*(9999|10000|100000|10001)\b/g, msg: 'z-index вне шкалы' },
   { re: /min-width:\s*1200px/g, msg: 'min-width 1200 таблицы' },
   { re: /%23111111|%23111\b/gi, msg: 'чёрный в data-URI' },
-  { re: /--shadow-(?:sm|md|lg):\s*[^;]*\b\d+px\s+\d+px\s+0\b/g, msg: 'hard-offset в определении тени' },
+  {
+    re: /--shadow-(?:sm|md|lg):\s*[^;]*\b\d+px\s+\d+px\s+0\b/g,
+    msg: 'hard-offset в определении тени',
+  },
 ];
 
 /* ── УТИЛИТЫ ── */
@@ -6923,27 +7660,46 @@ const FORBIDDEN = [
 function makeLineMap(css) {
   const map = new Int32Array(css.length);
   let l = 1;
-  for (let k = 0; k < css.length; k++) { map[k] = l; if (css[k] === '\n') l++; }
+  for (let k = 0; k < css.length; k++) {
+    map[k] = l;
+    if (css[k] === '\n') l++;
+  }
   return map;
 }
 
 function normSel(s) {
-  return s.replace(/\s+/g, ' ').replace(/\s*([>+~,])\s*/g, '$1').trim();
+  return s
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([>+~,])\s*/g, '$1')
+    .trim();
 }
 
 function splitSelectors(sel) {
-  const out = []; let depth = 0; let buf = '';
+  const out = [];
+  let depth = 0;
+  let buf = '';
   for (const ch of sel) {
     if (ch === '(') depth++;
     if (ch === ')') depth--;
-    if (ch === ',' && depth === 0) { out.push(buf); buf = ''; } else buf += ch;
+    if (ch === ',' && depth === 0) {
+      out.push(buf);
+      buf = '';
+    } else buf += ch;
   }
   if (buf.trim()) out.push(buf);
   return out.map(normSel).filter(Boolean);
 }
 
 function emptyRes() {
-  return { rules: [], keyframes: [], imports: [], varsDefined: [], varUse: [], zHard: [], breaks: [] };
+  return {
+    rules: [],
+    keyframes: [],
+    imports: [],
+    varsDefined: [],
+    varUse: [],
+    zHard: [],
+    breaks: [],
+  };
 }
 
 function mergeInto(a, b) {
@@ -6956,26 +7712,44 @@ function mergeInto(a, b) {
 /* ── ПАРСЕР CSS ── */
 
 function walk(css, file, ctx, map, res) {
-  let i = 0; const L = css.length;
+  let i = 0;
+  const L = css.length;
   while (i < L) {
     const c = css[i];
-    if (c === '/' && css[i + 1] === '*') { const e = css.indexOf('*/', i + 2); i = e === -1 ? L : e + 2; continue; }
-    if (/\s/.test(c)) { i++; continue; }
+    if (c === '/' && css[i + 1] === '*') {
+      const e = css.indexOf('*/', i + 2);
+      i = e === -1 ? L : e + 2;
+      continue;
+    }
+    if (/\s/.test(c)) {
+      i++;
+      continue;
+    }
     let j = i;
     while (j < L && css[j] !== '{' && css[j] !== ';') j++;
     if (j >= L) break;
     const sel = css.slice(i, j).trim();
     if (css[j] === ';') {
       if (sel.startsWith('@import')) res.imports.push({ sel, file, line: map[i] });
-      i = j + 1; continue;
+      i = j + 1;
+      continue;
     }
-    let d = 1, k = j + 1;
-    while (k < L && d > 0) { if (css[k] === '{') d++; else if (css[k] === '}') d--; k++; }
+    let d = 1,
+      k = j + 1;
+    while (k < L && d > 0) {
+      if (css[k] === '{') d++;
+      else if (css[k] === '}') d--;
+      k++;
+    }
     const body = css.slice(j + 1, k - 1);
     const line = map[i];
     if (sel.startsWith('@keyframes')) {
       res.keyframes.push({ name: sel.replace(/@keyframes\s+/, '').trim(), file, line });
-    } else if (sel.startsWith('@media') || sel.startsWith('@supports') || sel.startsWith('@layer')) {
+    } else if (
+      sel.startsWith('@media') ||
+      sel.startsWith('@supports') ||
+      sel.startsWith('@layer')
+    ) {
       const m = sel.match(/\(\s*max-width:\s*(\d+)px\s*\)/);
       if (m) res.breaks.push({ bp: +m[1], file, line });
       walk(body, file, ctx ? ctx + ' → ' + sel : sel, map, res);
@@ -6983,11 +7757,11 @@ function walk(css, file, ctx, map, res) {
       /* ignore */
     } else {
       res.rules.push({ sel, body, file, line, ctx });
-      for (const v of (body.match(/(--[\w-]+)\s*:/g) || []))
+      for (const v of body.match(/(--[\w-]+)\s*:/g) || [])
         res.varsDefined.push({ name: v.slice(0, -1).trim(), file, line });
-      for (const v of (body.match(/var\(\s*(--[\w-]+)/g) || []))
+      for (const v of body.match(/var\(\s*(--[\w-]+)/g) || [])
         res.varUse.push({ name: v.replace(/var\(\s*/, ''), file, line });
-      for (const z of (body.match(/z-index:\s*([^;]+)/g) || [])) {
+      for (const z of body.match(/z-index:\s*([^;]+)/g) || []) {
         const val = z.replace(/z-index:\s*/, '').trim();
         if (/^\d+$/.test(val)) res.zHard.push({ val, file, line });
       }
@@ -7001,7 +7775,8 @@ function parseFile(file) {
   const css = fs.readFileSync(file, 'utf8');
   const map = makeLineMap(css);
   const res = walk(css, path.basename(file), '', map, emptyRes());
-  res.raw = css; res.map = map;
+  res.raw = css;
+  res.map = map;
   return res;
 }
 
@@ -7009,7 +7784,7 @@ function parseFile(file) {
 
 function scanForbidden(css, file, map) {
   const hits = [];
-  const patterns = FORBIDDEN.map(f => ({ ...f, re: new RegExp(f.re.source, 'g') }));
+  const patterns = FORBIDDEN.map((f) => ({ ...f, re: new RegExp(f.re.source, 'g') }));
   patterns.push({ re: /!important/g, msg: '!important' });
   for (const p of patterns) {
     let m;
@@ -7017,9 +7792,14 @@ function scanForbidden(css, file, map) {
       const line = map[m.index];
       if (p.msg === '!important') {
         const back = css.slice(Math.max(0, m.index - 400), m.index);
-        if (IMPORTANT_OK.some(re => re.test(back))) continue;
+        if (IMPORTANT_OK.some((re) => re.test(back))) continue;
       }
-      hits.push({ file, line, msg: p.msg, snippet: css.slice(m.index, m.index + 60).replace(/\n/g, ' ') });
+      hits.push({
+        file,
+        line,
+        msg: p.msg,
+        snippet: css.slice(m.index, m.index + 60).replace(/\n/g, ' '),
+      });
     }
   }
   return hits;
@@ -7034,8 +7814,24 @@ function collectAnimations(parsed) {
     if (!a) continue;
     for (const part of a[2].split(',')) {
       for (const tok of part.trim().split(/\s+/)) {
-        if (/^[a-zA-Z][\w-]*$/.test(tok) &&
-            !['none', 'infinite', 'both', 'forwards', 'backwards', 'alternate', 'linear', 'ease', 'ease-in', 'ease-out', 'ease-in-out', 'steps', 'cubic-bezier'].includes(tok))
+        if (
+          /^[a-zA-Z][\w-]*$/.test(tok) &&
+          ![
+            'none',
+            'infinite',
+            'both',
+            'forwards',
+            'backwards',
+            'alternate',
+            'linear',
+            'ease',
+            'ease-in',
+            'ease-out',
+            'ease-in-out',
+            'steps',
+            'cubic-bezier',
+          ].includes(tok)
+        )
           used.add(tok);
       }
     }
@@ -7050,7 +7846,13 @@ function analyzeHTML(html) {
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/<style[\s\S]*?<\/style>/gi, '');
 
-  const results = { classes: new Map(), ids: [], inlineStyles: [], bx24Classes: [], scriptRefs: [] };
+  const results = {
+    classes: new Map(),
+    ids: [],
+    inlineStyles: [],
+    bx24Classes: [],
+    scriptRefs: [],
+  };
   let m;
   const classRegex = /class="([^"]+)"/g;
   while ((m = classRegex.exec(clean)) !== null) {
@@ -7096,11 +7898,14 @@ function collectJsClasses() {
   for (const file of walkDir(JS_DIR, '.js')) {
     const src = fs.readFileSync(file, 'utf8');
     for (const m of src.matchAll(/class="([^"{}$]+)"/g))
-      for (const c of m[1].split(/\s+/)) if (/^[a-z][\w-]*$/i.test(c) && !c.startsWith('data-')) set.add(c);
+      for (const c of m[1].split(/\s+/))
+        if (/^[a-z][\w-]*$/i.test(c) && !c.startsWith('data-')) set.add(c);
     for (const m of src.matchAll(/classList\.(?:add|toggle|remove)\(([^)]+)\)/g))
-      for (const q of m[1].matchAll(/['"]([\w-]+)['"]/g)) if (/^[a-z][\w-]*$/i.test(q[1]) && !q[1].startsWith('data-')) set.add(q[1]);
+      for (const q of m[1].matchAll(/['"]([\w-]+)['"]/g))
+        if (/^[a-z][\w-]*$/i.test(q[1]) && !q[1].startsWith('data-')) set.add(q[1]);
     for (const m of src.matchAll(/className\s*=\s*['"]([^"'{}$]+)['"]/g))
-      for (const c of m[1].split(/\s+/)) if (/^[a-z][\w-]*$/i.test(c) && !c.startsWith('data-')) set.add(c);
+      for (const c of m[1].split(/\s+/))
+        if (/^[a-z][\w-]*$/i.test(c) && !c.startsWith('data-')) set.add(c);
   }
   return set;
 }
@@ -7118,11 +7923,15 @@ function buildClassIndex(selSet) {
 /* ── MAIN ── */
 
 function main() {
-  if (!fs.existsSync(OLD_FILE)) { console.error('Не найден ' + OLD_FILE); process.exit(2); }
+  if (!fs.existsSync(OLD_FILE)) {
+    console.error('Не найден ' + OLD_FILE);
+    process.exit(2);
+  }
   const oldParsed = parseFile(OLD_FILE);
-  const moduleFiles = fs.readdirSync(SRC_DIR)
-    .filter(f => f.endsWith('.css') && f !== 'styles.css')
-    .filter(f => fs.statSync(path.join(SRC_DIR, f)).isFile());
+  const moduleFiles = fs
+    .readdirSync(SRC_DIR)
+    .filter((f) => f.endsWith('.css') && f !== 'styles.css')
+    .filter((f) => fs.statSync(path.join(SRC_DIR, f)).isFile());
   const newParsed = emptyRes();
   const perFile = {};
   const forbiddenAll = [];
@@ -7132,7 +7941,9 @@ function main() {
       perFile[f] = p;
       mergeInto(newParsed, p);
       forbiddenAll.push(...scanForbidden(p.raw, f, p.map));
-    } catch (e) { console.warn(`⚠ ${f}: ${e.message}`); }
+    } catch (e) {
+      console.warn(`⚠ ${f}: ${e.message}`);
+    }
   }
   const entry = parseFile(ENTRY);
 
@@ -7148,14 +7959,22 @@ function main() {
   const newSelSet = new Set();
   for (const r of newParsed.rules) for (const s of splitSelectors(r.sel)) newSelSet.add(s);
 
-  const missing = [], renamed = [], removedOk = [];
+  const missing = [],
+    renamed = [],
+    removedOk = [];
   for (const [s, loc] of oldSels) {
     if (newSelSet.has(s)) continue;
-    if (RENAME_MAP[s] && newSelSet.has(RENAME_MAP[s])) { renamed.push([s, RENAME_MAP[s], loc]); continue; }
-    if (REMOVED[s]) { removedOk.push([s, REMOVED[s], loc]); continue; }
+    if (RENAME_MAP[s] && newSelSet.has(RENAME_MAP[s])) {
+      renamed.push([s, RENAME_MAP[s], loc]);
+      continue;
+    }
+    if (REMOVED[s]) {
+      removedOk.push([s, REMOVED[s], loc]);
+      continue;
+    }
     missing.push([s, loc]);
   }
-  const newOnly = [...newSelSet].filter(s => !oldSels.has(s));
+  const newOnly = [...newSelSet].filter((s) => !oldSels.has(s));
 
   /* 2. ТОКЕНЫ */
   const defined = new Set();
@@ -7167,44 +7986,52 @@ function main() {
       undefinedVars.get(u.name).push(`${u.file}:${u.line}`);
     }
   }
-  const definedOutside = newParsed.varsDefined.filter(v => v.file !== 'tokens.css')
-    .map(v => `${v.name} — ${v.file}:${v.line}`);
-  const unused = [...defined].filter(d => !newParsed.varUse.some(u => u.name === d));
+  const definedOutside = newParsed.varsDefined
+    .filter((v) => v.file !== 'tokens.css')
+    .map((v) => `${v.name} — ${v.file}:${v.line}`);
+  const unused = [...defined].filter((d) => !newParsed.varUse.some((u) => u.name === d));
 
   /* 3. ДУБЛИ */
-  const dupWithin = [], dupCross = [];
+  const dupWithin = [],
+    dupCross = [];
   const byCtxSel = new Map();
-  for (const r of newParsed.rules) for (const s of splitSelectors(r.sel)) {
-    const key = s + '|' + r.ctx;
-    if (!byCtxSel.has(key)) byCtxSel.set(key, []);
-    byCtxSel.get(key).push(`${r.file}:${r.line}`);
-  }
+  for (const r of newParsed.rules)
+    for (const s of splitSelectors(r.sel)) {
+      const key = s + '|' + r.ctx;
+      if (!byCtxSel.has(key)) byCtxSel.set(key, []);
+      byCtxSel.get(key).push(`${r.file}:${r.line}`);
+    }
   for (const [key, locs] of byCtxSel) {
     if (locs.length < 2) continue;
     const s = key.split('|')[0];
-    const files = new Set(locs.map(l => l.split(':')[0]));
-    const known = KNOWN_DUP.find(([d]) => d === s || s.startsWith(d + ':') || s.startsWith(d + ' '));
-    if (files.size === 1) dupWithin.push(`${s} (${key.split('|')[1] || 'base'}) → ${locs.join(', ')}`);
+    const files = new Set(locs.map((l) => l.split(':')[0]));
+    const known = KNOWN_DUP.find(
+      ([d]) => d === s || s.startsWith(d + ':') || s.startsWith(d + ' '),
+    );
+    if (files.size === 1)
+      dupWithin.push(`${s} (${key.split('|')[1] || 'base'}) → ${locs.join(', ')}`);
     else if (known) dupCross.push(`${s} — допущен: ${known[1]}`);
     else dupCross.push(`${s} → ${locs.join(', ')}`);
   }
 
   /* 4. KEYFRAMES */
-  const definedKf = new Set(newParsed.keyframes.map(k => k.name));
+  const definedKf = new Set(newParsed.keyframes.map((k) => k.name));
   const usedKf = collectAnimations(newParsed);
-  const kfMissing = [...usedKf].filter(n => !definedKf.has(n));
-  const kfUnused = [...definedKf].filter(n => !usedKf.has(n));
+  const kfMissing = [...usedKf].filter((n) => !definedKf.has(n));
+  const kfUnused = [...definedKf].filter((n) => !usedKf.has(n));
 
   /* 5. BREAKPOINTS / Z / ИМПОРТЫ */
-  const badBp = newParsed.breaks.filter(b => !ALLOWED_BREAKPOINTS.includes(b.bp));
-  const badZ = newParsed.zHard.filter(z => !ALLOWED_ZINDEX.includes(+z.val));
-  const imported = entry.imports.map(i => i.sel.replace(/@import\s+['"]?([^'";]+)['"]?/, '$1'));
-  const notImported = moduleFiles.filter(f => !imported.includes(f));
+  const badBp = newParsed.breaks.filter((b) => !ALLOWED_BREAKPOINTS.includes(b.bp));
+  const badZ = newParsed.zHard.filter((z) => !ALLOWED_ZINDEX.includes(+z.val));
+  const imported = entry.imports.map((i) => i.sel.replace(/@import\s+['"]?([^'";]+)['"]?/, '$1'));
+  const notImported = moduleFiles.filter((f) => !imported.includes(f));
   const mobileIdx = imported.indexOf('mobile.css');
   const animIdx = imported.indexOf('animations.css');
   const orderIssues = [];
-  if (mobileIdx !== -1 && mobileIdx !== imported.length - 1) orderIssues.push('mobile.css не последний');
-  if (animIdx !== -1 && mobileIdx !== -1 && animIdx > mobileIdx) orderIssues.push('animations.css после mobile.css');
+  if (mobileIdx !== -1 && mobileIdx !== imported.length - 1)
+    orderIssues.push('mobile.css не последний');
+  if (animIdx !== -1 && mobileIdx !== -1 && animIdx > mobileIdx)
+    orderIssues.push('animations.css после mobile.css');
 
   /* 6. HTML + JS КЛАССЫ */
   const htmlAnalysis = { classes: [], ids: [], inlineStyles: [], bx24: [], scripts: [] };
@@ -7228,7 +8055,7 @@ function main() {
     for (const [id, lines] of idCount) if (lines.length > 1) htmlAnalysis.ids.push({ id, lines });
     for (const { style, line } of htmlRes.inlineStyles)
       if (/display:\s*none/.test(style)) htmlAnalysis.inlineStyles.push({ style, line });
-    htmlAnalysis.bx24 = [...new Set(htmlRes.bx24Classes.map(b => b.cls))].sort();
+    htmlAnalysis.bx24 = [...new Set(htmlRes.bx24Classes.map((b) => b.cls))].sort();
     htmlAnalysis.scripts = htmlRes.scriptRefs;
   } else console.warn('⚠ dist/index.html не найден');
 
@@ -7237,8 +8064,11 @@ function main() {
   const push = (...l) => md.push(...l);
   push('# CSS Audit v3 — backup → src/css + dist/index.html + src/js', '');
   push(`Дата: ${new Date().toISOString()}`, '');
-  push('## Сводка', '',
-    '| Метрика | Значение |', '|---|---|',
+  push(
+    '## Сводка',
+    '',
+    '| Метрика | Значение |',
+    '|---|---|',
     `| Селекторов в монолите | ${oldSels.size} |`,
     `| Селекторов в модулях | ${newSelSet.size} |`,
     `| ❌ Потерянных | ${missing.length} |`,
@@ -7258,11 +8088,15 @@ function main() {
     `| 🟡 HTML/JS-классов без CSS | ${htmlAnalysis.classes.length} |`,
     `| 🔴 Дубликатов ID | ${htmlAnalysis.ids.length} |`,
     `| ⚠ Inline display:none | ${htmlAnalysis.inlineStyles.length} |`,
-    '');
+    '',
+  );
 
-  const section = (t, items, fmt = x => x) => {
+  const section = (t, items, fmt = (x) => x) => {
     push(`## ${t}`, '');
-    if (!items.length) { push('_нет_', ''); return; }
+    if (!items.length) {
+      push('_нет_', '');
+      return;
+    }
     for (const it of items) push('- ' + fmt(it));
     push('');
   };
@@ -7270,27 +8104,47 @@ function main() {
   section('❌ Потерянные селекторы', missing, ([s, loc]) => `\`${s}\` — был в ${loc}`);
   section('↻ Переименованные', renamed, ([o, n, loc]) => `\`${o}\` → \`${n}\` (был в ${loc})`);
   section('🗑 Удалённые намеренно', removedOk, ([s, why, loc]) => `\`${s}\` — ${why}`);
-  section('➕ Новые селекторы', newOnly, s => `\`${s}\``);
+  section('➕ Новые селекторы', newOnly, (s) => `\`${s}\``);
   section('⚠ Дубли внутри файла', dupWithin);
   section('ℹ Дубли между файлами', dupCross);
-  section('🔴 var() без определения', [...undefinedVars].map(([n, locs]) => `\`${n}\` — ${locs.join(', ')}`));
-  section('⬜ Определения вне tokens.css', definedOutside, s => `\`${s}\``);
-  section('🔵 Неиспользуемые токены', unused, s => `\`${s}\``);
-  section('🚫 Запрещённые паттерны', forbiddenAll, h => `\`${h.file}:${h.line}\` — ${h.msg} — \`${h.snippet}\``);
-  section('🎬 keyframes: нет определения', kfMissing, s => `\`${s}\``);
-  section('📐 Breakpoints вне списка', badBp, b => `${b.bp}px — ${b.file}:${b.line}`);
-  section('🧱 z-index вне шкалы', badZ, z => `${z.val} — ${z.file}:${z.line}`);
-  section('📦 Не импортировано', notImported, f => `\`${f}\``);
+  section(
+    '🔴 var() без определения',
+    [...undefinedVars].map(([n, locs]) => `\`${n}\` — ${locs.join(', ')}`),
+  );
+  section('⬜ Определения вне tokens.css', definedOutside, (s) => `\`${s}\``);
+  section('🔵 Неиспользуемые токены', unused, (s) => `\`${s}\``);
+  section(
+    '🚫 Запрещённые паттерны',
+    forbiddenAll,
+    (h) => `\`${h.file}:${h.line}\` — ${h.msg} — \`${h.snippet}\``,
+  );
+  section('🎬 keyframes: нет определения', kfMissing, (s) => `\`${s}\``);
+  section('📐 Breakpoints вне списка', badBp, (b) => `${b.bp}px — ${b.file}:${b.line}`);
+  section('🧱 z-index вне шкалы', badZ, (z) => `${z.val} — ${z.file}:${z.line}`);
+  section('📦 Не импортировано', notImported, (f) => `\`${f}\``);
   section('📦 Порядок @import', orderIssues);
-  section('🟡 HTML/JS-классы без CSS-покрытия', htmlAnalysis.classes, c =>
-    `.${c.cls} — ${c.lines.slice(0, 3).join(', ')}`);
-  section('🔴 Дубликаты ID', htmlAnalysis.ids, i => `#${i.id} — ${i.lines.join(', ')}`);
-  section('⚠ Inline display:none', htmlAnalysis.inlineStyles, s => `строка ${s.line}: \`${s.style.slice(0, 60)}\``);
+  section(
+    '🟡 HTML/JS-классы без CSS-покрытия',
+    htmlAnalysis.classes,
+    (c) => `.${c.cls} — ${c.lines.slice(0, 3).join(', ')}`,
+  );
+  section('🔴 Дубликаты ID', htmlAnalysis.ids, (i) => `#${i.id} — ${i.lines.join(', ')}`);
+  section(
+    '⚠ Inline display:none',
+    htmlAnalysis.inlineStyles,
+    (s) => `строка ${s.line}: \`${s.style.slice(0, 60)}\``,
+  );
 
-  const clean = missing.length === 0 && forbiddenAll.length === 0 &&
-    dupWithin.length === 0 && undefinedVars.size === 0 && kfMissing.length === 0 &&
-    notImported.length === 0 && orderIssues.length === 0 &&
-    htmlAnalysis.classes.length === 0 && htmlAnalysis.ids.length === 0;
+  const clean =
+    missing.length === 0 &&
+    forbiddenAll.length === 0 &&
+    dupWithin.length === 0 &&
+    undefinedVars.size === 0 &&
+    kfMissing.length === 0 &&
+    notImported.length === 0 &&
+    orderIssues.length === 0 &&
+    htmlAnalysis.classes.length === 0 &&
+    htmlAnalysis.ids.length === 0;
 
   push('## Итог', '', clean ? '✅ **Чисто**' : '❌ **Есть находки**', '');
   fs.writeFileSync(OUT_MD, md.join('\n'), 'utf8');
@@ -7304,7 +8158,7 @@ main();
 
 ## scripts/build.js
 
-**Размер:** 8098 байт · **Строк:** 231 · **SHA-256:** `7cbedc8767b4c900872f29f640650c496cc8849e6ab4c5710644ce3f1549a501`
+**Размер:** 7497 байт · **Строк:** 213 · **SHA-256:** `a6054d00d04cb92cad32d1013c92ff84aec73c84e4c27332e4451552fb82b35e`
 
 ```js
 #!/usr/bin/env node
@@ -7338,50 +8192,6 @@ const ZIP_OUTPUT = path.join(ZIP_OUTPUT_DIR, `app_${timestamp}.zip`);
 
 const FIXED_ENTRY_DATE = new Date('2000-01-01T00:00:00Z');
 
-// Порядок подключения JS-модулей (зависимости сверху вниз)
-const JS_FILES_ORDER = [
-  'src/js/core/config.js',
-  'src/js/core/state.js',
-  'src/js/core/utils.js',
-  'src/js/api/bot.js',
-  'src/js/api/core.js',
-  'src/js/api/notifications.js',
-  'src/js/api/group-status.js',
-  'src/js/api/absence.js',
-  'src/js/api/delegate.js',
-  'src/js/api/scenarios.js',
-  'src/js/api/sync.js',
-  'src/js/api/url-handler.js',
-  'src/js/api/cache.js',
-  'src/js/logic/roles.js',
-  'src/js/ui/dragdrop.js',
-  'src/js/ui/render.js',
-  'src/js/ui/modals/core.js',
-  'src/js/ui/modals/view.js',
-  'src/js/ui/modals/action.js',
-  'src/js/ui/modals/delegate.js',
-  'src/js/ui/modals/executor.js',
-  'src/js/ui/parsers/link-parser.js',
-  'src/js/ui/parsers/ai-parser.js',
-  'src/js/ui/forms/smart-parse.js',
-  'src/js/ui/forms/suggestions.js',
-  'src/js/ui/forms/positions.js',
-  'src/js/ui/forms/wizard.js',
-  'src/js/ui/forms/submit.js',
-  'src/js/ui/modals/data.js',
-  'src/js/ui/modals/upload.js',
-  'src/js/ui/modals/edit-amount.js',
-  'src/js/ui/modals/past.js',
-  'src/js/logic/settings/core.js',
-  'src/js/logic/settings/roles.js',
-  'src/js/logic/settings/crm.js',
-  'src/js/logic/settings/deps.js',
-  'src/js/logic/settings/absence.js',
-  'src/js/logic/settings/bot.js',
-  'src/js/logic/actions.js',
-  'src/js/core/init.js',
-];
-
 const BUILD_ID_FILE = 'src/js/core/config.js';
 
 function ensureDir(dir) {
@@ -7399,54 +8209,82 @@ function getBuildId() {
 function injectBuildId(content, buildId) {
   const re = /\blet\s+APP_BUILD_ID\s*=\s*(['"])[^'"]*\1\s*;/;
   if (!re.test(content)) {
-    console.warn(`⚠️ В ${BUILD_ID_FILE} не найден маркер APP_BUILD_ID`);
-    return content;
+    throw new Error(`В ${BUILD_ID_FILE} не найден маркер APP_BUILD_ID`);
   }
   return content.replace(re, `let APP_BUILD_ID = '${buildId}';`);
+}
+
+function getApplicationJsFiles(html) {
+  const scripts = [];
+  const scriptPattern =
+    /<script\b(?=[^>]*\bsrc\s*=)[^>]*\bsrc\s*=\s*(["'])(.*?)\1[^>]*>\s*<\/script>/gi;
+  let match;
+
+  while ((match = scriptPattern.exec(html))) {
+    const scriptPath = match[2].split('?')[0];
+    if (scriptPath.startsWith('src/js/')) {
+      if (!scriptPath.endsWith('.js')) {
+        throw new Error(`Неподдерживаемый путь JS-модуля: ${match[2]}`);
+      }
+      scripts.push(scriptPath);
+    }
+  }
+
+  if (scripts.length === 0) {
+    throw new Error('В src/index.html не найдены локальные JS-модули для сборки');
+  }
+  if (new Set(scripts).size !== scripts.length) {
+    throw new Error('В src/index.html обнаружены повторяющиеся локальные JS-модули');
+  }
+
+  return scripts;
 }
 
 /**
  * Рекурсивно разворачивает все @import в CSS-файле.
  */
-function inlineCssImports(filePath, visited = new Set()) {
+function inlineCssImports(filePath, importStack = new Set()) {
   const resolved = path.resolve(filePath);
-  if (visited.has(resolved)) {
-    console.warn(`⚠️ Циклический импорт CSS: ${filePath}`);
-    return '';
+  if (importStack.has(resolved)) {
+    throw new Error(`Циклический импорт CSS: ${path.relative(ROOT, resolved)}`);
   }
-  visited.add(resolved);
-
   if (!fs.existsSync(resolved)) {
-    console.warn(`⚠️ CSS-файл не найден: ${filePath}`);
-    return `/* MISSING: ${filePath} */`;
+    throw new Error(`CSS-файл не найден: ${path.relative(ROOT, resolved)}`);
   }
 
-  let content = fs.readFileSync(resolved, 'utf8');
-  const dir = path.dirname(resolved);
+  importStack.add(resolved);
+  try {
+    let content = fs.readFileSync(resolved, 'utf8');
+    const dir = path.dirname(resolved);
 
-  const importRe = /@import\s+(?:url\()?\s*(['"])([^'"]+)\1\s*\)?\s*;/g;
+    const importRe = /@import\s+(?:url\()?\s*(['"])([^'"]+)\1\s*\)?\s*;/g;
 
-  content = content.replace(importRe, (match, quote, importPath) => {
-    if (/^(https?:)?\/\//i.test(importPath)) return match;
-    const importFile = path.resolve(dir, importPath);
-    const inlined = inlineCssImports(importFile, visited);
-    return `\n/* ===== BEGIN ${importPath} ===== */\n${inlined}\n/* ===== END ${importPath} ===== */\n`;
-  });
+    content = content.replace(importRe, (match, quote, importPath) => {
+      if (/^(https?:)?\/\//i.test(importPath)) return match;
+      const importFile = path.resolve(dir, importPath);
+      const inlined = inlineCssImports(importFile, importStack);
+      return `\n/* ===== ${importPath} ===== */\n${inlined}\n`;
+    });
 
-  return content;
+    return content;
+  } finally {
+    importStack.delete(resolved);
+  }
 }
 
 function replaceCssLink(html, css) {
-  const cssLinkPattern = /<link\b(?=[^>]*\bhref\s*=\s*["'][^"']*styles\.css(?:\?[^"']*)?["'])[^>]*>/i;
-  if (!cssLinkPattern.test(html)) {
-    console.warn('⚠️ Ссылка на styles.css в HTML не найдена');
-    return html;
+  const cssLinkPattern =
+    /<link\b(?=[^>]*\bhref\s*=\s*["'][^"']*styles\.css(?:\?[^"']*)?["'])[^>]*>/gi;
+  const matches = html.match(cssLinkPattern) || [];
+  if (matches.length !== 1) {
+    throw new Error(`Ожидалась одна ссылка на styles.css, найдено: ${matches.length}`);
   }
   return html.replace(cssLinkPattern, `<style>\n${css}\n</style>`);
 }
 
-function removeSourceJsScripts(html) {
-  const sourceScriptPattern = /<script\b[^>]*\bsrc\s*=\s*["'][^"']*\.js(?:\?[^"']*)?["'][^>]*>\s*<\/script>/gi;
+function removeApplicationJsScripts(html) {
+  const sourceScriptPattern =
+    /<script\b(?=[^>]*\bsrc\s*=\s*["']src\/js\/)[^>]*\bsrc\s*=\s*["']src\/js\/[^"']+\.js(?:\?[^"']*)?["'][^>]*>\s*<\/script>/gi;
   return html.replace(sourceScriptPattern, '');
 }
 
@@ -7464,7 +8302,9 @@ function createZip() {
     const archive = archiver('zip', { zlib: { level: 9 } });
 
     output.on('close', () => {
-      console.log(`✅ ZIP-архив создан: ${ZIP_OUTPUT} (${(archive.pointer() / 1024).toFixed(1)} КБ)`);
+      console.log(
+        `✅ ZIP-архив создан: ${ZIP_OUTPUT} (${(archive.pointer() / 1024).toFixed(1)} КБ)`,
+      );
       resolve();
     });
     output.on('error', reject);
@@ -7489,35 +8329,31 @@ async function build() {
   const buildId = getBuildId();
   console.log(`🏷️ APP_BUILD_ID: ${buildId}`);
 
+  let html = fs.readFileSync(INPUT_HTML, 'utf8');
+
   // CSS
-  let css = '';
-  if (fs.existsSync(CSS_FILE)) {
-    css = inlineCssImports(CSS_FILE);
-    console.log(`✅ CSS собран с инлайновыми @import: ${CSS_FILE} (${(css.length / 1024).toFixed(1)} КБ)`);
-  } else {
-    console.warn(`⚠️ CSS-файл не найден: ${CSS_FILE}`);
-  }
+  const css = inlineCssImports(CSS_FILE);
+  console.log(
+    `✅ CSS собран с инлайновыми @import: ${CSS_FILE} (${(css.length / 1024).toFixed(1)} КБ)`,
+  );
 
   // JS
   let js = '';
-  for (const file of JS_FILES_ORDER) {
+  const jsFiles = getApplicationJsFiles(html);
+  for (const file of jsFiles) {
     const fullPath = path.join(ROOT, file);
     if (!fs.existsSync(fullPath)) throw new Error(`Обязательный JS-файл не найден: ${file}`);
     let content = fs.readFileSync(fullPath, 'utf8');
     if (file === BUILD_ID_FILE) {
       content = injectBuildId(content, buildId);
     }
-    js += '\n\n// ============================================================\n';
-    js += `// МОДУЛЬ: ${path.basename(file)}\n`;
-    js += '// ============================================================\n\n';
-    js += content;
+    js += `${js ? '\n\n' : ''}// Source: ${file}\n${content.trimEnd()}\n`;
     console.log(`✅ JS модуль: ${file} (${(content.length / 1024).toFixed(1)} КБ)`);
   }
 
   // HTML
-  let html = fs.readFileSync(INPUT_HTML, 'utf8');
   html = replaceCssLink(html, css);
-  html = removeSourceJsScripts(html);
+  html = removeApplicationJsScripts(html);
   html = injectApplicationJs(html, js);
 
   fs.writeFileSync(OUTPUT_HTML, html, 'utf8');
@@ -7542,7 +8378,7 @@ build().catch((error) => {
 
 ## scripts/extract-classes.js
 
-**Размер:** 2785 байт · **Строк:** 74 · **SHA-256:** `130fe1ce0266943f407a3ce63175dcdb227243d9b515d760bbc91bbbf15fa29b`
+**Размер:** 2806 байт · **Строк:** 78 · **SHA-256:** `4e1331eac82434c09f6724bbf32bcd8b63b664104a155fae0df71d3cf6464978`
 
 ```js
 ﻿const fs = require('fs');
@@ -7565,7 +8401,7 @@ const htmlClassRegex = /\bclass\s*=\s*["']([^"'`${}]+)["']/gi;
 let match;
 while ((match = htmlClassRegex.exec(content)) !== null) {
   const raw = match[1];
-  raw.split(/\s+/).forEach(cls => {
+  raw.split(/\s+/).forEach((cls) => {
     if (cls && /^[a-zA-Z_-][a-zA-Z0-9_-]*$/.test(cls)) {
       classes.add(cls);
     }
@@ -7577,7 +8413,7 @@ const classListRegex = /\.classList\.(?:add|remove|toggle|contains)\(([^)]+)\)/g
 while ((match = classListRegex.exec(content)) !== null) {
   const args = match[1].match(/["']([a-zA-Z_-][a-zA-Z0-9_-]*)["']/g);
   if (args) {
-    args.forEach(arg => classes.add(arg.replace(/["']/g, '')));
+    args.forEach((arg) => classes.add(arg.replace(/["']/g, '')));
   }
 }
 
@@ -7585,7 +8421,7 @@ while ((match = classListRegex.exec(content)) !== null) {
 const classNameRegex = /\.className\s*=\s*["']([^"'`${}]+)["']/g;
 while ((match = classNameRegex.exec(content)) !== null) {
   const raw = match[1];
-  raw.split(/\s+/).forEach(cls => {
+  raw.split(/\s+/).forEach((cls) => {
     if (cls && /^[a-zA-Z_-][a-zA-Z0-9_-]*$/.test(cls)) {
       classes.add(cls);
     }
@@ -7596,7 +8432,7 @@ while ((match = classNameRegex.exec(content)) !== null) {
 const cssClasses = new Set();
 const styleBlocks = content.match(/<style[^>]*>[\s\S]*?<\/style>/gi) || [];
 const cssSelectorRegex = /\.([a-zA-Z_-][a-zA-Z0-9_-]*)(?=[\s,{:.#\[>+~)])/g;
-styleBlocks.forEach(block => {
+styleBlocks.forEach((block) => {
   let m;
   while ((m = cssSelectorRegex.exec(block)) !== null) {
     cssClasses.add(m[1]);
@@ -7604,7 +8440,9 @@ styleBlocks.forEach(block => {
 });
 
 const sortedUsed = Array.from(classes).sort();
-const unusedInCss = Array.from(cssClasses).filter(c => !classes.has(c)).sort();
+const unusedInCss = Array.from(cssClasses)
+  .filter((c) => !classes.has(c))
+  .sort();
 
 const report = [
   `=== НАЙДЕНО КЛАССОВ В HTML И JS (${sortedUsed.length}) ===`,
@@ -7612,130 +8450,20 @@ const report = [
   '',
   `=== КЛАССЫ В CSS, КОТОРЫЕ НЕ НАЙДЕНЫ В СТАТИЧЕСКОМ HTML/JS (${unusedInCss.length}) ===`,
   '(Внимание: часть из них может собираться динамически через шаблонные строки)',
-  unusedInCss.join('\n')
+  unusedInCss.join('\n'),
 ].join('\n');
 
 fs.writeFileSync(OUTPUT_FILE, report, 'utf8');
 console.log(`✅ Готово! Прочитан: ${INPUT_HTML}`);
-console.log(`📊 Найдено ${sortedUsed.length} классов в разметке/JS и ${unusedInCss.length} потенциально неиспользуемых в CSS.`);
-console.log(`📄 Результат сохранён в: ${OUTPUT_FILE}`);
-```
-
-## scripts/organize-css.js
-
-**Размер:** 3229 байт · **Строк:** 105 · **SHA-256:** `2f5e9924cb0b0d7821dc09a45615a5fb3f25f31a21acd43b386159a088955218`
-
-```js
-const fs = require('fs');
-const path = require('path');
-
-const ROOT = path.resolve(__dirname);
-const CSS_DIR = path.join(ROOT, 'src', 'css');
-
-// 新结构映射: 旧文件名 -> 新文件夹/文件名
-const fileMap = {
-  // design tokens
-  'tokens.css': 'design/tokens.css',
-  '': 'design/theme.css', // dark theme overrides
-  
-  // reset
-  'reset.css': 'reset/reset.css',
-  
-  // typography
-  'typography.css': 'typography/typography.css',
-  
-  // utilities
-  'utilities.css': 'utilities/utilities.css',
-  
-  // layout
-  'layout.css': 'layout/layout.css',
-  
-  // components
-  'buttons.css': 'components/buttons.css',
-  'cards.css': 'components/cards.css',
-  'modals.css': 'components/modals.css',
-  'table.css': 'components/tables.css',
-  'badges.css': 'components/badges.css',
-  'admin.css': 'components/admin.css',
-  'suggest.css': 'components/suggest.css',
-  'ai.css': 'components/ai.css',
-  'toasts.css': 'components/toasts.css',
-  
-  // animations
-  'animations.css': 'animations/animations.css',
-  
-  // responsive
-  'mobile.css': 'responsive/responsive.css',
-  
-  // main entry
-  'styles.css': 'styles.css'
-};
-
-// 创建目录
-const folders = [
-  'design', 'design/theme', 'reset', 'typography', 'utilities',
-  'layout', 'components', 'components/buttons', 'components/cards',
-  'components/modals', 'components/tables', 'components/badges',
-  'components/admin', 'components/suggest', 'components/ai', 'components/toasts',
-  'animations', 'responsive'
-];
-
-folders.forEach(folder => {
-  fs.mkdirSync(path.join(ROOT, 'src', 'css', folder), { recursive: true });
-});
-
-// 复制文件到新位置
-Object.entries(fileMap).forEach(([oldName, newPath]) => {
-  const oldPath = path.join(CSS_DIR, oldName);
-  const newFullPath = path.join(ROOT, 'src', 'css', newPath);
-  
-  if (fs.existsSync(oldPath)) {
-    fs.copyFileSync(oldPath, newFullPath);
-    console.log(`✅ Copied: ${oldName} -> ${newPath}`);
-  } else {
-    console.log(`⚠️ Not found: ${oldName}`);
-  }
-});
-
-// 创建 main styles.css
-const mainStyles = `
-/* ============================================================
-СБОРКА CSS — Альтернатива · Закупки v7
-========================================================== */
-
-/* ── ОСНОВНОЙ ИМПОРТ — порядок важен! ── */
-@import url('design/tokens.css');
-@import url('design/theme.css');
-@import url(reset/reset.css);
-@import url(typography/typography.css);
-@import url(utilities/utilities.css);
-@import url(layout/layout.css);
-@import url/components/buttons.css;
-@import url/components/cards.css;
-@import url/components/modals.css;
-@import url/components/tables.css;
-@import url/components/badges.css;
-@import url/components/admin.css;
-@import url/components/suggest.css;
-@import url/components/ai.css;
-@import url/components/toasts.css;
-@import url(animations/animations.css);
-@import url(responsive/responsive.css);
-`;
-
-fs.writeFileSync(
-  path.join(ROOT, 'src', 'css', 'styles.css'),
-  mainStyles
+console.log(
+  `📊 Найдено ${sortedUsed.length} классов в разметке/JS и ${unusedInCss.length} потенциально неиспользуемых в CSS.`,
 );
-console.log(`✅ Created: src/css/styles.css`);
-
-console.log('\n🎉 Organization complete!');
-console.log('Run `npm run lint:css` to verify');
+console.log(`📄 Результат сохранён в: ${OUTPUT_FILE}`);
 ```
 
 ## scripts/split-file.js
 
-**Размер:** 2014 байт · **Строк:** 49 · **SHA-256:** `a2ab5952faa62e6db4febf45e4ef255ad8023cd323ad77b81e39417f6f1fc7eb`
+**Размер:** 1963 байт · **Строк:** 48 · **SHA-256:** `125d0dfab23bb5c646cf7a5466b169f2095071750c1a5a6574a40ac35d270ca7`
 
 ```js
 #!/usr/bin/env node
@@ -7777,8 +8505,7 @@ for (let i = 0; i < totalParts; i++) {
   const partStr = String(i + 1).padStart(padWidth, '0');
   const totalStr = String(totalParts).padStart(padWidth, '0');
 
-  const header =
-    `/* === ЧАСТЬ ${i + 1} из ${totalParts} | Файл: ${path.basename(resolvedInput)} | Строки: ${startIdx + 1}-${endIdx} из ${totalLines} === */\n`;
+  const header = `/* === ЧАСТЬ ${i + 1} из ${totalParts} | Файл: ${path.basename(resolvedInput)} | Строки: ${startIdx + 1}-${endIdx} из ${totalLines} === */\n`;
   const content = header + lines.slice(startIdx, endIdx).join('\n') + '\n';
   const outName = `${baseName}.part${partStr}of${totalStr}.txt`;
 
@@ -7791,7 +8518,7 @@ console.log(`Файлы сохранены в: ${outDir}`);
 
 ## scripts/split-project-context.js
 
-**Размер:** 13304 байт · **Строк:** 323 · **SHA-256:** `d9e490a1d46a97fb1f82e35669f5be04437e0772401b8b55471c93f341929358`
+**Размер:** 13020 байт · **Строк:** 326 · **SHA-256:** `0f4fd0c41da46267deac0a99c7c8472fbaf6093d869230d16f21960d65258e7f`
 
 ```js
 #!/usr/bin/env node
@@ -7805,13 +8532,14 @@ const ROOT = path.resolve(__dirname, '..');
 const DEFAULT_SOURCE = path.join(ROOT, 'docs', 'PROJECT_CONTEXT.md');
 const DEFAULT_OUTPUT_DIR = path.join(ROOT, 'docs', 'context-chunks');
 const DEFAULT_MAX_BYTES = 24000;
-const FILE_HEADING = /^## ([^\r\n]+)\r?\n\r?\n\*\*Размер:\*\* (\d+) байт · \*\*Строк:\*\* (\d+) · \*\*SHA-256:\*\* `([a-f0-9]{64})`\r?\n\r?\n(`{3,})([a-zA-Z0-9_-]*)\r?\n/gm;
+const FILE_HEADING =
+  /^## ([^\r\n]+)\r?\n\r?\n\*\*Размер:\*\* (\d+) байт · \*\*Строк:\*\* (\d+) · \*\*SHA-256:\*\* `([a-f0-9]{64})`\r?\n\r?\n(`{3,})([a-zA-Z0-9_-]*)\r?\n/gm;
 
 function parseArgs(argv) {
   const options = {
     source: DEFAULT_SOURCE,
     outputDir: DEFAULT_OUTPUT_DIR,
-    maxBytes: DEFAULT_MAX_BYTES
+    maxBytes: DEFAULT_MAX_BYTES,
   };
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -7835,7 +8563,7 @@ function usage() {
     '  node scripts/split-project-context.js [--source <файл>] [--out-dir <папка>] [--max-bytes <байты>]',
     '',
     `По умолчанию делит docs/PROJECT_CONTEXT.md на части не более ${DEFAULT_MAX_BYTES} UTF-8 байт.`,
-    'Большой исходный файл разбивается по строкам; все части содержат путь, SHA-256 и номера строк.'
+    'Большой исходный файл разбивается по строкам; все части содержат путь, SHA-256 и номера строк.',
   ].join('\n');
 }
 
@@ -7852,13 +8580,9 @@ function splitSourceSections(document) {
   return matches.map((match, index) => {
     const sectionStart = match.index;
     const bodyStart = sectionStart + match[0].length;
-    const nextStart = index + 1 < matches.length
-      ? matches[index + 1].index
-      : document.length;
+    const nextStart = index + 1 < matches.length ? matches[index + 1].index : document.length;
     const section = document.slice(sectionStart, nextStart).trimEnd();
-    const closingFencePattern = new RegExp(
-      '\\r?\\n(`{' + match[5].length + ',})\\r?\\n?$'
-    );
+    const closingFencePattern = new RegExp('\\r?\\n(`{' + match[5].length + ',})\\r?\\n?$');
     const closingFence = closingFencePattern.exec(section);
 
     if (!closingFence) {
@@ -7873,17 +8597,18 @@ function splitSourceSections(document) {
       `${rawBody}\n`,
       `${rawBody}\r\n`,
       rawBody.replace(/\r?\n$/, ''),
-      rawBody.replace(/\r?\n$/, '\r\n')
+      rawBody.replace(/\r?\n$/, '\r\n'),
     ];
-    const content = candidates.find((candidate) =>
-      Buffer.byteLength(candidate, 'utf8') === expectedBytes &&
-      sha256(candidate) === expectedHash
+    const content = candidates.find(
+      (candidate) =>
+        Buffer.byteLength(candidate, 'utf8') === expectedBytes &&
+        sha256(candidate) === expectedHash,
     );
 
     if (content === undefined) {
       throw new Error(
         `Не удалось восстановить исходный текст ${match[1]} по размеру и SHA-256. ` +
-        'Сначала обновите контекст.'
+          'Сначала обновите контекст.',
       );
     }
 
@@ -7893,7 +8618,7 @@ function splitSourceSections(document) {
       lines: Number(match[3]),
       sha256: expectedHash,
       language: match[6],
-      content
+      content,
     };
   });
 }
@@ -7919,9 +8644,11 @@ function renderFileBlock(file, part) {
   const fence = makeCodeFence(content);
   const separator = content.endsWith('\n') ? '' : '\n';
 
-  return `${title}\n\n` +
+  return (
+    `${title}\n\n` +
     `**Полный размер файла:** ${file.bytes} байт · **SHA-256:** \`${file.sha256}\`${lineDescription}\n\n` +
-    `${fence}${file.language}\n${content}${separator}${fence}\n`;
+    `${fence}${file.language}\n${content}${separator}${fence}\n`
+  );
 }
 
 function makeChunks(files, preamble, maxBytes) {
@@ -7944,9 +8671,7 @@ function makeChunks(files, preamble, maxBytes) {
   }
 
   function addBlock(block, filePath) {
-    const nextManifest = manifest.includes(filePath)
-      ? manifest
-      : [...manifest, filePath];
+    const nextManifest = manifest.includes(filePath) ? manifest : [...manifest, filePath];
     const candidate = shell(chunks.length + 1, nextManifest, [...blocks, block]);
 
     if (Buffer.byteLength(candidate, 'utf8') <= maxBytes) {
@@ -7960,7 +8685,7 @@ function makeChunks(files, preamble, maxBytes) {
     if (Buffer.byteLength(single, 'utf8') > maxBytes) {
       throw new Error(
         `Одна часть ${filePath} превышает --max-bytes. ` +
-        'Попробуйте увеличить лимит или уменьшить размер вводного контекста.'
+          'Попробуйте увеличить лимит или уменьшить размер вводного контекста.',
       );
     }
     blocks.push(block);
@@ -7973,7 +8698,7 @@ function makeChunks(files, preamble, maxBytes) {
   if (maxPartContentBytes < 256) {
     throw new Error(
       `Вводная часть занимает ${preambleBytes} байт, лимит слишком мал. ` +
-      'Увеличьте --max-bytes.'
+        'Увеличьте --max-bytes.',
     );
   }
 
@@ -7981,7 +8706,7 @@ function makeChunks(files, preamble, maxBytes) {
     const completeBlock = renderFileBlock(file, {
       index: 1,
       total: 1,
-      content: file.content
+      content: file.content,
     });
     const trial = shell(chunks.length + 1, [file.filePath], [completeBlock]);
 
@@ -8002,7 +8727,7 @@ function makeChunks(files, preamble, maxBytes) {
       if (lineBytes > maxPartContentBytes) {
         throw new Error(
           `Строка ${lineIndex + 1} файла ${file.filePath} (${lineBytes} байт) ` +
-          'не помещается в одну часть. Увеличьте --max-bytes.'
+            'не помещается в одну часть. Увеличьте --max-bytes.',
         );
       }
 
@@ -8010,7 +8735,7 @@ function makeChunks(files, preamble, maxBytes) {
         fragments.push({
           content: fragmentLines.join(''),
           firstLine,
-          lastLine: lineIndex
+          lastLine: lineIndex,
         });
         fragmentLines = [];
         fragmentBytes = 0;
@@ -8024,7 +8749,7 @@ function makeChunks(files, preamble, maxBytes) {
       fragments.push({
         content: fragmentLines.join(''),
         firstLine,
-        lastLine: lines.length
+        lastLine: lines.length,
       });
     }
 
@@ -8032,7 +8757,7 @@ function makeChunks(files, preamble, maxBytes) {
       const block = renderFileBlock(file, {
         ...fragment,
         index: index + 1,
-        total: fragments.length
+        total: fragments.length,
       });
       addBlock(block, file.filePath);
     });
@@ -8068,7 +8793,7 @@ function writeChunks(outputDir, chunks) {
     fs.writeFileSync(fullPath, content, 'utf8');
     written.push({
       path: fullPath,
-      bytes: Buffer.byteLength(content, 'utf8')
+      bytes: Buffer.byteLength(content, 'utf8'),
     });
   });
   return written;
@@ -8082,19 +8807,24 @@ function main() {
   }
 
   if (!fs.existsSync(options.source)) {
-    throw new Error(`Не найден файл контекста: ${options.source}. Сначала выполните npm run context:update.`);
+    throw new Error(
+      `Не найден файл контекста: ${options.source}. Сначала выполните npm run context:update.`,
+    );
   }
 
   const document = fs.readFileSync(options.source, 'utf8');
   const registryMarker = '## Реестр включённых файлов и целостность';
   const registryIndex = document.indexOf(registryMarker);
   if (registryIndex < 0) {
-    throw new Error('В файле контекста не найдена вводная часть/реестр. Обновите контекст генератором.');
+    throw new Error(
+      'В файле контекста не найдена вводная часть/реестр. Обновите контекст генератором.',
+    );
   }
 
   const projectTitle = document.match(/^# Контекст проекта:[^\r\n]*/);
   const snapshot = document.match(/^> \*\*Снимок:\*\*[^\r\n]*/m);
-  const preamble = `${projectTitle ? projectTitle[0] : '# Контекст проекта'}\n\n` +
+  const preamble =
+    `${projectTitle ? projectTitle[0] : '# Контекст проекта'}\n\n` +
     `${snapshot ? snapshot[0] : ''}\n\n` +
     'Это локальное приложение Битрикс24 на HTML/CSS/Vanilla JS. Основные закупки хранятся в CRM Smart Process, задачи и уведомления используют REST API портала; собственной базы/backend нет. Код Cloudflare Worker, к которому обращаются парсеры, в проекте отсутствует.\n\n' +
     'Карта исходников: src/index.html — UI и порядок скриптов; src/js/core — конфигурация/состояние/инициализация; src/js/api — REST и интеграции; src/js/logic — бизнес-правила; src/js/ui — рендер/формы/модалки/парсеры; src/css — стили; scripts — сборка и проверки.\n\n' +
@@ -8121,7 +8851,7 @@ try {
 
 ## scripts/update-project-context.js
 
-**Размер:** 22348 байт · **Строк:** 263 · **SHA-256:** `a42cbe81f534b43843969852408a63b5747e07b303fb82a84ff2d73c57c64498`
+**Размер:** 22093 байт · **Строк:** 288 · **SHA-256:** `bac6b8223ce3947dc569500b2b8670110eab2f3e34974e34904e97fcf3c05c6b`
 
 ```js
 #!/usr/bin/env node
@@ -8136,22 +8866,49 @@ const OUTPUT_DIR = path.join(ROOT, 'docs');
 const OUTPUT_FILE = path.join(OUTPUT_DIR, 'PROJECT_CONTEXT.md');
 
 const INCLUDED_EXTENSIONS = new Set([
-  '.bat', '.c', '.cmd', '.cpp', '.css', '.cjs', '.go', '.h', '.htm',
-  '.html', '.ini', '.java', '.js', '.json', '.jsx', '.md', '.mdx',
-  '.mjs', '.ps1', '.py', '.rs', '.sh', '.sql', '.svg', '.ts', '.tsx',
-  '.txt', '.vue', '.xml', '.yaml', '.yml'
+  '.bat',
+  '.c',
+  '.cmd',
+  '.cpp',
+  '.css',
+  '.cjs',
+  '.go',
+  '.h',
+  '.htm',
+  '.html',
+  '.ini',
+  '.java',
+  '.js',
+  '.json',
+  '.jsx',
+  '.md',
+  '.mdx',
+  '.mjs',
+  '.ps1',
+  '.py',
+  '.rs',
+  '.sh',
+  '.sql',
+  '.svg',
+  '.ts',
+  '.tsx',
+  '.txt',
+  '.vue',
+  '.xml',
+  '.yaml',
+  '.yml',
 ]);
 const INCLUDED_DOTFILES = new Set([
-  '.editorconfig', '.gitignore', '.npmrc', '.nvmrc', '.prettierignore',
-  '.prettierrc', '.stylelintrc'
+  '.editorconfig',
+  '.gitignore',
+  '.npmrc',
+  '.nvmrc',
+  '.prettierignore',
+  '.prettierrc',
+  '.stylelintrc',
 ]);
-const EXCLUDED_DIRS = new Set([
-  '.git', 'backup_before_refactor', 'dist', 'node_modules'
-]);
-const EXCLUDED_FILES = new Set([
-  'css-audit-report.md',
-  'used-classes.txt'
-]);
+const EXCLUDED_DIRS = new Set(['.git', 'backup_before_refactor', 'dist', 'node_modules']);
+const EXCLUDED_FILES = new Set(['css-audit-report.md', 'used-classes.txt']);
 const CONTEXT_RELATIVE_PATH = path.join('docs', 'PROJECT_CONTEXT.md');
 
 function isIncludedFile(filePath) {
@@ -8168,7 +8925,8 @@ function isIncludedFile(filePath) {
 }
 
 function walk(directory) {
-  const entries = fs.readdirSync(directory, { withFileTypes: true })
+  const entries = fs
+    .readdirSync(directory, { withFileTypes: true })
     .sort((a, b) => a.name.localeCompare(b.name, 'en'));
   const files = [];
 
@@ -8311,7 +9069,7 @@ function makeProjectOverview(fileCount, sourceBytes, inventory) {
 
 ## Независимые HTML/CSS-эскизы
 
-Корневые purchase-cards.html, purchase-cards.css и test.html — демонстрационные/экспериментальные макеты карточек; сборщик приложения их не подключает.
+Файлы в examples/ — демонстрационные/экспериментальные макеты карточек; сборщик приложения их не подключает.
 
 ## Реестр включённых файлов и целостность
 
@@ -8347,16 +9105,15 @@ function build() {
     const fence = codeFence(content);
     sourceSections.push(
       `## ${relativePath}\n\n` +
-      `**Размер:** ${raw.length} байт · **Строк:** ${lines} · **SHA-256:** \`${sha256}\`\n\n` +
-      `${fence}${extension}\n${content}${content.endsWith('\n') ? '' : '\n'}${fence}\n`
+        `**Размер:** ${raw.length} байт · **Строк:** ${lines} · **SHA-256:** \`${sha256}\`\n\n` +
+        `${fence}${extension}\n${content}${content.endsWith('\n') ? '' : '\n'}${fence}\n`,
     );
   }
 
-  const overview = makeProjectOverview(
-    files.length,
-    sourceBytes,
-    inventory.join('\n')
-  ).replace('zakupki-app@7.0.0', `${packageJson.name}@${packageJson.version}`);
+  const overview = makeProjectOverview(files.length, sourceBytes, inventory.join('\n')).replace(
+    'zakupki-app@7.0.0',
+    `${packageJson.name}@${packageJson.version}`,
+  );
   const document = `${overview}\n\n${sourceSections.join('\n')}`;
 
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
@@ -8370,14 +9127,12 @@ function build() {
     return !written.includes(original);
   });
   if (missingFiles.length > 0) {
-    throw new Error(
-      `Контроль полноты не пройден: ${missingFiles.map(relativePosix).join(', ')}`
-    );
+    throw new Error(`Контроль полноты не пройден: ${missingFiles.map(relativePosix).join(', ')}`);
   }
 
   console.log(
     `Контекст обновлён: ${relativePosix(OUTPUT_FILE)}; ` +
-    `${files.length} файлов, ${sourceBytes} байт исходников.`
+      `${files.length} файлов, ${sourceBytes} байт исходников.`,
   );
 }
 
@@ -8391,163 +9146,645 @@ try {
 
 ## src/css/admin.css
 
-**Размер:** 7521 байт · **Строк:** 69 · **SHA-256:** `2ed4962f3f40de1ad6421cf514d6058a55cb2c545f92692352f2a9ca9a78a43d`
+**Размер:** 7936 байт · **Строк:** 364 · **SHA-256:** `da326d4d9a251166fb50a21e069e35ebf70fb8dc7ddc410fb644c74b4f8c0f2a`
 
 ```css
-.admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 12px; position: sticky; top: 0; background: var(--bg-card); z-index: var(--z-sticky); }
-.admin-tab { padding: 8px 14px; border: 1px solid var(--border); border-radius: var(--radius-btn); background: var(--bg-card); font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all var(--dur) var(--ease); }
-.admin-tab:hover { background: var(--bg-hover); color: var(--text-main); }
-.admin-tab.active { color: var(--brand); background: var(--brand-soft); border-color: var(--brand); }
-.admin-panel { display: none; animation: panelIn .18s var(--ease); }
-.admin-panel.active { display: block; }
-@keyframes panelIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-.admin-section { border: 1px solid var(--border); border-radius: var(--radius-card); margin-bottom: 16px; overflow: hidden; background: var(--bg-card); box-shadow: var(--shadow); }
-.admin-section summary { padding: 12px 16px; background: var(--bg-subtle); font-weight: 600; color: var(--text-main); cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
-.admin-section summary::-webkit-details-marker { display: none; }
-.admin-section summary::after { content: ''; width: 7px; height: 7px; border-right: 1.5px solid var(--text-muted); border-bottom: 1.5px solid var(--text-muted); transform: rotate(45deg); transition: transform var(--dur) var(--ease); }
-.admin-section[open] summary::after { transform: rotate(-135deg); }
-.admin-section[open] summary { border-bottom: 1px solid var(--border); }
-.section-content { padding: 16px; }
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+  position: sticky;
+  top: 0;
+  background: var(--bg-card);
+  z-index: var(--z-sticky);
+}
+.admin-tab {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  background: var(--bg-card);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--dur) var(--ease);
+}
+.admin-tab:hover {
+  background: var(--bg-hover);
+  color: var(--text-main);
+}
+.admin-tab.active {
+  color: var(--brand);
+  background: var(--brand-soft);
+  border-color: var(--brand);
+}
+.admin-panel {
+  display: none;
+  animation: panelIn 0.18s var(--ease);
+}
+.admin-panel.active {
+  display: block;
+}
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.admin-section {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  margin-bottom: 16px;
+  overflow: hidden;
+  background: var(--bg-card);
+  box-shadow: var(--shadow);
+}
+.admin-section summary {
+  padding: 12px 16px;
+  background: var(--bg-subtle);
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+.admin-section summary::-webkit-details-marker {
+  display: none;
+}
+.admin-section summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--text-muted);
+  border-bottom: 1.5px solid var(--text-muted);
+  transform: rotate(45deg);
+  transition: transform var(--dur) var(--ease);
+}
+.admin-section[open] summary::after {
+  transform: rotate(-135deg);
+}
+.admin-section[open] summary {
+  border-bottom: 1px solid var(--border);
+}
+.section-content {
+  padding: 16px;
+}
 /* Чат-бот (P20: без эмодзи — иконки в разметке) */
-.bot-status-box { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
-.bot-stat { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 12px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-btn); font-size: 13px; }
-.bot-stat-label { color: var(--text-muted); font-weight: 600; white-space: nowrap; }
-.bot-stat-value { font-weight: 600; color: var(--text-main); text-align: right; word-break: break-all; }
+.bot-status-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.bot-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  font-size: 13px;
+}
+.bot-stat-label {
+  color: var(--text-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.bot-stat-value {
+  font-weight: 600;
+  color: var(--text-main);
+  text-align: right;
+  word-break: break-all;
+}
 /* Поля CRM (P16: моно-чип кода) */
-.field-status-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 13px; }
-.field-status-row:last-child { border-bottom: none; }
-.fs-name { color: var(--text-main); font-weight: 600; }
+.field-status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.field-status-row:last-child {
+  border-bottom: none;
+}
+.fs-name {
+  color: var(--text-main);
+  font-weight: 600;
+}
 /* ✅ FIX: #F8FAFC → var(--bg-subtle) — корректно темнеет в dark-теме */
-.fs-name code { font-size: 11px; color: var(--text-muted); background: var(--bg-subtle); border: 1px solid var(--border); padding: 1px 6px; border-radius: var(--radius-sm); margin-left: 6px; }
-.fs-badge { font-weight: 700; font-size: 13px; min-width: 20px; text-align: center; display: inline-flex; align-items: center; gap: 4px; }
-.fs-badge.ok { color: var(--st-success-text); }
-.fs-badge.bad { color: var(--st-danger-text); }
+.fs-name code {
+  font-size: 11px;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  margin-left: 6px;
+}
+.fs-badge {
+  font-weight: 700;
+  font-size: 13px;
+  min-width: 20px;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.fs-badge.ok {
+  color: var(--st-success-text);
+}
+.fs-badge.bad {
+  color: var(--st-danger-text);
+}
 /* Связи списков (P17) */
-.dep-block { border: 1px solid var(--border); border-radius: var(--radius-card); padding: 12px; margin-bottom: 12px; background: var(--bg-card); }
-.dep-title { font-weight: 700; color: var(--text-main); margin-bottom: 8px; font-size: 13px; }
-.dep-list { display: flex; flex-wrap: wrap; gap: 8px; }
-.dep-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 5px 10px; cursor: pointer; transition: all var(--dur) var(--ease); }
-.dep-chip:hover { background: var(--bg-hover); }
-.dep-chip.selected { background: var(--brand); border-color: var(--brand); color: #fff; }
-.dep-chip.selected::after { content: '✓'; font-weight: 800; }
+.dep-block {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 12px;
+  margin-bottom: 12px;
+  background: var(--bg-card);
+}
+.dep-title {
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.dep-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dep-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: all var(--dur) var(--ease);
+}
+.dep-chip:hover {
+  background: var(--bg-hover);
+}
+.dep-chip.selected {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+.dep-chip.selected::after {
+  content: "✓";
+  font-weight: 800;
+}
 /* Отсутствия (P18) */
-.user-row { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 7px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
-.user-row:last-child { border-bottom: none; }
-.ur-name { font-weight: 600; color: var(--text-main); }
-.ur-dept { color: var(--text-muted); font-size: 11px; margin-left: auto; }
+.user-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.user-row:last-child {
+  border-bottom: none;
+}
+.ur-name {
+  font-weight: 600;
+  color: var(--text-main);
+}
+.ur-dept {
+  color: var(--text-muted);
+  font-size: 11px;
+  margin-left: auto;
+}
 /* Маппинг полей */
-.map-item { margin-bottom: 12px; }
-.map-item label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--text-main); }
-.map-item label .ok { color: var(--st-success-text); font-weight: 700; }
-.map-item label .bad { color: var(--st-danger-text); font-weight: 700; }
-.map-item select { width: 100%; padding: 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-btn); font-size: 13px; font-weight: 500; background: var(--bg-card); color: var(--text-main); }
-.empty-note { color: var(--text-muted); font-style: italic; font-size: 13px; }
+.map-item {
+  margin-bottom: 12px;
+}
+.map-item label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: var(--text-main);
+}
+.map-item label .ok {
+  color: var(--st-success-text);
+  font-weight: 700;
+}
+.map-item label .bad {
+  color: var(--st-danger-text);
+  font-weight: 700;
+}
+.map-item select {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-btn);
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--bg-card);
+  color: var(--text-main);
+}
+.empty-note {
+  color: var(--text-muted);
+  font-style: italic;
+  font-size: 13px;
+}
 /* Таблица настроек + «Цвета стадий» (§4) */
-.settings-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; border: 1px solid var(--border); border-radius: var(--radius-card); overflow: hidden; }
-.settings-table th { text-align: left; padding: 10px; background: var(--bg-subtle); border-bottom: 1px solid var(--border); font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
-.settings-table td { padding: 10px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
-.settings-table tr:last-child td { border-bottom: none; }
-.settings-table select { width: 100%; padding: 7px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; background: var(--bg-card); color: var(--text-main); }
-.auto-head-info { font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block; }
-.settings-table td.tc { text-align: center; }
-.settings-table td .dept-name { font-weight: 600; text-transform: none; } /* P19 */
-.settings-table td .dept-auto { font-size: 11px; color: var(--text-muted); margin-left: 6px; }
-.settings-table td .short-input { width: 100%; padding: 6px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; background: var(--bg-card); color: var(--text-main); }
+.settings-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+.settings-table th {
+  text-align: left;
+  padding: 10px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.settings-table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  vertical-align: middle;
+}
+.settings-table tr:last-child td {
+  border-bottom: none;
+}
+.settings-table select {
+  width: 100%;
+  padding: 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--bg-card);
+  color: var(--text-main);
+}
+.auto-head-info {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  display: block;
+}
+.settings-table td.tc {
+  text-align: center;
+}
+.settings-table td .dept-name {
+  font-weight: 600;
+  text-transform: none;
+} /* P19 */
+.settings-table td .dept-auto {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-left: 6px;
+}
+.settings-table td .short-input {
+  width: 100%;
+  padding: 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--bg-card);
+  color: var(--text-main);
+}
 /* ✅ FIX: Логи — только вкладка настроек (.logs-container). Удалены мёртвые классы плавающей панели:
    .log-panel, .log-header, .log-header-actions, .log-clear-btn, .log-close-btn, .log-content, .btn-logs
    (decision 51: плавающая кнопка логов удалена, логи перенесены во вкладку настроек) */
-.logs-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-.logs-container { max-height: 320px; overflow-y: auto; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 12px; font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 12px; }
-.log-line { border-bottom: 1px solid var(--border); padding-bottom: 4px; }
-.log-time { color: var(--text-muted); margin-right: 8px; }
-.log-success { color: var(--st-success-text); }
-.log-error { color: var(--st-danger-text); }
-.log-info { color: var(--st-info-text); }
+.logs-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.logs-container {
+  max-height: 320px;
+  overflow-y: auto;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 12px;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 12px;
+}
+.log-line {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 4px;
+}
+.log-time {
+  color: var(--text-muted);
+  margin-right: 8px;
+}
+.log-success {
+  color: var(--st-success-text);
+}
+.log-error {
+  color: var(--st-danger-text);
+}
+.log-info {
+  color: var(--st-info-text);
+}
 ```
 
 ## src/css/ai.css
 
-**Размер:** 3624 байт · **Строк:** 38 · **SHA-256:** `60bd2aa5bb3b5152664b71d2bb05039da6148652eb3d5ec0fcd5748aaad6cbbc`
+**Размер:** 3846 байт · **Строк:** 193 · **SHA-256:** `49e38d70876dcb4caeab141a24a020344a8cd2a068108c44d6620369f883f6c1`
 
 ```css
-.modal-ai .modal { max-width: 540px; }
-.modal-ai .modal-header { background: var(--bg-subtle); border-bottom-color: var(--border); }
-.modal-ai .modal-header h2 { display: flex; align-items: center; gap: 10px; color: var(--text-main); }
-.modal-ai .modal-header h2 svg { width: 20px; height: 20px; color: var(--text-main); }
-.ai-hint { font-size: 12px; color: var(--text-muted); margin: 0 0 16px; line-height: 1.5; font-weight: 500; }
-.ai-label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
-.ai-field { margin-bottom: 16px; }
-.ai-drop {
-	display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-	padding: 22px; border: 1.5px dashed var(--border-strong); border-radius: var(--radius-card);
-	background: var(--bg-subtle); cursor: pointer; text-align: center;
-	color: var(--text-muted); font-size: 13px; font-weight: 500;
-	transition: all var(--dur) var(--ease); position: relative;
+.modal-ai .modal {
+  max-width: 540px;
 }
-.ai-drop:hover, .ai-drop.dragover { border-color: var(--text-main); color: var(--text-main); background: var(--bg-hover); }
-.ai-drop.has-file { border-style: solid; border-color: var(--st-success-text); color: var(--st-success-text); background: var(--st-success-bg); }
-.ai-drop svg { width: 24px; height: 24px; }
-.ai-drop input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.ai-file-name { font-weight: 700; color: var(--text-main); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ai-preview { margin-top: 10px; display: none; }
-.ai-preview.show { display: block; }
-.ai-preview img { max-width: 100%; max-height: 160px; border-radius: var(--radius-btn); border: 1px solid var(--border); }
-.ai-input { width: 100%; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-btn); font-family: var(--font-family); font-size: 14px; font-weight: 500; outline: none; color: var(--text-main); background: var(--bg-input); transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
-.ai-input:focus { border-color: var(--text-main); box-shadow: 0 0 0 3px var(--bg-hover); }
-.ai-radio-group { display: flex; flex-direction: column; gap: 8px; }
-.ai-radio { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 600; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-btn); background: var(--bg-card); color: var(--text-main); transition: all var(--dur) var(--ease); }
-.ai-radio:hover { background: var(--bg-hover); border-color: var(--text-main); }
-.ai-radio input { width: 16px; height: 16px; accent-color: var(--text-main); cursor: pointer; flex-shrink: 0; }
-.ai-radio.selected { border-color: var(--text-main); background: var(--bg-hover); color: var(--text-main); font-weight: 700; }
-.ai-radio.disabled { opacity: .5; cursor: not-allowed; }
-.ai-status { display: none; padding: 12px 14px; border-radius: var(--radius-btn); font-size: 13px; font-weight: 600; margin-bottom: 4px; line-height: 1.5; }
-.ai-status.show { display: block; }
-.ai-status.info { background: var(--bg-subtle); color: var(--text-main); }
-.ai-status.ok { background: var(--st-success-bg); color: var(--st-success-text); }
-.ai-status.err { background: var(--st-danger-bg); color: var(--st-danger-text); }
-.btn-ai-run { background: var(--text-main); border-color: transparent; color: var(--text-inverse); }
-.btn-ai-run:hover { background: var(--text-muted); }
-.btn-ai-run:disabled { opacity: .6; cursor: wait; }
+.modal-ai .modal-header {
+  background: var(--bg-subtle);
+  border-bottom-color: var(--border);
+}
+.modal-ai .modal-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-main);
+}
+.modal-ai .modal-header h2 svg {
+  width: 20px;
+  height: 20px;
+  color: var(--text-main);
+}
+.ai-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 0 0 16px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+.ai-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.ai-field {
+  margin-bottom: 16px;
+}
+.ai-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 22px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--bg-subtle);
+  cursor: pointer;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  transition: all var(--dur) var(--ease);
+  position: relative;
+}
+.ai-drop:hover,
+.ai-drop.dragover {
+  border-color: var(--text-main);
+  color: var(--text-main);
+  background: var(--bg-hover);
+}
+.ai-drop.has-file {
+  border-style: solid;
+  border-color: var(--st-success-text);
+  color: var(--st-success-text);
+  background: var(--st-success-bg);
+}
+.ai-drop svg {
+  width: 24px;
+  height: 24px;
+}
+.ai-drop input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ai-file-name {
+  font-weight: 700;
+  color: var(--text-main);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ai-preview {
+  margin-top: 10px;
+  display: none;
+}
+.ai-preview.show {
+  display: block;
+}
+.ai-preview img {
+  max-width: 100%;
+  max-height: 160px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--border);
+}
+.ai-input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-btn);
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 500;
+  outline: none;
+  color: var(--text-main);
+  background: var(--bg-input);
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+.ai-input:focus {
+  border-color: var(--text-main);
+  box-shadow: 0 0 0 3px var(--bg-hover);
+}
+.ai-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ai-radio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  background: var(--bg-card);
+  color: var(--text-main);
+  transition: all var(--dur) var(--ease);
+}
+.ai-radio:hover {
+  background: var(--bg-hover);
+  border-color: var(--text-main);
+}
+.ai-radio input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--text-main);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.ai-radio.selected {
+  border-color: var(--text-main);
+  background: var(--bg-hover);
+  color: var(--text-main);
+  font-weight: 700;
+}
+.ai-radio.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ai-status {
+  display: none;
+  padding: 12px 14px;
+  border-radius: var(--radius-btn);
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  line-height: 1.5;
+}
+.ai-status.show {
+  display: block;
+}
+.ai-status.info {
+  background: var(--bg-subtle);
+  color: var(--text-main);
+}
+.ai-status.ok {
+  background: var(--st-success-bg);
+  color: var(--st-success-text);
+}
+.ai-status.err {
+  background: var(--st-danger-bg);
+  color: var(--st-danger-text);
+}
+.btn-ai-run {
+  background: var(--text-main);
+  border-color: transparent;
+  color: var(--text-inverse);
+}
+.btn-ai-run:hover {
+  background: var(--text-muted);
+}
+.btn-ai-run:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
 ```
 
 ## src/css/animations.css
 
-**Размер:** 3435 байт · **Строк:** 134 · **SHA-256:** `b95a0f4691cde626659ff6bb855210fe276af2b1d966a275c402bd8dcc93c163`
+**Размер:** 3391 байт · **Строк:** 168 · **SHA-256:** `7d6e5e8ac820304152d12c56482570712bc6f821dde8c4ea91a2dbe0277e7fe3`
 
 ```css
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.96) translateY(10px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes sheetUp {
-  from { transform: translateY(100%); }
-  to { transform: none; }
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
 }
 
 @keyframes spinOnce {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes shimmer {
-  0% { background-position: -400px 0; }
-  100% { background-position: 400px 0; }
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
 }
 
 @keyframes fabPop {
-  0% { transform: scale(0); }
-  70% { transform: scale(1.06); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 /* Контент/списки: стаггер-вход (render.js ставит style="--i:N") */
@@ -8563,8 +9800,9 @@ try {
 
 /* Переключение вида */
 .view-toggle .view-btn {
-  transition: background var(--dur-1) var(--ease-default),
-              color var(--dur-1) var(--ease-default);
+  transition:
+    background var(--dur-1) var(--ease-default),
+    color var(--dur-1) var(--ease-default);
 }
 
 .notes-grid,
@@ -8621,8 +9859,9 @@ try {
 
 /* Тост: spring-вход */
 .toast {
-  transition: opacity var(--dur-2) var(--ease-default),
-              transform var(--dur-2) var(--ease-spring);
+  transition:
+    opacity var(--dur-2) var(--ease-default),
+    transform var(--dur-2) var(--ease-spring);
 }
 
 /* Скелетон загрузки */
@@ -8653,547 +9892,547 @@ try {
 
 ## src/css/badges.css
 
-**Размер:** 5692 байт · **Строк:** 210 · **SHA-256:** `43631e14d652ed3d99ae08c842b8ce0c985ce47b62fc59400f627ea8a3b27eb2`
+**Размер:** 5625 байт · **Строк:** 210 · **SHA-256:** `ca20ecf3dbbd19fb385a3618c67acf9bcf037d666ec6cbcbdf2e6377e4df1d77`
 
 ```css
 /* ── БАЗОВЫЙ БЕЙДЖ ── */
 .badge {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: var(--space-1);
-	padding: var(--space-1) var(--space-3);
-	border-radius: var(--radius-sm);
-	font-size: var(--text-xs);
-	font-weight: var(--font-semibold);
-	white-space: nowrap;
-	line-height: 1.4;
-	border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  white-space: nowrap;
+  line-height: 1.4;
+  border: 1px solid transparent;
 }
 /* ── СТАТУСНЫЕ ВАРИАНТЫ ── */
 .badge-neutral {
-	background: var(--status-neutral-bg);
-	color: var(--status-neutral-text);
-	border-color: var(--status-neutral-border);
+  background: var(--status-neutral-bg);
+  color: var(--status-neutral-text);
+  border-color: var(--status-neutral-border);
 }
 .badge-info {
-	background: var(--status-info-bg);
-	color: var(--status-info-text);
-	border-color: var(--status-info-border);
+  background: var(--status-info-bg);
+  color: var(--status-info-text);
+  border-color: var(--status-info-border);
 }
 .badge-success {
-	background: var(--status-success-bg);
-	color: var(--status-success-text);
-	border-color: var(--status-success-border);
+  background: var(--status-success-bg);
+  color: var(--status-success-text);
+  border-color: var(--status-success-border);
 }
 .badge-warning {
-	background: var(--status-warning-bg);
-	color: var(--status-warning-text);
-	border-color: var(--status-warning-border);
+  background: var(--status-warning-bg);
+  color: var(--status-warning-text);
+  border-color: var(--status-warning-border);
 }
 .badge-danger {
-	background: var(--status-danger-bg);
-	color: var(--status-danger-text);
-	border-color: var(--status-danger-border);
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
+  border-color: var(--status-danger-border);
 }
 .badge-brand {
-	background: var(--status-brand-bg);
-	color: var(--status-brand-text);
-	border-color: var(--status-brand-border);
+  background: var(--status-brand-bg);
+  color: var(--status-brand-text);
+  border-color: var(--status-brand-border);
 }
 .badge-violet {
-	background: var(--status-violet-bg);
-	color: var(--status-violet-text);
-	border-color: var(--status-violet-border);
+  background: var(--status-violet-bg);
+  color: var(--status-violet-text);
+  border-color: var(--status-violet-border);
 }
 .badge-gray {
-	background: var(--status-gray-bg);
-	color: var(--status-gray-text);
-	border-color: var(--status-gray-border);
+  background: var(--status-gray-bg);
+  color: var(--status-gray-text);
+  border-color: var(--status-gray-border);
 }
 /* ── БЕЙДЖ СТАДИИ (в карточках/таблице) ── */
 .stage-badge {
-	display: inline-flex;
-	align-items: center;
-	padding: var(--space-1) var(--space-3);
-	border-radius: var(--radius-sm);
-	font-size: var(--text-xs);
-	font-weight: var(--font-semibold);
-	white-space: nowrap;
-	line-height: 1.4;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  white-space: nowrap;
+  line-height: 1.4;
 }
 /* ── ЧИП (направления, отделы) ── */
 .chip {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--space-2);
-	padding: var(--space-1) var(--space-3);
-	border-radius: var(--radius-btn);
-	font-size: var(--text-xs);
-	font-weight: var(--font-medium);
-	background: var(--bg-card);
-	border: 1px solid var(--border);
-	color: var(--text-main);
-	cursor: pointer;
-	transition: all var(--duration-fast) var(--ease-default);
-	min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-btn);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-default);
+  min-height: 32px;
 }
 .chip:hover {
-	background: var(--bg-body);
-	border-color: var(--border-strong);
+  background: var(--bg-body);
+  border-color: var(--border-strong);
 }
 .chip.selected {
-	background: var(--brand);
-	border-color: var(--brand);
-	color: var(--text-inverse);
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--text-inverse);
 }
 .chip.selected svg {
-	width: 14px;
-	height: 14px;
+  width: 14px;
+  height: 14px;
 }
 /* ── ЧИП-КОД (ufCrm...) ── */
 .code-chip {
-	display: inline-flex;
-	align-items: center;
-	padding: 2px var(--space-2);
-	border-radius: var(--radius-sm);
-	font-family: var(--font-mono);
-	font-size: var(--text-xs);
-	background: var(--gray-soft);
-	border: 1px solid var(--border);
-	color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  background: var(--gray-soft);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
 }
 /* ── ИНДИКАТОР ОТЛОЖКИ (иконка часов) ── */
 .postpone-indicator {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 24px;
-	height: 24px;
-	border-radius: 50%;
-	background: var(--status-warning-bg);
-	color: var(--status-warning-text);
-	cursor: help;
-	transition: all var(--duration-fast) var(--ease-default);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--status-warning-bg);
+  color: var(--status-warning-text);
+  cursor: help;
+  transition: all var(--duration-fast) var(--ease-default);
 }
 .postpone-indicator:hover {
-	background: var(--status-warning-text);
-	color: var(--text-inverse);
+  background: var(--status-warning-text);
+  color: var(--text-inverse);
 }
 .postpone-indicator svg {
-	width: 14px;
-	height: 14px;
+  width: 14px;
+  height: 14px;
 }
 /* ── ИНДИКАТОР ИЗМЕНЕНИЯ СУММЫ ── */
 .amount-changed-indicator {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 20px;
-	height: 20px;
-	border-radius: 50%;
-	background: var(--status-danger-bg);
-	color: var(--status-danger-text);
-	cursor: help;
-	margin-left: var(--space-2);
-	vertical-align: middle;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
+  cursor: help;
+  margin-left: var(--space-2);
+  vertical-align: middle;
 }
 .amount-changed-indicator svg {
-	width: 12px;
-	height: 12px;
+  width: 12px;
+  height: 12px;
 }
 /* ── ИНДИКАТОР НЕДОСТУПНОСТИ ── */
 .unavailable-indicator {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--space-1);
-	font-size: var(--text-xs);
-	font-weight: var(--font-semibold);
-	color: var(--status-danger-text);
-	margin-left: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  color: var(--status-danger-text);
+  margin-left: var(--space-2);
 }
 .unavailable-indicator svg {
-	width: 14px;
-	height: 14px;
+  width: 14px;
+  height: 14px;
 }
 /* ── ИНФО-БЛОКИ (warning/success) ── */
 .info-note {
-	display: flex;
-	align-items: flex-start;
-	gap: var(--space-2);
-	padding: var(--space-3);
-	border-radius: var(--radius-btn);
-	font-size: var(--text-sm);
-	font-weight: var(--font-medium);
-	line-height: var(--leading-normal);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-btn);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  line-height: var(--leading-normal);
 }
 .info-note-warning {
-	background: var(--status-warning-bg);
-	color: var(--status-warning-text);
-	border: 1px solid var(--status-warning-border);
+  background: var(--status-warning-bg);
+  color: var(--status-warning-text);
+  border: 1px solid var(--status-warning-border);
 }
 .info-note-success {
-	background: var(--status-success-bg);
-	color: var(--status-success-text);
-	border: 1px solid var(--status-success-border);
+  background: var(--status-success-bg);
+  color: var(--status-success-text);
+  border: 1px solid var(--status-success-border);
 }
 .info-note svg {
-	width: 16px;
-	height: 16px;
-	flex-shrink: 0;
-	margin-top: 2px;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 /* ── КОММЕНТАРИЙ ЭКОНОМИСТА ── */
 .comment-block {
-	display: flex;
-	align-items: flex-start;
-	gap: var(--space-2);
-	padding: var(--space-3);
-	border-radius: var(--radius-btn);
-	background: var(--status-warning-bg);
-	color: var(--status-warning-text);
-	font-size: var(--text-sm);
-	font-weight: var(--font-medium);
-	line-height: var(--leading-normal);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-btn);
+  background: var(--status-warning-bg);
+  color: var(--status-warning-text);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  line-height: var(--leading-normal);
 }
 .comment-block svg {
-	width: 16px;
-	height: 16px;
-	flex-shrink: 0;
-	margin-top: 2px;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 .comment-block strong {
-	font-weight: var(--font-bold);
+  font-weight: var(--font-bold);
 }
 /* ✅ FIX: удалён @media (max-width: 767px) с .toast и .fab-btn — они перенесены в toasts.css и buttons.css */
 ```
 
 ## src/css/buttons.css
 
-**Размер:** 9758 байт · **Строк:** 397 · **SHA-256:** `5436bdd25e2f08c72d23bc564d8721f19306d5d22f19057f25843295ae6c822a`
+**Размер:** 9574 байт · **Строк:** 397 · **SHA-256:** `57954b808f5b00793c75e60b950cbef13c1df6e85f370bc6e3e27200c68ac9a3`
 
 ```css
 /* ── БАЗОВАЯ КНОПКА ── */
 .btn {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: var(--space-2);
-	padding: var(--space-2) var(--space-4);
-	border: 1px solid var(--border-light);
-	border-radius: var(--radius-btn);
-	background: var(--bg-card);
-	color: var(--text-main);
-	font-family: var(--font-family);
-	font-size: var(--text-sm);
-	font-weight: var(--font-semibold);
-	cursor: pointer;
-	white-space: nowrap;
-	transition: all var(--duration-fast) var(--ease-default);
-	min-height: var(--control-h-md);
-	text-decoration: none;
-	line-height: 1;
-	outline: none;
-	box-shadow: none;
-	-webkit-font-smoothing: antialiased;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-btn);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-family: var(--font-family);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--duration-fast) var(--ease-default);
+  min-height: var(--control-h-md);
+  text-decoration: none;
+  line-height: 1;
+  outline: none;
+  box-shadow: none;
+  -webkit-font-smoothing: antialiased;
 }
 .btn:hover {
-	background: var(--bg-body);
-	border-color: var(--border);
+  background: var(--bg-body);
+  border-color: var(--border);
 }
 .btn:active {
-	transform: translateY(1px);
+  transform: translateY(1px);
 }
 .btn:focus-visible {
-	outline: 2px solid var(--brand);
-	outline-offset: 2px;
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
 .btn:disabled {
-	cursor: not-allowed;
-	opacity: 0.5;
-	pointer-events: none;
+  cursor: not-allowed;
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 /* ── PRIMARY ── */
 .btn-primary {
-	background: var(--brand);
-	border-color: var(--brand);
-	color: var(--text-inverse);
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--text-inverse);
 }
 .btn-primary:hover {
-	background: var(--brand-hover);
-	border-color: var(--brand-hover);
-	color: var(--text-inverse);
+  background: var(--brand-hover);
+  border-color: var(--brand-hover);
+  color: var(--text-inverse);
 }
 .btn-primary:active {
-	background: var(--brand-active);
-	border-color: var(--brand-active);
+  background: var(--brand-active);
+  border-color: var(--brand-active);
 }
 
 /* ── SECONDARY (default) ── */
 .btn-secondary {
-	background: var(--bg-card);
-	border-color: var(--border);
-	color: var(--text-main);
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text-main);
 }
 
 /* ── GHOST ── */
 .btn-ghost {
-	background: transparent;
-	border-color: transparent;
-	color: var(--text-main);
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-main);
 }
 .btn-ghost:hover {
-	background: var(--bg-body);
-	border-color: transparent;
+  background: var(--bg-body);
+  border-color: transparent;
 }
 
 /* ── DANGER ── */
 .btn-danger {
-	background: var(--status-danger-bg);
-	border-color: var(--status-danger-border);
-	color: var(--status-danger-text);
+  background: var(--status-danger-bg);
+  border-color: var(--status-danger-border);
+  color: var(--status-danger-text);
 }
 .btn-danger:hover {
-	background: var(--status-danger-text);
-	border-color: var(--status-danger-text);
-	color: var(--text-inverse);
+  background: var(--status-danger-text);
+  border-color: var(--status-danger-text);
+  color: var(--text-inverse);
 }
 
 /* ── SUCCESS ── */
 .btn-success {
-	background: var(--status-success-bg);
-	border-color: var(--status-success-border);
-	color: var(--status-success-text);
+  background: var(--status-success-bg);
+  border-color: var(--status-success-border);
+  color: var(--status-success-text);
 }
 .btn-success:hover {
-	background: var(--status-success-text);
-	border-color: var(--status-success-text);
-	color: var(--text-inverse);
+  background: var(--status-success-text);
+  border-color: var(--status-success-text);
+  color: var(--text-inverse);
 }
 
 /* ── WARNING (доработка / rework) ── */
 .btn-warning {
-	background: var(--status-warning-bg);
-	border-color: var(--status-warning-border);
-	color: var(--status-warning-text);
+  background: var(--status-warning-bg);
+  border-color: var(--status-warning-border);
+  color: var(--status-warning-text);
 }
 .btn-warning:hover {
-	background: var(--status-warning-text);
-	border-color: var(--status-warning-text);
-	color: var(--text-inverse);
+  background: var(--status-warning-text);
+  border-color: var(--status-warning-text);
+  color: var(--text-inverse);
 }
 
 /* ✅ FIX: .btn-rework — семантический алиас .btn-warning (без дублирования правил) */
 .btn-rework {
-	/* наследует всё от .btn-warning через общий класс в HTML */
+  /* наследует всё от .btn-warning через общий класс в HTML */
 }
 
 /* ── CONFIRM PAYMENT (подтверждение оплаты) — info-стиль ── */
 .btn-confirm-payment {
-	background: var(--status-info-bg);
-	border-color: var(--status-info-border);
-	color: var(--status-info-text);
+  background: var(--status-info-bg);
+  border-color: var(--status-info-border);
+  color: var(--status-info-text);
 }
 .btn-confirm-payment:hover {
-	background: var(--status-info-text);
-	border-color: var(--status-info-text);
-	color: var(--text-inverse);
+  background: var(--status-info-text);
+  border-color: var(--status-info-text);
+  color: var(--text-inverse);
 }
 
 /* ── DARK (менеджерские действия: Заполнить, Загрузить, Исправить) ── */
 /* ✅ FIX: hover — серый (--text-muted), а НЕ синий (--brand).
    Синий после чёрного выглядел негармонично. */
 .btn-dark {
-	background: var(--text-main);
-	border-color: var(--text-main);
-	color: var(--text-inverse);
+  background: var(--text-main);
+  border-color: var(--text-main);
+  color: var(--text-inverse);
 }
 .btn-dark:hover {
-	background: var(--text-muted);
-	border-color: var(--text-muted);
-	color: var(--text-inverse);
+  background: var(--text-muted);
+  border-color: var(--text-muted);
+  color: var(--text-inverse);
 }
 .btn-dark:active {
-	background: var(--text-disabled);
-	border-color: var(--text-disabled);
+  background: var(--text-disabled);
+  border-color: var(--text-disabled);
 }
 
 /* ── AI (фиолетовый убран, монохром) ── */
 .btn-ai {
-	background: var(--text-main);
-	border-color: var(--text-main);
-	color: var(--text-inverse);
+  background: var(--text-main);
+  border-color: var(--text-main);
+  color: var(--text-inverse);
 }
 .btn-ai:hover {
-	background: var(--text-muted);
-	border-color: var(--text-muted);
+  background: var(--text-muted);
+  border-color: var(--text-muted);
 }
 
 /* ── РАЗМЕРЫ ── */
 .btn-sm {
-	padding: var(--space-1) var(--space-3);
-	font-size: var(--text-xs);
-	min-height: var(--control-h-sm);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+  min-height: var(--control-h-sm);
 }
 .btn-lg {
-	padding: var(--space-3) var(--space-6);
-	font-size: var(--text-base);
-	min-height: var(--control-h-lg);
+  padding: var(--space-3) var(--space-6);
+  font-size: var(--text-base);
+  min-height: var(--control-h-lg);
 }
 .btn-full {
-	width: 100%;
+  width: 100%;
 }
 .btn-nowrap {
-	white-space: nowrap;
+  white-space: nowrap;
 }
 
 /* ✅ FIX: .btn-disabled-state больше не перебивает .btn:disabled (opacity: 0.5) */
 .btn-disabled-state {
-	background: var(--bg-input-disabled);
-	border-color: var(--border);
-	color: var(--text-disabled);
-	cursor: not-allowed;
+  background: var(--bg-input-disabled);
+  border-color: var(--border);
+  color: var(--text-disabled);
+  cursor: not-allowed;
 }
 .btn-disabled-state:hover {
-	background: var(--bg-input-disabled);
-	border-color: var(--border);
-	color: var(--text-disabled);
+  background: var(--bg-input-disabled);
+  border-color: var(--border);
+  color: var(--text-disabled);
 }
 
 /* ── ИКОНКА-КНОПКА (в действиях) ── */
 .action-icon-btn {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 36px;
-	height: 36px;
-	border-radius: var(--radius-btn);
-	border: 1px solid transparent;
-	background: transparent;
-	color: var(--text-muted);
-	cursor: pointer;
-	transition: all var(--duration-fast) var(--ease-default);
-	padding: 0;
-	box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-btn);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-default);
+  padding: 0;
+  box-shadow: none;
 }
 .action-icon-btn:hover {
-	background: var(--bg-body);
-	color: var(--text-main);
-	border-color: var(--border);
+  background: var(--bg-body);
+  color: var(--text-main);
+  border-color: var(--border);
 }
 .action-icon-btn:focus-visible {
-	outline: 2px solid var(--brand);
-	outline-offset: 2px;
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
 .action-icon-btn svg {
-	width: 16px;
-	height: 16px;
+  width: 16px;
+  height: 16px;
 }
 
 /* Семантические цвета иконок */
 .action-icon-btn.approve {
-	color: var(--status-success-text);
+  color: var(--status-success-text);
 }
 .action-icon-btn.approve:hover {
-	background: var(--status-success-bg);
-	border-color: var(--status-success-border);
+  background: var(--status-success-bg);
+  border-color: var(--status-success-border);
 }
 .action-icon-btn.reject {
-	color: var(--status-danger-text);
+  color: var(--status-danger-text);
 }
 .action-icon-btn.reject:hover {
-	background: var(--status-danger-bg);
-	border-color: var(--status-danger-border);
+  background: var(--status-danger-bg);
+  border-color: var(--status-danger-border);
 }
 .action-icon-btn.rework {
-	color: var(--status-warning-text);
+  color: var(--status-warning-text);
 }
 .action-icon-btn.rework:hover {
-	background: var(--status-warning-bg);
-	border-color: var(--status-warning-border);
+  background: var(--status-warning-bg);
+  border-color: var(--status-warning-border);
 }
 .action-icon-btn.delete {
-	color: var(--text-muted);
+  color: var(--text-muted);
 }
 .action-icon-btn.delete:hover {
-	background: var(--status-danger-bg);
-	color: var(--status-danger-text);
-	border-color: var(--status-danger-border);
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
+  border-color: var(--status-danger-border);
 }
 
 /* ── КНОПКА ЗАКРЫТИЯ МОДАЛКИ ── */
 .btn-close {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 32px;
-	height: 32px;
-	border-radius: var(--radius-btn);
-	border: 1px solid transparent;
-	background: transparent;
-	color: var(--text-muted);
-	cursor: pointer;
-	transition: all var(--duration-fast) var(--ease-default);
-	padding: 0;
-	box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-btn);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-default);
+  padding: 0;
+  box-shadow: none;
 }
 .btn-close:hover {
-	background: var(--status-danger-bg);
-	color: var(--status-danger-text);
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
 }
 .btn-close svg {
-	width: 18px;
-	height: 18px;
+  width: 18px;
+  height: 18px;
 }
 
 /* ── FAB (Floating Action Button) ── */
 .fab-btn {
-	position: fixed;
-	bottom: calc(var(--space-6) + var(--safe-area-inset));
-	right: var(--space-6);
-	width: 56px;
-	height: 56px;
-	border-radius: 50%;
-	background: var(--brand);
-	color: var(--text-inverse);
-	border: none;
-	box-shadow: var(--shadow-lg);
-	cursor: pointer;
-	z-index: var(--z-fab);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	transition: all var(--duration-fast) var(--ease-default);
+  position: fixed;
+  bottom: calc(var(--space-6) + var(--safe-area-inset));
+  right: var(--space-6);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--text-inverse);
+  border: none;
+  box-shadow: var(--shadow-lg);
+  cursor: pointer;
+  z-index: var(--z-fab);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--duration-fast) var(--ease-default);
 }
 .fab-btn:hover {
-	background: var(--brand-hover);
-	box-shadow: var(--shadow-overlay);
-	transform: translateY(-2px);
+  background: var(--brand-hover);
+  box-shadow: var(--shadow-overlay);
+  transform: translateY(-2px);
 }
 .fab-btn:active {
-	transform: translateY(0);
+  transform: translateY(0);
 }
 .fab-btn:focus-visible {
-	outline: 2px solid var(--brand);
-	outline-offset: 4px;
+  outline: 2px solid var(--brand);
+  outline-offset: 4px;
 }
 .fab-btn svg {
-	width: 24px;
-	height: 24px;
+  width: 24px;
+  height: 24px;
 }
 
 /* ── ИКОНКА ВНУТРИ КНОПКИ ── */
 .btn-icon-left {
-	width: 14px;
-	height: 14px;
-	flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 .btn-icon-right {
-	width: 14px;
-	height: 14px;
-	flex-shrink: 0;
-	order: 2;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  order: 2;
 }
 
 /* ============================================================
@@ -9224,8 +10463,8 @@ try {
 .fab-btn,
 .btn-icon-ghost,
 .tab-btn {
-	/* stylelint-disable-next-line declaration-no-important */
-	box-shadow: none !important;
+  /* stylelint-disable-next-line declaration-no-important */
+  box-shadow: none !important;
 }
 
 .btn::after,
@@ -9242,1239 +10481,2026 @@ try {
 .fab-btn::after,
 .btn-icon-ghost::after,
 .tab-btn::after {
-	/* stylelint-disable-next-line declaration-no-important */
-	display: none !important;
-	/* stylelint-disable-next-line declaration-no-important */
-	content: none !important;
+  /* stylelint-disable-next-line declaration-no-important */
+  display: none !important;
+  /* stylelint-disable-next-line declaration-no-important */
+  content: none !important;
 }
 
 /* ============================================================
    МОБИЛЬНЫЕ TOUCH-TARGETS
    ============================================================ */
 @media (max-width: 767px) {
-	.btn {
-		min-height: var(--touch-target);
-		padding: var(--space-2) var(--space-4);
-	}
-	.btn-sm {
-		min-height: 40px;
-	}
-	.action-icon-btn {
-		width: 44px;
-		height: 44px;
-	}
-	.fab-btn {
-		bottom: calc(80px + var(--safe-area-inset));
-		right: var(--space-4);
-		width: 52px;
-		height: 52px;
-	}
+  .btn {
+    min-height: var(--touch-target);
+    padding: var(--space-2) var(--space-4);
+  }
+  .btn-sm {
+    min-height: 40px;
+  }
+  .action-icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .fab-btn {
+    bottom: calc(80px + var(--safe-area-inset));
+    right: var(--space-4);
+    width: 52px;
+    height: 52px;
+  }
 }
 ```
 
 ## src/css/cards.css
 
-**Размер:** 5521 байт · **Строк:** 152 · **SHA-256:** `a7fd055545644d79020a53850fbdeedee0c94756e3585a49453f3b81039daec9`
+**Размер:** 5653 байт · **Строк:** 262 · **SHA-256:** `85a80ac5dc9715c0a41bc1183f52e33405e8576b197d7b81894cf706c1cdc312`
 
 ```css
 .notes-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-	gap: 20px;
-	padding-bottom: var(--safe-area-bottom);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+  padding-bottom: var(--safe-area-bottom);
 }
 
 /* Оболочка: overflow VISIBLE — чтобы плашка статуса могла выступать за кромку */
 .note-card {
-	position: relative;
-	display: block;
-	cursor: grab;
-	user-select: none;
-	transition: transform var(--dur) var(--ease);
+  position: relative;
+  display: block;
+  cursor: grab;
+  user-select: none;
+  transition: transform var(--dur) var(--ease);
 }
-.note-card:hover { transform: translateY(-3px); }
-.note-card:active { cursor: grabbing; }
-.note-card.dragging { opacity: .5; }
-.note-card.drag-over .note-card-inner { border-color: var(--brand); }
+.note-card:hover {
+  transform: translateY(-3px);
+}
+.note-card:active {
+  cursor: grabbing;
+}
+.note-card.dragging {
+  opacity: 0.5;
+}
+.note-card.drag-over .note-card-inner {
+  border-color: var(--brand);
+}
 
 /* Тело карточки: bento-скругление 24px, мягкая большая тень, БЕЗ clip-path */
 .note-card-inner {
-	background: var(--bg-card);
-	border: 1px solid var(--border-light);
-	border-radius: var(--radius-card-lg);
-	padding: 20px;
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
-	position: relative;
-	overflow: hidden;
-	box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
-	transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-card-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
 }
 .note-card:hover .note-card-inner {
-	border-color: var(--border);
-	box-shadow: 0 18px 44px rgba(15, 23, 42, 0.12);
+  border-color: var(--border);
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.12);
 }
 
 .note-card-inner::before {
-	content: '';
-	position: absolute;
-	top: 0;
-	left: 0;
-	bottom: 0;
-	width: 3px;
-	background: var(--stage-color, var(--gray));
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--stage-color, var(--gray));
 }
 
 /* ✅ ВЫРЕЗ-ВРЕЗ: плашка статуса наполовину выступает из верхней кромки правого угла,
    как круглые кнопки на референсе. Создаёт эффект «статус вырезан из карточки». */
 .card-cut-corner {
-	position: absolute;
-	top: -13px;
-	right: 18px;
-	z-index: 2;
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	max-width: calc(100% - 36px);
+  position: absolute;
+  top: -13px;
+  right: 18px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 36px);
 }
 
 .note-header {
-	display: flex;
-	justify-content: space-between;
-	align-items: flex-start;
-	gap: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
 }
 
 .note-title {
-	flex: 1 1 auto;
-	min-width: 0;
-	font-size: 15px;
-	font-weight: 700;
-	color: var(--text-main);
-	line-height: 1.3;
-	word-break: normal;
-	overflow-wrap: break-word;
-	margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.3;
+  word-break: normal;
+  overflow-wrap: break-word;
+  margin: 0;
 }
 
-.note-sub { font-size: 12px; font-weight: 500; color: var(--text-muted); margin-top: 2px; }
+.note-sub {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
 
 .note-desc {
-	background: var(--bg-subtle);
-	border-radius: var(--radius-btn);
-	padding: 10px 12px;
-	font-size: 14px;
-	font-weight: 600;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-btn);
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
-.note-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; font-size: 13px; }
-.note-info-item { display: flex; flex-direction: column; min-width: 0; }
-.note-info-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); margin-bottom: 3px; }
-.note-info-value { font-weight: 600; color: var(--text-main); overflow-wrap: anywhere; }
-.note-info-value.amount-highlight { font-size: 15px; font-weight: 800; color: var(--brand); }
+.note-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+  font-size: 13px;
+}
+.note-info-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.note-info-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 3px;
+}
+.note-info-value {
+  font-weight: 600;
+  color: var(--text-main);
+  overflow-wrap: anywhere;
+}
+.note-info-value.amount-highlight {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--brand);
+}
 
-.note-comment-box { background: var(--st-warning-bg); color: var(--st-warning-text); border-radius: var(--radius-btn); padding: 10px 12px; font-size: 13px; font-weight: 600; display: flex; gap: 8px; align-items: flex-start; }
-.note-warning-box { background: var(--st-danger-bg); color: var(--st-danger-text); border-radius: var(--radius-btn); padding: 10px 12px; font-size: 13px; font-weight: 600; display: flex; gap: 8px; align-items: flex-start; }
+.note-comment-box {
+  background: var(--st-warning-bg);
+  color: var(--st-warning-text);
+  border-radius: var(--radius-btn);
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.note-warning-box {
+  background: var(--st-danger-bg);
+  color: var(--st-danger-text);
+  border-radius: var(--radius-btn);
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
 
-.note-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
-.note-actions { display: flex; gap: 6px; justify-content: flex-end; align-items: center; flex-wrap: nowrap; }
+.note-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.note-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: nowrap;
+}
 
-.note-admin-actions { display: none; }
+.note-admin-actions {
+  display: none;
+}
 .note-card.admin-mode .note-admin-actions {
-	display: flex;
-	gap: 6px;
-	justify-content: center;
-	align-items: center;
-	flex-wrap: nowrap;
-	margin-top: 8px;
-	padding-top: 8px;
-	border-top: 1px solid var(--border-light);
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: nowrap;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-light);
 }
 
 /* Плашка статуса: пилюля с тенью-кольцом цвета фона — выглядит как врезанный элемент */
 .note-badge {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: var(--space-1);
-	padding: 6px 14px;
-	border-radius: var(--radius-pill);
-	font-size: var(--text-xs);
-	font-weight: 700;
-	white-space: nowrap;
-	line-height: 1.4;
-	border: none;
-	color: #0F172A;
-	box-shadow: 0 0 0 4px var(--bg-body), 0 6px 16px rgba(15, 23, 42, 0.12);
-	max-width: 100%;
-	overflow: hidden;
-	text-overflow: ellipsis;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  line-height: 1.4;
+  border: none;
+  color: #0f172a;
+  box-shadow:
+    0 0 0 4px var(--bg-body),
+    0 6px 16px rgba(15, 23, 42, 0.12);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.stage-dots { display: flex; gap: 6px; margin-top: 12px; }
-.stage-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); transition: all var(--dur) var(--ease); }
-.stage-dot.done { background: var(--brand-soft); }
-.stage-dot.current { background: var(--brand); box-shadow: 0 0 0 3px var(--brand-light); }
+.stage-dots {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+.stage-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  transition: all var(--dur) var(--ease);
+}
+.stage-dot.done {
+  background: var(--brand-soft);
+}
+.stage-dot.current {
+  background: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-light);
+}
 
-.note-card.is-focus .note-card-inner { background: var(--brand); border-color: transparent; }
-.note-card.is-focus .note-title, .note-card.is-focus .note-info-value { color: var(--text-inverse); }
-.note-card.is-focus .note-info-label { color: rgba(255,255,255,0.7); }
-.note-card.is-focus .note-desc { background: rgba(255,255,255,0.14); }
-.note-card.is-focus .note-footer { border-top-color: rgba(255,255,255,0.2); }
-.note-card.is-focus .note-sub { color: rgba(255,255,255,0.75); }
+.note-card.is-focus .note-card-inner {
+  background: var(--brand);
+  border-color: transparent;
+}
+.note-card.is-focus .note-title,
+.note-card.is-focus .note-info-value {
+  color: var(--text-inverse);
+}
+.note-card.is-focus .note-info-label {
+  color: rgba(255, 255, 255, 0.7);
+}
+.note-card.is-focus .note-desc {
+  background: rgba(255, 255, 255, 0.14);
+}
+.note-card.is-focus .note-footer {
+  border-top-color: rgba(255, 255, 255, 0.2);
+}
+.note-card.is-focus .note-sub {
+  color: rgba(255, 255, 255, 0.75);
+}
 
 @media (max-width: 767px) {
-	.notes-grid { grid-template-columns: 1fr; gap: 16px; }
-	.note-card-inner { padding: 16px; }
-	.card-cut-corner { top: -12px; right: 14px; }
+  .notes-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .note-card-inner {
+    padding: 16px;
+  }
+  .card-cut-corner {
+    top: -12px;
+    right: 14px;
+  }
 }
 ```
 
 ## src/css/forms.css
 
-**Размер:** 15783 байт · **Строк:** 201 · **SHA-256:** `c36548d06ce3e9eb8240b760820f63d997313a934a2e4a583a3a08ad5b70e88b`
+**Размер:** 16529 байт · **Строк:** 767 · **SHA-256:** `72be9fe31119d0367d9fe57b9f0420175500151fb5e717786eccfb26f3e64979`
 
 ```css
-.form-group { margin-bottom: 16px; }
-.form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
-.form-group input, .form-group select, .form-group textarea {
-	width: 100%; padding: 9px 12px;
-	border: 1px solid var(--border-light); border-radius: var(--radius-input);
-	font-family: var(--font-family); font-size: 14px; font-weight: 500;
-	color: var(--text-main);
-	background: var(--bg-input);
-	outline: none;
-	transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+.form-group {
+  margin-bottom: 16px;
 }
-.form-group input:hover, .form-group select:hover, .form-group textarea:hover { border-color: var(--border); }
-.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-	border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft);
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
 }
-.form-group input[readonly] { background: var(--bg-subtle); color: var(--text-muted); cursor: not-allowed; }
-.form-group input.field-error, .form-group select.field-error { border-color: var(--st-danger-text); box-shadow: 0 0 0 3px var(--st-danger-bg); }
-.field-disabled { background: var(--bg-subtle); }
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-input);
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-main);
+  background: var(--bg-input);
+  outline: none;
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+.form-group input:hover,
+.form-group select:hover,
+.form-group textarea:hover {
+  border-color: var(--border);
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+.form-group input[readonly] {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+.form-group input.field-error,
+.form-group select.field-error {
+  border-color: var(--st-danger-text);
+  box-shadow: 0 0 0 3px var(--st-danger-bg);
+}
+.field-disabled {
+  background: var(--bg-subtle);
+}
 .form-group select {
-	appearance: none;
-	background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-	background-repeat: no-repeat; background-position: right 12px center; background-size: 16px;
-	padding-right: 36px; cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  padding-right: 36px;
+  cursor: pointer;
 }
 [data-theme="dark"] .form-group select {
-	background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
 }
 /* ✅ FIX КАЛЕНДАРЯ: нативная иконка-индикатор ВИДИМА и кликабельна.
    Убраны position:absolute/inset:0/background:transparent — они делали
    иконку невидимой и ломали открытие пикера. Клик по иконке = нативный календарь. */
-.form-group input[type="date"] { cursor: text; }
-.form-group input[type="date"]::-webkit-calendar-picker-indicator {
-	cursor: pointer;
-	opacity: .55;
-	transition: opacity var(--dur) var(--ease);
+.form-group input[type="date"] {
+  cursor: text;
 }
-.form-group input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+.form-group input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity var(--dur) var(--ease);
+}
+.form-group input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
 [data-theme="dark"] .form-group input[type="date"]::-webkit-calendar-picker-indicator {
-	filter: invert(1);
-	opacity: .7;
+  filter: invert(1);
+  opacity: 0.7;
 }
 /* загрузка файла */
-.file-upload-wrapper { margin-bottom: 16px; }
-.file-upload-label {
-	display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-	padding: 22px; border: 1.5px dashed var(--border-strong); border-radius: var(--radius-card);
-	background: var(--bg-subtle); color: var(--text-muted); font-weight: 600; font-size: 13px;
-	text-align: center; cursor: pointer; transition: all var(--dur) var(--ease);
+.file-upload-wrapper {
+  margin-bottom: 16px;
 }
-.file-upload-label:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
-.file-upload-label svg { width: 24px; height: 24px; margin-bottom: 8px; }
-.file-name-display { font-weight: 700; color: var(--text-main); }
+.file-upload-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 22px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 13px;
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--dur) var(--ease);
+}
+.file-upload-label:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--brand-soft);
+}
+.file-upload-label svg {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 8px;
+}
+.file-name-display {
+  font-weight: 700;
+  color: var(--text-main);
+}
 /* подсказки */
-.field-hint { font-size: 11px; color: var(--text-muted); font-weight: 500; margin-top: 4px; }
+.field-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 500;
+  margin-top: 4px;
+}
 /* блоки в формах */
-.form-section-block { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-card); padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow); }
-.form-section-title { font-size: 14px; font-weight: 700; color: var(--text-main); margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-.form-block { background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-card); padding: 14px; margin-bottom: 12px; }
-.form-block .form-group { margin-bottom: 0; }
-.form-block-pair { display: flex; gap: 14px; }
-.form-block-pair .form-group { flex: 1; min-width: 0; }
+.form-section-block {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.form-section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.form-block {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-card);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.form-block .form-group {
+  margin-bottom: 0;
+}
+.form-block-pair {
+  display: flex;
+  gap: 14px;
+}
+.form-block-pair .form-group {
+  flex: 1;
+  min-width: 0;
+}
 /* ---------- СТЕППЕР ---------- */
-.modal > form { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.create-stepper { padding: 16px 28px 12px; border-bottom: 1px solid var(--border); background: var(--bg-subtle); flex-shrink: 0; }
+.modal > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.create-stepper {
+  padding: 16px 28px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+  flex-shrink: 0;
+}
 .cs-steps {
-	display: flex;
-	position: relative;
-	--steps-count: 3;
+  display: flex;
+  position: relative;
+  --steps-count: 3;
 }
 .cs-steps::before {
-	content: '';
-	position: absolute;
-	top: 14px;
-	left: calc(100% / var(--steps-count) / 2);
-	right: calc(100% / var(--steps-count) / 2);
-	height: 2px;
-	background: var(--border);
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: calc(100% / var(--steps-count) / 2);
+  right: calc(100% / var(--steps-count) / 2);
+  height: 2px;
+  background: var(--border);
 }
 .cs-fill {
-	position: absolute;
-	top: 14px;
-	left: calc(100% / var(--steps-count) / 2);
-	width: 0;
-	height: 2px;
-	background: var(--brand);
-	transition: width .3s var(--ease);
+  position: absolute;
+  top: 14px;
+  left: calc(100% / var(--steps-count) / 2);
+  width: 0;
+  height: 2px;
+  background: var(--brand);
+  transition: width 0.3s var(--ease);
 }
-.cs-step { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; position: relative; z-index: 1; background: none; border: none; padding: 0; }
+.cs-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+  background: none;
+  border: none;
+  padding: 0;
+}
 .cs-num {
-	width: 28px; height: 28px; border-radius: 50%;
-	background: var(--bg-card); border: 1px solid var(--border-strong); color: var(--text-muted);
-	display: flex; align-items: center; justify-content: center;
-	font-size: 12px; font-weight: 700; transition: all var(--dur) var(--ease);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  transition: all var(--dur) var(--ease);
 }
-.cs-label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-align: center; }
-.cs-step.active .cs-num { background: var(--brand); border-color: var(--brand); color: #fff; }
-.cs-step.active .cs-label { color: var(--brand); }
-.cs-step.done .cs-num { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); font-size: 0; }
-.cs-step.done .cs-num::after { content: '✓'; font-size: 14px; }
-.cs-step.done .cs-label { color: var(--text-main); }
-.step-panel { display: none; }
-.step-panel.active { display: block; }
-.step-panel.active.from-right { animation: slideInRight .22s var(--ease); }
-.step-panel.active.from-left { animation: slideInLeft .22s var(--ease); }
-@keyframes slideInRight { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
-@keyframes slideInLeft { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+.cs-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+}
+.cs-step.active .cs-num {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+.cs-step.active .cs-label {
+  color: var(--brand);
+}
+.cs-step.done .cs-num {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand);
+  font-size: 0;
+}
+.cs-step.done .cs-num::after {
+  content: "✓";
+  font-size: 14px;
+}
+.cs-step.done .cs-label {
+  color: var(--text-main);
+}
+.step-panel {
+  display: none;
+}
+.step-panel.active {
+  display: block;
+}
+.step-panel.active.from-right {
+  animation: slideInRight 0.22s var(--ease);
+}
+.step-panel.active.from-left {
+  animation: slideInLeft 0.22s var(--ease);
+}
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 /* ---------- КАРТОЧКИ ПОЗИЦИЙ ---------- */
-.pos-empty { border: 1.5px dashed var(--border-strong); border-radius: var(--radius-card); padding: 22px; text-align: center; color: var(--text-muted); font-size: 13px; font-weight: 500; background: var(--bg-subtle); margin-bottom: 10px; }
-.pos-empty b { color: var(--text-main); display: block; margin-bottom: 4px; font-size: 14px; font-weight: 700; }
-.pos-card { border: 1px solid var(--border-light); border-radius: var(--radius-card); margin-bottom: 12px; background: var(--bg-card); overflow: hidden; box-shadow: var(--shadow); transition: box-shadow var(--dur) var(--ease); }
-.pos-card[open] { box-shadow: var(--shadow-md); }
-.pos-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; list-style: none; background: var(--bg-subtle); user-select: none; border-bottom: 1px solid transparent; }
-.pos-card[open] .pos-head { border-bottom-color: var(--border); }
-.pos-head::-webkit-details-marker { display: none; }
-.pos-chev { width: 7px; height: 7px; border-right: 1.5px solid var(--text-muted); border-bottom: 1.5px solid var(--text-muted); transform: rotate(-45deg); transition: transform var(--dur) var(--ease); flex-shrink: 0; }
-.pos-card[open] .pos-chev { transform: rotate(45deg); }
-.pos-num { font-size: 12px; font-weight: 700; color: var(--brand); white-space: nowrap; }
-.pos-preview { flex: 1; font-size: 13px; color: var(--text-main); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pos-preview.empty { color: var(--text-muted); font-weight: 400; font-style: italic; }
-.pos-total { font-size: 13px; font-weight: 700; color: var(--brand); white-space: nowrap; }
-.pos-del { color: var(--text-muted); background: none; border: none; cursor: pointer; width: 28px; height: 28px; border-radius: var(--radius-btn); display: flex; align-items: center; justify-content: center; transition: all var(--dur) var(--ease); flex-shrink: 0; }
-.pos-del:hover { background: var(--st-danger-bg); color: var(--st-danger-text); }
-.pos-del svg { width: 15px; height: 15px; }
-.pos-body { padding: 14px; }
-.pos-main { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }
-.pg-name { grid-column: span 3; } .pg-purpose { grid-column: span 3; }
-.pg-price { grid-column: span 2; } .pg-qty { grid-column: span 2; }
-.pg-actions { grid-column: span 2; display: flex; align-items: flex-end; justify-content: flex-end; gap: 6px; }
-.pg-link { display: none; }
-.pos-extra { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
-.pos-extra > summary { cursor: pointer; list-style: none; font-size: 12px; font-weight: 600; color: var(--brand); display: flex; align-items: center; gap: 7px; user-select: none; }
-.pos-extra > summary::-webkit-details-marker { display: none; }
-.pos-extra > summary::before { content: '+'; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: var(--radius-sm); background: var(--brand-soft); color: var(--brand); font-weight: 700; line-height: 1; flex-shrink: 0; }
-.pos-extra[open] > summary::before { content: '−'; }
-.pos-extra .pos-grid { margin-top: 12px; }
-.pos-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }
-.pg-supplier { grid-column: span 4; } .pg-article { grid-column: span 4; } .pg-note { grid-column: span 4; }
-.pos-main .form-group, .pos-grid .form-group {
-	margin-bottom: 0;
-	padding-top: 15px;
-	position: relative;
+.pos-empty {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-card);
+  padding: 22px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--bg-subtle);
+  margin-bottom: 10px;
 }
-.pos-main .form-group > label, .pos-grid .form-group > label {
-	position: absolute; top: 0; left: 0; margin: 0;
-	font-size: 11px; font-weight: 600; color: var(--text-muted);
-	text-transform: uppercase; letter-spacing: .04em;
+.pos-empty b {
+  color: var(--text-main);
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 700;
 }
-.pos-main .form-group input, .pos-grid .form-group input { padding: 8px 10px; font-size: 13px; }
-.unit-input { position: relative; }
-.unit-input input { padding-right: 32px; }
-.unit-input .unit { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 600; color: var(--text-muted); pointer-events: none; }
-.chip-row { display: none; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.pg-purpose:focus-within .chip-row, .pg-supplier:focus-within .chip-row { display: flex; }
-.chip-hint { width: 100%; font-size: 11px; color: var(--text-muted); margin-bottom: 2px; font-style: italic; }
-.pg-actions .btn-icon-link, .pg-actions .btn-icon-ai {
-	width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;
-	padding: 0; border-radius: var(--radius-btn); cursor: pointer; border: 1px solid var(--border-strong);
-	background: var(--bg-card); transition: all var(--dur) var(--ease);
+.pos-card {
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-card);
+  margin-bottom: 12px;
+  background: var(--bg-card);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: box-shadow var(--dur) var(--ease);
 }
-.pg-actions .btn-icon-link svg, .pg-actions .btn-icon-ai svg { width: 16px; height: 16px; }
-.pg-actions .btn-icon-link { color: var(--text-muted); }
-.pg-actions .btn-icon-link:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
-.pg-actions .btn-icon-link:disabled { opacity: .4; cursor: not-allowed; }
-.pg-actions .btn-icon-ai { background: var(--bg-subtle); border-color: transparent; color: var(--text-main); }
-.pg-actions .btn-icon-ai:hover { background: var(--text-main); color: var(--text-inverse); }
-.btn-link-action { display: inline-flex; align-items: center; gap: 6px; background: var(--bg-card); border: 1px solid var(--border-strong); color: var(--brand); font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: var(--radius-btn); cursor: pointer; white-space: nowrap; transition: all var(--dur) var(--ease); font-family: var(--font-family); }
-.btn-link-action:hover { background: var(--brand-soft); border-color: var(--brand); }
-.btn-link-action.has-link { background: var(--st-success-bg); color: var(--st-success-text); border-color: transparent; }
-.btn-link-action.has-link:hover { background: var(--st-success-text); color: #fff; }
-.btn-link-action:active { transform: translateY(1px); box-shadow: none; }
-.btn-link-save { background: var(--bg-subtle); color: var(--text-main); }
-.btn-link-save:hover { background: var(--bg-hover); }
+.pos-card[open] {
+  box-shadow: var(--shadow-md);
+}
+.pos-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+  list-style: none;
+  background: var(--bg-subtle);
+  user-select: none;
+  border-bottom: 1px solid transparent;
+}
+.pos-card[open] .pos-head {
+  border-bottom-color: var(--border);
+}
+.pos-head::-webkit-details-marker {
+  display: none;
+}
+.pos-chev {
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--text-muted);
+  border-bottom: 1.5px solid var(--text-muted);
+  transform: rotate(-45deg);
+  transition: transform var(--dur) var(--ease);
+  flex-shrink: 0;
+}
+.pos-card[open] .pos-chev {
+  transform: rotate(45deg);
+}
+.pos-num {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand);
+  white-space: nowrap;
+}
+.pos-preview {
+  flex: 1;
+  font-size: 13px;
+  color: var(--text-main);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pos-preview.empty {
+  color: var(--text-muted);
+  font-weight: 400;
+  font-style: italic;
+}
+.pos-total {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand);
+  white-space: nowrap;
+}
+.pos-del {
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-btn);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--dur) var(--ease);
+  flex-shrink: 0;
+}
+.pos-del:hover {
+  background: var(--st-danger-bg);
+  color: var(--st-danger-text);
+}
+.pos-del svg {
+  width: 15px;
+  height: 15px;
+}
+.pos-body {
+  padding: 14px;
+}
+.pos-main {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 12px;
+}
+.pg-name {
+  grid-column: span 3;
+}
+.pg-purpose {
+  grid-column: span 3;
+}
+.pg-price {
+  grid-column: span 2;
+}
+.pg-qty {
+  grid-column: span 2;
+}
+.pg-actions {
+  grid-column: span 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.pg-link {
+  display: none;
+}
+.pos-extra {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.pos-extra > summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  user-select: none;
+}
+.pos-extra > summary::-webkit-details-marker {
+  display: none;
+}
+.pos-extra > summary::before {
+  content: "+";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.pos-extra[open] > summary::before {
+  content: "−";
+}
+.pos-extra .pos-grid {
+  margin-top: 12px;
+}
+.pos-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 12px;
+}
+.pg-supplier {
+  grid-column: span 4;
+}
+.pg-article {
+  grid-column: span 4;
+}
+.pg-note {
+  grid-column: span 4;
+}
+.pos-main .form-group,
+.pos-grid .form-group {
+  margin-bottom: 0;
+  padding-top: 15px;
+  position: relative;
+}
+.pos-main .form-group > label,
+.pos-grid .form-group > label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.pos-main .form-group input,
+.pos-grid .form-group input {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.unit-input {
+  position: relative;
+}
+.unit-input input {
+  padding-right: 32px;
+}
+.unit-input .unit {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.chip-row {
+  display: none;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.pg-purpose:focus-within .chip-row,
+.pg-supplier:focus-within .chip-row {
+  display: flex;
+}
+.chip-hint {
+  width: 100%;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+  font-style: italic;
+}
+.pg-actions .btn-icon-link,
+.pg-actions .btn-icon-ai {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: var(--radius-btn);
+  cursor: pointer;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  transition: all var(--dur) var(--ease);
+}
+.pg-actions .btn-icon-link svg,
+.pg-actions .btn-icon-ai svg {
+  width: 16px;
+  height: 16px;
+}
+.pg-actions .btn-icon-link {
+  color: var(--text-muted);
+}
+.pg-actions .btn-icon-link:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--brand-soft);
+}
+.pg-actions .btn-icon-link:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.pg-actions .btn-icon-ai {
+  background: var(--bg-subtle);
+  border-color: transparent;
+  color: var(--text-main);
+}
+.pg-actions .btn-icon-ai:hover {
+  background: var(--text-main);
+  color: var(--text-inverse);
+}
+.btn-link-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: var(--radius-btn);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--dur) var(--ease);
+  font-family: var(--font-family);
+}
+.btn-link-action:hover {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+}
+.btn-link-action.has-link {
+  background: var(--st-success-bg);
+  color: var(--st-success-text);
+  border-color: transparent;
+}
+.btn-link-action.has-link:hover {
+  background: var(--st-success-text);
+  color: #fff;
+}
+.btn-link-action:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+.btn-link-save {
+  background: var(--bg-subtle);
+  color: var(--text-main);
+}
+.btn-link-save:hover {
+  background: var(--bg-hover);
+}
 /* ---------- Таблица детализации ---------- */
-.detail-table-wrapper { overflow-x: auto; margin-bottom: 12px; border: 1px solid var(--border-light); border-radius: var(--radius-card); background: var(--bg-card); box-shadow: var(--shadow); }
-.detail-table { width: 100%; border-collapse: collapse; min-width: 800px; table-layout: fixed; }
-.detail-table th, .detail-table td { padding: 9px 8px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
-.detail-table th:last-child, .detail-table td:last-child { border-right: none; }
-.detail-table th { background: var(--bg-subtle); font-size: 11px; color: var(--text-muted); text-align: left; position: relative; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
-.detail-table td { font-size: 13px; color: var(--text-main); word-break: break-word; overflow-wrap: anywhere; }
-.detail-table td.cell-name { font-weight: 600; }
-.detail-table td.cell-note { font-style: italic; color: var(--text-muted); }
-.detail-table th .resize-handle { position: absolute; right: 0; top: 0; bottom: 0; width: 5px; cursor: col-resize; background: transparent; z-index: var(--z-resize); }
-.detail-table th .resize-handle:hover, .detail-table th .resize-handle.active { background: var(--brand); }
-.detail-table td input { border: 1px solid var(--border-strong); padding: 6px 8px; font-size: 13px; font-weight: 500; width: 100%; border-radius: var(--radius-sm); background: var(--bg-card); color: var(--text-main); transition: all var(--dur) var(--ease); }
-.detail-table td input:focus { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-soft); outline: none; }
-.detail-table td input[readonly] { background: var(--bg-subtle); color: var(--text-muted); cursor: not-allowed; }
-.btn-remove-row { color: var(--st-danger-text); background: none; border: none; cursor: pointer; padding: 4px 8px; border-radius: var(--radius-sm); font-weight: 700; }
-.btn-remove-row:hover { background: var(--st-danger-bg); }
+.detail-table-wrapper {
+  overflow-x: auto;
+  margin-bottom: 12px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  box-shadow: var(--shadow);
+}
+.detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 800px;
+  table-layout: fixed;
+}
+.detail-table th,
+.detail-table td {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+.detail-table th:last-child,
+.detail-table td:last-child {
+  border-right: none;
+}
+.detail-table th {
+  background: var(--bg-subtle);
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: left;
+  position: relative;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.detail-table td {
+  font-size: 13px;
+  color: var(--text-main);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.detail-table td.cell-name {
+  font-weight: 600;
+}
+.detail-table td.cell-note {
+  font-style: italic;
+  color: var(--text-muted);
+}
+.detail-table th .resize-handle {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  cursor: col-resize;
+  background: transparent;
+  z-index: var(--z-resize);
+}
+.detail-table th .resize-handle:hover,
+.detail-table th .resize-handle.active {
+  background: var(--brand);
+}
+.detail-table td input {
+  border: 1px solid var(--border-strong);
+  padding: 6px 8px;
+  font-size: 13px;
+  font-weight: 500;
+  width: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text-main);
+  transition: all var(--dur) var(--ease);
+}
+.detail-table td input:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px var(--brand-soft);
+  outline: none;
+}
+.detail-table td input[readonly] {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+.btn-remove-row {
+  color: var(--st-danger-text);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+}
+.btn-remove-row:hover {
+  background: var(--st-danger-bg);
+}
 /* ---------- Шаг 3: Сводка ---------- */
-.review-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.review-item { background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-card); padding: 12px 14px; }
-.review-item.full { grid-column: 1 / -1; }
-.review-label { font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; letter-spacing: .04em; }
-.review-value { font-size: 14px; font-weight: 600; color: var(--text-main); word-break: break-word; }
-.review-value.amount { font-size: 16px; font-weight: 800; color: var(--brand); }
+.review-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.review-item {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-card);
+  padding: 12px 14px;
+}
+.review-item.full {
+  grid-column: 1 / -1;
+}
+.review-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 4px;
+  letter-spacing: 0.04em;
+}
+.review-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+  word-break: break-word;
+}
+.review-value.amount {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--brand);
+}
 /* ---------- Расчёт ---------- */
-.calc-details-row { display: flex; gap: 20px; flex-wrap: wrap; }
-.calc-total { color: var(--brand); font-size: 16px; font-weight: 800; }
-.calc-total-label { color: var(--text-muted); font-size: 12px; font-weight: 600; text-transform: uppercase; }
-.calc-main-block { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-card); padding: 20px; margin-bottom: 24px; box-shadow: var(--shadow); }
-.form-row-calc { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 0; }
+.calc-details-row {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.calc-total {
+  color: var(--brand);
+  font-size: 16px;
+  font-weight: 800;
+}
+.calc-total-label {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.calc-main-block {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+}
+.form-row-calc {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 0;
+}
 ```
 
 ## src/css/layout.css
 
-**Размер:** 17517 байт · **Строк:** 749 · **SHA-256:** `61627f2e6755c04c8d01799f9a2ae7ea1abfed65e1d62b8b1b7097f8185d43b1`
+**Размер:** 17324 байт · **Строк:** 761 · **SHA-256:** `1c97abdbc5059a8807910d2b23763d81c1ddf90b0de94ffe9b5d4612de441e1a`
 
 ```css
 /* ============================================================
    ПОЛОТНО (фон страницы)
    ============================================================ */
 body {
-	background:
-		radial-gradient(
-			var(--canvas-glow-size) at var(--canvas-glow-position),
-			var(--canvas-glow),
-			transparent 62%
-		),
-		var(--canvas);
-	margin: 0;
-	min-height: 100dvh;
+  background:
+    radial-gradient(
+      var(--canvas-glow-size) at var(--canvas-glow-position),
+      var(--canvas-glow),
+      transparent 62%
+    ),
+    var(--canvas);
+  margin: 0;
+  min-height: 100dvh;
 }
 
 /* Сетка поверх полотна (в светлой теме --canvas-grid = transparent, сетки нет) */
 body::before {
-	content: '';
-	position: fixed;
-	inset: 0;
-	z-index: 0;
-	pointer-events: none;
-	background-image:
-		linear-gradient(var(--canvas-grid) 1px, transparent 1px),
-		linear-gradient(90deg, var(--canvas-grid) 1px, transparent 1px);
-	background-size: var(--canvas-grid-size) var(--canvas-grid-size);
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--canvas-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--canvas-grid) 1px, transparent 1px);
+  background-size: var(--canvas-grid-size) var(--canvas-grid-size);
 }
 
 /* Блокировка скролла при открытой модалке */
 body.modal-open {
-	overflow: hidden;
+  overflow: hidden;
 }
 
 /* ============================================================
    ОБЩИЙ МАКЕТ (прозрачный лист — полотно видно в контенте)
    ============================================================ */
 .app-layout {
-	display: flex;
-	min-height: 100dvh;
-	width: 100%;
-	overflow: hidden;
-	position: relative;
-	z-index: 1;
-	margin: 0;
-	border-radius: 0;
-	background: transparent;
-	box-shadow: none;
+  display: flex;
+  min-height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 /* ============================================================
    РЕЛЬС (боковая панель-точки)
    ============================================================ */
 .sidebar {
-	width: var(--rail-w);
-	background: var(--bg-card);
-	border-right: 1px solid var(--border-light);
-	display: flex;
-	flex-direction: column;
-	flex-shrink: 0;
-	z-index: var(--z-sidebar);
-	padding: 16px 12px;
-	align-items: center;
-	gap: 16px;
+  width: var(--rail-w);
+  background: var(--bg-card);
+  border-right: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  z-index: var(--z-sidebar);
+  padding: 16px 12px;
+  align-items: center;
+  gap: 16px;
 }
 
 /* ── БРЕНД (только логотип, wordmark скрыт) ── */
 .brand {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: var(--space-3);
-	padding: 0;
-	background: transparent;
-	color: var(--brand-logo);
-	border-bottom: none;
-	flex-shrink: 0;
-	margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: 0;
+  background: transparent;
+  color: var(--brand-logo);
+  border-bottom: none;
+  flex-shrink: 0;
+  margin-bottom: 8px;
 }
 .brand-logo {
-	width: 32px;
-	height: 32px;
-	flex-shrink: 0;
-	display: block;
-	background-color: var(--brand-logo);   /* ✅ через токен, без хардкода */
-	-webkit-mask-image: var(--logo-url);
-	-webkit-mask-size: contain;
-	-webkit-mask-repeat: no-repeat;
-	-webkit-mask-position: center;
-	mask-image: var(--logo-url);
-	mask-size: contain;
-	mask-repeat: no-repeat;
-	mask-position: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: block;
+  background-color: var(--brand-logo); /* ✅ через токен, без хардкода */
+  -webkit-mask-image: var(--logo-url);
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-image: var(--logo-url);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
 }
 .brand-logo img {
-	display: none;
+  display: none;
 }
 .brand-wordmark {
-	display: none;
+  display: none;
 }
 
 /* ── НАВИГАЦИЯ (вертикальный стек точек) ── */
 .nav-tabs {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
-	padding: 0;
-	overflow-y: auto;
-	align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0;
+  overflow-y: auto;
+  align-items: center;
 }
 .tab-btn {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 0;
-	width: var(--dot);
-	height: var(--dot);
-	padding: 0;
-	background: transparent;
-	border: none;
-	border-radius: 50%;
-	font-size: var(--text-sm);
-	font-weight: 600;
-	color: var(--text-muted);
-	cursor: pointer;
-	text-align: left;
-	transition: all var(--duration-fast) var(--ease-default);
-	min-height: var(--dot);
-	position: relative;
-	outline: none;
-	box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: var(--dot);
+  height: var(--dot);
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  text-align: left;
+  transition: all var(--duration-fast) var(--ease-default);
+  min-height: var(--dot);
+  position: relative;
+  outline: none;
+  box-shadow: none;
 }
 .tab-btn:hover {
-	background: var(--bg-hover);
-	color: var(--text-main);
+  background: var(--bg-hover);
+  color: var(--text-main);
 }
 .tab-btn.active {
-	background: var(--text-main);
-	color: var(--text-inverse);
+  background: var(--text-main);
+  color: var(--text-inverse);
 }
 .tab-btn:focus-visible {
-	outline: 2px solid var(--brand);
-	outline-offset: 2px;
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
 .tab-icon {
-	width: 18px;
-	height: 18px;
-	flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
 }
 .tab-label {
-	display: none;
+  display: none;
 }
 
 /* ============================================================
    ОСНОВНАЯ ОБЛАСТЬ
    ============================================================ */
 .main-wrapper {
-	flex: 1;
-	display: flex;
-	flex-direction: column;
-	overflow: hidden;
-	min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
 }
 
 /* ============================================================
    ТОПБАР
    ============================================================ */
 .topbar {
-	background: var(--bg-card);
-	border-bottom: 1px solid var(--border-light);
-	padding: 0 24px;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--space-4);
-	min-height: 64px;
-	flex-shrink: 0;
-	position: sticky;
-	top: 0;
-	z-index: var(--z-topbar);
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-light);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 64px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: var(--z-topbar);
 }
 
 @supports (not (backdrop-filter: blur(1px))) and (not (-webkit-backdrop-filter: blur(1px))) {
-	.sidebar { background: var(--bg-card); }
-	.topbar { background: var(--bg-card); }
+  .sidebar {
+    background: var(--bg-card);
+  }
+  .topbar {
+    background: var(--bg-card);
+  }
 }
 
 .topbar-left {
-	display: flex;
-	align-items: center;
-	gap: var(--space-4);
-	flex: 1;
-	max-width: 500px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex: 1;
+  max-width: 500px;
 }
 .topbar-right {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
 }
 
 /* ── ПОИСК ── */
 .search-bar {
-	position: relative;
-	width: 100%;
+  position: relative;
+  width: 100%;
 }
 .search-icon {
-	position: absolute;
-	left: var(--space-3);
-	top: 50%;
-	transform: translateY(-50%);
-	width: 16px;
-	height: 16px;
-	color: var(--text-muted);
-	pointer-events: none;
+  position: absolute;
+  left: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  pointer-events: none;
 }
 .search-bar input {
-	width: 100%;
-	padding: 10px 40px 10px 36px;
-	border: 1px solid transparent;
-	border-radius: var(--radius-xl);
-	font-size: var(--text-sm);
-	background: var(--bg-body);
-	color: var(--text-main);
-	outline: none;
-	transition: all var(--duration-fast) var(--ease-default);
-	min-height: 40px;
+  width: 100%;
+  padding: 10px 40px 10px 36px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xl);
+  font-size: var(--text-sm);
+  background: var(--bg-body);
+  color: var(--text-main);
+  outline: none;
+  transition: all var(--duration-fast) var(--ease-default);
+  min-height: 40px;
 }
 .search-bar input:hover {
-	border-color: var(--border-strong);
+  border-color: var(--border-strong);
 }
 .search-bar input:focus {
-	border-color: var(--brand);
-	background: var(--bg-card);
-	box-shadow: 0 0 0 3px var(--brand-light);
+  border-color: var(--brand);
+  background: var(--bg-card);
+  box-shadow: 0 0 0 3px var(--brand-light);
 }
 .search-bar input::placeholder {
-	color: var(--text-muted);
+  color: var(--text-muted);
 }
 .search-kbd {
-	position: absolute;
-	right: 12px;
-	top: 50%;
-	transform: translateY(-50%);
-	background: var(--bg-card);
-	border: 1px solid var(--border-light);
-	border-radius: 6px;
-	padding: 2px 6px;
-	font-size: 11px;
-	font-weight: 600;
-	color: var(--text-muted);
-	pointer-events: none;
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  pointer-events: none;
 }
 
 /* ── USER MENU ── */
 .user-menu {
-	position: relative;
+  position: relative;
 }
 .user-menu-trigger {
-	display: inline-flex;
-	align-items: center;
-	gap: 10px;
-	padding: 4px 10px 4px 4px;
-	border: 1px solid var(--border-light);
-	border-radius: 999px;
-	background: var(--bg-card);
-	cursor: pointer;
-	transition: all var(--duration-fast) var(--ease-default);
-	min-height: var(--control-h-md);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+  background: var(--bg-card);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-default);
+  min-height: var(--control-h-md);
 }
 .user-menu-trigger:hover {
-	border-color: var(--border);
-	background: var(--bg-body);
+  border-color: var(--border);
+  background: var(--bg-body);
 }
 .user-menu-trigger[aria-expanded="true"] {
-	border-color: var(--brand-soft);
-	box-shadow: 0 0 0 3px var(--brand-light);
+  border-color: var(--brand-soft);
+  box-shadow: 0 0 0 3px var(--brand-light);
 }
 .user-avatar {
-	width: 28px;
-	height: 28px;
-	border-radius: 50%;
-	background: var(--brand-logo);        /* ✅ через токен, без хардкода */
-	color: var(--text-inverse);
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	font-size: 12px;
-	font-weight: 700;
-	flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--brand-logo); /* ✅ через токен, без хардкода */
+  color: var(--text-inverse);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 .user-display {
-	font-size: var(--text-sm);
-	font-weight: var(--font-semibold);
-	color: var(--text-main);
-	white-space: nowrap;
-	max-width: 160px;
-	overflow: hidden;
-	text-overflow: ellipsis;
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--text-main);
+  white-space: nowrap;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .user-menu-chevron {
-	width: 14px;
-	height: 14px;
-	color: var(--text-muted);
-	flex-shrink: 0;
-	transition: transform var(--duration-fast) var(--ease-default);
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: transform var(--duration-fast) var(--ease-default);
 }
 .user-menu-trigger[aria-expanded="true"] .user-menu-chevron {
-	transform: rotate(180deg);
+  transform: rotate(180deg);
 }
 .user-menu-dropdown {
-	position: absolute;
-	top: calc(100% + 8px);
-	right: 0;
-	width: 280px;
-	background: var(--bg-elevated);
-	border: 1px solid var(--border-light);
-	border-radius: var(--radius-xl);
-	box-shadow: var(--shadow-lg);
-	padding: 8px;
-	z-index: var(--z-dropdown);
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 280px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  padding: 8px;
+  z-index: var(--z-dropdown);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 .user-menu-dropdown[hidden] {
-	/* stylelint-disable-next-line declaration-no-important */
-	display: none !important;
+  /* stylelint-disable-next-line declaration-no-important */
+  display: none !important;
 }
 .user-menu-header {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-	padding: 10px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px 8px;
 }
 .user-menu-name {
-	font-size: var(--text-sm);
-	font-weight: 700;
-	color: var(--text-main);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text-main);
 }
 .user-menu-role {
-	font-size: var(--text-xs);
-	color: var(--text-muted);
-	font-weight: 500;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-weight: 500;
 }
 .user-menu-divider {
-	height: 1px;
-	background: var(--border-light);
-	margin: 4px 0;
+  height: 1px;
+  background: var(--border-light);
+  margin: 4px 0;
 }
 .admin-controls {
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 .user-menu-item.test-mode-wrapper {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	padding: 10px 12px;
-	border-radius: var(--radius-btn);
-	font-size: var(--text-sm);
-	font-weight: 600;
-	color: var(--text-main);
-	background: transparent;
-	border: none;
-	height: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-btn);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-main);
+  background: transparent;
+  border: none;
+  height: auto;
 }
 .user-menu-item.test-mode-wrapper:hover {
-	background: var(--bg-hover);
+  background: var(--bg-hover);
 }
 .test-mode-wrapper input[type="checkbox"] {
-	width: 16px;
-	height: 16px;
-	cursor: pointer;
-	accent-color: var(--brand);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: var(--brand);
 }
 .test-mode-wrapper label {
-	cursor: pointer;
-	user-select: none;
+  cursor: pointer;
+  user-select: none;
 }
 .user-menu-section {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-	padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
 }
 .control-label {
-	font-size: 11px;
-	font-weight: 600;
-	color: var(--text-muted);
-	text-transform: uppercase;
-	letter-spacing: 0.04em;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 .control-select {
-	width: 100%;
-	padding: 8px 12px;
-	border: 1px solid var(--border-light);
-	border-radius: var(--radius-btn);
-	font-size: var(--text-sm);
-	font-weight: 500;
-	background: var(--bg-input);
-	color: var(--text-main);
-	cursor: pointer;
-	outline: none;
-	min-height: var(--control-h-sm);
-	transition: all var(--duration-fast) var(--ease-default);
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-btn);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  background: var(--bg-input);
+  color: var(--text-main);
+  cursor: pointer;
+  outline: none;
+  min-height: var(--control-h-sm);
+  transition: all var(--duration-fast) var(--ease-default);
 }
 .control-select:focus {
-	border-color: var(--border-focus);
-	box-shadow: 0 0 0 3px var(--brand-light);
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--brand-light);
 }
 .user-menu-action {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	width: 100%;
-	padding: 10px 12px;
-	border: none;
-	border-radius: var(--radius-btn);
-	background: transparent;
-	color: var(--text-main);
-	font-size: var(--text-sm);
-	font-weight: 600;
-	cursor: pointer;
-	text-align: left;
-	transition: background var(--duration-fast) var(--ease-default);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: var(--radius-btn);
+  background: transparent;
+  color: var(--text-main);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--duration-fast) var(--ease-default);
 }
 .user-menu-action:hover {
-	background: var(--bg-hover);
+  background: var(--bg-hover);
 }
 .user-menu-action svg {
-	width: 16px;
-	height: 16px;
-	color: var(--text-muted);
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
 }
 
 /* ── ИКОНКИ-КНОПКИ В ТОПБАРЕ ── */
 .btn-icon-ghost {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: var(--control-h-md);
-	height: var(--control-h-md);
-	border-radius: var(--radius-btn);
-	border: 1px solid transparent;
-	background: transparent;
-	color: var(--text-muted);
-	cursor: pointer;
-	transition: all var(--duration-fast) var(--ease-default);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h-md);
+  height: var(--control-h-md);
+  border-radius: var(--radius-btn);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-default);
 }
 .btn-icon-ghost:hover {
-	background: var(--bg-body);
-	color: var(--text-main);
-	border-color: var(--border);
+  background: var(--bg-body);
+  color: var(--text-main);
+  border-color: var(--border);
 }
 .btn-icon-ghost:focus-visible {
-	outline: 2px solid var(--brand);
-	outline-offset: 2px;
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
 .btn-icon-ghost svg {
-	width: 18px;
-	height: 18px;
+  width: 18px;
+  height: 18px;
 }
 
-.icon-sun { display: block; }
-.icon-moon { display: none; }
-[data-theme="dark"] .icon-sun { display: none; }
-[data-theme="dark"] .icon-moon { display: block; }
+.icon-sun {
+  display: block;
+}
+.icon-moon {
+  display: none;
+}
+[data-theme="dark"] .icon-sun {
+  display: none;
+}
+[data-theme="dark"] .icon-moon {
+  display: block;
+}
 
 /* ── УТИЛИТЫ ── */
 .hidden {
-	/* stylelint-disable-next-line declaration-no-important */
-	display: none !important;
+  /* stylelint-disable-next-line declaration-no-important */
+  display: none !important;
 }
 
 /* ============================================================
    ОСНОВНОЙ КОНТЕНТ
    ============================================================ */
 .main-content {
-	flex: 1;
-	overflow-y: auto;
-	padding: var(--space-5);
-	position: relative;
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-5);
+  position: relative;
 }
 
 /* ============================================================
    ТУЛБАР
    ============================================================ */
 .toolbar {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	margin-bottom: var(--space-5);
-	flex-wrap: wrap;
-	gap: var(--space-3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-5);
+  flex-wrap: wrap;
+  gap: var(--space-3);
 }
 .toolbar-left {
-	display: flex;
-	align-items: center;
-	gap: var(--space-4);
-	flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
 }
 .toolbar-group {
-	display: flex;
-	align-items: center;
-	gap: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 .toolbar-label {
-	font-size: var(--text-xs);
-	font-weight: var(--font-semibold);
-	color: var(--text-muted);
-	white-space: nowrap;
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 .sort-select {
-	padding: var(--space-2) var(--space-3);
-	border: 1px solid var(--border-light);
-	border-radius: var(--radius-btn);
-	font-size: var(--text-sm);
-	font-weight: var(--font-medium);
-	background: var(--bg-input);
-	color: var(--text-main);
-	outline: none;
-	cursor: pointer;
-	min-height: var(--control-h-md);
-	transition: all var(--duration-fast) var(--ease-default);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-btn);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  background: var(--bg-input);
+  color: var(--text-main);
+  outline: none;
+  cursor: pointer;
+  min-height: var(--control-h-md);
+  transition: all var(--duration-fast) var(--ease-default);
 }
 .sort-select:focus {
-	border-color: var(--border-focus);
-	box-shadow: 0 0 0 3px var(--brand-light);
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--brand-light);
 }
 
 /* ── ПЕРЕКЛЮЧАТЕЛЬ ВИДА ── */
 .view-toggle {
-	display: flex;
-	background: var(--bg-card);
-	border: 1px solid var(--border-light);
-	border-radius: var(--radius-btn);
-	overflow: hidden;
+  display: flex;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-btn);
+  overflow: hidden;
 }
 .view-btn {
-	background: var(--bg-card);
-	border: none;
-	border-right: 1px solid var(--border-light);
-	padding: var(--space-2);
-	cursor: pointer;
-	color: var(--brand);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	transition: all var(--duration-fast) var(--ease-default);
-	min-width: 36px;
-	min-height: 36px;
-	outline: none;
-	box-shadow: none;
+  background: var(--bg-card);
+  border: none;
+  border-right: 1px solid var(--border-light);
+  padding: var(--space-2);
+  cursor: pointer;
+  color: var(--brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--duration-fast) var(--ease-default);
+  min-width: 36px;
+  min-height: 36px;
+  outline: none;
+  box-shadow: none;
 }
 .view-btn:last-child {
-	border-right: none;
+  border-right: none;
 }
 .view-btn:hover {
-	background: var(--bg-hover);
+  background: var(--bg-hover);
 }
 .view-btn.active {
-	background: var(--brand);
-	color: var(--text-inverse);
+  background: var(--brand);
+  color: var(--text-inverse);
 }
 .view-btn:focus-visible {
-	outline: 2px solid var(--brand);
-	outline-offset: -2px;
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
 }
 .view-btn svg {
-	width: 18px;
-	height: 18px;
+  width: 18px;
+  height: 18px;
 }
 
 /* ============================================================
    МОБИЛЬНАЯ НИЖНЯЯ НАВИГАЦИЯ
    ============================================================ */
 .mobile-nav {
-	display: none;
-	position: fixed;
-	bottom: 0;
-	left: 0;
-	right: 0;
-	background: var(--glass-bg-strong);
-	-webkit-backdrop-filter: var(--blur);
-	backdrop-filter: var(--blur);
-	border-top: 1px solid var(--border);
-	box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
-	z-index: var(--z-nav);
-	padding: var(--space-2) var(--space-3);
-	padding-bottom: calc(var(--space-2) + var(--safe-area-inset));
-	gap: var(--space-1);
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
+  z-index: var(--z-nav);
+  padding: var(--space-2) var(--space-3);
+  padding-bottom: calc(var(--space-2) + var(--safe-area-inset));
+  gap: var(--space-1);
 }
 .mobile-nav-btn {
-	flex: 1;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: var(--space-1);
-	padding: var(--space-2);
-	background: transparent;
-	border: none;
-	border-radius: var(--radius-btn);
-	color: var(--text-muted);
-	font-size: var(--text-xs);
-	font-weight: var(--font-medium);
-	cursor: pointer;
-	transition: all var(--duration-fast) var(--ease-default);
-	min-height: var(--touch-target);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-btn);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-default);
+  min-height: var(--touch-target);
 }
 .mobile-nav-btn svg {
-	width: 22px;
-	height: 22px;
+  width: 22px;
+  height: 22px;
 }
 .mobile-nav-btn:hover {
-	background: var(--bg-body);
-	color: var(--text-main);
+  background: var(--bg-body);
+  color: var(--text-main);
 }
 .mobile-nav-btn.active {
-	color: var(--brand);
-	font-weight: var(--font-semibold);
-	background: var(--brand-light);
+  color: var(--brand);
+  font-weight: var(--font-semibold);
+  background: var(--brand-light);
 }
 .mobile-nav-btn:focus-visible {
-	outline: 2px solid var(--brand);
-	outline-offset: 2px;
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
 
 /* ============================================================
    ЗАГРУЗКА / ПУСТОЕ СОСТОЯНИЕ
    ============================================================ */
 .loading {
-	text-align: center;
-	padding: var(--space-10);
-	font-size: var(--text-base);
-	color: var(--text-muted);
-	font-weight: var(--font-medium);
+  text-align: center;
+  padding: var(--space-10);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+  font-weight: var(--font-medium);
 }
 .loading-full {
-	grid-column: 1 / -1;
+  grid-column: 1 / -1;
 }
 .empty-state {
-	grid-column: 1 / -1;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	text-align: center;
-	padding: 64px 24px;
-	min-height: 320px;
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 64px 24px;
+  min-height: 320px;
 }
 .empty-state-icon {
-	width: 56px;
-	height: 56px;
-	border-radius: 16px;
-	background: var(--brand-light);
-	color: var(--brand);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	margin-bottom: 20px;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--brand-light);
+  color: var(--brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
 }
 .empty-state-icon svg {
-	width: 28px;
-	height: 28px;
+  width: 28px;
+  height: 28px;
 }
 .empty-state-title {
-	font-size: 18px;
-	font-weight: 700;
-	color: var(--text-main);
-	margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0 0 8px;
 }
 .empty-state-desc {
-	font-size: 14px;
-	color: var(--text-muted);
-	max-width: 320px;
-	margin: 0 0 24px;
-	line-height: 1.5;
+  font-size: 14px;
+  color: var(--text-muted);
+  max-width: 320px;
+  margin: 0 0 24px;
+  line-height: 1.5;
 }
 .empty-state .btn {
-	min-height: 40px;
+  min-height: 40px;
 }
 
 /* ============================================================
    АДАПТИВ: ПЛАНШЕТ/ТЕЛЕФОН (≤767px)
    ============================================================ */
 @media (max-width: 767px) {
-	.app-layout {
-		flex-direction: column;
-		margin: 0;
-		border-radius: 0;
-		box-shadow: none;
-	}
-	.sidebar {
-		display: none;
-	}
-	.mobile-nav {
-		display: flex;
-	}
-	.topbar {
-		height: auto;
-		min-height: 56px;
-		padding: var(--space-2) var(--space-3);
-		flex-wrap: wrap;
-		gap: var(--space-2);
-	}
-	.topbar-left {
-		width: 100%;
-		order: 1;
-	}
-	.topbar-right {
-		width: 100%;
-		order: 2;
-		justify-content: flex-end;
-		flex-wrap: wrap;
-	}
-	.search-bar {
-		width: 100%;
-		flex: 1;
-	}
-	.main-content {
-		padding: var(--space-3);
-		padding-bottom: calc(var(--space-3) + var(--safe-area-bottom) + 60px);
-	}
-	.toolbar {
-		margin-bottom: var(--space-3);
-	}
-	.user-menu-dropdown {
-		right: 0;
-		left: auto;
-		width: min(280px, calc(100vw - 24px));
-	}
+  .app-layout {
+    flex-direction: column;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .sidebar {
+    display: none;
+  }
+  .mobile-nav {
+    display: flex;
+  }
+  .topbar {
+    height: auto;
+    min-height: 56px;
+    padding: var(--space-2) var(--space-3);
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .topbar-left {
+    width: 100%;
+    order: 1;
+  }
+  .topbar-right {
+    width: 100%;
+    order: 2;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  .search-bar {
+    width: 100%;
+    flex: 1;
+  }
+  .main-content {
+    padding: var(--space-3);
+    padding-bottom: calc(var(--space-3) + var(--safe-area-bottom) + 60px);
+  }
+  .toolbar {
+    margin-bottom: var(--space-3);
+  }
+  .user-menu-dropdown {
+    right: 0;
+    left: auto;
+    width: min(280px, calc(100vw - 24px));
+  }
 }
 
 /* ============================================================
    АДАПТИВ: МАЛЕНЬКИЙ ТЕЛЕФОН (≤480px)
    ============================================================ */
 @media (max-width: 480px) {
-	.topbar {
-		padding: var(--space-2);
-	}
-	.brand-wordmark {
-		font-size: var(--text-sm);
-		letter-spacing: 0.05em;
-	}
-	.user-display {
-		display: none;
-	}
+  .topbar {
+    padding: var(--space-2);
+  }
+  .brand-wordmark {
+    font-size: var(--text-sm);
+    letter-spacing: 0.05em;
+  }
+  .user-display {
+    display: none;
+  }
 }
 ```
 
 ## src/css/mobile.css
 
-**Размер:** 3321 байт · **Строк:** 70 · **SHA-256:** `152ce83a9a23806257906f860bc2151f7884903a9a5f3e56050a103be1ab6214`
+**Размер:** 3570 байт · **Строк:** 169 · **SHA-256:** `a9bd876a771132fc6f3f831f06032507d7dca41b5bd24913226c7bbeb7d1bce1`
 
 ```css
 /* ---------- ≤1000px: A1 reflow таблицы (канон 988px, decision 53) ---------- */
 @media (max-width: 1000px) {
-	.data-table { min-width: 0; }
-	.data-table .col-sec { display: none; }
-	.data-table .td-secondary { display: block; }
-	.notes-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .data-table {
+    min-width: 0;
+  }
+  .data-table .col-sec {
+    display: none;
+  }
+  .data-table .td-secondary {
+    display: block;
+  }
+  .notes-grid {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
 }
 /* ---------- ≤767px: планшет/телефон — вертикальный интерфейс ---------- */
 @media (max-width: 767px) {
-	body { font-size: 16px; }
-	/* ✅ FIX: .sidebar, .nav-tabs, .main-content, .topbar, .search-bar — удалены отсюда,
+  body {
+    font-size: 16px;
+  }
+  /* ✅ FIX: .sidebar, .nav-tabs, .main-content, .topbar, .search-bar — удалены отсюда,
 	   дублируются в layout.css. Мобильная навигация — только через .mobile-nav. */
 
-	/* таблица → карточки (полный reflow) */
-	.table-view { border: none; box-shadow: none; background: transparent; overflow: visible; }
-	.data-table thead { display: none; }
-	.data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; }
-	.data-table tbody tr {
-		background: var(--bg-card); border: 1px solid var(--border);
-		border-radius: var(--radius-card); box-shadow: var(--shadow);
-		padding: 14px; margin-bottom: 12px;
-	}
-	.data-table td { border: none; padding: 3px 0; }
-	.data-table .col-sec { display: block; }
-	.data-table .td-secondary { display: block; }
-	.actions-cell { text-align: left; }
+  /* таблица → карточки (полный reflow) */
+  .table-view {
+    border: none;
+    box-shadow: none;
+    background: transparent;
+    overflow: visible;
+  }
+  .data-table thead {
+    display: none;
+  }
+  .data-table,
+  .data-table tbody,
+  .data-table tr,
+  .data-table td {
+    display: block;
+    width: 100%;
+  }
+  .data-table tbody tr {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .data-table td {
+    border: none;
+    padding: 3px 0;
+  }
+  .data-table .col-sec {
+    display: block;
+  }
+  .data-table .td-secondary {
+    display: block;
+  }
+  .actions-cell {
+    text-align: left;
+  }
 
-	/* модалки: полноэкранные / bottom-sheet */
-	.modal-overlay { padding: 0; align-items: flex-end; }
-	.modal { max-width: none; max-height: 100%; height: 100%; border-radius: 0; border: none; }
-	.modal.sheet { height: auto; max-height: 88%; border-radius: 16px 16px 0 0; }
-	.modal-body { padding: 16px; }
+  /* модалки: полноэкранные / bottom-sheet */
+  .modal-overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+  .modal {
+    max-width: none;
+    max-height: 100%;
+    height: 100%;
+    border-radius: 0;
+    border: none;
+  }
+  .modal.sheet {
+    height: auto;
+    max-height: 88%;
+    border-radius: 16px 16px 0 0;
+  }
+  .modal-body {
+    padding: 16px;
+  }
 
-	/* степпер → вертикальный */
-	.create-stepper { padding: 12px 16px; }
-	.cs-steps { flex-direction: column; gap: 10px; }
-	.cs-steps::before { left: 14px; right: auto; top: 14px; bottom: 14px; width: 2px; height: auto; }
-	.cs-fill {
-		/* stylelint-disable-next-line declaration-no-important */
-		left: 14px;
-		/* stylelint-disable-next-line declaration-no-important */
-		top: 14px;
-		width: 2px !important;
-		height: 0;
-	}
-	.cs-step { flex-direction: row; align-items: center; gap: 10px; }
+  /* степпер → вертикальный */
+  .create-stepper {
+    padding: 12px 16px;
+  }
+  .cs-steps {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cs-steps::before {
+    left: 14px;
+    right: auto;
+    top: 14px;
+    bottom: 14px;
+    width: 2px;
+    height: auto;
+  }
+  .cs-fill {
+    left: 14px;
+    top: 14px;
+    /* stylelint-disable-next-line declaration-no-important */
+    width: 2px !important;
+    height: 0;
+  }
+  .cs-step {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
 
-	/* формы одноколоночные */
-	.form-block-pair { flex-direction: column; }
-	.pos-main { grid-template-columns: 1fr 1fr; }
-	.pg-name, .pg-purpose { grid-column: span 2; }
-	.pg-price, .pg-qty { grid-column: span 1; }
-	.pg-actions { grid-column: span 2; justify-content: flex-start; }
-	.pos-grid { grid-template-columns: 1fr; }
-	.pg-supplier, .pg-article, .pg-note { grid-column: auto; }
-	.review-grid { grid-template-columns: 1fr; }
-	.view-dates-row { flex-direction: column; gap: 12px; }
-	.view-meta-cards { flex-direction: column; }
+  /* формы одноколоночные */
+  .form-block-pair {
+    flex-direction: column;
+  }
+  .pos-main {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pg-name,
+  .pg-purpose {
+    grid-column: span 2;
+  }
+  .pg-price,
+  .pg-qty {
+    grid-column: span 1;
+  }
+  .pg-actions {
+    grid-column: span 2;
+    justify-content: flex-start;
+  }
+  .pos-grid {
+    grid-template-columns: 1fr;
+  }
+  .pg-supplier,
+  .pg-article,
+  .pg-note {
+    grid-column: auto;
+  }
+  .review-grid {
+    grid-template-columns: 1fr;
+  }
+  .view-dates-row {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .view-meta-cards {
+    flex-direction: column;
+  }
 
-	/* ✅ FIX: touch targets, .fab-btn, .toast — удалены отсюда,
+  /* ✅ FIX: touch targets, .fab-btn, .toast — удалены отсюда,
 	   дублируются в buttons.css / toasts.css / badges.css. */
-	.notes-grid { padding-bottom: 0; }
-	.table-view { margin-bottom: 0; }
+  .notes-grid {
+    padding-bottom: 0;
+  }
+  .table-view {
+    margin-bottom: 0;
+  }
 }
 /* ---------- ≤480px: телефон ---------- */
 @media (max-width: 480px) {
-	.notes-grid { grid-template-columns: 1fr; }
-	.modal-overlay { padding: 0; }
+  .notes-grid {
+    grid-template-columns: 1fr;
+  }
+  .modal-overlay {
+    padding: 0;
+  }
 }
 /* ✅ FIX: prefers-reduced-motion удалён — дублируется в animations.css */
 ```
 
 ## src/css/modals.css
 
-**Размер:** 8078 байт · **Строк:** 348 · **SHA-256:** `2fd3846cf59edb5fdfdd0fdf6a7d9d4ba8b1dd7dcc8d2c2e3e181a16d45bc17d`
+**Размер:** 7849 байт · **Строк:** 397 · **SHA-256:** `fcd7b1e896a74989a0f803456b15387ee80165278d10d47ee36e835259c5fde6`
 
 ```css
 /* ============================================================
@@ -10489,15 +12515,19 @@ body.modal-open {
   align-items: center;
   z-index: var(--z-overlay);
   padding: 16px;
-  animation: overlayIn .15s var(--ease);
+  animation: overlayIn 0.15s var(--ease);
   /* 🆕 Блюр фона при открытой модалке */
   backdrop-filter: blur(10px) saturate(1.1);
   -webkit-backdrop-filter: blur(10px) saturate(1.1);
 }
 
 @keyframes overlayIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* вложенные оверлеи: 1100 / 1200 (P13) */
@@ -10519,19 +12549,33 @@ body.modal-open {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  animation: modalIn .2s var(--ease);
+  animation: modalIn 0.2s var(--ease);
 }
 
 @keyframes modalIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* ── РАЗМЕРЫ МОДАЛОК — B1 ── */
-.modal-sm { max-width: 400px; }
-.modal-md { max-width: 500px; }
-.modal-lg { max-width: 760px; }
-.modal-xl { max-width: 1000px; }
+.modal-sm {
+  max-width: 400px;
+}
+.modal-md {
+  max-width: 500px;
+}
+.modal-lg {
+  max-width: 760px;
+}
+.modal-xl {
+  max-width: 1000px;
+}
 
 .modal-header {
   padding: 16px 24px;
@@ -10563,7 +12607,9 @@ body.modal-open {
   padding: 4px 10px;
   white-space: nowrap;
 }
-.modal-header-sum.hidden { display: none; }
+.modal-header-sum.hidden {
+  display: none;
+}
 
 .modal-body {
   padding: 24px;
@@ -10614,14 +12660,16 @@ body.modal-open {
   display: flex;
   gap: 24px;
 }
-.view-date-item { flex: 1; }
+.view-date-item {
+  flex: 1;
+}
 .view-date-label {
   font-size: 11px;
   color: var(--text-muted);
   text-transform: uppercase;
   margin-bottom: 4px;
   font-weight: 600;
-  letter-spacing: .04em;
+  letter-spacing: 0.04em;
 }
 .view-date-value {
   font-weight: 600;
@@ -10637,14 +12685,17 @@ body.modal-open {
   border-radius: var(--radius-btn);
   border: 1px solid var(--border);
 }
-.view-meta-card { flex: 1; min-width: 140px; }
+.view-meta-card {
+  flex: 1;
+  min-width: 140px;
+}
 .view-meta-card-label {
   font-size: 11px;
   color: var(--text-muted);
   text-transform: uppercase;
   font-weight: 600;
   margin-bottom: 4px;
-  letter-spacing: .04em;
+  letter-spacing: 0.04em;
 }
 .view-meta-card-value {
   font-weight: 600;
@@ -10699,7 +12750,10 @@ body.modal-open {
   color: var(--brand-hover);
   text-decoration: none;
 }
-.file-attachment svg { width: 16px; height: 16px; }
+.file-attachment svg {
+  width: 16px;
+  height: 16px;
+}
 .comment-box-highlight {
   margin-top: 20px;
   background: var(--st-warning-bg);
@@ -10722,7 +12776,9 @@ body.modal-open {
   gap: 10px;
   margin-bottom: 12px;
 }
-.past-toolbar .search-bar { width: 100%; }
+.past-toolbar .search-bar {
+  width: 100%;
+}
 .past-list {
   max-height: 420px;
   overflow-y: auto;
@@ -10739,8 +12795,12 @@ body.modal-open {
   cursor: pointer;
   transition: background var(--dur) var(--ease);
 }
-.past-row:last-child { border-bottom: none; }
-.past-row:hover { background: var(--bg-hover); }
+.past-row:last-child {
+  border-bottom: none;
+}
+.past-row:hover {
+  background: var(--bg-hover);
+}
 .past-row input[type="checkbox"] {
   margin-top: 2px;
   width: 16px;
@@ -10749,7 +12809,10 @@ body.modal-open {
   accent-color: var(--brand);
   flex-shrink: 0;
 }
-.past-info { flex: 1; min-width: 0; }
+.past-info {
+  flex: 1;
+  min-width: 0;
+}
 .past-name {
   font-size: 13px;
   font-weight: 600;
@@ -10815,62 +12878,74 @@ body.modal-open {
     max-width: 100%;
     max-height: 92vh;
     border-radius: var(--radius-card) var(--radius-card) 0 0;
-    animation: modalInSheet .2s var(--ease);
+    animation: modalInSheet 0.2s var(--ease);
   }
   @keyframes modalInSheet {
-    from { opacity: 0; transform: translateY(24px); }
-    to { opacity: 1; transform: none; }
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
-  .modal-body { padding: 20px 16px; }
-  .modal-header { padding: 16px; }
-  .modal-footer { padding: 12px 16px; }
+  .modal-body {
+    padding: 20px 16px;
+  }
+  .modal-header {
+    padding: 16px;
+  }
+  .modal-footer {
+    padding: 12px 16px;
+  }
 }
 ```
 
 ## src/css/reset.css
 
-**Размер:** 2700 байт · **Строк:** 119 · **SHA-256:** `0a7455c1c5161d26e369f0802c7eb41e053e6942f3df5bc625b9363f14c45a8f`
+**Размер:** 2639 байт · **Строк:** 119 · **SHA-256:** `ab7871db571cf730c08569398a7cfaa493d84469fe8f9ab156d19b6160501325`
 
 ```css
 *,
 *::before,
 *::after {
-	box-sizing: border-box;
-	margin: 0;
-	padding: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 html {
-	font-size: 100%;
-	-webkit-text-size-adjust: 100%;
-	-webkit-font-smoothing: antialiased;
-	-moz-osx-font-smoothing: grayscale;
-	text-rendering: optimizeLegibility;
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 body {
-	font-family: var(--font-family);
-	font-size: var(--text-base);
-	font-weight: var(--font-normal);
-	line-height: var(--leading-normal);
-	color: var(--text-main);
-	background-color: var(--bg-body);
-	margin: 0;
-	padding: 0;
-	min-height: 100vh;
-	/* ✅ FIX: overflow-x: hidden удалён — маскировал баги вёрстки */
+  font-family: var(--font-family);
+  font-size: var(--text-base);
+  font-weight: var(--font-normal);
+  line-height: var(--leading-normal);
+  color: var(--text-main);
+  background-color: var(--bg-body);
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  /* ✅ FIX: overflow-x: hidden удалён — маскировал баги вёрстки */
 }
 /* Убираем точки на фоне (P7) */
 body::before {
-	display: none;
+  display: none;
 }
 /* Ссылки */
 a {
-	color: var(--brand);
-	text-decoration: none;
-	transition: color var(--duration-fast) var(--ease-default);
+  color: var(--brand);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-default);
 }
 a:hover {
-	color: var(--brand-hover);
-	text-decoration: underline;
+  color: var(--brand-hover);
+  text-decoration: underline;
 }
 /* ✅ FIX: focus-visible только для интерактивных элементов (убран глобальный) */
 a:focus-visible,
@@ -10879,636 +12954,646 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 [tabindex]:focus-visible {
-	outline: 2px solid var(--brand);
-	outline-offset: 2px;
-	border-radius: var(--radius-sm);
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
 }
 /* Изображения */
 img {
-	max-width: 100%;
-	height: auto;
-	display: block;
+  max-width: 100%;
+  height: auto;
+  display: block;
 }
 /* Кнопки по умолчанию */
 button {
-	font-family: inherit;
-	font-size: inherit;
-	cursor: pointer;
-	border: none;
-	background: none;
-	color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
 }
 button:disabled {
-	cursor: not-allowed;
-	opacity: 0.5;
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 /* Формы */
 input,
 textarea,
 select {
-	font-family: inherit;
-	font-size: inherit;
-	color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
 }
 /* Таблицы */
 table {
-	border-collapse: collapse;
-	width: 100%;
+  border-collapse: collapse;
+  width: 100%;
 }
 /* Списки */
 ul,
 ol {
-	list-style: none;
+  list-style: none;
 }
 /* Скроллбары — Chromium */
 ::-webkit-scrollbar {
-	width: 8px;
-	height: 8px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-	background: var(--bg-body);
+  background: var(--bg-body);
 }
 ::-webkit-scrollbar-thumb {
-	background: var(--border-strong);
-	border-radius: var(--radius-sm);
+  background: var(--border-strong);
+  border-radius: var(--radius-sm);
 }
 ::-webkit-scrollbar-thumb:hover {
-	background: var(--text-muted);
+  background: var(--text-muted);
 }
 /* ✅ FIX: скроллбары для Firefox */
 * {
-	scrollbar-width: thin;
-	scrollbar-color: var(--border-strong) var(--bg-body);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) var(--bg-body);
 }
 /* Выделение текста */
 ::selection {
-	background: var(--brand-light);
-	color: var(--brand);
+  background: var(--brand-light);
+  color: var(--brand);
 }
 /* Скрытые элементы */
 [hidden] {
-	/* stylelint-disable-next-line declaration-no-important */
-	display: none !important;
+  /* stylelint-disable-next-line declaration-no-important */
+  display: none !important;
 }
 /* ✅ FIX: prefers-reduced-motion удалён отсюда — дублируется в animations.css */
 ```
 
 ## src/css/styles.css
 
-**Размер:** 640 байт · **Строк:** 20 · **SHA-256:** `d7732ad3ebcb64e3767c1e0871d488e51c787552c7a5d43bc6bbcdd6c17ed66e`
+**Размер:** 622 байт · **Строк:** 20 · **SHA-256:** `9580427e816832aa903674f1569f98baeb404ed49bc4455767bcb688116926d2`
 
 ```css
 /* ============================================================
    ТОЧКА ВХОДА — Альтернатива · Закупки v7
    ============================================================ */
-@import 'tokens.css';
-@import 'reset.css';
-@import 'typography.css';
-@import 'layout.css';
-@import 'buttons.css';
-@import 'badges.css';
-@import 'cards.css';
-@import 'table.css';
-@import 'forms.css';
-@import 'modals.css';
-@import 'ai.css';
-@import 'suggest.css';
-@import 'admin.css';
-@import 'toasts.css';
-@import 'utilities.css';
-@import 'animations.css';
-@import 'mobile.css'; /* всегда последним */
+@import "tokens.css";
+@import "reset.css";
+@import "typography.css";
+@import "layout.css";
+@import "buttons.css";
+@import "badges.css";
+@import "cards.css";
+@import "table.css";
+@import "forms.css";
+@import "modals.css";
+@import "ai.css";
+@import "suggest.css";
+@import "admin.css";
+@import "toasts.css";
+@import "utilities.css";
+@import "animations.css";
+@import "mobile.css"; /* всегда последним */
 ```
 
 ## src/css/suggest.css
 
-**Размер:** 839 байт · **Строк:** 41 · **SHA-256:** `48134a746fb29781359a9f7d9daf4b0892240d5919e50a252cee3141092618e9`
+**Размер:** 824 байт · **Строк:** 41 · **SHA-256:** `3c450da0f9fbb37a7e8d966cc55ace9298a08338d1b2848580a914849ac7d5f6`
 
 ```css
 .suggest-dropdown {
-	position: fixed;
-	z-index: var(--z-dropdown);
-	background: var(--bg-card);
-	border: 1px solid var(--border);
-	border-radius: var(--radius-card);
-	box-shadow: var(--shadow-lg);
-	max-height: 240px;
-	overflow-y: auto;
-	display: none;
+  position: fixed;
+  z-index: var(--z-dropdown);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-lg);
+  max-height: 240px;
+  overflow-y: auto;
+  display: none;
 }
 .suggest-dropdown.open {
-	display: block;
+  display: block;
 }
 .suggest-item {
-	padding: 9px 12px;
-	cursor: pointer;
-	border-bottom: 1px solid var(--border);
-	transition: background var(--dur) var(--ease);
+  padding: 9px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  transition: background var(--dur) var(--ease);
 }
 .suggest-item:last-child {
-	border-bottom: none;
+  border-bottom: none;
 }
 .suggest-item:hover,
 .suggest-item.active {
-	background: var(--bg-hover);
+  background: var(--bg-hover);
 }
 .suggest-name {
-	font-size: 13px;
-	font-weight: 600;
-	color: var(--text-main);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
 }
 .suggest-meta {
-	font-size: 11px;
-	color: var(--text-muted);
-	margin-top: 2px;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
 }
 .suggest-meta .s-price {
-	color: var(--brand);
-	font-weight: 700;
+  color: var(--brand);
+  font-weight: 700;
 }
 ```
 
 ## src/css/table.css
 
-**Размер:** 2915 байт · **Строк:** 116 · **SHA-256:** `de0f882d1ee5e4b600d7595f8dfb9522f24be75ecd0dcc12ed3c11e1e5d71f65`
+**Размер:** 2862 байт · **Строк:** 116 · **SHA-256:** `ee2ab72d4b180b297bd8e549534d066574103873196b11c4d132c5b7497d2361`
 
 ```css
 .table-view {
-	background: var(--bg-card);
-	border: 1px solid var(--border);
-	border-radius: var(--radius-card);
-	box-shadow: var(--shadow);
-	overflow-x: auto;
-	/* ✅ FIX: 96px → токен (учитывает safe-area на iOS) */
-	margin-bottom: var(--safe-area-bottom);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  overflow-x: auto;
+  /* ✅ FIX: 96px → токен (учитывает safe-area на iOS) */
+  margin-bottom: var(--safe-area-bottom);
 }
 .data-table {
-	width: 100%;
-	border-collapse: collapse;
+  width: 100%;
+  border-collapse: collapse;
 }
 .data-table th,
 .data-table td {
-	padding: 12px 10px;
-	text-align: left;
-	vertical-align: middle;
-	border-bottom: 1px solid var(--border);
+  padding: 12px 10px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border);
 }
 .data-table th {
-	background: var(--bg-subtle);
-	font-size: 11px;
-	font-weight: 600;
-	color: var(--text-muted);
-	text-transform: uppercase;
-	letter-spacing: .04em;
-	white-space: nowrap;
+  background: var(--bg-subtle);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 .data-table td {
-	font-size: 13px;
-	color: var(--text-main);
+  font-size: 13px;
+  color: var(--text-main);
 }
 .data-table tbody tr {
-	transition: background var(--dur) var(--ease);
+  transition: background var(--dur) var(--ease);
 }
 .data-table tbody tr:hover {
-	background: var(--bg-hover);
+  background: var(--bg-hover);
 }
 .data-table tbody tr:last-child td {
-	border-bottom: none;
+  border-bottom: none;
 }
 /* ✅ FIX: nth-child → классы. Стабильно при условных колонках (manager не рендерит «Исполнитель») */
 .data-table td.col-name,
 .data-table td:first-child {
-	min-width: 200px;
-	max-width: 280px;
+  min-width: 200px;
+  max-width: 280px;
 }
 .data-table td.col-status {
-	white-space: nowrap;
+  white-space: nowrap;
 }
 .data-table td.col-sec {
-	min-width: 140px;
+  min-width: 140px;
 }
 .data-table td.col-amount {
-	white-space: nowrap;
-	font-weight: 700;
+  white-space: nowrap;
+  font-weight: 700;
 }
 .data-table td.col-deadline {
-	white-space: nowrap;
+  white-space: nowrap;
 }
 .data-table td.col-dir {
-	min-width: 120px;
+  min-width: 120px;
 }
 /* P6: колонка «Действия» схлопывается, если слот пуст */
 .actions-cell {
-	text-align: right;
-	white-space: nowrap;
-	width: 1%;
+  text-align: right;
+  white-space: nowrap;
+  width: 1%;
 }
 .data-table .btn-group {
-	display: inline-flex;
-	gap: 6px;
-	align-items: center;
-	flex-wrap: nowrap;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: nowrap;
 }
 /* P2: единые цвета иконок в обоих видах — никаких !important-перебивок */
 .data-table .action-icon-btn {
-	background: var(--bg-subtle);
+  background: var(--bg-subtle);
 }
 /* B12: отключаем hover-сдвиг кнопок в таблице (конфликт с animations.css) */
 .data-table .btn:hover,
 .data-table .action-icon-btn:hover {
-	transform: none;
+  transform: none;
 }
 /* вторичная строка A1 (показывается ≤1000px, см. mobile.css) */
 .td-secondary {
-	display: none;
-	font-size: 12px;
-	font-weight: 500;
-	color: var(--text-muted);
-	margin-top: 2px;
+  display: none;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-top: 2px;
 }
 /* ghost-цепь = открыть ссылку (decision 26/31) */
 .link-ghost {
-	color: var(--brand);
-	display: inline-flex;
-	align-items: center;
+  color: var(--brand);
+  display: inline-flex;
+  align-items: center;
 }
 .link-ghost:hover {
-	color: var(--brand-hover);
+  color: var(--brand-hover);
 }
 /* ── ИКОНКА КОММЕНТАРИЯ — B3 ── */
 .comment-icon {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	color: var(--brand);
-	cursor: help;
-	margin-left: 8px;
-	vertical-align: middle;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--brand);
+  cursor: help;
+  margin-left: 8px;
+  vertical-align: middle;
 }
 .comment-icon svg {
-	width: 16px;
-	height: 16px;
+  width: 16px;
+  height: 16px;
 }
 ```
 
 ## src/css/toasts.css
 
-**Размер:** 1008 байт · **Строк:** 41 · **SHA-256:** `f8e596c8eda7d9782a43cb4f39763f0f3c925cc379011993a76554d5d65c557c`
+**Размер:** 1018 байт · **Строк:** 49 · **SHA-256:** `5552c78bf6403f1385fe98db48454922cf1b47637b956c483f7f0a034aa9c9dc`
 
 ```css
 .toast {
-	position: fixed;
-	bottom: 24px;
-	right: 24px;
-	padding: 12px 18px;
-	border-radius: var(--radius-btn);
-	color: #fff;
-	font-weight: 600;
-	font-size: 14px;
-	box-shadow: var(--shadow-lg);
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	opacity: 0;
-	transform: translateY(8px);
-	pointer-events: none;
-	transition: opacity .2s var(--ease), transform .2s var(--ease);
-	z-index: var(--z-toast);
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  padding: 12px 18px;
+  border-radius: var(--radius-btn);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition:
+    opacity 0.2s var(--ease),
+    transform 0.2s var(--ease);
+  z-index: var(--z-toast);
 }
 .toast.show {
-	opacity: 1;
-	transform: translateY(0);
-	pointer-events: auto;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
 }
 .toast svg {
-	width: 16px;
-	height: 16px;
-	flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
 }
-.toast.success { background: var(--st-success-text); }
-.toast.error { background: var(--st-danger-text); }
-.toast.info { background: var(--brand); }
+.toast.success {
+  background: var(--st-success-text);
+}
+.toast.error {
+  background: var(--st-danger-text);
+}
+.toast.info {
+  background: var(--brand);
+}
 /* ✅ FIX: мобильные стили toast (раньше дублировались в badges.css и mobile.css) */
 @media (max-width: 767px) {
-	.toast {
-		bottom: calc(80px + var(--safe-area-inset));
-		right: var(--space-4);
-		left: var(--space-4);
-		max-width: none;
-	}
+  .toast {
+    bottom: calc(80px + var(--safe-area-inset));
+    right: var(--space-4);
+    left: var(--space-4);
+    max-width: none;
+  }
 }
 ```
 
 ## src/css/tokens.css
 
-**Размер:** 9479 байт · **Строк:** 300 · **SHA-256:** `1eb939c59936719a212bd528c4519ee5fd90e58d13352330f61960ea9c4350d9`
+**Размер:** 9443 байт · **Строк:** 302 · **SHA-256:** `0874403cddfc03c3bc1395bb608860caa5c38c010e067eed1297ccaa619372f9`
 
 ```css
 :root {
-	color-scheme: light dark;
+  color-scheme: light dark;
 
-	/* ✅ МОНОХРОМ: brand = ЧЁРНЫЙ во всём UI (кнопки, табы, ссылки, суммы).
+  /* ✅ МОНОХРОМ: brand = ЧЁРНЫЙ во всём UI (кнопки, табы, ссылки, суммы).
 	   Синий бренд остался ТОЛЬКО у лого/аватара через --brand-logo. */
-	--brand: #0F172A;
-	--brand-hover: #000000;
-	--brand-active: #000000;
-	--brand-light: #F1F5F9;
-	--brand-soft: #E2E8F0;
+  --brand: #0f172a;
+  --brand-hover: #000000;
+  --brand-active: #000000;
+  --brand-light: #f1f5f9;
+  --brand-soft: #e2e8f0;
 
-	/* 🆕 Синий логотип/аватар (Pantone 661C) — не меняется при монохромном UI */
-	--brand-logo: #003594;
+  /* 🆕 Синий логотип/аватар (Pantone 661C) — не меняется при монохромном UI */
+  --brand-logo: #003594;
 
-	/* ✅ AI-акцент тоже монохром */
-	--accent-ai: #0F172A;
-	--accent-ai-hover: #000000;
-	--accent-ai-soft: #F1F5F9;
-	--accent-ai-text: #0F172A;
+  /* ✅ AI-акцент тоже монохром */
+  --accent-ai: #0f172a;
+  --accent-ai-hover: #000000;
+  --accent-ai-soft: #f1f5f9;
+  --accent-ai-text: #0f172a;
 
-	--gray: #BDBFC1;
-	--gray-light: #F1F5F9;
-	--gray-soft: #F8FAFC;
+  --gray: #bdbfc1;
+  --gray-light: #f1f5f9;
+  --gray-soft: #f8fafc;
 
-	--bg-body: #F1F5F9;
-	--bg-card: #FFFFFF;
-	--bg-elevated: #FFFFFF;
-	--bg-input: #FFFFFF;
-	--bg-input-disabled: #F1F5F9;
-	--bg-subtle: #F8FAFC;
-	--bg-hover: #E2E8F0;
+  --bg-body: #f1f5f9;
+  --bg-card: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-input: #ffffff;
+  --bg-input-disabled: #f1f5f9;
+  --bg-subtle: #f8fafc;
+  --bg-hover: #e2e8f0;
 
-	--text-main: #0F172A;
-	--text-muted: #64748B;
-	--text-disabled: #94A3B8;
-	--text-inverse: #FFFFFF;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --text-disabled: #94a3b8;
+  --text-inverse: #ffffff;
 
-	--border: #E2E8F0;
-	--border-strong: #CBD5E1;
-	--border-light: rgba(15, 23, 42, 0.06);
-	--border-focus: var(--brand);
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-light: rgba(15, 23, 42, 0.06);
+  --border-focus: var(--brand);
 
-	--shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-	--shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
-	--shadow-md: 0 4px 6px rgba(15, 23, 42, 0.07);
-	--shadow-lg: 0 10px 15px rgba(15, 23, 42, 0.1);
-	--shadow-overlay: 0 20px 25px rgba(15, 23, 42, 0.12);
-	--shadow: var(--shadow-sm);
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 6px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 10px 15px rgba(15, 23, 42, 0.1);
+  --shadow-overlay: 0 20px 25px rgba(15, 23, 42, 0.12);
+  --shadow: var(--shadow-sm);
 
-	--scrim: rgba(15, 23, 42, 0.45);
+  --scrim: rgba(15, 23, 42, 0.45);
 
-	--glass-bg: rgba(255, 255, 255, 0.72);
-	--glass-bg-strong: rgba(255, 255, 255, 0.88);
-	--glass-border: rgba(255, 255, 255, 0.6);
-	--glass-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-	--blur: saturate(1.4) blur(14px);
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --blur: saturate(1.4) blur(14px);
 
-	--radius-sm: 6px;
-	--radius-btn: 12px;
-	--radius-card: 12px;
-	--radius-modal: 16px;
-	--radius-input: 12px;
-	--radius-xl: 12px;
-	--radius-card-lg: 24px;   /* bento-скругление как на референсе */
-	--radius-pill: 999px;
-	--radius-sheet: 24px;
+  --radius-sm: 6px;
+  --radius-btn: 12px;
+  --radius-card: 12px;
+  --radius-modal: 16px;
+  --radius-input: 12px;
+  --radius-xl: 12px;
+  --radius-card-lg: 24px; /* bento-скругление как на референсе */
+  --radius-pill: 999px;
+  --radius-sheet: 24px;
 
-	--status-neutral-bg: #F1F5F9;
-	--status-neutral-text: #475569;
-	--status-neutral-border: #E2E8F0;
-	--status-info-bg: #E0F2FE;
-	--status-info-text: #0369A1;
-	--status-info-border: #BAE6FD;
-	--status-success-bg: #DCFCE7;
-	--status-success-text: #15803D;
-	--status-success-border: #BBF7D0;
-	--status-warning-bg: #FEF3C7;
-	--status-warning-text: #92400E;
-	--status-warning-border: #FDE68A;
-	--status-danger-bg: #FEE2E2;
-	--status-danger-text: #B91C1C;
-	--status-danger-border: #FECACA;
-	--status-brand-bg: var(--brand-light);
-	--status-brand-text: var(--brand);
-	--status-brand-border: var(--brand-soft);
-	--status-violet-bg: var(--accent-ai-soft);
-	--status-violet-text: var(--accent-ai-text);
-	--status-violet-border: var(--brand-soft);
-	--status-gray-bg: #F8FAFC;
-	--status-gray-text: #64748B;
-	--status-gray-border: #E2E8F0;
+  --status-neutral-bg: #f1f5f9;
+  --status-neutral-text: #475569;
+  --status-neutral-border: #e2e8f0;
+  --status-info-bg: #e0f2fe;
+  --status-info-text: #0369a1;
+  --status-info-border: #bae6fd;
+  --status-success-bg: #dcfce7;
+  --status-success-text: #15803d;
+  --status-success-border: #bbf7d0;
+  --status-warning-bg: #fef3c7;
+  --status-warning-text: #92400e;
+  --status-warning-border: #fde68a;
+  --status-danger-bg: #fee2e2;
+  --status-danger-text: #b91c1c;
+  --status-danger-border: #fecaca;
+  --status-brand-bg: var(--brand-light);
+  --status-brand-text: var(--brand);
+  --status-brand-border: var(--brand-soft);
+  --status-violet-bg: var(--accent-ai-soft);
+  --status-violet-text: var(--accent-ai-text);
+  --status-violet-border: var(--brand-soft);
+  --status-gray-bg: #f8fafc;
+  --status-gray-text: #64748b;
+  --status-gray-border: #e2e8f0;
 
-	--st-neutral-bg: var(--status-neutral-bg);
-	--st-neutral-text: var(--status-neutral-text);
-	--st-info-bg: var(--status-info-bg);
-	--st-info-text: var(--status-info-text);
-	--st-success-bg: var(--status-success-bg);
-	--st-success-text: var(--status-success-text);
-	--st-warning-bg: var(--status-warning-bg);
-	--st-warning-text: var(--status-warning-text);
-	--st-danger-bg: var(--status-danger-bg);
-	--st-danger-text: var(--status-danger-text);
-	--st-brand-bg: var(--status-brand-bg);
-	--st-brand-text: var(--status-brand-text);
-	--st-violet-bg: var(--status-violet-bg);
-	--st-violet-text: var(--status-violet-text);
-	--st-gray-bg: var(--status-gray-bg);
-	--st-gray-text: var(--status-gray-text);
-	--st-gray-border: var(--status-gray-border);
+  --st-neutral-bg: var(--status-neutral-bg);
+  --st-neutral-text: var(--status-neutral-text);
+  --st-info-bg: var(--status-info-bg);
+  --st-info-text: var(--status-info-text);
+  --st-success-bg: var(--status-success-bg);
+  --st-success-text: var(--status-success-text);
+  --st-warning-bg: var(--status-warning-bg);
+  --st-warning-text: var(--status-warning-text);
+  --st-danger-bg: var(--status-danger-bg);
+  --st-danger-text: var(--status-danger-text);
+  --st-brand-bg: var(--status-brand-bg);
+  --st-brand-text: var(--status-brand-text);
+  --st-violet-bg: var(--status-violet-bg);
+  --st-violet-text: var(--status-violet-text);
+  --st-gray-bg: var(--status-gray-bg);
+  --st-gray-text: var(--status-gray-text);
+  --st-gray-border: var(--status-gray-border);
 
-	/* ✅ ШРИФТ: системный гротеск-стек (внешние шрифты запрещены CSP font-src 'self' data:) */
-	--font-family: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-	--font-mono: "Consolas", "Monaco", "Courier New", monospace;
-	--text-xs: 11px;
-	--text-sm: 12px;
-	--text-base: 14px;
-	--text-lg: 15px;
-	--text-xl: 16px;
-	--text-2xl: 18px;
-	--text-3xl: 20px;
-	--font-normal: 400;
-	--font-medium: 500;
-	--font-semibold: 600;
-	--font-bold: 700;
-	--font-extrabold: 800;
-	--leading-tight: 1.2;
-	--leading-normal: 1.5;
-	--leading-relaxed: 1.6;
+  /* ✅ ШРИФТ: системный гротеск-стек (внешние шрифты запрещены CSP font-src 'self' data:) */
+  --font-family:
+    "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Consolas", "Monaco", "Courier New", monospace;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 14px;
+  --text-lg: 15px;
+  --text-xl: 16px;
+  --text-2xl: 18px;
+  --text-3xl: 20px;
+  --font-normal: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+  --font-extrabold: 800;
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.6;
 
-	--space-1: 4px;
-	--space-2: 8px;
-	--space-3: 12px;
-	--space-4: 16px;
-	--space-5: 20px;
-	--space-6: 24px;
-	--space-8: 32px;
-	--space-10: 40px;
-	--space-12: 48px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
 
-	--control-h-sm: 32px;
-	--control-h-md: 36px;
-	--control-h-lg: 44px;
+  --control-h-sm: 32px;
+  --control-h-md: 36px;
+  --control-h-lg: 44px;
 
-	--z-base: 1;
-	--z-resize: 2;
-	--z-nav: 800;
-	--z-sticky: 900;
-	--z-sidebar: var(--z-sticky);
-	--z-topbar: var(--z-sticky);
-	--z-fab: 950;
-	--z-overlay: 1000;
-	--z-overlay-nested: 1100;
-	--z-overlay-top: 1200;
-	--z-overlay-scrim: 1001;
-	--z-dropdown: 1300;
-	--z-toast: 1400;
+  --z-base: 1;
+  --z-resize: 2;
+  --z-nav: 800;
+  --z-sticky: 900;
+  --z-sidebar: var(--z-sticky);
+  --z-topbar: var(--z-sticky);
+  --z-fab: 950;
+  --z-overlay: 1000;
+  --z-overlay-nested: 1100;
+  --z-overlay-top: 1200;
+  --z-overlay-scrim: 1001;
+  --z-dropdown: 1300;
+  --z-toast: 1400;
 
-	--ease-default: cubic-bezier(0.4, 0, 0.2, 1);
-	--ease-in: cubic-bezier(0.4, 0, 1, 1);
-	--ease-out: cubic-bezier(0, 0, 0.2, 1);
-	--ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
-	--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-	--duration-fast: 150ms;
-	--duration-normal: 200ms;
-	--duration-slow: 300ms;
-	--ease: var(--ease-default);
-	--dur: var(--duration-normal);
-	--dur-1: var(--duration-fast);
-	--dur-2: var(--duration-normal);
-	--dur-3: var(--duration-slow);
+  --ease-default: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+  --ease: var(--ease-default);
+  --dur: var(--duration-normal);
+  --dur-1: var(--duration-fast);
+  --dur-2: var(--duration-normal);
+  --dur-3: var(--duration-slow);
 
-	--touch-target: 44px;
-	--safe-area-inset: env(safe-area-inset-bottom, 0px);
-	--safe-area-bottom: calc(80px + var(--safe-area-inset));
+  --touch-target: 44px;
+  --safe-area-inset: env(safe-area-inset-bottom, 0px);
+  --safe-area-bottom: calc(80px + var(--safe-area-inset));
 
-	--breakpoint-mobile: 480px;
-	--breakpoint-tablet: 767px;
-	--breakpoint-narrow: 999px;
-	--breakpoint-compact: 1199px;
-	--breakpoint-desktop: 1200px;
+  --breakpoint-mobile: 480px;
+  --breakpoint-tablet: 767px;
+  --breakpoint-narrow: 999px;
+  --breakpoint-compact: 1199px;
+  --breakpoint-desktop: 1200px;
 
-	--bx24-narrow: 988px;
-	--bx24-wide: 1650px;
+  --bx24-narrow: 988px;
+  --bx24-wide: 1650px;
 
-	/* Полотно: светлая тема = радиальная серая дымка (как на референсе) */
-	--canvas: radial-gradient(ellipse at center, #F8FAFC 0%, #E2E8F0 100%);
-	--canvas-grid: transparent;
-	--canvas-grid-size: 44px;
-	--canvas-glow: transparent;
-	--canvas-glow-size: 640px 420px;
-	--canvas-glow-position: 6% 96%;
+  /* Полотно: светлая тема = радиальная серая дымка (как на референсе) */
+  --canvas: radial-gradient(ellipse at center, #f8fafc 0%, #e2e8f0 100%);
+  --canvas-grid: transparent;
+  --canvas-grid-size: 44px;
+  --canvas-glow: transparent;
+  --canvas-glow-size: 640px 420px;
+  --canvas-glow-position: 6% 96%;
 
-	--rail-w: 64px;
-	--dot: 40px;
+  --rail-w: 64px;
+  --dot: 40px;
 }
 
 /* ============================================================
 ТЁМНАЯ ТЕМА (монохромная, контрастная)
 ============================================================ */
 [data-theme="dark"] {
-	/* ✅ МОНОХРОМ: brand = БЕЛЫЙ */
-	--brand: #FFFFFF;
-	--brand-hover: #E5E5E5;
-	--brand-active: #CCCCCC;
-	--brand-light: #1F1F1F;
-	--brand-soft: #2A2A2A;
+  /* ✅ МОНОХРОМ: brand = БЕЛЫЙ */
+  --brand: #ffffff;
+  --brand-hover: #e5e5e5;
+  --brand-active: #cccccc;
+  --brand-light: #1f1f1f;
+  --brand-soft: #2a2a2a;
 
-	/* 🆕 Синий логотип/аватар в тёмной теме (светлее для контраста) */
-	--brand-logo: #4C7FD9;
+  /* 🆕 Синий логотип/аватар в тёмной теме (светлее для контраста) */
+  --brand-logo: #4c7fd9;
 
-	--accent-ai: #FFFFFF;
-	--accent-ai-hover: #E5E5E5;
-	--accent-ai-soft: #1F1F1F;
-	--accent-ai-text: #FFFFFF;
+  --accent-ai: #ffffff;
+  --accent-ai-hover: #e5e5e5;
+  --accent-ai-soft: #1f1f1f;
+  --accent-ai-text: #ffffff;
 
-	--gray: #404040;
-	--gray-light: #1A1A1A;
-	--gray-soft: #0F0F0F;
+  --gray: #404040;
+  --gray-light: #1a1a1a;
+  --gray-soft: #0f0f0f;
 
-	--bg-body: #0A0A0A;
-	--bg-card: #1A1A1A;
-	--bg-elevated: #242424;
-	--bg-input: #1A1A1A;
-	--bg-input-disabled: #0F0F0F;
-	--bg-subtle: #141414;
-	--bg-hover: #2A2A2A;
+  --bg-body: #0a0a0a;
+  --bg-card: #1a1a1a;
+  --bg-elevated: #242424;
+  --bg-input: #1a1a1a;
+  --bg-input-disabled: #0f0f0f;
+  --bg-subtle: #141414;
+  --bg-hover: #2a2a2a;
 
-	--text-main: #FFFFFF;
-	--text-muted: #A3A3A3;
-	--text-disabled: #5A5A5A;
-	--text-inverse: #0A0A0A;
+  --text-main: #ffffff;
+  --text-muted: #a3a3a3;
+  --text-disabled: #5a5a5a;
+  --text-inverse: #0a0a0a;
 
-	--border: #2A2A2A;
-	--border-strong: #404040;
-	--border-light: rgba(255, 255, 255, 0.08);
-	--border-focus: var(--brand);
+  --border: #2a2a2a;
+  --border-strong: #404040;
+  --border-light: rgba(255, 255, 255, 0.08);
+  --border-focus: var(--brand);
 
-	--shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
-	--shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.5);
-	--shadow-md: 0 4px 8px rgba(0, 0, 0, 0.6);
-	--shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.7);
-	--shadow-overlay: 0 16px 32px rgba(0, 0, 0, 0.8);
-	--shadow: var(--shadow-sm);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.7);
+  --shadow-overlay: 0 16px 32px rgba(0, 0, 0, 0.8);
+  --shadow: var(--shadow-sm);
 
-	--scrim: rgba(0, 0, 0, 0.8);
+  --scrim: rgba(0, 0, 0, 0.8);
 
-	--glass-bg: rgba(20, 20, 20, 0.72);
-	--glass-bg-strong: rgba(20, 20, 20, 0.88);
-	--glass-border: rgba(255, 255, 255, 0.08);
-	--glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --glass-bg: rgba(20, 20, 20, 0.72);
+  --glass-bg-strong: rgba(20, 20, 20, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 
-	--status-neutral-bg: #1A1A1A;
-	--status-neutral-text: #B0B0B0;
-	--status-neutral-border: #2A2A2A;
-	--status-info-bg: #0C4A6E;
-	--status-info-text: #7DD3FC;
-	--status-info-border: #075985;
-	--status-success-bg: #064E3B;
-	--status-success-text: #6EE7B7;
-	--status-success-border: #065F46;
-	--status-warning-bg: #78350F;
-	--status-warning-text: #FCD34D;
-	--status-warning-border: #92400E;
-	--status-danger-bg: #7F1D1D;
-	--status-danger-text: #FCA5A5;
-	--status-danger-border: #991B1B;
-	--status-brand-bg: var(--brand-light);
-	--status-brand-text: var(--brand);
-	--status-brand-border: var(--brand-soft);
-	--status-violet-bg: var(--accent-ai-soft);
-	--status-violet-text: var(--accent-ai-text);
-	--status-violet-border: var(--brand-soft);
-	--status-gray-bg: #0F0F0F;
-	--status-gray-text: #A3A3A3;
-	--status-gray-border: #1A1A1A;
+  --status-neutral-bg: #1a1a1a;
+  --status-neutral-text: #b0b0b0;
+  --status-neutral-border: #2a2a2a;
+  --status-info-bg: #0c4a6e;
+  --status-info-text: #7dd3fc;
+  --status-info-border: #075985;
+  --status-success-bg: #064e3b;
+  --status-success-text: #6ee7b7;
+  --status-success-border: #065f46;
+  --status-warning-bg: #78350f;
+  --status-warning-text: #fcd34d;
+  --status-warning-border: #92400e;
+  --status-danger-bg: #7f1d1d;
+  --status-danger-text: #fca5a5;
+  --status-danger-border: #991b1b;
+  --status-brand-bg: var(--brand-light);
+  --status-brand-text: var(--brand);
+  --status-brand-border: var(--brand-soft);
+  --status-violet-bg: var(--accent-ai-soft);
+  --status-violet-text: var(--accent-ai-text);
+  --status-violet-border: var(--brand-soft);
+  --status-gray-bg: #0f0f0f;
+  --status-gray-text: #a3a3a3;
+  --status-gray-border: #1a1a1a;
 
-	--st-neutral-bg: var(--status-neutral-bg);
-	--st-neutral-text: var(--status-neutral-text);
-	--st-info-bg: var(--status-info-bg);
-	--st-info-text: var(--status-info-text);
-	--st-success-bg: var(--status-success-bg);
-	--st-success-text: var(--status-success-text);
-	--st-warning-bg: var(--status-warning-bg);
-	--st-warning-text: var(--status-warning-text);
-	--st-danger-bg: var(--status-danger-bg);
-	--st-danger-text: var(--status-danger-text);
-	--st-brand-bg: var(--status-brand-bg);
-	--st-brand-text: var(--status-brand-text);
-	--st-violet-bg: var(--status-violet-bg);
-	--st-violet-text: var(--status-violet-text);
-	--st-gray-bg: var(--status-gray-bg);
-	--st-gray-text: var(--status-gray-text);
-	--st-gray-border: var(--status-gray-border);
+  --st-neutral-bg: var(--status-neutral-bg);
+  --st-neutral-text: var(--status-neutral-text);
+  --st-info-bg: var(--status-info-bg);
+  --st-info-text: var(--status-info-text);
+  --st-success-bg: var(--status-success-bg);
+  --st-success-text: var(--status-success-text);
+  --st-warning-bg: var(--status-warning-bg);
+  --st-warning-text: var(--status-warning-text);
+  --st-danger-bg: var(--status-danger-bg);
+  --st-danger-text: var(--status-danger-text);
+  --st-brand-bg: var(--status-brand-bg);
+  --st-brand-text: var(--status-brand-text);
+  --st-violet-bg: var(--status-violet-bg);
+  --st-violet-text: var(--status-violet-text);
+  --st-gray-bg: var(--status-gray-bg);
+  --st-gray-text: var(--status-gray-text);
+  --st-gray-border: var(--status-gray-border);
 
-	--canvas: #0A0A0A;
-	--canvas-grid: rgba(255, 255, 255, 0.03);
-	--canvas-glow: rgba(255, 255, 255, 0.04);
-	--canvas-glow-size: 640px 420px;
-	--canvas-glow-position: 6% 96%;
+  --canvas: #0a0a0a;
+  --canvas-grid: rgba(255, 255, 255, 0.03);
+  --canvas-glow: rgba(255, 255, 255, 0.04);
+  --canvas-glow-size: 640px 420px;
+  --canvas-glow-position: 6% 96%;
 }
 ```
 
 ## src/css/typography.css
 
-**Размер:** 2681 байт · **Строк:** 168 · **SHA-256:** `863522da27fdeaabd2752f96d532e15c29ad6e236fffa24dd92c130ef663fb6d`
+**Размер:** 2515 байт · **Строк:** 173 · **SHA-256:** `8741715c0f1be3ce80fe45d292b71c6c6196544f17e148ee40f2776aa5fed75d`
 
 ```css
 /* ============================================================
@@ -11516,7 +13601,12 @@ ol {
    ============================================================ */
 
 /* Заголовки (объединено: базовые свойства + размеры в одном правиле) */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-weight: var(--font-bold);
   line-height: var(--leading-tight);
   color: var(--text-main);
@@ -11683,733 +13773,1638 @@ p {
 
 ## src/css/utilities.css
 
-**Размер:** 3343 байт · **Строк:** 45 · **SHA-256:** `f2e1c360f0b52eab1d59f2c2241c53e496c2d99f36b82fc0c829220b42677945`
+**Размер:** 3533 байт · **Строк:** 224 · **SHA-256:** `c9215c0739daaac919d342c699c911d7bd459f89bb6ebfb4d74f0eb7d598b1ce`
 
 ```css
-.text-secondary { font-weight: 500; color: var(--text-muted); }
-.text-muted-small { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-weight: 500; }
-.text-italic-muted { color: var(--text-muted); font-style: italic; font-weight: 500; }
-.text-bold { font-weight: 700; }
-.text-pre-wrap { white-space: pre-wrap; font-size: 12px; }
-.text-word-break { word-break: break-all; }
-.flex-row { display: flex; align-items: center; gap: 16px; }
-.flex-row-wrap { display: flex; gap: 16px; flex-wrap: wrap; }
-.flex-row-sm { display: flex; gap: 8px; flex-wrap: wrap; }
-.flex-between { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 12px; }
-.form-col { flex: 1; min-width: 200px; }
-.form-col-no-margin { flex: 1; min-width: 200px; margin-bottom: 0; }
-.grid-full { grid-column: 1 / -1; }
-.mt-0 { margin-top: 0; }
-.mt-4 { margin-top: 16px; }
-.mt-8 { margin-top: 8px; }
+.text-secondary {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.text-muted-small {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  font-weight: 500;
+}
+.text-italic-muted {
+  color: var(--text-muted);
+  font-style: italic;
+  font-weight: 500;
+}
+.text-bold {
+  font-weight: 700;
+}
+.text-pre-wrap {
+  white-space: pre-wrap;
+  font-size: 12px;
+}
+.text-word-break {
+  word-break: break-all;
+}
+.flex-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.flex-row-wrap {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.flex-row-sm {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 0 12px;
+}
+.form-col {
+  flex: 1;
+  min-width: 200px;
+}
+.form-col-no-margin {
+  flex: 1;
+  min-width: 200px;
+  margin-bottom: 0;
+}
+.grid-full {
+  grid-column: 1 / -1;
+}
+.mt-0 {
+  margin-top: 0;
+}
+.mt-4 {
+  margin-top: 16px;
+}
+.mt-8 {
+  margin-top: 8px;
+}
 /* ✅ FIX: mt-15 → margin-top (было margin-bottom — ошибка) */
-.mt-15 { margin-top: 15px; }
-.mt-20 { margin-top: 20px; }
-.mb-0 { margin-bottom: 0; }
-.select-min-w { min-width: 180px; }
-.search-full { width: 100%; }
-.section-title { margin-top: 0; margin-bottom: 16px; font-size: 15px; font-weight: 700; color: var(--text-main); }
-.subsection-title { font-size: 14px; font-weight: 600; color: var(--text-main); margin: 0; }
-.card-block { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 20px; margin-bottom: 24px; box-shadow: var(--shadow); }
-.settings-divider { border-top: 1px solid var(--border); padding-top: 16px; margin-top: 8px; }
-.scroll-container { max-height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-card); padding: 8px; background: var(--bg-card); }
-.clickable-title { font-weight: 600; color: var(--brand); cursor: pointer; display: flex; align-items: center; gap: 6px; }
-.clickable-title:hover { color: var(--brand-hover); }
-.file-link { color: var(--brand); text-decoration: underline; font-weight: 600; }
-.file-link:hover { color: var(--brand-hover); }
-.badge-unavailable { color: var(--st-danger-text); font-size: 11px; font-weight: 700; margin-left: 6px; display: inline-flex; align-items: center; gap: 4px; }
-.icon-clock { margin-left: 6px; vertical-align: middle; color: var(--text-muted); }
-.progress-bar { width: 300px; height: 8px; background: var(--bg-hover); border-radius: 4px; margin: 0 auto; overflow: hidden; }
-.progress-bar-fill { height: 100%; background: var(--brand); border-radius: 4px; transition: width .3s var(--ease); }
-.date-colored { font-weight: 700; }
-/* stylelint-disable-next-line declaration-no-important */
-.link-hidden { display: none !important; }
+.mt-15 {
+  margin-top: 15px;
+}
+.mt-20 {
+  margin-top: 20px;
+}
+.mb-0 {
+  margin-bottom: 0;
+}
+.select-min-w {
+  min-width: 180px;
+}
+.search-full {
+  width: 100%;
+}
+.section-title {
+  margin-top: 0;
+  margin-bottom: 16px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+.subsection-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0;
+}
+.card-block {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+}
+.settings-divider {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 8px;
+}
+.scroll-container {
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 8px;
+  background: var(--bg-card);
+}
+.clickable-title {
+  font-weight: 600;
+  color: var(--brand);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.clickable-title:hover {
+  color: var(--brand-hover);
+}
+.file-link {
+  color: var(--brand);
+  text-decoration: underline;
+  font-weight: 600;
+}
+.file-link:hover {
+  color: var(--brand-hover);
+}
+.badge-unavailable {
+  color: var(--st-danger-text);
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.icon-clock {
+  margin-left: 6px;
+  vertical-align: middle;
+  color: var(--text-muted);
+}
+.progress-bar {
+  width: 300px;
+  height: 8px;
+  background: var(--bg-hover);
+  border-radius: 4px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--brand);
+  border-radius: 4px;
+  transition: width 0.3s var(--ease);
+}
+.date-colored {
+  font-weight: 700;
+}
+.link-hidden {
+  /* stylelint-disable-next-line declaration-no-important */
+  display: none !important;
+}
 /* Ширины колонок таблиц модалок */
-.col-view-name { width: 18%; } .col-view-purpose { width: 13%; } .col-view-price { width: 13%; }
-.col-view-qty { width: 7%; } .col-view-total { width: 10%; } .col-view-supplier { width: 11%; }
-.col-view-article { width: 9%; } .col-view-note { width: 12%; } .col-view-link { width: 7%; }
-.col-name { width: 22%; } .col-purpose { width: 16%; } .col-price { width: 15%; }
-.col-qty { width: 8%; } .col-total { width: 12%; } .col-supplier { width: 15%; }
-.col-actions { width: 12%; text-align: center; } .col-empty { width: 5%; }
+.col-view-name {
+  width: 18%;
+}
+.col-view-purpose {
+  width: 13%;
+}
+.col-view-price {
+  width: 13%;
+}
+.col-view-qty {
+  width: 7%;
+}
+.col-view-total {
+  width: 10%;
+}
+.col-view-supplier {
+  width: 11%;
+}
+.col-view-article {
+  width: 9%;
+}
+.col-view-note {
+  width: 12%;
+}
+.col-view-link {
+  width: 7%;
+}
+.col-name {
+  width: 22%;
+}
+.col-purpose {
+  width: 16%;
+}
+.col-price {
+  width: 15%;
+}
+.col-qty {
+  width: 8%;
+}
+.col-total {
+  width: 12%;
+}
+.col-supplier {
+  width: 15%;
+}
+.col-actions {
+  width: 12%;
+  text-align: center;
+}
+.col-empty {
+  width: 5%;
+}
 ```
 
 ## src/index.html
 
-**Размер:** 43665 байт · **Строк:** 667 · **SHA-256:** `35fc59d145f67f8ae5b2e2f56cfce41e8527a57d2f69b5d550b8c9551b865da5`
+**Размер:** 62118 байт · **Строк:** 1393 · **SHA-256:** `4fd66a02d7afd28128da5d008c4b1c5d3b1b745cd09bd84f9cbd4c25735de8f2`
 
 ```html
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru" data-theme="light">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#003594" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://api.bitrix24.com https://*.bitrix24.ru; script-src 'self' 'unsafe-inline' https://api.bitrix24.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://*.bitrix24.ru https://zakupki-proxy.artemgvardin1.workers.dev; font-src 'self' data:;">
-<title>Закупки (Приложение)</title>
-<script src="https://api.bitrix24.com/api/v1/" defer></script>
-<link rel="stylesheet" href="src/css/styles.css">
-</head>
-<body>
-<div class="app-layout">
-<aside class="sidebar" id="sidebar">
-<div class="brand">
-<span class="brand-logo" style="--logo-url: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWcAAAFiCAYAAAAqdRk+AAAL7ElEQVR4nO3dy3bbuBIFUOau/P8v5w4SdWTHlvgAiHrsPelhkwDq4Nix5W0DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEju1+oHoJYfqx8AkvscymaKIX6ufgBISlNmKrc8HLMnlM0Vl2nOsI+mzK3c8PDa2VA2W1yiOcO/tGSWc7vDX6ND2XxxmuYMmjIBudnp7I5QNmOcojnTkaZMeG51OlkVyuaMwzRnOtCUSceNTlXRAtmscYjmTDXRQhlOcZtTRYZQNm/spjmTXYZQhsPc5GSVNZTNHLtozmQT5cfhsl4OJOEWJ4soofxw5XnMHW85JES2sp3umQ0fJ8o0DgkRRQ/lB+2ZaRwQIskSys+0Z6ZwQIggYyg/aM9M4XCwUuZQfqY9M5zDwQrRfvLiKu2Z4RwM7lQtlJ9pzwzlYDBblW9dvKM9M5RDwSxdQvmZ9swwDgWjdQzlB+2ZYRwIRukcys+0Z4ZwILhKKH+kPTOEw8AVK4I5w5nVnrnsf6sfAHb6sdUPLx9Dyn+EM2fdFSQZQznb8xKQcCaqjKE8gvbMtm3CmXNmBkiVUK7wDiwknImiSiiPoD0jnDlsdHBUDuWq78UN/IFXVhBa7/3arFNrmjNHjGrNnb5sF7CcIpwhrk6XGJ8IZ/YaHRSdgkd75jDhDLF1usR4IpzZY1ZAdAoe7ZlDhDPE1+kS4w/hzDuzg6FT8GjP7CacIYdOlxibcOa1uwKhU/Boz+winCGPTpdYe8KZ79wdBJ2CR3vmLeHMaIJnrk6XWGvCma+sCoBOweMS4yXhzEg/Pv2XOTpdYm0JZz5bPfir//93conxLeHMKJ+DRvDM1ekSa0k48yzKwEd5jju4xPiScGaE7wJG8MzV6RJrRzjzEG3Qoz3PTC4x/iGcuepdsAieuTpdYq0IZ7Yt7oBHfa4ZXGJ8IJy5Ym+gCJ65Ol1ibQhnog929OcbySXGf4QzZx0NEsEzV6dLrAXh3FuWgc7ynCO4xNi2TThzztkAETxzdbrEyhPOfWUb5GzPe4VLDOHMYVeDQ/DM1ekSK00495R1gLM+9xkuseaEM0eMCgzBM1enS6ws4dxP9sHN/vxHuMQaE87sNTooBM9cnS6xkoRzL1UGtsp77OESa0o4s8esgBA8c3W6xMoRzn1UG9Rq7/OKS6wh4cw7s4NB8MzV6RIrRTj3UHVAq77XV1xizQhnXrkrEATPXJ0usTKEc33VB7P6+z1ziTUinPnO3UEgeObqdImVIJxr6zKQXd5z21xibQhnvrIqAATPXJ0usfSEc13dBrHT+7rEGhDOfLZy8DsF7CrWOAnhXFPXAez03tpzccKZZ1pzD9Y6AeFcT/fB6/T+2nNhwpkHrbkXax6ccK7FwP3WaR2056KEM9umNXdl7QMTznUYtI86rYf2XJBwRmvuzR4EJZxrMGBf67Qu2nMxwrk3rZltsxchCef8DNZrndZHey5EOPelNfPMngQjnHMzUPt0WiftuQjh3FPW1ix45up0iYUnnPPqNkhXg7nTernEChDO/WRtzQ+CZ65Ol1howjmnbgM0KpA7rZtLLDnh3Ev21vwgeObqdImFJZzz6TY4o4O40/q5xBL7ufoBuE3W1twpTCP5tQn3pTTnXATVGJ3WUcAmJZx7yNqaWcveLSSc88g4KJGfOfKzjaY9J+R7zvWtGMxOwRfd1b3wvedFhHMOWcIuy3M+VA6ebHvBJ8K5truCRxDEMGsfKl9iYQnn+KIGX9TnOqpC8FTZC54I57pmBY4giOPOvahwiaUinGOLFISRnmW0bMFTeS/4QzjXNDJoBEEcq/Yi08VVhkWPa/WH0ncM5ajzIJQb0pzr8aH0dQjlxmxCTCtac6UgWP1VxxUrL8fV784TzbmWo8NVNQh+bPm+Aqi6F5wknOO5Y0gFwffu/smNSl+xMJBwrmPPsHUK5ejtWSjzknCOZeav366QNQhmtmd7wS7CuYbvBq97EERqz933goOEcxwjh1cQXDeqPdsLThHO+T2GsNP3k49Y0Z7tBZfZyBiifOl9VJbzc9fPPQtlhtGcOSNbEMxuz0KZ4Wzseplac+bzMqM9+34y02jOvFMlCEa2Z6HMdDZ7rcitueLZuNqehTK3selrRQzn6mci4pp/p/pe8IJva6wTLSQEQRz2AodgoWjhDKPIlQH+t/oBmhLMVOZ8DyCcAQISzvfTKujAOb9IOAMEJJzvpU3QifN+gXAGCEg430eLoCPn/iThDBCQcL6H9kBnzv8JwhkgIOE8n9YA5uAw4QwQkA8oqWFFK3F2YoreUJ2bnXxkaG5CmYfoocxBBi0noczDqrNw1180b8si5SKUeYhwFs4+gzO1g0XKIcIgEkOks6A9T2SB4vLHRHkWKZSfac+TWKB4hDLPoobyg/Y8icWJQyjzLHooP9OeJ7A46wllnmUK5QfteQILs45Q5lnGUH6mPQ9mYe4nlHmWPZQftOfBLMp9hDLPqoTyM+15IIsyX8Uh5LzK50F7HsiCzFN5CDmuy3nQngexION1GUL26XYetOdBLMY4PhWM1aLMs/Y8gMW4TiizWrQ51p4H8JdQIK8fW8wwi/hM6Qjna7RmVogayiOYqT+EM+SRKZSzPGdYwvk8Nzx3yRTKI5itTThDZNlDOfOzLyecz3GzM1P2UB6h/YwJZ4ijYihXe5/bCOfj2t/oDFcxlEdoPWvCGdbpEsod3nE44XxM65scFmg7c8IZ1ukUPNrzQT9XP0AiGT8vwAfQ3KdT0N7t19bwTGrO82ULZu7VaZ/aBewVwnkfA8Q71m2uTjO4bZtwnk1rZo9O++US20k4v2dw2Mv6zdVpFoXzRFozfM0ltoNwfq1T0BmYMc6uY6ezdkWbdRLOc2jN8Joy8IZw/l6noDMoY2nPc7VYJ+E8ntYM+ygFLwjnr3UKOgMyh/Y8V/l1Es5jac1wjHLwDeH8r05BZzDm0p7nKr1OwnkcrRnOURK+IJw/6hR0BuIe2vNcZddJOI+hNcM1ysInwvmvTkFnEO6lPc9Vcp2E83VaM4yhNDwRzr91CjoDsIb2PFe5dRLO12RrzYKZ6JzRP4RzwRuXsLTnuUqtk3A+T2uGOZzVTThnU6oZNKU9z1VmnbqHc5YW+mu7dug0EbJpf2a7h3N0V0OZmLTn9668a4l1+rn6ARaK3JpHHq72DYRUSgTrCJpzLJpyH9rzR6PPfvp16tqcI7XmmYdIaya69CE6i+a8jpZM5/Z8x/lPvU4dm/Pq1nzXgdGaiSh1YN5Jc76PpsxXurTnFec/dUHp1pxXtOYVQ5T6UFKK839SiZc44M5wXtVsuu1pFau/3TaaUL6oU3O+4/Cv/FKz1MEkLaE8SMmX+sbMcBbKjJC5PQvlwbo051mHXijTnVCepMVLbuPDWSgzS5b2LJQn69CcRx52/8hHd0L5Jh1eekQ4C2XuFLE9C+WbVW/OVw65b12AUF6m+iJk+y2q6vvBfqvbs1BerHJzzhLMDiSRCOUgKi9K9HCuvPaMUf03Ws3AC1Wbc+RgdiCJRCgHVXWRIoZz1bVmrkq/QGUGDqjYnCMFs8NINEI5iYqLFiGcK64r62T9WX1zcEG15rw6mB1GohHKSVVbRL/JR1Wri8ce5mCgSs1ZQ4A1zMEElRbVH06lumjt2SxMVKU533FoHUT4zSzcoMoizwznKmtEDT6Qq4kKzXnWYXUQ4TezsECFRR8ZzhXWg/r8+0oD2ZvzqEPqEMJf5iGA7JtwNZyzvz99zWjP5iGQzM35yuF0COEv8xBQ5k05Gs6Z3xW+4ivHwrI25yOH0gGEj8xEAlk3aU84Z303OEJRKSpjc353GB1A+MhMJJRx074K54zvAaN8V1jMRWLZmvPnQ+jwwb/MBbf7tcX7ZC6IwFwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBz/wfmKdrXbwIz5QAAAABJRU5ErkJggg==')" aria-hidden="true"></span>
-<span class="brand-wordmark">АЛЬТЕРНАТИВА</span>
-</div>
-<nav class="nav-tabs" id="tabs-container" aria-label="Вкладки закупок">
-<button class="tab-btn active" data-tab="my_requests" onclick="switchTab('my_requests')" type="button">
-<svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-<span class="tab-label">Мои запросы</span>
-</button>
-<button class="tab-btn" data-tab="inbox" onclick="switchTab('inbox')" type="button">
-<svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
-<span class="tab-label">Входящие (Действия)</span>
-</button>
-<button class="tab-btn" data-tab="all" onclick="switchTab('all')" type="button">
-<svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-<span class="tab-label">Все закупки</span>
-</button>
-</nav>
-</aside>
-<div class="main-wrapper">
-<header class="topbar">
-<div class="topbar-left">
-<div class="search-bar">
-<svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="21.65"/></svg>
-<input type="text" id="search-input" placeholder="Поиск..." oninput="onSearchChange(this.value)" aria-label="Поиск закупок">
-<kbd class="search-kbd"></kbd>
-</div>
-<button class="btn btn-primary btn-sm btn-nowrap" onclick="openCreateModal()" id="btn-create-top" type="button">
-<svg class="btn-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-Создать запрос
-</button>
-</div>
-<div class="topbar-right">
-<button class="btn-icon-ghost" onclick="toggleTheme()" id="btn-theme" title="Переключить тему" type="button" aria-label="Переключить тему">
-<svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-<svg class="icon-moon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-</button>
-<button class="btn-icon-ghost" onclick="loadAllData()" title="Обновить" type="button" aria-label="Обновить данные">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
-</button>
-<div class="user-menu" id="user-menu">
-<button class="user-menu-trigger" id="user-menu-trigger" type="button" aria-haspopup="true" aria-expanded="false" onclick="toggleUserMenu(event)">
-<span class="user-avatar" id="user-avatar" aria-hidden="true">А</span>
-<span class="user-display" id="user-display">Загрузка...</span>
-<svg class="user-menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-</button>
-<div class="user-menu-dropdown" id="user-menu-dropdown" role="menu" hidden>
-<div class="user-menu-header">
-<span class="user-menu-name" id="user-menu-name">—</span>
-<span class="user-menu-role" id="user-menu-role">Пользователь</span>
-</div>
-<div class="user-menu-divider"></div>
-<div class="admin-controls" id="admin-controls" style="display:none;">
-<div class="user-menu-item test-mode-wrapper" id="test-mode-container">
-<input type="checkbox" id="test-mode-toggle" onchange="toggleTestMode(this.checked)">
-<label for="test-mode-toggle">Тестовый режим</label>
-</div>
-<div class="user-menu-section" id="scenario-container">
-<label class="control-label" for="scenario-select">Сценарий</label>
-<select id="scenario-select" class="control-select" onchange="changeScenario(this.value)">
-<option value="none">Обычный тест</option>
-<option value="full">Полный проход</option>
-<option value="upload">Тест загрузки счёта</option>
-<option value="approval">Тест согласования</option>
-</select>
-</div>
-<div class="user-menu-section" id="role-viewer-container">
-<label class="control-label" for="role-viewer">Просмотр от роли</label>
-<select id="role-viewer" class="control-select" onchange="simulateRole(this.value)">
-<option value="admin">Администратор</option>
-<option value="econ">Экономист</option>
-<option value="head">Руководитель</option>
-<option value="manager">Менеджер</option>
-<option value="employee">Сотрудник</option>
-</select>
-</div>
-<div class="user-menu-divider"></div>
-<button class="user-menu-action" id="btn-settings" style="display:none;" onclick="openAdminPanel(); closeUserMenu();" type="button" role="menuitem">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-Настройки
-</button>
-</div>
-</div>
-</div>
-</div>
-</header>
-<main class="main-content">
-<div class="toolbar">
-<div class="toolbar-left">
-<div class="toolbar-group">
-<span class="toolbar-label">Сортировка:</span>
-<select id="sort-select" class="sort-select" onchange="changeSort(this.value)">
-<option value="default">По умолчанию (Ручная)</option>
-<option value="deadline_asc">По сроку (ближайшие)</option>
-<option value="amount_desc">По сумме (большие)</option>
-<option value="amount_asc">По сумме (меньшие)</option>
-<option value="date_desc">По дате создания (новые)</option>
-</select>
-</div>
-<div class="view-toggle" role="group" aria-label="Переключатель вида">
-<button class="view-btn active" id="view-btn-grid" onclick="switchView('grid')" title="Карточки" type="button" aria-label="Вид карточками">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-</button>
-<button class="view-btn" id="view-btn-table" onclick="switchView('table')" title="Таблица" type="button" aria-label="Вид таблицей">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-</button>
-</div>
-</div>
-</div>
-<div id="app-container" class="notes-grid" role="list">
-<div class="loading loading-full">Загрузка данных...</div>
-</div>
-</main>
-</div>
-</div>
-<button class="fab-btn" onclick="openCreateModal()" title="Создать запрос" type="button" aria-label="Создать запрос">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-</button>
-<nav class="mobile-nav" id="mobile-nav" aria-label="Мобильная навигация">
-<button class="mobile-nav-btn active" data-tab="my_requests" onclick="switchTab('my_requests')" type="button">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-<span>Мои</span>
-</button>
-<button class="mobile-nav-btn" data-tab="inbox" onclick="switchTab('inbox')" type="button">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
-<span>Входящие</span>
-</button>
-<button class="mobile-nav-btn" data-tab="all" onclick="switchTab('all')" type="button">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-<span>Все</span>
-</button>
-</nav>
-<div id="modal-view" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="view-title">
-<div class="modal modal-xl" id="view-modal-content">
-<div class="modal-header">
-<h2 id="view-title">Детали закупки</h2>
-<button class="btn-close" onclick="closeModal('modal-view')" type="button" aria-label="Закрыть">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-</button>
-</div>
-<div class="modal-body" id="view-body"></div>
-<div class="modal-footer">
-<button class="btn" onclick="closeModal('modal-view')" type="button">Закрыть</button>
-</div>
-</div>
-</div>
-<div id="modal-create" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="create-modal-title">
-<div class="modal" id="create-modal-content">
-<div class="modal-header">
-<div class="modal-header-title">
-<h2 id="create-modal-title">Создать запрос на закупку</h2>
-<span class="modal-header-sum hidden" id="create-header-sum">0.00 ₽</span>
-</div>
-<button class="btn-close" onclick="closeModal('modal-create')" type="button" aria-label="Закрыть">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-</button>
-</div>
-<div class="create-stepper">
-<div class="cs-steps">
-<div class="cs-fill" id="cs-fill"></div>
-<button type="button" class="cs-step active" data-step="1" onclick="tryGoCreateStep(1)">
-<span class="cs-num">1</span>
-<span class="cs-label">Основная информация</span>
-</button>
-<button type="button" class="cs-step" data-step="2" onclick="tryGoCreateStep(2)">
-<span class="cs-num">2</span>
-<span class="cs-label">Позиции закупки</span>
-</button>
-<button type="button" class="cs-step" data-step="3" onclick="tryGoCreateStep(3)">
-<span class="cs-num">3</span>
-<span class="cs-label">Итоги</span>
-</button>
-</div>
-</div>
-<form id="form-create" onsubmit="submitCreateRequest(event)">
-<div class="modal-body">
-<input type="hidden" id="edit-item-id">
-<input type="hidden" id="create-amount-product" value="">
-<div class="step-panel active" data-step="1">
-<div class="form-block">
-<div class="form-group">
-<label for="create-dept">Ответственный отдел *</label>
-<select id="create-dept" required></select>
-</div>
-</div>
-<div class="form-block form-block-pair">
-<div class="form-group">
-<label for="create-section">Раздел направления расхода д/с *</label>
-<select id="create-section" required onchange="updateDirectionsCreate()"></select>
-</div>
-<div class="form-group">
-<label for="create-direction">Направление расхода д/с *</label>
-<select id="create-direction" required></select>
-</div>
-</div>
-<div class="form-block">
-<div class="form-group">
-<label for="create-deadline">Крайний срок закупки *</label>
-<input type="date" id="create-deadline" required>
-</div>
-</div>
-</div>
-<div class="step-panel" data-step="2">
-<div class="form-group">
-<label for="create-short-desc">Краткое описание *</label>
-<input type="text" id="create-short-desc" required placeholder="Например: оборудование для лаборатории">
-</div>
-<div class="flex-between">
-<h5 class="subsection-title">Позиции закупки</h5>
-<button type="button" class="btn btn-sm" onclick="openPastItemsModal()">
-<svg class="btn-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
-Выбрать из прошлых
-</button>
-</div>
-<div id="purchase-items-container"></div>
-<button type="button" class="btn btn-sm mt-4" onclick="addDetailRow()">
-<svg class="btn-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-Добавить позицию
-</button>
-</div>
-<div class="step-panel" data-step="3">
-<div id="create-review-container"></div>
-</div>
-</div>
-<div class="modal-footer">
-<button type="button" class="btn" onclick="closeModal('modal-create')">Отмена</button>
-<button type="button" class="btn" id="btn-create-back" onclick="prevCreateStep()" style="display:none">Назад</button>
-<button type="button" class="btn btn-primary" id="btn-create-next" onclick="nextCreateStep()">Далее</button>
-<button type="submit" class="btn btn-primary" id="btn-save-create" style="display:none">Сохранить</button>
-</div>
-</form>
-</div>
-</div>
-<div id="modal-past" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="past-modal-title">
-<div class="modal modal-lg">
-<div class="modal-header">
-<h2 id="past-modal-title">Выбрать позиции из прошлых закупок</h2>
-<button class="btn-close" onclick="closeModal('modal-past')" type="button" aria-label="Закрыть">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-</button>
-</div>
-<div class="modal-body">
-<div class="past-toolbar">
-<div class="search-bar search-full">
-<svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="21.65"/></svg>
-<input type="text" id="past-search" placeholder="Поиск по наименованию..." oninput="renderPastItems()">
-</div>
-</div>
-<div class="past-list" id="past-list"></div>
-</div>
-<div class="modal-footer">
-<button type="button" class="btn" onclick="closeModal('modal-past')">Отмена</button>
-<button type="button" class="btn btn-primary" id="btn-past-add" onclick="addSelectedPastItems()">Добавить выбранные</button>
-</div>
-</div>
-</div>
-<div id="modal-data" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="data-modal-title">
-<div class="modal modal-xl">
-<div class="modal-header">
-<h2 id="data-modal-title">Сбор данных и расчёт</h2>
-<button class="btn-close" onclick="closeModal('modal-data')" type="button" aria-label="Закрыть">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-</button>
-</div>
-<form id="form-data" onsubmit="submitData(event)">
-<div class="modal-body">
-<input type="hidden" id="data-id">
-<div class="modal-summary">
-<div class="modal-summary-title" id="data-modal-title-inner">Закупка</div>
-<div class="modal-summary-desc" id="data-modal-desc">Описание</div>
-</div>
-<div class="calc-main-block">
-<h4 class="section-title">Основные данные расчёта</h4>
-<div class="form-row-calc">
-<div class="form-group form-col-no-margin">
-<label for="data-amount-product">Сумма товаров (без доставки) *</label>
-<input type="number" id="data-amount-product" required step="0.01" placeholder="0.00">
-</div>
-<div class="form-group form-col-no-margin">
-<label for="data-amount-delivery">Сумма доставки</label>
-<input type="number" id="data-amount-delivery" step="0.01" placeholder="0.00">
-</div>
-</div>
-</div>
-<details class="admin-section mb-0">
-<summary>Детализация закупки (нажмите, чтобы развернуть и редактировать)</summary>
-<div class="section-content">
-<div class="detail-table-wrapper">
-<table class="detail-table" id="data-detail-table">
-<thead>
-<tr>
-<th class="col-name">Наименование</th>
-<th class="col-purpose">Цель использования</th>
-<th class="col-price">Цена с НДС за 1 шт.</th>
-<th class="col-qty">Количество</th>
-<th class="col-total">Всего</th>
-<th class="col-supplier">Поставщик</th>
-<th class="col-actions">Действия</th>
-<th class="col-empty"></th>
-</tr>
-</thead>
-<tbody id="data-detail-tbody"></tbody>
-</table>
-</div>
-<button type="button" class="btn btn-sm" onclick="addDataDetailRow()">+ Добавить строку</button>
-</div>
-</details>
-</div>
-<div class="modal-footer">
-<button type="button" class="btn" onclick="closeModal('modal-data')">Отмена</button>
-<button type="submit" class="btn btn-primary">Отправить на согласование</button>
-</div>
-</form>
-</div>
-</div>
-<div id="modal-edit-amount" class="modal-overlay" role="dialog" aria-modal="true">
-<div class="modal modal-sm">
-<div class="modal-header">
-<h2>Изменить сумму</h2>
-<button class="btn-close" onclick="closeModal('modal-edit-amount')" type="button" aria-label="Закрыть">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-</button>
-</div>
-<form id="form-edit-amount" onsubmit="submitEditAmount(event)">
-<div class="modal-body">
-<input type="hidden" id="edit-amount-id">
-<div class="form-group">
-<label for="edit-amount-value">Новая сумма товаров (без доставки) *</label>
-<input type="number" id="edit-amount-value" step="0.01" required>
-</div>
-</div>
-<div class="modal-footer">
-<button type="button" class="btn" onclick="closeModal('modal-edit-amount')">Отмена</button>
-<button type="submit" class="btn btn-primary">Сохранить</button>
-</div>
-</form>
-</div>
-</div>
-<div id="modal-upload" class="modal-overlay" role="dialog" aria-modal="true">
-<div class="modal">
-<div class="modal-header">
-<h2>Загрузка входящего счёта</h2>
-<button class="btn-close" onclick="closeModal('modal-upload')" type="button" aria-label="Закрыть">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-</button>
-</div>
-<form id="form-upload" onsubmit="submitUpload(event)">
-<div class="modal-body">
-<input type="hidden" id="upload-id">
-<div class="form-group">
-<label>Копия счёта (файл) *</label>
-<div class="file-upload-wrapper">
-<input type="file" id="upload-file" class="link-hidden" onchange="updateFileName(this)">
-<label for="upload-file" class="file-upload-label">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-<span id="file-name-display" class="file-name-display">Нажмите, чтобы выбрать файл</span>
-</label>
-</div>
-</div>
-<div class="form-group">
-<label for="upload-deadline">Крайний срок оплаты *</label>
-<input type="date" id="upload-deadline" required>
-</div>
-</div>
-<div class="modal-footer">
-<button type="button" class="btn" onclick="closeModal('modal-upload')">Отмена</button>
-<button type="submit" class="btn btn-primary">Передать экономисту</button>
-</div>
-</form>
-</div>
-</div>
-<div id="modal-action" class="modal-overlay" role="dialog" aria-modal="true">
-<div class="modal">
-<div class="modal-header">
-<h2 id="action-title">Действие</h2>
-<button class="btn-close" onclick="closeModal('modal-action')" type="button" aria-label="Закрыть">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-</button>
-</div>
-<form id="form-action" onsubmit="submitAction(event)">
-<div class="modal-body">
-<input type="hidden" id="action-id">
-<input type="hidden" id="action-type">
-<div class="form-group" id="action-postpone-group" style="display:none;">
-<label for="action-postpone-date">Отложить до даты</label>
-<input type="date" id="action-postpone-date" value="">
-<div class="field-hint">Если указана дата, закупка не будет передана дальше до её наступления.</div>
-</div>
-<div class="form-group">
-<label id="action-comment-label" for="action-comment">Комментарий</label>
-<textarea id="action-comment" rows="3"></textarea>
-</div>
-</div>
-<div class="modal-footer" id="action-footer-buttons"></div>
-</form>
-</div>
-</div>
-<div id="modal-delegate" class="modal-overlay" role="dialog" aria-modal="true">
-<div class="modal modal-md">
-<div class="modal-header">
-<h2 id="delegate-title">Делегировать закупку</h2>
-<button class="btn-close" onclick="closeModal('modal-delegate')" type="button" aria-label="Закрыть">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-</button>
-</div>
-<form id="form-delegate" onsubmit="submitDelegate(event)">
-<div class="modal-body">
-<input type="hidden" id="delegate-id">
-<div class="form-group">
-<label>Текущий исполнитель</label>
-<input type="text" id="delegate-from" disabled class="field-disabled">
-</div>
-<div class="form-group">
-<label>Отдел</label>
-<input type="text" id="delegate-dept" disabled class="field-disabled">
-</div>
-<div class="form-group">
-<label for="delegate-to">Передать сотруднику *</label>
-<select id="delegate-to" required></select>
-</div>
-<div class="form-group">
-<label for="delegate-note">Причина / комментарий</label>
-<textarea id="delegate-note" rows="3" placeholder="Напр.: основной исполнитель в отпуске"></textarea>
-</div>
-<div class="info-note info-note-warning">История делегирований сохраняется в карточке закупки.</div>
-</div>
-<div class="modal-footer">
-<button type="button" class="btn" onclick="closeModal('modal-delegate')">Отмена</button>
-<button type="submit" class="btn btn-primary" id="btn-delegate-save">Делегировать</button>
-</div>
-</form>
-</div>
-</div>
-<div id="modal-executor" class="modal-overlay" role="dialog" aria-modal="true">
-<div class="modal modal-md">
-<div class="modal-header">
-<h2 id="executor-title">Выбор исполнителя</h2>
-<button class="btn-close" onclick="closeModal('modal-executor')" type="button" aria-label="Закрыть">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-</button>
-</div>
-<form id="form-executor" onsubmit="submitExecutor(event)">
-<div class="modal-body">
-<input type="hidden" id="executor-id">
-<input type="hidden" id="executor-task-id">
-<div class="form-group">
-<label>Закупка</label>
-<input type="text" id="executor-desc" disabled class="field-disabled">
-</div>
-<div class="form-group">
-<label for="executor-to">Назначить исполнителем *</label>
-<select id="executor-to" required></select>
-</div>
-<div class="info-note info-note-success">После утверждения задача будет автоматически закрыта, сотрудник станет менеджером закупки, и ему придёт уведомление о сборе данных.</div>
-</div>
-<div class="modal-footer">
-<button type="button" class="btn" onclick="closeModal('modal-executor')">Отмена</button>
-<button type="submit" class="btn btn-primary" id="btn-executor-save">Утвердить</button>
-</div>
-</form>
-</div>
-</div>
-<div id="modal-settings" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-<div class="modal modal-xl">
-<div class="modal-header">
-<h2 id="settings-title">Настройки приложения</h2>
-<button class="btn-close" onclick="closeModal('modal-settings')" type="button" aria-label="Закрыть">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-</button>
-</div>
-<div class="modal-body">
-<div class="admin-tabs" role="tablist">
-<button type="button" class="admin-tab active" data-tab="main" onclick="switchAdminTab('main')" role="tab">Основные</button>
-<button type="button" class="admin-tab" data-tab="roles" onclick="switchAdminTab('roles')" role="tab">Роли отделов</button>
-<button type="button" class="admin-tab" data-tab="crm" onclick="switchAdminTab('crm')" role="tab">Поля CRM</button>
-<button type="button" class="admin-tab" data-tab="deps" onclick="switchAdminTab('deps')" role="tab">Связи списков</button>
-<button type="button" class="admin-tab" data-tab="absence" onclick="switchAdminTab('absence')" role="tab">Отсутствия</button>
-<button type="button" class="admin-tab" data-tab="bot" onclick="switchAdminTab('bot')" role="tab">Чат-бот</button>
-<button type="button" class="admin-tab" data-tab="stages" onclick="switchAdminTab('stages')" role="tab">Цвета стадий</button>
-<button type="button" class="admin-tab" data-tab="logs" onclick="switchAdminTab('logs')" role="tab">Логи</button>
-</div>
-<div class="admin-panel active" data-panel="main" role="tabpanel">
-<div class="flex-row-wrap">
-<div class="form-group form-col">
-<label for="set-entityid">ID Смарт-процесса (Закупки)</label>
-<input type="number" id="set-entityid" value="1072">
-</div>
-<div class="form-group form-col">
-<label for="set-categoryid">ID Воронки (Category ID)</label>
-<input type="number" id="set-categoryid" value="65">
-</div>
-</div>
-<div class="flex-row-wrap">
-<div class="form-group form-col">
-<label for="set-systemuserid">ID Системного пользователя</label>
-<input type="number" id="set-systemuserid" value="175">
-<div class="field-hint">От его имени отправляются уведомления.</div>
-</div>
-<div class="form-group form-col">
-<label for="set-clientid">Client ID приложения</label>
-<input type="text" id="set-clientid" placeholder="local.xxxxxxxxxx">
-<div class="field-hint">Из карточки интеграции портала.</div>
-</div>
-<div class="form-group form-col">
-<label for="set-clientsecret">Client Secret (не обяз.)</label>
-<input type="text" id="set-clientsecret" placeholder="xxxxxxxxxx">
-</div>
-</div>
-<div class="settings-divider">
-<div class="flex-row-wrap">
-<div class="form-group form-col">
-<label for="set-deadline-red">Дней до дедлайна для КРАСНОГО</label>
-<input type="number" id="set-deadline-red" value="3" min="0">
-</div>
-<div class="form-group form-col">
-<label for="set-deadline-yellow">Дней до дедлайна для ЖЁЛТОГО</label>
-<input type="number" id="set-deadline-yellow" value="14" min="0">
-</div>
-</div>
-</div>
-</div>
-<div class="admin-panel" data-panel="roles" role="tabpanel">
-<div class="table-view">
-<table class="settings-table" id="dept-roles-table">
-<thead>
-<tr>
-<th>Отдел</th>
-<th>Краткое имя</th>
-<th>Выводить</th>
-<th>Руководитель</th>
-<th>Менеджер по ум.</th>
-<th class="text-center">Экономисты?</th>
-</tr>
-</thead>
-<tbody></tbody>
-</table>
-</div>
-<button type="button" class="btn btn-sm" onclick="autoFillHeadsFromB24()">Заполнить руководителей из Б24</button>
-</div>
-<div class="admin-panel" data-panel="crm" role="tabpanel">
-<div class="flex-row-sm">
-<button type="button" class="btn btn-sm btn-primary" onclick="autoMapFields()">Автонастроить маппинг</button>
-<button type="button" class="btn btn-sm" onclick="createField('delegateHistory')">Создать поле «История делегирований»</button>
-<button type="button" class="btn btn-sm" onclick="createField('detailSupplier')">Создать поле «Поставщик»</button>
-</div>
-<p class="field-hint">Статус полей CRM:</p>
-<div id="fields-status-container"></div>
-<p class="field-hint" style="margin:16px 0 8px;">Сопоставление полей CRM:</p>
-<div id="mapping-container"></div>
-</div>
-<div class="admin-panel" data-panel="deps" role="tabpanel">
-<p class="field-hint" style="margin-bottom:10px;">Выберите направления для каждого раздела.</p>
-<div id="list-dependencies-container"></div>
-</div>
-<div class="admin-panel" data-panel="absence" role="tabpanel">
-<button type="button" class="btn btn-sm btn-primary" onclick="runManualAbsenceCheck()" id="btn-absence-check">Проверить отсутствия сейчас</button>
-<p class="field-hint" style="margin:10px 0;" id="absence-meta"></p>
-<div id="unavailable-users-container" class="scroll-container"></div>
-</div>
-<div class="admin-panel" data-panel="bot" role="tabpanel">
-<p class="field-hint" style="margin-bottom:8px;">Статус чат-бота:</p>
-<div class="bot-status-box" id="bot-status-box"></div>
-<div class="flex-row-sm">
-<button type="button" class="btn btn-sm btn-primary" onclick="forceCreateBot()">Создать бота сейчас</button>
-<button type="button" class="btn btn-sm" onclick="testBotSend()">Тестовое сообщение себе</button>
-<button type="button" class="btn btn-sm btn-danger" onclick="resetBotChat()">Сбросить чат бота</button>
-<button type="button" class="btn btn-sm" onclick="window.open('https://dev.bitrix24.ru/rest_bot.php', '_blank')">Открыть карточку ботов</button>
-</div>
-<div class="form-group">
-<label for="set-botid">ID чат-бота (если авто-поиск не сработал)</label>
-<input type="number" id="set-botid" placeholder="например 345">
-<div class="field-hint">Число из URL карточки бота. Приоритет над авто-поиском. Переживает обновления архива.</div>
-</div>
-<div class="form-group">
-<label for="set-chatid">ID группового чата бота (не обяз.)</label>
-<input type="text" id="set-chatid" placeholder="пусто = создавать автоматически">
-<div class="field-hint">Оставьте пустым, чтобы приложение само создало и запомнило рабочий чат.</div>
-</div>
-<div class="form-group">
-<label for="set-bothandler">URL обработчика событий бота (handler)</label>
-<input type="text" id="set-bothandler" placeholder="пусто = текущий URL приложения">
-<div class="field-hint">Обязателен при eventMode=fetch.</div>
-</div>
-<div class="form-group">
-<label for="set-absence-field">Код доп. поля статуса отсутствия (не обяз.)</label>
-<input type="text" id="set-absence-field" placeholder="оставьте пустым для авто-детекта UF_ABSENCE">
-</div>
-<div class="form-group">
-<label for="set-absence-values">Значения доп. поля, означающие отсутствие</label>
-<input type="text" id="set-absence-values" placeholder="отпуск,больничный,командировка">
-</div>
-</div>
-<div class="admin-panel" data-panel="stages" role="tabpanel">
-<p class="field-hint" style="margin-bottom:10px;">Сопоставьте стадии воронки со статусными токенами. Изменения сохраняются только в настройках приложения, CRM не затрагивается.</p>
-<div id="stages-mapping-container"></div>
-</div>
-<div class="admin-panel" data-panel="logs" role="tabpanel">
-<div class="logs-toolbar">
-<button type="button" class="btn btn-sm btn-danger" onclick="clearLogPanel()">Очистить</button>
-<span class="field-hint" id="logs-count">0 записей</span>
-</div>
-<div class="logs-container" id="logs-container"></div>
-</div>
-</div>
-<div class="modal-footer">
-<button class="btn btn-primary" onclick="saveSettings()">Сохранить</button>
-</div>
-</div>
-</div>
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="src/js/core/config.js" defer></script>
-<script src="src/js/core/state.js" defer></script>
-<script src="src/js/core/utils.js" defer></script>
-<script src="src/js/api/bot.js" defer></script>
-<script src="src/js/api/core.js" defer></script>
-<script src="src/js/api/notifications.js" defer></script>
-<script src="src/js/api/group-status.js" defer></script>
-<script src="src/js/api/absence.js" defer></script>
-<script src="src/js/api/delegate.js" defer></script>
-<script src="src/js/api/scenarios.js" defer></script>
-<script src="src/js/api/sync.js" defer></script>
-<script src="src/js/api/url-handler.js" defer></script>
-<script src="src/js/api/cache.js" defer></script>
-<script src="src/js/logic/roles.js" defer></script>
-<script src="src/js/ui/dragdrop.js" defer></script>
-<script src="src/js/ui/render.js" defer></script>
-<script src="src/js/ui/modals/core.js" defer></script>
-<script src="src/js/ui/modals/view.js" defer></script>
-<script src="src/js/ui/modals/action.js" defer></script>
-<script src="src/js/ui/modals/delegate.js" defer></script>
-<script src="src/js/ui/modals/executor.js" defer></script>
-<script src="src/js/ui/parsers/link-parser.js" defer></script>
-<script src="src/js/ui/parsers/ai-parser.js" defer></script>
-<script src="src/js/ui/forms/smart-parse.js" defer></script>
-<script src="src/js/ui/forms/suggestions.js" defer></script>
-<script src="src/js/ui/forms/positions.js" defer></script>
-<script src="src/js/ui/forms/wizard.js" defer></script>
-<script src="src/js/ui/forms/submit.js" defer></script>
-<script src="src/js/ui/modals/data.js" defer></script>
-<script src="src/js/ui/modals/upload.js" defer></script>
-<script src="src/js/ui/modals/edit-amount.js" defer></script>
-<script src="src/js/ui/modals/past.js" defer></script>
-<script src="src/js/logic/settings/core.js" defer></script>
-<script src="src/js/logic/settings/roles.js" defer></script>
-<script src="src/js/logic/settings/crm.js" defer></script>
-<script src="src/js/logic/settings/deps.js" defer></script>
-<script src="src/js/logic/settings/absence.js" defer></script>
-<script src="src/js/logic/settings/bot.js" defer></script>
-<script src="src/js/logic/actions.js" defer></script>
-<script src="src/js/core/init.js" defer></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#003594" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' https://api.bitrix24.com https://*.bitrix24.ru; script-src 'self' 'unsafe-inline' https://api.bitrix24.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://*.bitrix24.ru https://zakupki-proxy.artemgvardin1.workers.dev; font-src 'self' data:;"
+    />
+    <title>Закупки (Приложение)</title>
+    <script src="https://api.bitrix24.com/api/v1/" defer></script>
+    <link rel="stylesheet" href="src/css/styles.css" />
+  </head>
+  <body>
+    <div class="app-layout">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <span
+            class="brand-logo"
+            style="
+              --logo-url: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWcAAAFiCAYAAAAqdRk+AAAL7ElEQVR4nO3dy3bbuBIFUOau/P8v5w4SdWTHlvgAiHrsPelhkwDq4Nix5W0DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEju1+oHoJYfqx8AkvscymaKIX6ufgBISlNmKrc8HLMnlM0Vl2nOsI+mzK3c8PDa2VA2W1yiOcO/tGSWc7vDX6ND2XxxmuYMmjIBudnp7I5QNmOcojnTkaZMeG51OlkVyuaMwzRnOtCUSceNTlXRAtmscYjmTDXRQhlOcZtTRYZQNm/spjmTXYZQhsPc5GSVNZTNHLtozmQT5cfhsl4OJOEWJ4soofxw5XnMHW85JES2sp3umQ0fJ8o0DgkRRQ/lB+2ZaRwQIskSys+0Z6ZwQIggYyg/aM9M4XCwUuZQfqY9M5zDwQrRfvLiKu2Z4RwM7lQtlJ9pzwzlYDBblW9dvKM9M5RDwSxdQvmZ9swwDgWjdQzlB+2ZYRwIRukcys+0Z4ZwILhKKH+kPTOEw8AVK4I5w5nVnrnsf6sfAHb6sdUPLx9Dyn+EM2fdFSQZQznb8xKQcCaqjKE8gvbMtm3CmXNmBkiVUK7wDiwknImiSiiPoD0jnDlsdHBUDuWq78UN/IFXVhBa7/3arFNrmjNHjGrNnb5sF7CcIpwhrk6XGJ8IZ/YaHRSdgkd75jDhDLF1usR4IpzZY1ZAdAoe7ZlDhDPE1+kS4w/hzDuzg6FT8GjP7CacIYdOlxibcOa1uwKhU/Boz+winCGPTpdYe8KZ79wdBJ2CR3vmLeHMaIJnrk6XWGvCma+sCoBOweMS4yXhzEg/Pv2XOTpdYm0JZz5bPfir//93conxLeHMKJ+DRvDM1ekSa0k48yzKwEd5jju4xPiScGaE7wJG8MzV6RJrRzjzEG3Qoz3PTC4x/iGcuepdsAieuTpdYq0IZ7Yt7oBHfa4ZXGJ8IJy5Ym+gCJ65Ol1ibQhnog929OcbySXGf4QzZx0NEsEzV6dLrAXh3FuWgc7ynCO4xNi2TThzztkAETxzdbrEyhPOfWUb5GzPe4VLDOHMYVeDQ/DM1ekSK00495R1gLM+9xkuseaEM0eMCgzBM1enS6ws4dxP9sHN/vxHuMQaE87sNTooBM9cnS6xkoRzL1UGtsp77OESa0o4s8esgBA8c3W6xMoRzn1UG9Rq7/OKS6wh4cw7s4NB8MzV6RIrRTj3UHVAq77XV1xizQhnXrkrEATPXJ0usTKEc33VB7P6+z1ziTUinPnO3UEgeObqdImVIJxr6zKQXd5z21xibQhnvrIqAATPXJ0usfSEc13dBrHT+7rEGhDOfLZy8DsF7CrWOAnhXFPXAez03tpzccKZZ1pzD9Y6AeFcT/fB6/T+2nNhwpkHrbkXax6ccK7FwP3WaR2056KEM9umNXdl7QMTznUYtI86rYf2XJBwRmvuzR4EJZxrMGBf67Qu2nMxwrk3rZltsxchCef8DNZrndZHey5EOPelNfPMngQjnHMzUPt0WiftuQjh3FPW1ix45up0iYUnnPPqNkhXg7nTernEChDO/WRtzQ+CZ65Ol1howjmnbgM0KpA7rZtLLDnh3Ev21vwgeObqdImFJZzz6TY4o4O40/q5xBL7ufoBuE3W1twpTCP5tQn3pTTnXATVGJ3WUcAmJZx7yNqaWcveLSSc88g4KJGfOfKzjaY9J+R7zvWtGMxOwRfd1b3wvedFhHMOWcIuy3M+VA6ebHvBJ8K5truCRxDEMGsfKl9iYQnn+KIGX9TnOqpC8FTZC54I57pmBY4giOPOvahwiaUinGOLFISRnmW0bMFTeS/4QzjXNDJoBEEcq/Yi08VVhkWPa/WH0ncM5ajzIJQb0pzr8aH0dQjlxmxCTCtac6UgWP1VxxUrL8fV784TzbmWo8NVNQh+bPm+Aqi6F5wknOO5Y0gFwffu/smNSl+xMJBwrmPPsHUK5ejtWSjzknCOZeav366QNQhmtmd7wS7CuYbvBq97EERqz933goOEcxwjh1cQXDeqPdsLThHO+T2GsNP3k49Y0Z7tBZfZyBiifOl9VJbzc9fPPQtlhtGcOSNbEMxuz0KZ4Wzseplac+bzMqM9+34y02jOvFMlCEa2Z6HMdDZ7rcitueLZuNqehTK3selrRQzn6mci4pp/p/pe8IJva6wTLSQEQRz2AodgoWjhDKPIlQH+t/oBmhLMVOZ8DyCcAQISzvfTKujAOb9IOAMEJJzvpU3QifN+gXAGCEg430eLoCPn/iThDBCQcL6H9kBnzv8JwhkgIOE8n9YA5uAw4QwQkA8oqWFFK3F2YoreUJ2bnXxkaG5CmYfoocxBBi0noczDqrNw1180b8si5SKUeYhwFs4+gzO1g0XKIcIgEkOks6A9T2SB4vLHRHkWKZSfac+TWKB4hDLPoobyg/Y8icWJQyjzLHooP9OeJ7A46wllnmUK5QfteQILs45Q5lnGUH6mPQ9mYe4nlHmWPZQftOfBLMp9hDLPqoTyM+15IIsyX8Uh5LzK50F7HsiCzFN5CDmuy3nQngexION1GUL26XYetOdBLMY4PhWM1aLMs/Y8gMW4TiizWrQ51p4H8JdQIK8fW8wwi/hM6Qjna7RmVogayiOYqT+EM+SRKZSzPGdYwvk8Nzx3yRTKI5itTThDZNlDOfOzLyecz3GzM1P2UB6h/YwJZ4ijYihXe5/bCOfj2t/oDFcxlEdoPWvCGdbpEsod3nE44XxM65scFmg7c8IZ1ukUPNrzQT9XP0AiGT8vwAfQ3KdT0N7t19bwTGrO82ULZu7VaZ/aBewVwnkfA8Q71m2uTjO4bZtwnk1rZo9O++US20k4v2dw2Mv6zdVpFoXzRFozfM0ltoNwfq1T0BmYMc6uY6ezdkWbdRLOc2jN8Joy8IZw/l6noDMoY2nPc7VYJ+E8ntYM+ygFLwjnr3UKOgMyh/Y8V/l1Es5jac1wjHLwDeH8r05BZzDm0p7nKr1OwnkcrRnOURK+IJw/6hR0BuIe2vNcZddJOI+hNcM1ysInwvmvTkFnEO6lPc9Vcp2E83VaM4yhNDwRzr91CjoDsIb2PFe5dRLO12RrzYKZ6JzRP4RzwRuXsLTnuUqtk3A+T2uGOZzVTThnU6oZNKU9z1VmnbqHc5YW+mu7dug0EbJpf2a7h3N0V0OZmLTn9668a4l1+rn6ARaK3JpHHq72DYRUSgTrCJpzLJpyH9rzR6PPfvp16tqcI7XmmYdIaya69CE6i+a8jpZM5/Z8x/lPvU4dm/Pq1nzXgdGaiSh1YN5Jc76PpsxXurTnFec/dUHp1pxXtOYVQ5T6UFKK839SiZc44M5wXtVsuu1pFau/3TaaUL6oU3O+4/Cv/FKz1MEkLaE8SMmX+sbMcBbKjJC5PQvlwbo051mHXijTnVCepMVLbuPDWSgzS5b2LJQn69CcRx52/8hHd0L5Jh1eekQ4C2XuFLE9C+WbVW/OVw65b12AUF6m+iJk+y2q6vvBfqvbs1BerHJzzhLMDiSRCOUgKi9K9HCuvPaMUf03Ws3AC1Wbc+RgdiCJRCgHVXWRIoZz1bVmrkq/QGUGDqjYnCMFs8NINEI5iYqLFiGcK64r62T9WX1zcEG15rw6mB1GohHKSVVbRL/JR1Wri8ce5mCgSs1ZQ4A1zMEElRbVH06lumjt2SxMVKU533FoHUT4zSzcoMoizwznKmtEDT6Qq4kKzXnWYXUQ4TezsECFRR8ZzhXWg/r8+0oD2ZvzqEPqEMJf5iGA7JtwNZyzvz99zWjP5iGQzM35yuF0COEv8xBQ5k05Gs6Z3xW+4ivHwrI25yOH0gGEj8xEAlk3aU84Z303OEJRKSpjc353GB1A+MhMJJRx074K54zvAaN8V1jMRWLZmvPnQ+jwwb/MBbf7tcX7ZC6IwFwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBz/wfmKdrXbwIz5QAAAABJRU5ErkJggg==');
+            "
+            aria-hidden="true"
+          ></span>
+          <span class="brand-wordmark">АЛЬТЕРНАТИВА</span>
+        </div>
+        <nav class="nav-tabs" id="tabs-container" aria-label="Вкладки закупок">
+          <button
+            class="tab-btn active"
+            data-tab="my_requests"
+            onclick="switchTab('my_requests')"
+            type="button"
+          >
+            <svg
+              class="tab-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+              <polyline points="10 9 9 9 8 9" />
+            </svg>
+            <span class="tab-label">Мои запросы</span>
+          </button>
+          <button class="tab-btn" data-tab="inbox" onclick="switchTab('inbox')" type="button">
+            <svg
+              class="tab-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+              <path
+                d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
+              />
+            </svg>
+            <span class="tab-label">Входящие (Действия)</span>
+          </button>
+          <button class="tab-btn" data-tab="all" onclick="switchTab('all')" type="button">
+            <svg
+              class="tab-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <line x1="3" y1="6" x2="3.01" y2="6" />
+              <line x1="3" y1="12" x2="3.01" y2="12" />
+              <line x1="3" y1="18" x2="3.01" y2="18" />
+            </svg>
+            <span class="tab-label">Все закупки</span>
+          </button>
+        </nav>
+      </aside>
+      <div class="main-wrapper">
+        <header class="topbar">
+          <div class="topbar-left">
+            <div class="search-bar">
+              <svg
+                class="search-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="21.65" />
+              </svg>
+              <input
+                type="text"
+                id="search-input"
+                placeholder="Поиск..."
+                oninput="onSearchChange(this.value)"
+                aria-label="Поиск закупок"
+              />
+              <kbd class="search-kbd"></kbd>
+            </div>
+            <button
+              class="btn btn-primary btn-sm btn-nowrap"
+              onclick="openCreateModal()"
+              id="btn-create-top"
+              type="button"
+            >
+              <svg
+                class="btn-icon-left"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              Создать запрос
+            </button>
+          </div>
+          <div class="topbar-right">
+            <button
+              class="btn-icon-ghost"
+              onclick="toggleTheme()"
+              id="btn-theme"
+              title="Переключить тему"
+              type="button"
+              aria-label="Переключить тему"
+            >
+              <svg
+                class="icon-sun"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="5" />
+                <line x1="12" y1="1" x2="12" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="23" />
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                <line x1="1" y1="12" x2="3" y2="12" />
+                <line x1="21" y1="12" x2="23" y2="12" />
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+              </svg>
+              <svg
+                class="icon-moon hidden"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            </button>
+            <button
+              class="btn-icon-ghost"
+              onclick="loadAllData()"
+              title="Обновить"
+              type="button"
+              aria-label="Обновить данные"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                <path d="M21 3v5h-5" />
+              </svg>
+            </button>
+            <div class="user-menu" id="user-menu">
+              <button
+                class="user-menu-trigger"
+                id="user-menu-trigger"
+                type="button"
+                aria-haspopup="true"
+                aria-expanded="false"
+                onclick="toggleUserMenu(event)"
+              >
+                <span class="user-avatar" id="user-avatar" aria-hidden="true">А</span>
+                <span class="user-display" id="user-display">Загрузка...</span>
+                <svg
+                  class="user-menu-chevron"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+              <div class="user-menu-dropdown" id="user-menu-dropdown" role="menu" hidden>
+                <div class="user-menu-header">
+                  <span class="user-menu-name" id="user-menu-name">—</span>
+                  <span class="user-menu-role" id="user-menu-role">Пользователь</span>
+                </div>
+                <div class="user-menu-divider"></div>
+                <div class="admin-controls" id="admin-controls" style="display: none">
+                  <div class="user-menu-item test-mode-wrapper" id="test-mode-container">
+                    <input
+                      type="checkbox"
+                      id="test-mode-toggle"
+                      onchange="toggleTestMode(this.checked)"
+                    />
+                    <label for="test-mode-toggle">Тестовый режим</label>
+                  </div>
+                  <div class="user-menu-section" id="scenario-container">
+                    <label class="control-label" for="scenario-select">Сценарий</label>
+                    <select
+                      id="scenario-select"
+                      class="control-select"
+                      onchange="changeScenario(this.value)"
+                    >
+                      <option value="none">Обычный тест</option>
+                      <option value="full">Полный проход</option>
+                      <option value="upload">Тест загрузки счёта</option>
+                      <option value="approval">Тест согласования</option>
+                    </select>
+                  </div>
+                  <div class="user-menu-section" id="role-viewer-container">
+                    <label class="control-label" for="role-viewer">Просмотр от роли</label>
+                    <select
+                      id="role-viewer"
+                      class="control-select"
+                      onchange="simulateRole(this.value)"
+                    >
+                      <option value="admin">Администратор</option>
+                      <option value="econ">Экономист</option>
+                      <option value="head">Руководитель</option>
+                      <option value="manager">Менеджер</option>
+                      <option value="employee">Сотрудник</option>
+                    </select>
+                  </div>
+                  <div class="user-menu-divider"></div>
+                  <button
+                    class="user-menu-action"
+                    id="btn-settings"
+                    style="display: none"
+                    onclick="
+                      openAdminPanel();
+                      closeUserMenu();
+                    "
+                    type="button"
+                    role="menuitem"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="3" />
+                      <path
+                        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+                      />
+                    </svg>
+                    Настройки
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+        <main class="main-content">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="toolbar-group">
+                <span class="toolbar-label">Сортировка:</span>
+                <select id="sort-select" class="sort-select" onchange="changeSort(this.value)">
+                  <option value="default">По умолчанию (Ручная)</option>
+                  <option value="deadline_asc">По сроку (ближайшие)</option>
+                  <option value="amount_desc">По сумме (большие)</option>
+                  <option value="amount_asc">По сумме (меньшие)</option>
+                  <option value="date_desc">По дате создания (новые)</option>
+                </select>
+              </div>
+              <div class="view-toggle" role="group" aria-label="Переключатель вида">
+                <button
+                  class="view-btn active"
+                  id="view-btn-grid"
+                  onclick="switchView('grid')"
+                  title="Карточки"
+                  type="button"
+                  aria-label="Вид карточками"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="3" width="7" height="7" />
+                    <rect x="14" y="3" width="7" height="7" />
+                    <rect x="14" y="14" width="7" height="7" />
+                    <rect x="3" y="14" width="7" height="7" />
+                  </svg>
+                </button>
+                <button
+                  class="view-btn"
+                  id="view-btn-table"
+                  onclick="switchView('table')"
+                  title="Таблица"
+                  type="button"
+                  aria-label="Вид таблицей"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="8" y1="6" x2="21" y2="6" />
+                    <line x1="8" y1="12" x2="21" y2="12" />
+                    <line x1="8" y1="18" x2="21" y2="18" />
+                    <line x1="3" y1="6" x2="3.01" y2="6" />
+                    <line x1="3" y1="12" x2="3.01" y2="12" />
+                    <line x1="3" y1="18" x2="3.01" y2="18" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="app-container" class="notes-grid" role="list">
+            <div class="loading loading-full">Загрузка данных...</div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <button
+      class="fab-btn"
+      onclick="openCreateModal()"
+      title="Создать запрос"
+      type="button"
+      aria-label="Создать запрос"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <line x1="12" y1="5" x2="12" y2="19" />
+        <line x1="5" y1="12" x2="19" y2="12" />
+      </svg>
+    </button>
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Мобильная навигация">
+      <button
+        class="mobile-nav-btn active"
+        data-tab="my_requests"
+        onclick="switchTab('my_requests')"
+        type="button"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+          <polyline points="10 9 9 9 8 9" />
+        </svg>
+        <span>Мои</span>
+      </button>
+      <button class="mobile-nav-btn" data-tab="inbox" onclick="switchTab('inbox')" type="button">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+          <path
+            d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
+          />
+        </svg>
+        <span>Входящие</span>
+      </button>
+      <button class="mobile-nav-btn" data-tab="all" onclick="switchTab('all')" type="button">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <line x1="8" y1="6" x2="21" y2="6" />
+          <line x1="8" y1="12" x2="21" y2="12" />
+          <line x1="8" y1="18" x2="21" y2="18" />
+          <line x1="3" y1="6" x2="3.01" y2="6" />
+          <line x1="3" y1="12" x2="3.01" y2="12" />
+          <line x1="3" y1="18" x2="3.01" y2="18" />
+        </svg>
+        <span>Все</span>
+      </button>
+    </nav>
+    <div
+      id="modal-view"
+      class="modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="view-title"
+    >
+      <div class="modal modal-xl" id="view-modal-content">
+        <div class="modal-header">
+          <h2 id="view-title">Детали закупки</h2>
+          <button
+            class="btn-close"
+            onclick="closeModal('modal-view')"
+            type="button"
+            aria-label="Закрыть"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body" id="view-body"></div>
+        <div class="modal-footer">
+          <button class="btn" onclick="closeModal('modal-view')" type="button">Закрыть</button>
+        </div>
+      </div>
+    </div>
+    <div
+      id="modal-create"
+      class="modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="create-modal-title"
+    >
+      <div class="modal" id="create-modal-content">
+        <div class="modal-header">
+          <div class="modal-header-title">
+            <h2 id="create-modal-title">Создать запрос на закупку</h2>
+            <span class="modal-header-sum hidden" id="create-header-sum">0.00 ₽</span>
+          </div>
+          <button
+            class="btn-close"
+            onclick="closeModal('modal-create')"
+            type="button"
+            aria-label="Закрыть"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="create-stepper">
+          <div class="cs-steps">
+            <div class="cs-fill" id="cs-fill"></div>
+            <button type="button" class="cs-step active" data-step="1" onclick="tryGoCreateStep(1)">
+              <span class="cs-num">1</span>
+              <span class="cs-label">Основная информация</span>
+            </button>
+            <button type="button" class="cs-step" data-step="2" onclick="tryGoCreateStep(2)">
+              <span class="cs-num">2</span>
+              <span class="cs-label">Позиции закупки</span>
+            </button>
+            <button type="button" class="cs-step" data-step="3" onclick="tryGoCreateStep(3)">
+              <span class="cs-num">3</span>
+              <span class="cs-label">Итоги</span>
+            </button>
+          </div>
+        </div>
+        <form id="form-create" onsubmit="submitCreateRequest(event)">
+          <div class="modal-body">
+            <input type="hidden" id="edit-item-id" />
+            <input type="hidden" id="create-amount-product" value="" />
+            <div class="step-panel active" data-step="1">
+              <div class="form-block">
+                <div class="form-group">
+                  <label for="create-dept">Ответственный отдел *</label>
+                  <select id="create-dept" required></select>
+                </div>
+              </div>
+              <div class="form-block form-block-pair">
+                <div class="form-group">
+                  <label for="create-section">Раздел направления расхода д/с *</label>
+                  <select id="create-section" required onchange="updateDirectionsCreate()"></select>
+                </div>
+                <div class="form-group">
+                  <label for="create-direction">Направление расхода д/с *</label>
+                  <select id="create-direction" required></select>
+                </div>
+              </div>
+              <div class="form-block">
+                <div class="form-group">
+                  <label for="create-deadline">Крайний срок закупки *</label>
+                  <input type="date" id="create-deadline" required />
+                </div>
+              </div>
+            </div>
+            <div class="step-panel" data-step="2">
+              <div class="form-group">
+                <label for="create-short-desc">Краткое описание *</label>
+                <input
+                  type="text"
+                  id="create-short-desc"
+                  required
+                  placeholder="Например: оборудование для лаборатории"
+                />
+              </div>
+              <div class="flex-between">
+                <h5 class="subsection-title">Позиции закупки</h5>
+                <button type="button" class="btn btn-sm" onclick="openPastItemsModal()">
+                  <svg
+                    class="btn-icon-left"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 3v5h5" />
+                    <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" />
+                    <path d="M12 7v5l4 2" />
+                  </svg>
+                  Выбрать из прошлых
+                </button>
+              </div>
+              <div id="purchase-items-container"></div>
+              <button type="button" class="btn btn-sm mt-4" onclick="addDetailRow()">
+                <svg
+                  class="btn-icon-left"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                Добавить позицию
+              </button>
+            </div>
+            <div class="step-panel" data-step="3">
+              <div id="create-review-container"></div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeModal('modal-create')">Отмена</button>
+            <button
+              type="button"
+              class="btn"
+              id="btn-create-back"
+              onclick="prevCreateStep()"
+              style="display: none"
+            >
+              Назад
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              id="btn-create-next"
+              onclick="nextCreateStep()"
+            >
+              Далее
+            </button>
+            <button
+              type="submit"
+              class="btn btn-primary"
+              id="btn-save-create"
+              style="display: none"
+            >
+              Сохранить
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div
+      id="modal-past"
+      class="modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="past-modal-title"
+    >
+      <div class="modal modal-lg">
+        <div class="modal-header">
+          <h2 id="past-modal-title">Выбрать позиции из прошлых закупок</h2>
+          <button
+            class="btn-close"
+            onclick="closeModal('modal-past')"
+            type="button"
+            aria-label="Закрыть"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="past-toolbar">
+            <div class="search-bar search-full">
+              <svg
+                class="search-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="21.65" />
+              </svg>
+              <input
+                type="text"
+                id="past-search"
+                placeholder="Поиск по наименованию..."
+                oninput="renderPastItems()"
+              />
+            </div>
+          </div>
+          <div class="past-list" id="past-list"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('modal-past')">Отмена</button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            id="btn-past-add"
+            onclick="addSelectedPastItems()"
+          >
+            Добавить выбранные
+          </button>
+        </div>
+      </div>
+    </div>
+    <div
+      id="modal-data"
+      class="modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="data-modal-title"
+    >
+      <div class="modal modal-xl">
+        <div class="modal-header">
+          <h2 id="data-modal-title">Сбор данных и расчёт</h2>
+          <button
+            class="btn-close"
+            onclick="closeModal('modal-data')"
+            type="button"
+            aria-label="Закрыть"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <form id="form-data" onsubmit="submitData(event)">
+          <div class="modal-body">
+            <input type="hidden" id="data-id" />
+            <div class="modal-summary">
+              <div class="modal-summary-title" id="data-modal-title-inner">Закупка</div>
+              <div class="modal-summary-desc" id="data-modal-desc">Описание</div>
+            </div>
+            <div class="calc-main-block">
+              <h4 class="section-title">Основные данные расчёта</h4>
+              <div class="form-row-calc">
+                <div class="form-group form-col-no-margin">
+                  <label for="data-amount-product">Сумма товаров (без доставки) *</label>
+                  <input
+                    type="number"
+                    id="data-amount-product"
+                    required
+                    step="0.01"
+                    placeholder="0.00"
+                  />
+                </div>
+                <div class="form-group form-col-no-margin">
+                  <label for="data-amount-delivery">Сумма доставки</label>
+                  <input type="number" id="data-amount-delivery" step="0.01" placeholder="0.00" />
+                </div>
+              </div>
+            </div>
+            <details class="admin-section mb-0">
+              <summary>Детализация закупки (нажмите, чтобы развернуть и редактировать)</summary>
+              <div class="section-content">
+                <div class="detail-table-wrapper">
+                  <table class="detail-table" id="data-detail-table">
+                    <thead>
+                      <tr>
+                        <th class="col-name">Наименование</th>
+                        <th class="col-purpose">Цель использования</th>
+                        <th class="col-price">Цена с НДС за 1 шт.</th>
+                        <th class="col-qty">Количество</th>
+                        <th class="col-total">Всего</th>
+                        <th class="col-supplier">Поставщик</th>
+                        <th class="col-actions">Действия</th>
+                        <th class="col-empty"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="data-detail-tbody"></tbody>
+                  </table>
+                </div>
+                <button type="button" class="btn btn-sm" onclick="addDataDetailRow()">
+                  + Добавить строку
+                </button>
+              </div>
+            </details>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeModal('modal-data')">Отмена</button>
+            <button type="submit" class="btn btn-primary">Отправить на согласование</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div id="modal-edit-amount" class="modal-overlay" role="dialog" aria-modal="true">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <h2>Изменить сумму</h2>
+          <button
+            class="btn-close"
+            onclick="closeModal('modal-edit-amount')"
+            type="button"
+            aria-label="Закрыть"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <form id="form-edit-amount" onsubmit="submitEditAmount(event)">
+          <div class="modal-body">
+            <input type="hidden" id="edit-amount-id" />
+            <div class="form-group">
+              <label for="edit-amount-value">Новая сумма товаров (без доставки) *</label>
+              <input type="number" id="edit-amount-value" step="0.01" required />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeModal('modal-edit-amount')">
+              Отмена
+            </button>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div id="modal-upload" class="modal-overlay" role="dialog" aria-modal="true">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>Загрузка входящего счёта</h2>
+          <button
+            class="btn-close"
+            onclick="closeModal('modal-upload')"
+            type="button"
+            aria-label="Закрыть"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <form id="form-upload" onsubmit="submitUpload(event)">
+          <div class="modal-body">
+            <input type="hidden" id="upload-id" />
+            <div class="form-group">
+              <label>Копия счёта (файл) *</label>
+              <div class="file-upload-wrapper">
+                <input
+                  type="file"
+                  id="upload-file"
+                  class="link-hidden"
+                  onchange="updateFileName(this)"
+                />
+                <label for="upload-file" class="file-upload-label">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                  <span id="file-name-display" class="file-name-display"
+                    >Нажмите, чтобы выбрать файл</span
+                  >
+                </label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="upload-deadline">Крайний срок оплаты *</label>
+              <input type="date" id="upload-deadline" required />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeModal('modal-upload')">Отмена</button>
+            <button type="submit" class="btn btn-primary">Передать экономисту</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div id="modal-action" class="modal-overlay" role="dialog" aria-modal="true">
+      <div class="modal">
+        <div class="modal-header">
+          <h2 id="action-title">Действие</h2>
+          <button
+            class="btn-close"
+            onclick="closeModal('modal-action')"
+            type="button"
+            aria-label="Закрыть"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <form id="form-action" onsubmit="submitAction(event)">
+          <div class="modal-body">
+            <input type="hidden" id="action-id" />
+            <input type="hidden" id="action-type" />
+            <div class="form-group" id="action-postpone-group" style="display: none">
+              <label for="action-postpone-date">Отложить до даты</label>
+              <input type="date" id="action-postpone-date" value="" />
+              <div class="field-hint">
+                Если указана дата, закупка не будет передана дальше до её наступления.
+              </div>
+            </div>
+            <div class="form-group">
+              <label id="action-comment-label" for="action-comment">Комментарий</label>
+              <textarea id="action-comment" rows="3"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer" id="action-footer-buttons"></div>
+        </form>
+      </div>
+    </div>
+    <div id="modal-delegate" class="modal-overlay" role="dialog" aria-modal="true">
+      <div class="modal modal-md">
+        <div class="modal-header">
+          <h2 id="delegate-title">Делегировать закупку</h2>
+          <button
+            class="btn-close"
+            onclick="closeModal('modal-delegate')"
+            type="button"
+            aria-label="Закрыть"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <form id="form-delegate" onsubmit="submitDelegate(event)">
+          <div class="modal-body">
+            <input type="hidden" id="delegate-id" />
+            <div class="form-group">
+              <label>Текущий исполнитель</label>
+              <input type="text" id="delegate-from" disabled class="field-disabled" />
+            </div>
+            <div class="form-group">
+              <label>Отдел</label>
+              <input type="text" id="delegate-dept" disabled class="field-disabled" />
+            </div>
+            <div class="form-group">
+              <label for="delegate-to">Передать сотруднику *</label>
+              <select id="delegate-to" required></select>
+            </div>
+            <div class="form-group">
+              <label for="delegate-note">Причина / комментарий</label>
+              <textarea
+                id="delegate-note"
+                rows="3"
+                placeholder="Напр.: основной исполнитель в отпуске"
+              ></textarea>
+            </div>
+            <div class="info-note info-note-warning">
+              История делегирований сохраняется в карточке закупки.
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeModal('modal-delegate')">Отмена</button>
+            <button type="submit" class="btn btn-primary" id="btn-delegate-save">
+              Делегировать
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div id="modal-executor" class="modal-overlay" role="dialog" aria-modal="true">
+      <div class="modal modal-md">
+        <div class="modal-header">
+          <h2 id="executor-title">Выбор исполнителя</h2>
+          <button
+            class="btn-close"
+            onclick="closeModal('modal-executor')"
+            type="button"
+            aria-label="Закрыть"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <form id="form-executor" onsubmit="submitExecutor(event)">
+          <div class="modal-body">
+            <input type="hidden" id="executor-id" />
+            <input type="hidden" id="executor-task-id" />
+            <div class="form-group">
+              <label>Закупка</label>
+              <input type="text" id="executor-desc" disabled class="field-disabled" />
+            </div>
+            <div class="form-group">
+              <label for="executor-to">Назначить исполнителем *</label>
+              <select id="executor-to" required></select>
+            </div>
+            <div class="info-note info-note-success">
+              После утверждения задача будет автоматически закрыта, сотрудник станет менеджером
+              закупки, и ему придёт уведомление о сборе данных.
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeModal('modal-executor')">Отмена</button>
+            <button type="submit" class="btn btn-primary" id="btn-executor-save">Утвердить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div
+      id="modal-settings"
+      class="modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-title"
+    >
+      <div class="modal modal-xl">
+        <div class="modal-header">
+          <h2 id="settings-title">Настройки приложения</h2>
+          <button
+            class="btn-close"
+            onclick="closeModal('modal-settings')"
+            type="button"
+            aria-label="Закрыть"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="admin-tabs" role="tablist">
+            <button
+              type="button"
+              class="admin-tab active"
+              data-tab="main"
+              onclick="switchAdminTab('main')"
+              role="tab"
+            >
+              Основные
+            </button>
+            <button
+              type="button"
+              class="admin-tab"
+              data-tab="roles"
+              onclick="switchAdminTab('roles')"
+              role="tab"
+            >
+              Роли отделов
+            </button>
+            <button
+              type="button"
+              class="admin-tab"
+              data-tab="crm"
+              onclick="switchAdminTab('crm')"
+              role="tab"
+            >
+              Поля CRM
+            </button>
+            <button
+              type="button"
+              class="admin-tab"
+              data-tab="deps"
+              onclick="switchAdminTab('deps')"
+              role="tab"
+            >
+              Связи списков
+            </button>
+            <button
+              type="button"
+              class="admin-tab"
+              data-tab="absence"
+              onclick="switchAdminTab('absence')"
+              role="tab"
+            >
+              Отсутствия
+            </button>
+            <button
+              type="button"
+              class="admin-tab"
+              data-tab="bot"
+              onclick="switchAdminTab('bot')"
+              role="tab"
+            >
+              Чат-бот
+            </button>
+            <button
+              type="button"
+              class="admin-tab"
+              data-tab="stages"
+              onclick="switchAdminTab('stages')"
+              role="tab"
+            >
+              Цвета стадий
+            </button>
+            <button
+              type="button"
+              class="admin-tab"
+              data-tab="logs"
+              onclick="switchAdminTab('logs')"
+              role="tab"
+            >
+              Логи
+            </button>
+          </div>
+          <div class="admin-panel active" data-panel="main" role="tabpanel">
+            <div class="flex-row-wrap">
+              <div class="form-group form-col">
+                <label for="set-entityid">ID Смарт-процесса (Закупки)</label>
+                <input type="number" id="set-entityid" value="1072" />
+              </div>
+              <div class="form-group form-col">
+                <label for="set-categoryid">ID Воронки (Category ID)</label>
+                <input type="number" id="set-categoryid" value="65" />
+              </div>
+            </div>
+            <div class="flex-row-wrap">
+              <div class="form-group form-col">
+                <label for="set-systemuserid">ID Системного пользователя</label>
+                <input type="number" id="set-systemuserid" value="175" />
+                <div class="field-hint">От его имени отправляются уведомления.</div>
+              </div>
+              <div class="form-group form-col">
+                <label for="set-clientid">Client ID приложения</label>
+                <input type="text" id="set-clientid" placeholder="local.xxxxxxxxxx" />
+                <div class="field-hint">Из карточки интеграции портала.</div>
+              </div>
+              <div class="form-group form-col">
+                <label for="set-clientsecret">Client Secret (не обяз.)</label>
+                <input type="text" id="set-clientsecret" placeholder="xxxxxxxxxx" />
+              </div>
+            </div>
+            <div class="settings-divider">
+              <div class="flex-row-wrap">
+                <div class="form-group form-col">
+                  <label for="set-deadline-red">Дней до дедлайна для КРАСНОГО</label>
+                  <input type="number" id="set-deadline-red" value="3" min="0" />
+                </div>
+                <div class="form-group form-col">
+                  <label for="set-deadline-yellow">Дней до дедлайна для ЖЁЛТОГО</label>
+                  <input type="number" id="set-deadline-yellow" value="14" min="0" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="admin-panel" data-panel="roles" role="tabpanel">
+            <div class="table-view">
+              <table class="settings-table" id="dept-roles-table">
+                <thead>
+                  <tr>
+                    <th>Отдел</th>
+                    <th>Краткое имя</th>
+                    <th>Выводить</th>
+                    <th>Руководитель</th>
+                    <th>Менеджер по ум.</th>
+                    <th class="text-center">Экономисты?</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="autoFillHeadsFromB24()">
+              Заполнить руководителей из Б24
+            </button>
+          </div>
+          <div class="admin-panel" data-panel="crm" role="tabpanel">
+            <div class="flex-row-sm">
+              <button type="button" class="btn btn-sm btn-primary" onclick="autoMapFields()">
+                Автонастроить маппинг
+              </button>
+              <button type="button" class="btn btn-sm" onclick="createField('delegateHistory')">
+                Создать поле «История делегирований»
+              </button>
+              <button type="button" class="btn btn-sm" onclick="createField('detailSupplier')">
+                Создать поле «Поставщик»
+              </button>
+            </div>
+            <p class="field-hint">Статус полей CRM:</p>
+            <div id="fields-status-container"></div>
+            <p class="field-hint" style="margin: 16px 0 8px">Сопоставление полей CRM:</p>
+            <div id="mapping-container"></div>
+          </div>
+          <div class="admin-panel" data-panel="deps" role="tabpanel">
+            <p class="field-hint" style="margin-bottom: 10px">
+              Выберите направления для каждого раздела.
+            </p>
+            <div id="list-dependencies-container"></div>
+          </div>
+          <div class="admin-panel" data-panel="absence" role="tabpanel">
+            <button
+              type="button"
+              class="btn btn-sm btn-primary"
+              onclick="runManualAbsenceCheck()"
+              id="btn-absence-check"
+            >
+              Проверить отсутствия сейчас
+            </button>
+            <p class="field-hint" style="margin: 10px 0" id="absence-meta"></p>
+            <div id="unavailable-users-container" class="scroll-container"></div>
+          </div>
+          <div class="admin-panel" data-panel="bot" role="tabpanel">
+            <p class="field-hint" style="margin-bottom: 8px">Статус чат-бота:</p>
+            <div class="bot-status-box" id="bot-status-box"></div>
+            <div class="flex-row-sm">
+              <button type="button" class="btn btn-sm btn-primary" onclick="forceCreateBot()">
+                Создать бота сейчас
+              </button>
+              <button type="button" class="btn btn-sm" onclick="testBotSend()">
+                Тестовое сообщение себе
+              </button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="resetBotChat()">
+                Сбросить чат бота
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm"
+                onclick="window.open('https://dev.bitrix24.ru/rest_bot.php', '_blank')"
+              >
+                Открыть карточку ботов
+              </button>
+            </div>
+            <div class="form-group">
+              <label for="set-botid">ID чат-бота (если авто-поиск не сработал)</label>
+              <input type="number" id="set-botid" placeholder="например 345" />
+              <div class="field-hint">
+                Число из URL карточки бота. Приоритет над авто-поиском. Переживает обновления
+                архива.
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="set-chatid">ID группового чата бота (не обяз.)</label>
+              <input type="text" id="set-chatid" placeholder="пусто = создавать автоматически" />
+              <div class="field-hint">
+                Оставьте пустым, чтобы приложение само создало и запомнило рабочий чат.
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="set-bothandler">URL обработчика событий бота (handler)</label>
+              <input type="text" id="set-bothandler" placeholder="пусто = текущий URL приложения" />
+              <div class="field-hint">Обязателен при eventMode=fetch.</div>
+            </div>
+            <div class="form-group">
+              <label for="set-absence-field">Код доп. поля статуса отсутствия (не обяз.)</label>
+              <input
+                type="text"
+                id="set-absence-field"
+                placeholder="оставьте пустым для авто-детекта UF_ABSENCE"
+              />
+            </div>
+            <div class="form-group">
+              <label for="set-absence-values">Значения доп. поля, означающие отсутствие</label>
+              <input
+                type="text"
+                id="set-absence-values"
+                placeholder="отпуск,больничный,командировка"
+              />
+            </div>
+          </div>
+          <div class="admin-panel" data-panel="stages" role="tabpanel">
+            <p class="field-hint" style="margin-bottom: 10px">
+              Сопоставьте стадии воронки со статусными токенами. Изменения сохраняются только в
+              настройках приложения, CRM не затрагивается.
+            </p>
+            <div id="stages-mapping-container"></div>
+          </div>
+          <div class="admin-panel" data-panel="logs" role="tabpanel">
+            <div class="logs-toolbar">
+              <button type="button" class="btn btn-sm btn-danger" onclick="clearLogPanel()">
+                Очистить
+              </button>
+              <span class="field-hint" id="logs-count">0 записей</span>
+            </div>
+            <div class="logs-container" id="logs-container"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" onclick="saveSettings()">Сохранить</button>
+        </div>
+      </div>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="src/js/core/config.js" defer></script>
+    <script src="src/js/core/state.js" defer></script>
+    <script src="src/js/core/utils.js" defer></script>
+    <script src="src/js/api/bot.js" defer></script>
+    <script src="src/js/api/core.js" defer></script>
+    <script src="src/js/api/notifications.js" defer></script>
+    <script src="src/js/api/group-status.js" defer></script>
+    <script src="src/js/api/absence.js" defer></script>
+    <script src="src/js/api/delegate.js" defer></script>
+    <script src="src/js/api/scenarios.js" defer></script>
+    <script src="src/js/api/sync.js" defer></script>
+    <script src="src/js/api/url-handler.js" defer></script>
+    <script src="src/js/api/cache.js" defer></script>
+    <script src="src/js/logic/roles.js" defer></script>
+    <script src="src/js/ui/dragdrop.js" defer></script>
+    <script src="src/js/ui/render.js" defer></script>
+    <script src="src/js/ui/modals/core.js" defer></script>
+    <script src="src/js/ui/modals/view.js" defer></script>
+    <script src="src/js/ui/modals/action.js" defer></script>
+    <script src="src/js/ui/modals/delegate.js" defer></script>
+    <script src="src/js/ui/modals/executor.js" defer></script>
+    <script src="src/js/ui/parsers/link-parser.js" defer></script>
+    <script src="src/js/ui/parsers/ai-parser.js" defer></script>
+    <script src="src/js/ui/forms/smart-parse.js" defer></script>
+    <script src="src/js/ui/forms/suggestions.js" defer></script>
+    <script src="src/js/ui/forms/positions.js" defer></script>
+    <script src="src/js/ui/forms/wizard.js" defer></script>
+    <script src="src/js/ui/forms/submit.js" defer></script>
+    <script src="src/js/ui/modals/data.js" defer></script>
+    <script src="src/js/ui/modals/upload.js" defer></script>
+    <script src="src/js/ui/modals/edit-amount.js" defer></script>
+    <script src="src/js/ui/modals/past.js" defer></script>
+    <script src="src/js/logic/settings/core.js" defer></script>
+    <script src="src/js/logic/settings/roles.js" defer></script>
+    <script src="src/js/logic/settings/crm.js" defer></script>
+    <script src="src/js/logic/settings/deps.js" defer></script>
+    <script src="src/js/logic/settings/absence.js" defer></script>
+    <script src="src/js/logic/settings/bot.js" defer></script>
+    <script src="src/js/logic/actions.js" defer></script>
+    <script src="src/js/core/init.js" defer></script>
+  </body>
 </html>
 ```
 
 ## src/js/api/absence.js
 
-**Размер:** 4471 байт · **Строк:** 95 · **SHA-256:** `7fe7e6f79b5d6882d1205261205b7e683a0e06d195a62fae6aa9ade1ff299826`
+**Размер:** 4583 байт · **Строк:** 126 · **SHA-256:** `636cb858a64501fb12771bae8f908273de26aec49cc75aa60ecbc31633ac4ecd`
 
 ```js
 // js/api/absence.js — Проверка отсутствий сотрудников
@@ -12417,8 +15412,8 @@ p {
 function isUserUnavailable(userId) {
   userId = String(userId);
   if (!settings.unavailableUsers) return false;
-  if (settings.unavailableUsers.some(id => String(id) === userId)) return true;
-  const u = allUsers.find(x => String(x.ID) === userId);
+  if (settings.unavailableUsers.some((id) => String(id) === userId)) return true;
+  const u = allUsers.find((x) => String(x.ID) === userId);
   if (u && String(u.ACTIVE) === 'N') return true;
   return false;
 }
@@ -12426,7 +15421,10 @@ function isUserUnavailable(userId) {
 function refreshUnavailableUsers(done) {
   done = done || function () {};
   const today = new Date().toISOString().slice(0, 10);
-  if (localStorage.getItem('b24_absence_check_date') === today) { logAction('Отсутствия уже обновлены сегодня', 'info'); return done(); }
+  if (localStorage.getItem('b24_absence_check_date') === today) {
+    logAction('Отсутствия уже обновлены сегодня', 'info');
+    return done();
+  }
   runAbsenceCheck(done);
 }
 
@@ -12441,20 +15439,26 @@ function parseAbsenceRanges(ab) {
   if (!ab) return ranges;
   if (Array.isArray(ab)) {
     for (let i = 0; i + 1 < ab.length; i += 2) {
-      const f = new Date(ab[i]); const t = new Date(ab[i + 1]);
+      const f = new Date(ab[i]);
+      const t = new Date(ab[i + 1]);
       if (!isNaN(f.getTime()) && !isNaN(t.getTime())) ranges.push([f, t]);
     }
   } else if (typeof ab === 'string' && ab.trim()) {
-    const parts = ab.split(',').map(s => s.trim()).filter(Boolean);
+    const parts = ab
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
     for (let i = 0; i + 1 < parts.length; i += 2) {
-      const f = new Date(parts[i]); const t = new Date(parts[i + 1]);
+      const f = new Date(parts[i]);
+      const t = new Date(parts[i + 1]);
       if (!isNaN(f.getTime()) && !isNaN(t.getTime())) ranges.push([f, t]);
     }
   } else if (ab && typeof ab === 'object') {
-    Object.keys(ab).forEach(k => {
+    Object.keys(ab).forEach((k) => {
       const pair = ab[k];
       if (Array.isArray(pair) && pair.length >= 2) {
-        const f = new Date(pair[0]); const t = new Date(pair[1]);
+        const f = new Date(pair[0]);
+        const t = new Date(pair[1]);
         if (!isNaN(f.getTime()) && !isNaN(t.getTime())) ranges.push([f, t]);
       }
     });
@@ -12465,17 +15469,27 @@ function parseAbsenceRanges(ab) {
 function runAbsenceCheck(done) {
   done = done || function () {};
   const customField = (settings.absenceField || '').trim();
-  const values = (settings.absenceValues || 'отпуск,больничный,командировка,не в офисе').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+  const values = (settings.absenceValues || 'отпуск,больничный,командировка,не в офисе')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
   const select = ['ID', 'NAME', 'LAST_NAME', 'UF_ABSENCE', 'ACTIVE'];
   if (customField) select.push(customField);
-  logAction('Проверка отсутствий (UF_ABSENCE' + (customField ? ' + ' + customField : '') + ')...', 'info');
+  logAction(
+    'Проверка отсутствий (UF_ABSENCE' + (customField ? ' + ' + customField : '') + ')...',
+    'info',
+  );
   BX24.callMethod('user.get', { active: true, SELECT: select }, function (res) {
-    if (res.error()) { logAction('Ошибка проверки отсутствий: ' + getApiErrorMessage(res), 'error'); if (done) done(); return; }
+    if (res.error()) {
+      logAction('Ошибка проверки отсутствий: ' + getApiErrorMessage(res), 'error');
+      if (done) done();
+      return;
+    }
     const list = res.data() || [];
     const absents = [];
     const withAbsenceRaw = [];
     const now = new Date();
-    list.forEach(u => {
+    list.forEach((u) => {
       let absent = false;
       const ranges = parseAbsenceRanges(u.UF_ABSENCE);
       if (ranges.length) {
@@ -12489,14 +15503,26 @@ function runAbsenceCheck(done) {
         let v = u[customField];
         if (Array.isArray(v)) v = v[0];
         const s = String(v || '').toLowerCase();
-        if (s && values.some(val => s.includes(val))) absent = true;
+        if (s && values.some((val) => s.includes(val))) absent = true;
       }
       if (absent) absents.push(String(u.ID));
     });
     settings.unavailableUsers = absents;
     localStorage.setItem('b24_absence_check_date', new Date().toISOString().slice(0, 10));
-    logAction('Проверка выполнена: всего пользователей ' + list.length + ', с непустым UF_ABSENCE ' + withAbsenceRaw.length + ', сейчас отсутствуют ' + absents.length, 'success');
-    if (withAbsenceRaw.length === 0) logAction('⚠ Ни у кого нет UF_ABSENCE. Проверьте, что в профиле сотрудника реально заполнены даты отпуска/больничного (Поле «Отсутствие»).', 'info');
+    logAction(
+      'Проверка выполнена: всего пользователей ' +
+        list.length +
+        ', с непустым UF_ABSENCE ' +
+        withAbsenceRaw.length +
+        ', сейчас отсутствуют ' +
+        absents.length,
+      'success',
+    );
+    if (withAbsenceRaw.length === 0)
+      logAction(
+        '⚠ Ни у кого нет UF_ABSENCE. Проверьте, что в профиле сотрудника реально заполнены даты отпуска/больничного (Поле «Отсутствие»).',
+        'info',
+      );
     saveSettingsToBoth();
     if (done) done();
   });
@@ -12511,7 +15537,7 @@ window.runAbsenceCheck = runAbsenceCheck;
 
 ## src/js/api/bot.js
 
-**Размер:** 27485 байт · **Строк:** 674 · **SHA-256:** `e2bba657baf0842964745799d878065cfd9fceb4c0a2ce653b5090283e3a53d3`
+**Размер:** 30297 байт · **Строк:** 953 · **SHA-256:** `1c8676365f36bfc9f0876a8d460104235c3bdda392f98c4c6042047b6c611065`
 
 ```js
 // js/api/bot.js — Чат-бот уведомлений (imbot.v2)
@@ -12526,191 +15552,267 @@ const BOT_RETRY_ON_429_MS = 5000;
 const DEDUP_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 дней
 
 function callIfFn(v) {
-	if (typeof v === 'function') { try { return v(); } catch (e) { return ''; } }
-	return v;
+  if (typeof v === 'function') {
+    try {
+      return v();
+    } catch (e) {
+      return '';
+    }
+  }
+  return v;
 }
 
 function describeError(res) {
-	try {
-		const e = res.error();
-		if (!e) return 'Код ошибки: UNKNOWN';
-		let code = 'UNKNOWN', desc = '';
-		if (typeof e === 'string') {
-			code = e;
-		} else if (typeof e === 'object') {
-			let src = e;
-			if (typeof e.getError === 'function') { try { src = e.getError() || e; } catch (_) {} }
-			else if (e.ex && typeof e.ex === 'object') { src = e.ex; }
-			code = callIfFn(src.error) || callIfFn(src.code) || 'UNKNOWN';
-			desc = callIfFn(src.error_description) || callIfFn(src.description) || '';
-		}
-		if (!desc) desc = callIfFn(res.error_description) || '';
-		if (typeof desc === 'function') desc = callIfFn(desc) || '';
-		return 'Код ошибки: ' + code + (desc ? ' | ' + desc : '');
-	} catch (_) { return 'Код ошибки: UNKNOWN'; }
+  try {
+    const e = res.error();
+    if (!e) return 'Код ошибки: UNKNOWN';
+    let code = 'UNKNOWN',
+      desc = '';
+    if (typeof e === 'string') {
+      code = e;
+    } else if (typeof e === 'object') {
+      let src = e;
+      if (typeof e.getError === 'function') {
+        try {
+          src = e.getError() || e;
+        } catch (_) {}
+      } else if (e.ex && typeof e.ex === 'object') {
+        src = e.ex;
+      }
+      code = callIfFn(src.error) || callIfFn(src.code) || 'UNKNOWN';
+      desc = callIfFn(src.error_description) || callIfFn(src.description) || '';
+    }
+    if (!desc) desc = callIfFn(res.error_description) || '';
+    if (typeof desc === 'function') desc = callIfFn(desc) || '';
+    return 'Код ошибки: ' + code + (desc ? ' | ' + desc : '');
+  } catch (_) {
+    return 'Код ошибки: UNKNOWN';
+  }
 }
 
 function getBotHandlerUrl() {
-	const saved = (settings.botHandler || '').trim();
-	if (saved) return saved;
-	return window.location.href.split('?')[0].split('#')[0];
+  const saved = (settings.botHandler || '').trim();
+  if (saved) return saved;
+  return window.location.href.split('?')[0].split('#')[0];
 }
 
 function hashStr(s) {
-	let h = 0;
-	const str = String(s || '');
-	for (let i = 0; i < str.length; i++) { h = (Math.imul(h, 31) + str.charCodeAt(i)) | 0; }
-	return 'h' + (h >>> 0);
+  let h = 0;
+  const str = String(s || '');
+  for (let i = 0; i < str.length; i++) {
+    h = (Math.imul(h, 31) + str.charCodeAt(i)) | 0;
+  }
+  return 'h' + (h >>> 0);
 }
 
 // ✅ FIX: дедупликация — TTL 30 дней, старые записи чистятся
 function checkDedup(key) {
-	if (!key) return false;
-	const k = 'b24_dk_ok_' + key;
-	const ts = parseInt(localStorage.getItem(k) || '0');
-	if (Date.now() - ts < 10 * 60 * 1000) {
-		logAction('Дубль успешного уведомления ' + key + ' пропущен', 'info');
-		return true;
-	}
-	return false;
+  if (!key) return false;
+  const k = 'b24_dk_ok_' + key;
+  const ts = parseInt(localStorage.getItem(k) || '0');
+  if (Date.now() - ts < 10 * 60 * 1000) {
+    logAction('Дубль успешного уведомления ' + key + ' пропущен', 'info');
+    return true;
+  }
+  return false;
 }
 
 // ✅ FIX: TTL для markDedupSuccess + очистка старых записей
 function markDedupSuccess(key) {
-	if (!key) return;
-	const k = 'b24_dk_ok_' + key;
-	localStorage.setItem(k, String(Date.now()));
-	// Очистка старых записей (>30 дней) — защита от QuotaExceededError
-	try {
-		const keys = Object.keys(localStorage).filter(kk => kk.indexOf('b24_dk_ok_') === 0);
-		const now = Date.now();
-		for (const kk of keys) {
-			const v = parseInt(localStorage.getItem(kk) || '0');
-			if (v && (now - v) > DEDUP_TTL_MS) {
-				localStorage.removeItem(kk);
-			}
-		}
-	} catch (e) {}
+  if (!key) return;
+  const k = 'b24_dk_ok_' + key;
+  localStorage.setItem(k, String(Date.now()));
+  // Очистка старых записей (>30 дней) — защита от QuotaExceededError
+  try {
+    const keys = Object.keys(localStorage).filter((kk) => kk.indexOf('b24_dk_ok_') === 0);
+    const now = Date.now();
+    for (const kk of keys) {
+      const v = parseInt(localStorage.getItem(kk) || '0');
+      if (v && now - v > DEDUP_TTL_MS) {
+        localStorage.removeItem(kk);
+      }
+    }
+  } catch (e) {}
 }
 
 function extractBotId(b) {
-	if (!b) return null;
-	const id = b.ID || b.id || (b.bot && (b.bot.ID || b.bot.id)) || b.botId || (b.bot && b.bot.BOT_ID);
-	return id ? parseInt(id) : null;
+  if (!b) return null;
+  const id =
+    b.ID || b.id || (b.bot && (b.bot.ID || b.bot.id)) || b.botId || (b.bot && b.bot.BOT_ID);
+  return id ? parseInt(id) : null;
 }
 
 function extractDialogId(d) {
-	if (!d) return null;
-	const chatData = d.chat || d;
-	return chatData.dialogId || chatData.id || d.dialogId || d.CHAT_ID || d.id || null;
+  if (!d) return null;
+  const chatData = d.chat || d;
+  return chatData.dialogId || chatData.id || d.dialogId || d.CHAT_ID || d.id || null;
 }
 
 function normalizeDialogId(d) {
-	const s = String(d || '');
-	if (/^chat\d+$/i.test(s)) return 'chat' + s.replace(/^chat/i, '');
-	if (/^\d+$/.test(s)) return 'chat' + s;
-	return s;
+  const s = String(d || '');
+  if (/^chat\d+$/i.test(s)) return 'chat' + s.replace(/^chat/i, '');
+  if (/^\d+$/.test(s)) return 'chat' + s;
+  return s;
 }
 
 /* ================= REST-ТРАНСПОРТ ДЛЯ imbot.v2 ================= */
 function getRestDomain() {
-	try {
-		if (typeof BX24 !== 'undefined' && BX24.getDomain) {
-			const d = BX24.getDomain();
-			if (d && d.indexOf('cdn') === -1) return 'https://' + d;
-		}
-	} catch (e) {}
-	try { if (window.__portalDomain) return window.__portalDomain; } catch (e) {}
-	try { if (typeof getPortalDomain === 'function') { const d = getPortalDomain(); if (d) return d; } } catch (e) {}
-	return '';
+  try {
+    if (typeof BX24 !== 'undefined' && BX24.getDomain) {
+      const d = BX24.getDomain();
+      if (d && d.indexOf('cdn') === -1) return 'https://' + d;
+    }
+  } catch (e) {}
+  try {
+    if (window.__portalDomain) return window.__portalDomain;
+  } catch (e) {}
+  try {
+    if (typeof getPortalDomain === 'function') {
+      const d = getPortalDomain();
+      if (d) return d;
+    }
+  } catch (e) {}
+  return '';
 }
 
 function getRestAuth() {
-	try {
-		const a = BX24.getAuth();
-		if (a && a.access_token) return a;
-	} catch (e) {}
-	return null;
+  try {
+    const a = BX24.getAuth();
+    if (a && a.access_token) return a;
+  } catch (e) {}
+  return null;
 }
 
 // ✅ FIX: auth только в body (не в URL), AbortController + timeout, обработка 429
 function restImbotCall(method, payload, cb, _retried) {
-	const done = function (r) { if (cb) cb(r); };
-	const domain = getRestDomain();
-	const auth = getRestAuth();
+  const done = function (r) {
+    if (cb) cb(r);
+  };
+  const domain = getRestDomain();
+  const auth = getRestAuth();
 
-	if (!domain) { done({ ok: false, error: 'NO_DOMAIN', error_description: 'Не определён адрес портала' }); return; }
-	if (!auth || !auth.access_token) {
-		if (!_retried && typeof BX24 !== 'undefined' && BX24.refreshAuth) {
-			_retried = true;
-			try { BX24.refreshAuth(function () { restImbotCall(method, payload, cb, true); }); return; }
-			catch (e) { done({ ok: false, error: 'NO_AUTH_FOUND', error_description: 'Нет доступа к токену портала' }); return; }
-		}
-		done({ ok: false, error: 'NO_AUTH_FOUND', error_description: 'Приложение открыто без авторизации портала' });
-		return;
-	}
+  if (!domain) {
+    done({ ok: false, error: 'NO_DOMAIN', error_description: 'Не определён адрес портала' });
+    return;
+  }
+  if (!auth || !auth.access_token) {
+    if (!_retried && typeof BX24 !== 'undefined' && BX24.refreshAuth) {
+      _retried = true;
+      try {
+        BX24.refreshAuth(function () {
+          restImbotCall(method, payload, cb, true);
+        });
+        return;
+      } catch (e) {
+        done({
+          ok: false,
+          error: 'NO_AUTH_FOUND',
+          error_description: 'Нет доступа к токену портала',
+        });
+        return;
+      }
+    }
+    done({
+      ok: false,
+      error: 'NO_AUTH_FOUND',
+      error_description: 'Приложение открыто без авторизации портала',
+    });
+    return;
+  }
 
-	// ✅ FIX: auth передаётся ТОЛЬКО в body, не в URL
-	const body = Object.assign({}, payload, { auth: auth.access_token });
-	const url = domain + '/rest/' + encodeURIComponent(method) + '.json';
+  // ✅ FIX: auth передаётся ТОЛЬКО в body, не в URL
+  const body = Object.assign({}, payload, { auth: auth.access_token });
+  const url = domain + '/rest/' + encodeURIComponent(method) + '.json';
 
-	// ✅ AbortController + timeout
-	const controller = new AbortController();
-	const timer = setTimeout(function () { controller.abort(); }, BOT_REQUEST_TIMEOUT_MS);
+  // ✅ AbortController + timeout
+  const controller = new AbortController();
+  const timer = setTimeout(function () {
+    controller.abort();
+  }, BOT_REQUEST_TIMEOUT_MS);
 
-	fetch(url, {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify(body),
-		signal: controller.signal
-	})
-	.then(function (r) {
-		clearTimeout(timer);
-		// ✅ Обработка 429 — один retry
-		if (r.status === 429 && !_retried) {
-			return new Promise(function (resolve) {
-				setTimeout(function () {
-					restImbotCall(method, payload, cb, true);
-					resolve(null);
-				}, BOT_RETRY_ON_429_MS);
-			});
-		}
-		return r.json().catch(function () { return {}; }).then(function (data) {
-			return { status: r.status, data: data };
-		});
-	})
-	.then(function (pack) {
-		if (pack === null) return; // 429 retry уже запущен
-		const data = pack.data || {};
-		if (data && data.error) {
-			const code = String(data.error);
-			if (code === 'expired_token' && !_retried) {
-				_retried = true;
-				try { BX24.refreshAuth(function () { restImbotCall(method, payload, cb, true); }); return; } catch (e) {}
-			}
-			done({ ok: false, error: code, error_description: data.error_description || '', status: pack.status });
-			return;
-		}
-		done({ ok: true, result: (data && data.result !== undefined) ? data.result : data, status: pack.status });
-	})
-	.catch(function (err) {
-		clearTimeout(timer);
-		done({ ok: false, error: err.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK', error_description: String((err && err.message) || err) });
-	});
+  fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: controller.signal,
+  })
+    .then(function (r) {
+      clearTimeout(timer);
+      // ✅ Обработка 429 — один retry
+      if (r.status === 429 && !_retried) {
+        return new Promise(function (resolve) {
+          setTimeout(function () {
+            restImbotCall(method, payload, cb, true);
+            resolve(null);
+          }, BOT_RETRY_ON_429_MS);
+        });
+      }
+      return r
+        .json()
+        .catch(function () {
+          return {};
+        })
+        .then(function (data) {
+          return { status: r.status, data: data };
+        });
+    })
+    .then(function (pack) {
+      if (pack === null) return; // 429 retry уже запущен
+      const data = pack.data || {};
+      if (data && data.error) {
+        const code = String(data.error);
+        if (code === 'expired_token' && !_retried) {
+          _retried = true;
+          try {
+            BX24.refreshAuth(function () {
+              restImbotCall(method, payload, cb, true);
+            });
+            return;
+          } catch (e) {}
+        }
+        done({
+          ok: false,
+          error: code,
+          error_description: data.error_description || '',
+          status: pack.status,
+        });
+        return;
+      }
+      done({
+        ok: true,
+        result: data && data.result !== undefined ? data.result : data,
+        status: pack.status,
+      });
+    })
+    .catch(function (err) {
+      clearTimeout(timer);
+      done({
+        ok: false,
+        error: err.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK',
+        error_description: String((err && err.message) || err),
+      });
+    });
 }
 
 function mkRes(r) {
-	return {
-		error: function () { return r.ok ? false : { error: r.error, error_description: r.error_description }; },
-		data: function () { return r.ok ? r.result : (r.data || null); }
-	};
+  return {
+    error: function () {
+      return r.ok ? false : { error: r.error, error_description: r.error_description };
+    },
+    data: function () {
+      return r.ok ? r.result : r.data || null;
+    },
+  };
 }
 
 function scopeHint(code) {
-	if (code === 'insufficient_scope') return '❌ У токена приложения нет scope "imbot". Карточка интеграции → права → "Чат-боты 2.0", пересохранить, обновить страницу.';
-	if (code === 'NO_AUTH_FOUND') return '❌ Портал не принял авторизацию imbot.v2. Проверьте scope "imbot" и перезагрузите приложение.';
-	if (code === 'BOT_OWNERSHIP_ERROR') return '❌ Бот принадлежит другому приложению. Перерегистрирую бота текущим приложением...';
-	return '';
+  if (code === 'insufficient_scope')
+    return '❌ У токена приложения нет scope "imbot". Карточка интеграции → права → "Чат-боты 2.0", пересохранить, обновить страницу.';
+  if (code === 'NO_AUTH_FOUND')
+    return '❌ Портал не принял авторизацию imbot.v2. Проверьте scope "imbot" и перезагрузите приложение.';
+  if (code === 'BOT_OWNERSHIP_ERROR')
+    return '❌ Бот принадлежит другому приложению. Перерегистрирую бота текущим приложением...';
+  return '';
 }
 
 /* ================= БОТ ================= */
@@ -12718,471 +15820,674 @@ let botInFlight = false;
 let botQueue = [];
 
 function drainBotQueue(id) {
-	const q = botQueue.slice(); botQueue = [];
-	q.forEach(function (cb) { cb(id); });
+  const q = botQueue.slice();
+  botQueue = [];
+  q.forEach(function (cb) {
+    cb(id);
+  });
 }
 
 function getOrCreateBotToken() {
-	let t = localStorage.getItem('b24_bot_token');
-	if (!t) {
-		t = 'pab_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
-		localStorage.setItem('b24_bot_token', t);
-	}
-	return t;
+  let t = localStorage.getItem('b24_bot_token');
+  if (!t) {
+    t = 'pab_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem('b24_bot_token', t);
+  }
+  return t;
 }
 
 function ensureBotName(botId) {
-	if (localStorage.getItem('b24_bot_named_' + botId) === '1') return;
-	restImbotCall('imbot.v2.Bot.update', {
-		botId: botId,
-		fields: { properties: { name: BOT_NAME, workPosition: 'Система уведомлений по закупкам' } }
-	}, function (r) {
-		if (r.ok) {
-			localStorage.setItem('b24_bot_named_' + botId, '1');
-			logAction('Имя бота обновлено на «' + BOT_NAME + '»', 'success');
-		} else {
-			logAction('Bot.update (имя): ' + (r.error || '') + ' — не критично', 'info');
-		}
-	});
+  if (localStorage.getItem('b24_bot_named_' + botId) === '1') return;
+  restImbotCall(
+    'imbot.v2.Bot.update',
+    {
+      botId: botId,
+      fields: { properties: { name: BOT_NAME, workPosition: 'Система уведомлений по закупкам' } },
+    },
+    function (r) {
+      if (r.ok) {
+        localStorage.setItem('b24_bot_named_' + botId, '1');
+        logAction('Имя бота обновлено на «' + BOT_NAME + '»', 'success');
+      } else {
+        logAction('Bot.update (имя): ' + (r.error || '') + ' — не критично', 'info');
+      }
+    },
+  );
 }
 
 function tryRenameChat(botId, dialogId, newTitle) {
-	if (!botId || !dialogId) return;
-	restImbotCall('imbot.v2.Chat.update', {
-		botId: botId,
-		dialogId: normalizeDialogId(dialogId),
-		fields: { title: newTitle }
-	}, function (r) {
-		if (r.ok) logAction('Чат ' + dialogId + ' переименован в "' + newTitle + '"', 'success');
-	});
+  if (!botId || !dialogId) return;
+  restImbotCall(
+    'imbot.v2.Chat.update',
+    {
+      botId: botId,
+      dialogId: normalizeDialogId(dialogId),
+      fields: { title: newTitle },
+    },
+    function (r) {
+      if (r.ok) logAction('Чат ' + dialogId + ' переименован в "' + newTitle + '"', 'success');
+    },
+  );
 }
 
 function registerBotNew(cb) {
-	const handler = getBotHandlerUrl();
-	logAction('Регистрация бота (v2, JSON-rest)... handler=' + handler, 'info');
-	restImbotCall('imbot.v2.Bot.register', {
-		fields: {
-			code: BOT_CODE,
-			type: 'bot',
-			eventMode: 'fetch',
-			handler: handler,
-			botToken: getOrCreateBotToken(),
-			properties: { name: BOT_NAME, workPosition: 'Система уведомлений по закупкам' }
-		}
-	}, function (r) {
-		const res = mkRes(r);
-		if (res.error()) {
-			logAction('Ошибка регистрации (v2): ' + describeError(res), 'error');
-			const hint = scopeHint(r.error);
-			if (hint) logAction(hint, 'error');
-			registerBotV1(cb);
-			return;
-		}
-		const botId = extractBotId(res.data());
-		if (!botId) { logAction('Не удалось извлечь ID из ответа: ' + JSON.stringify(res.data()), 'error'); return cb(null); }
-		localStorage.setItem('b24_bot_id', botId);
-		settings.botId = String(botId);
-		saveSettingsToBoth();
-		logAction('Бот зарегистрирован (v2), ID: ' + botId, 'success');
-		ensureBotName(botId);
-		cb(botId);
-	});
+  const handler = getBotHandlerUrl();
+  logAction('Регистрация бота (v2, JSON-rest)... handler=' + handler, 'info');
+  restImbotCall(
+    'imbot.v2.Bot.register',
+    {
+      fields: {
+        code: BOT_CODE,
+        type: 'bot',
+        eventMode: 'fetch',
+        handler: handler,
+        botToken: getOrCreateBotToken(),
+        properties: { name: BOT_NAME, workPosition: 'Система уведомлений по закупкам' },
+      },
+    },
+    function (r) {
+      const res = mkRes(r);
+      if (res.error()) {
+        logAction('Ошибка регистрации (v2): ' + describeError(res), 'error');
+        const hint = scopeHint(r.error);
+        if (hint) logAction(hint, 'error');
+        registerBotV1(cb);
+        return;
+      }
+      const botId = extractBotId(res.data());
+      if (!botId) {
+        logAction('Не удалось извлечь ID из ответа: ' + JSON.stringify(res.data()), 'error');
+        return cb(null);
+      }
+      localStorage.setItem('b24_bot_id', botId);
+      settings.botId = String(botId);
+      saveSettingsToBoth();
+      logAction('Бот зарегистрирован (v2), ID: ' + botId, 'success');
+      ensureBotName(botId);
+      cb(botId);
+    },
+  );
 }
 
 function registerBotV1(cb) {
-	logAction('Резервная регистрация (v1)...', 'info');
-	BX24.callMethod('imbot.register', {
-		CODE: BOT_CODE, TYPE: 'bot', NAME: BOT_NAME,
-		FIRST_NAME: 'Закупки', LAST_NAME: 'Приложение', EVENT_HANDLER: getBotHandlerUrl()
-	}, (resV1) => {
-		if (resV1.error()) { logAction('Ошибка регистрации (v1): ' + describeError(resV1), 'error'); cb(null); return; }
-		const botIdV1 = resV1.data().user_id;
-		localStorage.setItem('b24_bot_id', botIdV1);
-		settings.botId = String(botIdV1);
-		saveSettingsToBoth();
-		logAction('Бот зарегистрирован (v1), ID: ' + botIdV1, 'success');
-		cb(botIdV1);
-	});
+  logAction('Резервная регистрация (v1)...', 'info');
+  BX24.callMethod(
+    'imbot.register',
+    {
+      CODE: BOT_CODE,
+      TYPE: 'bot',
+      NAME: BOT_NAME,
+      FIRST_NAME: 'Закупки',
+      LAST_NAME: 'Приложение',
+      EVENT_HANDLER: getBotHandlerUrl(),
+    },
+    (resV1) => {
+      if (resV1.error()) {
+        logAction('Ошибка регистрации (v1): ' + describeError(resV1), 'error');
+        cb(null);
+        return;
+      }
+      const botIdV1 = resV1.data().user_id;
+      localStorage.setItem('b24_bot_id', botIdV1);
+      settings.botId = String(botIdV1);
+      saveSettingsToBoth();
+      logAction('Бот зарегистрирован (v1), ID: ' + botIdV1, 'success');
+      cb(botIdV1);
+    },
+  );
 }
 
 function findBotViaList(done) {
-	restImbotCall('imbot.v2.Bot.list', { fields: {} }, function (r) {
-		const res = mkRes(r);
-		if (res.error()) { logAction('imbot.v2.Bot.list: ' + describeError(res), 'info'); return done(null); }
-		const d = res.data();
-		const arr = (d && (d.result || d)) || [];
-		const list = Array.isArray(arr) ? arr : [];
-		for (let i = 0; i < list.length; i++) {
-			const b = list[i];
-			const code = String(callIfFn(b.CODE) || callIfFn(b.code) || (b.properties && callIfFn(b.properties.code)) || '');
-			if (code === String(BOT_CODE)) { const id = extractBotId(b); if (id) return done(id); }
-		}
-		done(null);
-	});
+  restImbotCall('imbot.v2.Bot.list', { fields: {} }, function (r) {
+    const res = mkRes(r);
+    if (res.error()) {
+      logAction('imbot.v2.Bot.list: ' + describeError(res), 'info');
+      return done(null);
+    }
+    const d = res.data();
+    const arr = (d && (d.result || d)) || [];
+    const list = Array.isArray(arr) ? arr : [];
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i];
+      const code = String(
+        callIfFn(b.CODE) || callIfFn(b.code) || (b.properties && callIfFn(b.properties.code)) || '',
+      );
+      if (code === String(BOT_CODE)) {
+        const id = extractBotId(b);
+        if (id) return done(id);
+      }
+    }
+    done(null);
+  });
 }
 
 // ✅ FIX: botInFlight сбрасывается в finally — не зависает при исключении
 function getBotId(cb) {
-	const manual = (settings.botId || '').trim();
-	if (manual) {
-		const id = parseInt(manual);
-		if (id) { localStorage.setItem('b24_bot_id', id); logAction('Использую ручной ID бота из настроек: ' + id, 'info'); ensureBotName(id); return cb(id); }
-	}
-	const cachedBotId = localStorage.getItem('b24_bot_id');
-	if (cachedBotId) { const id = parseInt(cachedBotId); ensureBotName(id); return cb(id); }
-	if (botInFlight) { logAction('Бот уже создаётся — в очередь', 'info'); botQueue.push(cb); return; }
-	botInFlight = true;
-	try {
-		logAction('Поиск существующего бота (код: ' + BOT_CODE + ')...', 'info');
-		findBotViaList(function (id) {
-			try {
-				if (id) {
-					localStorage.setItem('b24_bot_id', id);
-					settings.botId = String(id);
-					saveSettingsToBoth();
-					logAction('Найден бот через imbot.v2.Bot.list, ID: ' + id, 'success');
-					ensureBotName(id);
-					cb(id);
-					drainBotQueue(id);
-					return;
-				}
-				registerBotNew(function (newId) {
-					cb(newId);
-					drainBotQueue(newId);
-				});
-			} finally {
-				botInFlight = false;
-			}
-		});
-	} catch (e) {
-		botInFlight = false;
-		logAction('Ошибка getBotId: ' + e.message, 'error');
-		cb(null);
-	}
+  const manual = (settings.botId || '').trim();
+  if (manual) {
+    const id = parseInt(manual);
+    if (id) {
+      localStorage.setItem('b24_bot_id', id);
+      logAction('Использую ручной ID бота из настроек: ' + id, 'info');
+      ensureBotName(id);
+      return cb(id);
+    }
+  }
+  const cachedBotId = localStorage.getItem('b24_bot_id');
+  if (cachedBotId) {
+    const id = parseInt(cachedBotId);
+    ensureBotName(id);
+    return cb(id);
+  }
+  if (botInFlight) {
+    logAction('Бот уже создаётся — в очередь', 'info');
+    botQueue.push(cb);
+    return;
+  }
+  botInFlight = true;
+  try {
+    logAction('Поиск существующего бота (код: ' + BOT_CODE + ')...', 'info');
+    findBotViaList(function (id) {
+      try {
+        if (id) {
+          localStorage.setItem('b24_bot_id', id);
+          settings.botId = String(id);
+          saveSettingsToBoth();
+          logAction('Найден бот через imbot.v2.Bot.list, ID: ' + id, 'success');
+          ensureBotName(id);
+          cb(id);
+          drainBotQueue(id);
+          return;
+        }
+        registerBotNew(function (newId) {
+          cb(newId);
+          drainBotQueue(newId);
+        });
+      } finally {
+        botInFlight = false;
+      }
+    });
+  } catch (e) {
+    botInFlight = false;
+    logAction('Ошибка getBotId: ' + e.message, 'error');
+    cb(null);
+  }
 }
 
 function forceCreateBot(cb) {
-	cb = cb || function () {};
-	logAction('Принудительная регистрация бота...', 'info');
-	localStorage.removeItem('b24_bot_id');
-	registerBotNew(function (botId) {
-		if (botId) { lastBotStatus.botId = botId; logAction('Бот создан, ID: ' + botId, 'success'); showToast('Бот создан, ID: ' + botId, 'success'); }
-		else showToast('Не удалось создать бота — см. логи', 'error');
-		cb(botId);
-	});
+  cb = cb || function () {};
+  logAction('Принудительная регистрация бота...', 'info');
+  localStorage.removeItem('b24_bot_id');
+  registerBotNew(function (botId) {
+    if (botId) {
+      lastBotStatus.botId = botId;
+      logAction('Бот создан, ID: ' + botId, 'success');
+      showToast('Бот создан, ID: ' + botId, 'success');
+    } else showToast('Не удалось создать бота — см. логи', 'error');
+    cb(botId);
+  });
 }
 
 /* ================= ГРУППОВОЙ ЧАТ ================= */
 let chatInFlight = false;
 let chatQueue = [];
 
-function drainChatQueue(id) { const q = chatQueue.slice(); chatQueue = []; q.forEach(function (cb) { cb(id); }); }
+function drainChatQueue(id) {
+  const q = chatQueue.slice();
+  chatQueue = [];
+  q.forEach(function (cb) {
+    cb(id);
+  });
+}
 
 function createGroupChat(botId, seedUserIds, cb) {
-	const userIds = [...new Set((seedUserIds || []).map(function (x) { return parseInt(x); }).filter(Boolean))];
-	logAction('Создание группового чата «' + GROUP_CHAT_TITLE + '» (userIds=[' + userIds.join(',') + '])...', 'info');
-	restImbotCall('imbot.v2.Chat.add', {
-		botId: botId,
-		fields: { title: GROUP_CHAT_TITLE, userIds: userIds }
-	}, function (r) {
-		const res = mkRes(r);
-		if (res.error()) {
-			logAction('Ошибка imbot.v2.Chat.add: ' + describeError(res), 'error');
-			const hint = scopeHint(r.error); if (hint) logAction(hint, 'error');
-			return cb(null);
-		}
-		const chatId = extractDialogId(res.data());
-		if (!chatId) { logAction('Не удалось извлечь ID чата: ' + JSON.stringify(res.data()), 'error'); return cb(null); }
-		const cid = normalizeDialogId(chatId);
-		localStorage.setItem('b24_group_chat_id', cid);
-		settings.chatId = cid;
-		saveSettingsToBoth();
-		lastBotStatus.chatId = cid;
-		logAction('Групповой чат создан, ID: ' + cid, 'success');
-		tryRenameChat(botId, cid, GROUP_CHAT_TITLE);
-		cb(cid);
-	});
+  const userIds = [
+    ...new Set(
+      (seedUserIds || [])
+        .map(function (x) {
+          return parseInt(x);
+        })
+        .filter(Boolean),
+    ),
+  ];
+  logAction(
+    'Создание группового чата «' + GROUP_CHAT_TITLE + '» (userIds=[' + userIds.join(',') + '])...',
+    'info',
+  );
+  restImbotCall(
+    'imbot.v2.Chat.add',
+    {
+      botId: botId,
+      fields: { title: GROUP_CHAT_TITLE, userIds: userIds },
+    },
+    function (r) {
+      const res = mkRes(r);
+      if (res.error()) {
+        logAction('Ошибка imbot.v2.Chat.add: ' + describeError(res), 'error');
+        const hint = scopeHint(r.error);
+        if (hint) logAction(hint, 'error');
+        return cb(null);
+      }
+      const chatId = extractDialogId(res.data());
+      if (!chatId) {
+        logAction('Не удалось извлечь ID чата: ' + JSON.stringify(res.data()), 'error');
+        return cb(null);
+      }
+      const cid = normalizeDialogId(chatId);
+      localStorage.setItem('b24_group_chat_id', cid);
+      settings.chatId = cid;
+      saveSettingsToBoth();
+      lastBotStatus.chatId = cid;
+      logAction('Групповой чат создан, ID: ' + cid, 'success');
+      tryRenameChat(botId, cid, GROUP_CHAT_TITLE);
+      cb(cid);
+    },
+  );
 }
 
 // ✅ FIX: chatInFlight сбрасывается в finally
 function getGroupChatId(botId, seedUserIds, cb) {
-	if (settings.chatId) {
-		const cid = normalizeDialogId(settings.chatId);
-		tryRenameChat(botId, cid, GROUP_CHAT_TITLE);
-		logAction('Использую групповой чат: ' + cid, 'info');
-		return cb(cid);
-	}
-	const cached = localStorage.getItem('b24_group_chat_id');
-	if (cached) {
-		const cid = normalizeDialogId(cached);
-		tryRenameChat(botId, cid, GROUP_CHAT_TITLE);
-		logAction('Использую групповой чат из localStorage: ' + cid, 'info');
-		settings.chatId = cid;
-		return cb(cid);
-	}
-	if (chatInFlight) { logAction('Чат уже создаётся — в очередь', 'info'); chatQueue.push(cb); return; }
-	chatInFlight = true;
-	try {
-		createGroupChat(botId, seedUserIds, function (chatId) {
-			cb(chatId);
-			drainChatQueue(chatId);
-		});
-	} catch (e) {
-		logAction('Ошибка getGroupChatId: ' + e.message, 'error');
-		cb(null);
-	} finally {
-		chatInFlight = false;
-	}
+  if (settings.chatId) {
+    const cid = normalizeDialogId(settings.chatId);
+    tryRenameChat(botId, cid, GROUP_CHAT_TITLE);
+    logAction('Использую групповой чат: ' + cid, 'info');
+    return cb(cid);
+  }
+  const cached = localStorage.getItem('b24_group_chat_id');
+  if (cached) {
+    const cid = normalizeDialogId(cached);
+    tryRenameChat(botId, cid, GROUP_CHAT_TITLE);
+    logAction('Использую групповой чат из localStorage: ' + cid, 'info');
+    settings.chatId = cid;
+    return cb(cid);
+  }
+  if (chatInFlight) {
+    logAction('Чат уже создаётся — в очередь', 'info');
+    chatQueue.push(cb);
+    return;
+  }
+  chatInFlight = true;
+  try {
+    createGroupChat(botId, seedUserIds, function (chatId) {
+      cb(chatId);
+      drainChatQueue(chatId);
+    });
+  } catch (e) {
+    logAction('Ошибка getGroupChatId: ' + e.message, 'error');
+    cb(null);
+  } finally {
+    chatInFlight = false;
+  }
 }
 
 function addUsersToChat(botId, chatId, userIds, cb) {
-	cb = cb || function () {};
-	const ids = [...new Set((userIds || []).map(function (x) { return parseInt(x); }).filter(Boolean))];
-	if (!chatId || !ids.length) return cb();
-	restImbotCall('imbot.v2.Chat.User.add', {
-		botId: botId,
-		dialogId: normalizeDialogId(chatId),
-		userIds: ids
-	}, function (r) {
-		const res = mkRes(r);
-		if (res.error()) {
-			logAction('Chat.User.add (' + ids.join(',') + ' → ' + chatId + '): ' + describeError(res) + ' (продолжаем)', 'info');
-		} else {
-			logAction('В чат ' + chatId + ' добавлены: ' + ids.join(','), 'success');
-		}
-		cb();
-	});
+  cb = cb || function () {};
+  const ids = [
+    ...new Set(
+      (userIds || [])
+        .map(function (x) {
+          return parseInt(x);
+        })
+        .filter(Boolean),
+    ),
+  ];
+  if (!chatId || !ids.length) return cb();
+  restImbotCall(
+    'imbot.v2.Chat.User.add',
+    {
+      botId: botId,
+      dialogId: normalizeDialogId(chatId),
+      userIds: ids,
+    },
+    function (r) {
+      const res = mkRes(r);
+      if (res.error()) {
+        logAction(
+          'Chat.User.add (' +
+            ids.join(',') +
+            ' → ' +
+            chatId +
+            '): ' +
+            describeError(res) +
+            ' (продолжаем)',
+          'info',
+        );
+      } else {
+        logAction('В чат ' + chatId + ' добавлены: ' + ids.join(','), 'success');
+      }
+      cb();
+    },
+  );
 }
 
 /* ================= ОТПРАВКА СООБЩЕНИЙ ================= */
 function buildKeyboard(botId, links) {
-	const btns = [];
-	(links || []).forEach(function (l) {
-		if (!l || !l.url) return;
-		if (btns.length) btns.push({ TYPE: 'NEWLINE' });
-		btns.push({ TEXT: l.text, LINK: l.url, BG_COLOR_TOKEN: 'primary' });
-	});
-	return btns.length ? { BOT_ID: parseInt(botId), BUTTONS: btns } : null;
+  const btns = [];
+  (links || []).forEach(function (l) {
+    if (!l || !l.url) return;
+    if (btns.length) btns.push({ TYPE: 'NEWLINE' });
+    btns.push({ TEXT: l.text, LINK: l.url, BG_COLOR_TOKEN: 'primary' });
+  });
+  return btns.length ? { BOT_ID: parseInt(botId), BUTTONS: btns } : null;
 }
 
 function botSendOnce(botId, dialogId, title, message, links, withKeyboard, cb) {
-	const fields = { message: '[B]' + title + '[/B]\n' + message };
-	if (withKeyboard) {
-		const kb = buildKeyboard(botId, links);
-		if (kb) fields.keyboard = kb;
-	}
-	restImbotCall('imbot.v2.Chat.Message.send', {
-		botId: botId,
-		dialogId: normalizeDialogId(dialogId),
-		fields: fields
-	}, function (r) {
-		if (r.ok) {
-			logAction('Сообщение отправлено в ' + dialogId + (withKeyboard ? '' : ' (без кнопок)'), 'success');
-			return cb({ ok: true });
-		}
-		const code = String(r.error || '');
-		logAction('Ошибка отправки в ' + dialogId + ': ' + describeError(mkRes(r)), 'error');
-		const hint = scopeHint(code);
-		if (hint) logAction(hint, 'error');
-		if (code === 'PARAM_KEYBOARD_ERROR' && withKeyboard) {
-			logAction('Повторяю отправку без клавиатуры...', 'info');
-			return botSendOnce(botId, dialogId, title, message, links, false, cb);
-		}
-		let reason = 'other';
-		if (/CHAT_NOT_FOUND|ACCESS_DENIED|PARAM_DIALOG|NOT_FOUND/i.test(code)) reason = 'chat';
-		else if (/NO_AUTH|insufficient_scope|BOT_OWNERSHIP|NETWORK|NO_DOMAIN|expired_token/i.test(code)) reason = 'auth';
-		cb({ ok: false, reason: reason, code: code });
-	});
+  const fields = { message: '[B]' + title + '[/B]\n' + message };
+  if (withKeyboard) {
+    const kb = buildKeyboard(botId, links);
+    if (kb) fields.keyboard = kb;
+  }
+  restImbotCall(
+    'imbot.v2.Chat.Message.send',
+    {
+      botId: botId,
+      dialogId: normalizeDialogId(dialogId),
+      fields: fields,
+    },
+    function (r) {
+      if (r.ok) {
+        logAction(
+          'Сообщение отправлено в ' + dialogId + (withKeyboard ? '' : ' (без кнопок)'),
+          'success',
+        );
+        return cb({ ok: true });
+      }
+      const code = String(r.error || '');
+      logAction('Ошибка отправки в ' + dialogId + ': ' + describeError(mkRes(r)), 'error');
+      const hint = scopeHint(code);
+      if (hint) logAction(hint, 'error');
+      if (code === 'PARAM_KEYBOARD_ERROR' && withKeyboard) {
+        logAction('Повторяю отправку без клавиатуры...', 'info');
+        return botSendOnce(botId, dialogId, title, message, links, false, cb);
+      }
+      let reason = 'other';
+      if (/CHAT_NOT_FOUND|ACCESS_DENIED|PARAM_DIALOG|NOT_FOUND/i.test(code)) reason = 'chat';
+      else if (
+        /NO_AUTH|insufficient_scope|BOT_OWNERSHIP|NETWORK|NO_DOMAIN|expired_token/i.test(code)
+      )
+        reason = 'auth';
+      cb({ ok: false, reason: reason, code: code });
+    },
+  );
 }
 
 /* ================= ЛИЧНАЯ ВЕТКА ================= */
 function ensurePersonalChat(botId, userId, cb) {
-	const key = 'b24_bot_chat_' + userId;
-	const cached = localStorage.getItem(key);
-	if (cached) {
-		const cid = normalizeDialogId(cached);
-		tryRenameChat(botId, cid, BOT_NAME + ': ' + ((typeof userNames !== 'undefined' && userNames[userId]) ? userNames[userId] : ('ID ' + userId)));
-		return cb(cid);
-	}
-	const name = (typeof userNames !== 'undefined' && userNames[userId]) ? userNames[userId] : ('ID ' + userId);
-	logAction('Создание личного чата с ' + name + '...', 'info');
-	restImbotCall('imbot.v2.Chat.add', {
-		botId: botId,
-		fields: { title: BOT_NAME + ': ' + name, userIds: [parseInt(userId)] }
-	}, function (r) {
-		const res = mkRes(r);
-		if (res.error()) { logAction('Ошибка создания личного чата: ' + describeError(res), 'error'); return cb(null); }
-		const dId = extractDialogId(res.data());
-		if (!dId) { logAction('Не удалось извлечь ID личного чата', 'error'); return cb(null); }
-		const cid = normalizeDialogId(dId);
-		localStorage.setItem(key, cid);
-		logAction('Личный чат создан: ' + cid, 'success');
-		cb(cid);
-	});
+  const key = 'b24_bot_chat_' + userId;
+  const cached = localStorage.getItem(key);
+  if (cached) {
+    const cid = normalizeDialogId(cached);
+    tryRenameChat(
+      botId,
+      cid,
+      BOT_NAME +
+        ': ' +
+        (typeof userNames !== 'undefined' && userNames[userId]
+          ? userNames[userId]
+          : 'ID ' + userId),
+    );
+    return cb(cid);
+  }
+  const name =
+    typeof userNames !== 'undefined' && userNames[userId] ? userNames[userId] : 'ID ' + userId;
+  logAction('Создание личного чата с ' + name + '...', 'info');
+  restImbotCall(
+    'imbot.v2.Chat.add',
+    {
+      botId: botId,
+      fields: { title: BOT_NAME + ': ' + name, userIds: [parseInt(userId)] },
+    },
+    function (r) {
+      const res = mkRes(r);
+      if (res.error()) {
+        logAction('Ошибка создания личного чата: ' + describeError(res), 'error');
+        return cb(null);
+      }
+      const dId = extractDialogId(res.data());
+      if (!dId) {
+        logAction('Не удалось извлечь ID личного чата', 'error');
+        return cb(null);
+      }
+      const cid = normalizeDialogId(dId);
+      localStorage.setItem(key, cid);
+      logAction('Личный чат создан: ' + cid, 'success');
+      cb(cid);
+    },
+  );
 }
 
 function deliverPersonal(botId, userId, title, message, links, cb) {
-	function attempt(recreated) {
-		ensurePersonalChat(botId, userId, function (cid) {
-			if (!cid) return cb(false);
-			botSendOnce(botId, cid, title, message, links, true, function (r) {
-				if (r.ok) { lastBotStatus.chatId = cid; return cb(true); }
-				if (r.reason === 'chat' && !recreated) {
-					logAction('⚠ Личный чат ' + cid + ' битый — пересоздаю...', 'error');
-					localStorage.removeItem('b24_bot_chat_' + userId);
-					return attempt(true);
-				}
-				cb(false);
-			});
-		});
-	}
-	attempt(false);
+  function attempt(recreated) {
+    ensurePersonalChat(botId, userId, function (cid) {
+      if (!cid) return cb(false);
+      botSendOnce(botId, cid, title, message, links, true, function (r) {
+        if (r.ok) {
+          lastBotStatus.chatId = cid;
+          return cb(true);
+        }
+        if (r.reason === 'chat' && !recreated) {
+          logAction('⚠ Личный чат ' + cid + ' битый — пересоздаю...', 'error');
+          localStorage.removeItem('b24_bot_chat_' + userId);
+          return attempt(true);
+        }
+        cb(false);
+      });
+    });
+  }
+  attempt(false);
 }
 
 function resetAutoChat() {
-	localStorage.removeItem('b24_group_chat_id');
-	settings.chatId = '';
-	saveSettingsToBoth();
+  localStorage.removeItem('b24_group_chat_id');
+  settings.chatId = '';
+  saveSettingsToBoth();
 }
 
 /* ================= РЕЗЕРВНАЯ ДОСТАВКА (im.notify) ================= */
 function notifyViaImFallback(userId, title, message, links, cb) {
-	logAction('Резервная доставка через im.notify пользователю ' + userId + '...', 'info');
-	let text = '[B]' + title + '[/B]\n' + message;
-	const firstLink = (links || []).find(function (l) { return l && l.url; });
-	if (firstLink) text += '\n[URL=' + firstLink.url + ']' + firstLink.text + '[/URL]';
-	BX24.callMethod('im.notify', { USER_ID: parseInt(userId), MESSAGE: text }, function (res) {
-		if (res.error()) {
-			logAction('im.notify тоже не прошёл: ' + describeError(res) + ' — проверьте scope "im"', 'error');
-			lastBotStatus.result = 'send fail (fallback too)'; lastBotStatus.ts = Date.now();
-			if (cb) cb(false);
-			return;
-		}
-		logAction('Уведомление доставлено через im.notify', 'success');
-		lastBotStatus.result = 'ok via im.notify'; lastBotStatus.ts = Date.now();
-		if (cb) cb(true);
-	});
+  logAction('Резервная доставка через im.notify пользователю ' + userId + '...', 'info');
+  let text = '[B]' + title + '[/B]\n' + message;
+  const firstLink = (links || []).find(function (l) {
+    return l && l.url;
+  });
+  if (firstLink) text += '\n[URL=' + firstLink.url + ']' + firstLink.text + '[/URL]';
+  BX24.callMethod('im.notify', { USER_ID: parseInt(userId), MESSAGE: text }, function (res) {
+    if (res.error()) {
+      logAction(
+        'im.notify тоже не прошёл: ' + describeError(res) + ' — проверьте scope "im"',
+        'error',
+      );
+      lastBotStatus.result = 'send fail (fallback too)';
+      lastBotStatus.ts = Date.now();
+      if (cb) cb(false);
+      return;
+    }
+    logAction('Уведомление доставлено через im.notify', 'success');
+    lastBotStatus.result = 'ok via im.notify';
+    lastBotStatus.ts = Date.now();
+    if (cb) cb(true);
+  });
 }
 
 /* ================= ЛИЧНОЕ УВЕДОМЛЕНИЕ ================= */
 function notifyUserViaBot(userId, title, message, links, cb, dedupeBase) {
-	const fullKey = dedupeBase ? (dedupeBase + '_' + hashStr(message)) : '';
-	if (checkDedup(fullKey)) { if (cb) cb(true); return; }
-	getBotId(function (botId) {
-		if (!botId) {
-			logAction('Не удалось получить ID бота — резервная доставка', 'error');
-			lastBotStatus.result = 'no bot'; lastBotStatus.ts = Date.now();
-			notifyViaImFallback(userId, title, message, links, cb);
-			return;
-		}
-		lastBotStatus.botId = botId;
-		deliverPersonal(botId, userId, title, message, links, function (ok) {
-			if (ok) {
-				markDedupSuccess(fullKey);
-				lastBotStatus.result = 'ok personal'; lastBotStatus.ts = Date.now();
-				if (cb) cb(true);
-			} else {
-				logAction('❌ Личная доставка ботом не удалась — im.notify', 'error');
-				notifyViaImFallback(userId, title, message, links, function(fallbackOk) {
-					if (fallbackOk) markDedupSuccess(fullKey);
-					if (cb) cb(fallbackOk);
-				});
-			}
-		});
-	});
+  const fullKey = dedupeBase ? dedupeBase + '_' + hashStr(message) : '';
+  if (checkDedup(fullKey)) {
+    if (cb) cb(true);
+    return;
+  }
+  getBotId(function (botId) {
+    if (!botId) {
+      logAction('Не удалось получить ID бота — резервная доставка', 'error');
+      lastBotStatus.result = 'no bot';
+      lastBotStatus.ts = Date.now();
+      notifyViaImFallback(userId, title, message, links, cb);
+      return;
+    }
+    lastBotStatus.botId = botId;
+    deliverPersonal(botId, userId, title, message, links, function (ok) {
+      if (ok) {
+        markDedupSuccess(fullKey);
+        lastBotStatus.result = 'ok personal';
+        lastBotStatus.ts = Date.now();
+        if (cb) cb(true);
+      } else {
+        logAction('❌ Личная доставка ботом не удалась — im.notify', 'error');
+        notifyViaImFallback(userId, title, message, links, function (fallbackOk) {
+          if (fallbackOk) markDedupSuccess(fullKey);
+          if (cb) cb(fallbackOk);
+        });
+      }
+    });
+  });
 }
 
 /* ================= ГРУППОВОЙ СТАТУС ================= */
 function notifyGroupStatus(title, message, userIds, cb, dedupeBase) {
-	const fullKey = dedupeBase ? (dedupeBase + '_' + hashStr(message)) : '';
-	if (checkDedup(fullKey)) { if (cb) cb(true); return; }
-	getBotId(function (botId) {
-		if (!botId) { logAction('Групповой статус пропущен: нет бота', 'error'); if (cb) cb(false); return; }
-		const ids = [...new Set((userIds || []).map(function (x) { return parseInt(x); }).filter(Boolean))];
-		function attempt(recreated) {
-			getGroupChatId(botId, recreated ? ids : null, function (cid) {
-				if (!cid) { if (cb) cb(false); return; }
-				addUsersToChat(botId, cid, ids, function () {
-					botSendOnce(botId, cid, title, message, [], true, function (r) {
-						if (r.ok) {
-							markDedupSuccess(fullKey);
-							lastBotStatus.chatId = cid;
-							lastBotStatus.result = 'ok group @ ' + cid; lastBotStatus.ts = Date.now();
-							if (cb) cb(true);
-							return;
-						}
-						if (r.code === 'CHAT_NOT_FOUND' && !recreated) {
-							logAction('⚠ Групповой чат ' + cid + ' не найден — пересоздаю...', 'error');
-							resetAutoChat();
-							return attempt(true);
-						}
-						lastBotStatus.result = 'group fail (' + r.code + ')'; lastBotStatus.ts = Date.now();
-						if (cb) cb(false);
-					});
-				});
-			});
-		}
-		attempt(false);
-	});
+  const fullKey = dedupeBase ? dedupeBase + '_' + hashStr(message) : '';
+  if (checkDedup(fullKey)) {
+    if (cb) cb(true);
+    return;
+  }
+  getBotId(function (botId) {
+    if (!botId) {
+      logAction('Групповой статус пропущен: нет бота', 'error');
+      if (cb) cb(false);
+      return;
+    }
+    const ids = [
+      ...new Set(
+        (userIds || [])
+          .map(function (x) {
+            return parseInt(x);
+          })
+          .filter(Boolean),
+      ),
+    ];
+    function attempt(recreated) {
+      getGroupChatId(botId, recreated ? ids : null, function (cid) {
+        if (!cid) {
+          if (cb) cb(false);
+          return;
+        }
+        addUsersToChat(botId, cid, ids, function () {
+          botSendOnce(botId, cid, title, message, [], true, function (r) {
+            if (r.ok) {
+              markDedupSuccess(fullKey);
+              lastBotStatus.chatId = cid;
+              lastBotStatus.result = 'ok group @ ' + cid;
+              lastBotStatus.ts = Date.now();
+              if (cb) cb(true);
+              return;
+            }
+            if (r.code === 'CHAT_NOT_FOUND' && !recreated) {
+              logAction('⚠ Групповой чат ' + cid + ' не найден — пересоздаю...', 'error');
+              resetAutoChat();
+              return attempt(true);
+            }
+            lastBotStatus.result = 'group fail (' + r.code + ')';
+            lastBotStatus.ts = Date.now();
+            if (cb) cb(false);
+          });
+        });
+      });
+    }
+    attempt(false);
+  });
 }
 
 function forceCreateGroupChat(cb) {
-	cb = cb || function () {};
-	const uid = (typeof currentUser !== 'undefined' && currentUser) ? parseInt(currentUser.ID) : null;
-	logAction('Принудительная проверка/создание группового чата...', 'info');
-	getBotId(function (botId) {
-		if (!botId) { showToast('Нет бота — сначала создайте бота', 'error'); return cb(false); }
-		const existing = settings.chatId || localStorage.getItem('b24_group_chat_id');
-		const proceed = function (cid) {
-			addUsersToChat(botId, cid, uid ? [uid] : [], function () {
-				botSendOnce(botId, cid, 'Проверка группового чата', 'Это тестовое статусное сообщение. Если вы видите его в чате «' + GROUP_CHAT_TITLE + '» — групповая доставка работает.', [], true, function (r) {
-					if (r.ok) {
-						lastBotStatus.chatId = cid;
-						lastBotStatus.result = 'ok group @ ' + cid; lastBotStatus.ts = Date.now();
-						showToast('Групповой чат работает: ' + cid, 'success');
-						logAction('Групповой чат подтверждён: ' + cid, 'success');
-					} else {
-						showToast('Чат ' + cid + ', но отправка не прошла — см. логи', 'error');
-					}
-					cb(r.ok);
-				});
-			});
-		};
-		if (existing) {
-			const cid = normalizeDialogId(existing);
-			addUsersToChat(botId, cid, uid ? [uid] : [], function () {
-				botSendOnce(botId, cid, 'Проверка группового чата', 'Тестовое статусное сообщение.', [], true, function (r) {
-					if (r.ok) {
-						lastBotStatus.chatId = cid;
-						lastBotStatus.result = 'ok group @ ' + cid; lastBotStatus.ts = Date.now();
-						showToast('Групповой чат работает: ' + cid, 'success');
-						return cb(true);
-					}
-					if (r.code === 'CHAT_NOT_FOUND') {
-						logAction('⚠ Сохранённый чат ' + cid + ' не найден — пересоздаю...', 'error');
-						resetAutoChat();
-						createGroupChat(botId, uid ? [uid] : [], function (newId) {
-							if (!newId) { showToast('Не удалось пересоздать групповой чат — см. логи', 'error'); return cb(false); }
-							proceed(newId);
-						});
-						return;
-					}
-					showToast('Отправка не прошла (' + r.code + ') — см. логи', 'error');
-					cb(false);
-				});
-			});
-		} else {
-			createGroupChat(botId, uid ? [uid] : [], function (newId) {
-				if (!newId) { showToast('Не удалось создать групповой чат — см. логи', 'error'); return cb(false); }
-				proceed(newId);
-			});
-		}
-	});
+  cb = cb || function () {};
+  const uid = typeof currentUser !== 'undefined' && currentUser ? parseInt(currentUser.ID) : null;
+  logAction('Принудительная проверка/создание группового чата...', 'info');
+  getBotId(function (botId) {
+    if (!botId) {
+      showToast('Нет бота — сначала создайте бота', 'error');
+      return cb(false);
+    }
+    const existing = settings.chatId || localStorage.getItem('b24_group_chat_id');
+    const proceed = function (cid) {
+      addUsersToChat(botId, cid, uid ? [uid] : [], function () {
+        botSendOnce(
+          botId,
+          cid,
+          'Проверка группового чата',
+          'Это тестовое статусное сообщение. Если вы видите его в чате «' +
+            GROUP_CHAT_TITLE +
+            '» — групповая доставка работает.',
+          [],
+          true,
+          function (r) {
+            if (r.ok) {
+              lastBotStatus.chatId = cid;
+              lastBotStatus.result = 'ok group @ ' + cid;
+              lastBotStatus.ts = Date.now();
+              showToast('Групповой чат работает: ' + cid, 'success');
+              logAction('Групповой чат подтверждён: ' + cid, 'success');
+            } else {
+              showToast('Чат ' + cid + ', но отправка не прошла — см. логи', 'error');
+            }
+            cb(r.ok);
+          },
+        );
+      });
+    };
+    if (existing) {
+      const cid = normalizeDialogId(existing);
+      addUsersToChat(botId, cid, uid ? [uid] : [], function () {
+        botSendOnce(
+          botId,
+          cid,
+          'Проверка группового чата',
+          'Тестовое статусное сообщение.',
+          [],
+          true,
+          function (r) {
+            if (r.ok) {
+              lastBotStatus.chatId = cid;
+              lastBotStatus.result = 'ok group @ ' + cid;
+              lastBotStatus.ts = Date.now();
+              showToast('Групповой чат работает: ' + cid, 'success');
+              return cb(true);
+            }
+            if (r.code === 'CHAT_NOT_FOUND') {
+              logAction('⚠ Сохранённый чат ' + cid + ' не найден — пересоздаю...', 'error');
+              resetAutoChat();
+              createGroupChat(botId, uid ? [uid] : [], function (newId) {
+                if (!newId) {
+                  showToast('Не удалось пересоздать групповой чат — см. логи', 'error');
+                  return cb(false);
+                }
+                proceed(newId);
+              });
+              return;
+            }
+            showToast('Отправка не прошла (' + r.code + ') — см. логи', 'error');
+            cb(false);
+          },
+        );
+      });
+    } else {
+      createGroupChat(botId, uid ? [uid] : [], function (newId) {
+        if (!newId) {
+          showToast('Не удалось создать групповой чат — см. логи', 'error');
+          return cb(false);
+        }
+        proceed(newId);
+      });
+    }
+  });
 }
 
 function clearBotCache() {
-	Object.keys(localStorage).filter(function (k) { return k.indexOf('b24_bot_chat_') === 0 || k.indexOf('b24_dk_') === 0; }).forEach(function (k) { localStorage.removeItem(k); });
-	logAction('Кэш личных чатов и дедупа сброшен (ID бота и группового чата сохранены)', 'info');
+  Object.keys(localStorage)
+    .filter(function (k) {
+      return k.indexOf('b24_bot_chat_') === 0 || k.indexOf('b24_dk_') === 0;
+    })
+    .forEach(function (k) {
+      localStorage.removeItem(k);
+    });
+  logAction('Кэш личных чатов и дедупа сброшен (ID бота и группового чата сохранены)', 'info');
 }
 
 window.notifyUserViaBot = notifyUserViaBot;
@@ -13192,7 +16497,7 @@ window.clearBotCache = clearBotCache;
 
 ## src/js/api/cache.js
 
-**Размер:** 2405 байт · **Строк:** 73 · **SHA-256:** `a5ce63082e3b5f7879229b4a2c4ed9248ad9485b21b3f717e8f39da26c1d9de0`
+**Размер:** 2389 байт · **Строк:** 78 · **SHA-256:** `a5fb933a0ef118f5f61a29cf89d2680112c52d88fcb30ab3b97c0795a8ec1eab`
 
 ```js
 // js/cache.js — Работа с localStorage кэшем
@@ -13206,7 +16511,7 @@ function applyCache() {
     if (!cached) return;
 
     const data = JSON.parse(cached);
-    if (!data || (data.timestamp && (Date.now() - data.timestamp) > CACHE_TTL_MS)) {
+    if (!data || (data.timestamp && Date.now() - data.timestamp > CACHE_TTL_MS)) {
       return;
     }
 
@@ -13222,7 +16527,9 @@ function applyCache() {
     actualFields = {};
     for (let key in settings.mapping) {
       const fieldCode = settings.mapping[key];
-      const foundKey = Object.keys(fieldDefs).find(k => k.toLowerCase() === String(fieldCode).toLowerCase());
+      const foundKey = Object.keys(fieldDefs).find(
+        (k) => k.toLowerCase() === String(fieldCode).toLowerCase(),
+      );
       actualFields[key] = foundKey || fieldCode;
     }
     for (let key in fieldDefs) {
@@ -13252,16 +16559,19 @@ function applyCache() {
 // Сохранение метаданных в кэш
 function saveToCache() {
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({
-      timestamp: Date.now(),
-      fieldDefs,
-      spStages,
-      spStagesSorted,
-      departments,
-      allUsers,
-      userNames,
-      userDepts
-    }));
+    localStorage.setItem(
+      CACHE_KEY,
+      JSON.stringify({
+        timestamp: Date.now(),
+        fieldDefs,
+        spStages,
+        spStagesSorted,
+        departments,
+        allUsers,
+        userNames,
+        userDepts,
+      }),
+    );
   } catch (e) {
     console.warn('Ошибка сохранения кэша', e);
   }
@@ -13272,7 +16582,7 @@ function saveToCache() {
 
 ## src/js/api/core.js
 
-**Размер:** 5935 байт · **Строк:** 127 · **SHA-256:** `aeebb0d56555c344c9564b22525eb97b8a28078bfd9cbd9bd9d029e53b471a4b`
+**Размер:** 6207 байт · **Строк:** 211 · **SHA-256:** `1a5cee800c207dc61fc52ad60126acd3fdf3b5e1fc132f9e44910e3ae287f6bc`
 
 ```js
 // js/api/core.js — Глобальные переменные и утилиты BX24 API
@@ -13287,13 +16597,36 @@ function getPortalDomain() {
   try {
     if (typeof BX24 !== 'undefined' && typeof BX24.getDomain === 'function') {
       const d = BX24.getDomain();
-      if (d && d.indexOf('cdn') === -1 && d.indexOf('bitrix24') !== -1) { window.__portalDomain = 'https://' + d; return window.__portalDomain; }
+      if (d && d.indexOf('cdn') === -1 && d.indexOf('bitrix24') !== -1) {
+        window.__portalDomain = 'https://' + d;
+        return window.__portalDomain;
+      }
     }
   } catch (e) {}
-  try { const m = window.location.search.match(/[?&]DOMAIN=([^&]+)/); if (m) { const dom = decodeURIComponent(m[1]); if (dom && dom.indexOf('cdn') === -1) { window.__portalDomain = 'https://' + dom; return window.__portalDomain; } } } catch (e) {}
-  try { if (document.referrer) { const o = new URL(document.referrer).origin; if (o.indexOf('bitrix24') !== -1 && o.indexOf('cdn') === -1) { window.__portalDomain = o; return o; } } } catch (e) {}
+  try {
+    const m = window.location.search.match(/[?&]DOMAIN=([^&]+)/);
+    if (m) {
+      const dom = decodeURIComponent(m[1]);
+      if (dom && dom.indexOf('cdn') === -1) {
+        window.__portalDomain = 'https://' + dom;
+        return window.__portalDomain;
+      }
+    }
+  } catch (e) {}
+  try {
+    if (document.referrer) {
+      const o = new URL(document.referrer).origin;
+      if (o.indexOf('bitrix24') !== -1 && o.indexOf('cdn') === -1) {
+        window.__portalDomain = o;
+        return o;
+      }
+    }
+  } catch (e) {}
   const origin = window.location.origin;
-  if (origin && origin.indexOf('cdn') === -1) { window.__portalDomain = origin; return origin; }
+  if (origin && origin.indexOf('cdn') === -1) {
+    window.__portalDomain = origin;
+    return origin;
+  }
   return '';
 }
 
@@ -13301,14 +16634,27 @@ function buildAppLink(action, itemId, tab) {
   const domain = getPortalDomain();
   if (!domain || !itemId) return '';
   const clientId = (settings.clientId || '').trim();
-  const tabSuffix = tab ? ('&params[tab]=' + encodeURIComponent(tab)) : '';
-  if (clientId) return domain + '/marketplace/view/' + encodeURIComponent(clientId) + '/?params[action]=' + encodeURIComponent(action) + '&params[id]=' + encodeURIComponent(itemId) + tabSuffix;
+  const tabSuffix = tab ? '&params[tab]=' + encodeURIComponent(tab) : '';
+  if (clientId)
+    return (
+      domain +
+      '/marketplace/view/' +
+      encodeURIComponent(clientId) +
+      '/?params[action]=' +
+      encodeURIComponent(action) +
+      '&params[id]=' +
+      encodeURIComponent(itemId) +
+      tabSuffix
+    );
   return domain + '/crm/smartprocess/' + ENTITY_TYPE_ID + '/item/' + itemId + '/';
 }
 
 function formatCreatedDate(v) {
   if (!v) return '—';
-  try { const d = new Date(v); if (!isNaN(d.getTime())) return d.toLocaleDateString('ru-RU'); } catch (e) {}
+  try {
+    const d = new Date(v);
+    if (!isNaN(d.getTime())) return d.toLocaleDateString('ru-RU');
+  } catch (e) {}
   return '—';
 }
 
@@ -13317,20 +16663,27 @@ function formatDeadline(v) {
   const s = String(v);
   const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (m) return m[3] + '.' + m[2] + '.' + m[1];
-  try { const d = new Date(s); if (!isNaN(d.getTime())) return d.toLocaleDateString('ru-RU'); } catch (e) {}
+  try {
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) return d.toLocaleDateString('ru-RU');
+  } catch (e) {}
   return s;
 }
 
 function greetUser(userId) {
-  const n = (typeof userNames !== 'undefined' && userNames[userId]) ? userNames[userId] : 'коллега';
+  const n = typeof userNames !== 'undefined' && userNames[userId] ? userNames[userId] : 'коллега';
   return '[USER=' + parseInt(userId) + ']' + n + '[/USER]';
 }
 
 function getDeptShort(item) {
-  const deptId = String(Array.isArray(item[actualFields.dept]) ? item[actualFields.dept][0] : (item[actualFields.dept] || ''));
+  const deptId = String(
+    Array.isArray(item[actualFields.dept])
+      ? item[actualFields.dept][0]
+      : item[actualFields.dept] || '',
+  );
   const sn = settings.deptShortNames[deptId];
   if (sn) return sn;
-  const d = departments.find(x => String(x.ID) === deptId);
+  const d = departments.find((x) => String(x.ID) === deptId);
   return d ? d.NAME : '—';
 }
 
@@ -13339,8 +16692,8 @@ function resolveCombinedDir(item) {
   if (!text || text === '—') {
     const secName = getDisplayValue(item, actualFields.section, 'enum');
     const dirName = getDisplayValue(item, actualFields.direction, 'enum');
-    const sec = (secName && secName !== '—') ? secName : '';
-    const dir = (dirName && dirName !== '—') ? dirName : '';
+    const sec = secName && secName !== '—' ? secName : '';
+    const dir = dirName && dirName !== '—' ? dirName : '';
     if (sec && dir) text = `${sec} / ${dir}`;
     else if (sec) text = sec;
     else text = '';
@@ -13350,7 +16703,13 @@ function resolveCombinedDir(item) {
 
 function getShortDesc(item) {
   try {
-    return (typeof cleanText === 'function' ? cleanText(item[actualFields.shortDesc]) : (item[actualFields.shortDesc] || '')) || item.title || '—';
+    return (
+      (typeof cleanText === 'function'
+        ? cleanText(item[actualFields.shortDesc])
+        : item[actualFields.shortDesc] || '') ||
+      item.title ||
+      '—'
+    );
   } catch (e) {
     return item.title || '—';
   }
@@ -13360,28 +16719,63 @@ function getCreatorInfo(item) {
   const creatorRaw = item[actualFields.creator];
   const creatorId = Array.isArray(creatorRaw) ? creatorRaw[0] : creatorRaw;
   const realId = creatorId || item.createdBy;
-  return { id: realId, name: (realId && (userNames[realId] || realId)) || '—', dept: (realId && userDepts[realId]) || '—' };
+  return {
+    id: realId,
+    name: (realId && (userNames[realId] || realId)) || '—',
+    dept: (realId && userDepts[realId]) || '—',
+  };
 }
 
 function getMgrInfo(item) {
-  const mgrId = Array.isArray(item[actualFields.manager]) ? item[actualFields.manager][0] : (item[actualFields.manager] || '');
-  const name = mgrId ? (userNames[mgrId] || mgrId) : '—';
-  const dept = mgrId ? (userDepts[mgrId] || '—') : '—';
+  const mgrId = Array.isArray(item[actualFields.manager])
+    ? item[actualFields.manager][0]
+    : item[actualFields.manager] || '';
+  const name = mgrId ? userNames[mgrId] || mgrId : '—';
+  const dept = mgrId ? userDepts[mgrId] || '—' : '—';
   return { id: mgrId, name, dept };
 }
 
 function buildTitle(kind, item) {
-  return kind + ' (Закупка отделом ' + getDeptShort(item) + ' №' + item.id + ' от ' + formatCreatedDate(item.createdTime) + ')';
+  return (
+    kind +
+    ' (Закупка отделом ' +
+    getDeptShort(item) +
+    ' №' +
+    item.id +
+    ' от ' +
+    formatCreatedDate(item.createdTime) +
+    ')'
+  );
 }
 
 function resolveDeptHeadId(item, respectTestMode) {
   if (!item) return null;
   if (respectTestMode && isTestMode && currentUser) return parseInt(currentUser.ID);
-  const headArr = Array.isArray(item[actualFields.deptHead]) ? item[actualFields.deptHead] : (item[actualFields.deptHead] ? [item[actualFields.deptHead]] : []);
-  if (headArr.length > 0) { const id = parseInt(headArr[0]); if (id) return id; }
-  const deptId = String(Array.isArray(item[actualFields.dept]) ? item[actualFields.dept][0] : (item[actualFields.dept] || ''));
-  if (deptId && settings.deptHeads && settings.deptHeads[deptId]) { const id = parseInt(settings.deptHeads[deptId]); if (id) return id; }
-  if (deptId) { const d = departments.find(x => String(x.ID) === deptId); if (d && d.UF_HEAD) { const id = parseInt(d.UF_HEAD); if (id) return id; } }
+  const headArr = Array.isArray(item[actualFields.deptHead])
+    ? item[actualFields.deptHead]
+    : item[actualFields.deptHead]
+      ? [item[actualFields.deptHead]]
+      : [];
+  if (headArr.length > 0) {
+    const id = parseInt(headArr[0]);
+    if (id) return id;
+  }
+  const deptId = String(
+    Array.isArray(item[actualFields.dept])
+      ? item[actualFields.dept][0]
+      : item[actualFields.dept] || '',
+  );
+  if (deptId && settings.deptHeads && settings.deptHeads[deptId]) {
+    const id = parseInt(settings.deptHeads[deptId]);
+    if (id) return id;
+  }
+  if (deptId) {
+    const d = departments.find((x) => String(x.ID) === deptId);
+    if (d && d.UF_HEAD) {
+      const id = parseInt(d.UF_HEAD);
+      if (id) return id;
+    }
+  }
   return null;
 }
 
@@ -13406,56 +16800,105 @@ window.sendBotNotification = sendBotNotification;
 
 ## src/js/api/delegate.js
 
-**Размер:** 3536 байт · **Строк:** 50 · **SHA-256:** `5df408d47410f032590b1f70befe3e856fe3e87fe919cb3961211cd7eff5d629`
+**Размер:** 3932 байт · **Строк:** 99 · **SHA-256:** `845ea69c10e7899303ad6c639b569ec0ecf029d15d5b5fcc3a997c8d7d991ed3`
 
 ```js
 // js/api/delegate.js — Делегирование закупки
 
 function delegatePurchase(itemId, toUserId, note, cb) {
-  itemId = parseInt(itemId); toUserId = parseInt(toUserId);
-  if (!itemId || !toUserId) { logAction('delegatePurchase: invalid args', 'error'); if (cb) cb(false); return; }
-  const item = items.find(i => i.id === itemId);
-  if (!item) { logAction('delegatePurchase: закупка не найдена', 'error'); if (cb) cb(false); return; }
-  if (isUserUnavailable(toUserId)) { showToast('Получатель отмечен как недоступный', 'error'); if (cb) cb(false); return; }
+  itemId = parseInt(itemId);
+  toUserId = parseInt(toUserId);
+  if (!itemId || !toUserId) {
+    logAction('delegatePurchase: invalid args', 'error');
+    if (cb) cb(false);
+    return;
+  }
+  const item = items.find((i) => i.id === itemId);
+  if (!item) {
+    logAction('delegatePurchase: закупка не найдена', 'error');
+    if (cb) cb(false);
+    return;
+  }
+  if (isUserUnavailable(toUserId)) {
+    showToast('Получатель отмечен как недоступный', 'error');
+    if (cb) cb(false);
+    return;
+  }
   const mgrVal = item[actualFields.manager];
-  const fromId = Array.isArray(mgrVal) ? mgrVal[0] : (mgrVal || '');
-  const fromName = fromId ? (userNames[fromId] || fromId) : '—';
+  const fromId = Array.isArray(mgrVal) ? mgrVal[0] : mgrVal || '';
+  const fromName = fromId ? userNames[fromId] || fromId : '—';
   const toName = userNames[toUserId] || toUserId;
   const stamp = new Date().toLocaleString('ru-RU');
-  const actorName = currentUser ? (currentUser.NAME + ' ' + (currentUser.LAST_NAME || '')) : '—';
-  const line = `[ДЕЛЕГ] ${stamp}: ${fromName} → ${toName} (делегировал: ${actorName})` + (note ? ` | ${note}` : '');
+  const actorName = currentUser ? currentUser.NAME + ' ' + (currentUser.LAST_NAME || '') : '—';
+  const line =
+    `[ДЕЛЕГ] ${stamp}: ${fromName} → ${toName} (делегировал: ${actorName})` +
+    (note ? ` | ${note}` : '');
   const histField = actualFields.delegateHistory;
   let existing = histField && item[histField] ? String(item[histField]) : '';
-  const newHist = existing ? (existing + '\n' + line) : line;
+  const newHist = existing ? existing + '\n' + line : line;
   const updFields = {};
   updFields[actualFields.manager] = [String(toUserId)];
   if (histField && fieldDefs[histField]) updFields[histField] = newHist;
-  BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: itemId, fields: updFields }, function (res) {
-    if (res.error()) { showToast('Ошибка делегирования', 'error'); if (cb) cb(false); return; }
-    item[actualFields.manager] = [String(toUserId)];
-    if (histField) item[histField] = newHist;
-    delegateHistory[itemId] = newHist;
-    try { localStorage.setItem('purchase_delegate_history_1088', JSON.stringify(delegateHistory)); } catch (e) {}
-    const taskSborId = item[actualFields.taskSbor];
-    const afterTask = function () {
+  BX24.callMethod(
+    'crm.item.update',
+    { entityTypeId: ENTITY_TYPE_ID, id: itemId, fields: updFields },
+    function (res) {
+      if (res.error()) {
+        showToast('Ошибка делегирования', 'error');
+        if (cb) cb(false);
+        return;
+      }
+      item[actualFields.manager] = [String(toUserId)];
+      if (histField) item[histField] = newHist;
+      delegateHistory[itemId] = newHist;
       try {
-        const title = buildTitle('Закупка делегирована вам', item);
-        const message = greetUser(toUserId) + '\n\n' + buildBody(item, { creator: true, sum: true, comment: true }) + '\n\nДелегировал: ' + (fromName || '—') + (note ? ('\nПричина: ' + note) : '');
-        const links = [{ text: '📝 Заполнить данные', url: buildAppLink('fill', item.id, 'inbox') }].filter(l => l.url);
-        notifyUserViaBot(toUserId, title, message, links, function (ok) { if (!ok) sendBotNotification(toUserId, title, message, links); }, 'delegate_' + itemId + '_' + toUserId);
-        groupStatusNotify(item, 'assigned', 'group_assigned_' + itemId + '_' + toUserId);
-      } catch (e) { logAction('Ошибка уведомления о делегировании: ' + e.message, 'error'); }
-      showToast('Закупка делегирована: ' + toName, 'success');
-      loadAllData();
-      if (cb) cb(true);
-    };
-    if (taskSborId && String(taskSborId).match(/^\d+$/)) {
-      BX24.callMethod('tasks.task.update', { taskId: parseInt(taskSborId), fieldsToSave: { RESPONSIBLE_ID: toUserId } }, function (tr) {
-        if (tr.error()) logAction('Ошибка переназначения задачи сбора: ' + getApiErrorMessage(tr), 'error');
-        afterTask();
-      });
-    } else afterTask();
-  });
+        localStorage.setItem('purchase_delegate_history_1088', JSON.stringify(delegateHistory));
+      } catch (e) {}
+      const taskSborId = item[actualFields.taskSbor];
+      const afterTask = function () {
+        try {
+          const title = buildTitle('Закупка делегирована вам', item);
+          const message =
+            greetUser(toUserId) +
+            '\n\n' +
+            buildBody(item, { creator: true, sum: true, comment: true }) +
+            '\n\nДелегировал: ' +
+            (fromName || '—') +
+            (note ? '\nПричина: ' + note : '');
+          const links = [
+            { text: '📝 Заполнить данные', url: buildAppLink('fill', item.id, 'inbox') },
+          ].filter((l) => l.url);
+          notifyUserViaBot(
+            toUserId,
+            title,
+            message,
+            links,
+            function (ok) {
+              if (!ok) sendBotNotification(toUserId, title, message, links);
+            },
+            'delegate_' + itemId + '_' + toUserId,
+          );
+          groupStatusNotify(item, 'assigned', 'group_assigned_' + itemId + '_' + toUserId);
+        } catch (e) {
+          logAction('Ошибка уведомления о делегировании: ' + e.message, 'error');
+        }
+        showToast('Закупка делегирована: ' + toName, 'success');
+        loadAllData();
+        if (cb) cb(true);
+      };
+      if (taskSborId && String(taskSborId).match(/^\d+$/)) {
+        BX24.callMethod(
+          'tasks.task.update',
+          { taskId: parseInt(taskSborId), fieldsToSave: { RESPONSIBLE_ID: toUserId } },
+          function (tr) {
+            if (tr.error())
+              logAction('Ошибка переназначения задачи сбора: ' + getApiErrorMessage(tr), 'error');
+            afterTask();
+          },
+        );
+      } else afterTask();
+    },
+  );
 }
 
 window.delegatePurchase = delegatePurchase;
@@ -13463,7 +16906,7 @@ window.delegatePurchase = delegatePurchase;
 
 ## src/js/api/group-status.js
 
-**Размер:** 3625 байт · **Строк:** 54 · **SHA-256:** `0ed6125a6be76d95e64a2ce772e740f9508ccf3c5e41065b1bb4dfb60d76ec07`
+**Размер:** 3812 байт · **Строк:** 102 · **SHA-256:** `d4ff35272d1bf7a751c17e36324cb99d4eb1b1019f0262f96686546759a4d94a`
 
 ```js
 // js/api/group-status.js — Групповые статусные уведомления
@@ -13472,14 +16915,29 @@ function buildGroupBody(item, opts) {
   opts = opts || {};
   const lines = [];
   if (opts.deadline) lines.push('[B]Срок:[/B] ' + formatDeadline(item[actualFields.deadlineZakup]));
-  if (opts.dir) { const dir = resolveCombinedDir(item); if (dir) lines.push('[B]Раздел/Направление:[/B] ' + dir); }
+  if (opts.dir) {
+    const dir = resolveCombinedDir(item);
+    if (dir) lines.push('[B]Раздел/Направление:[/B] ' + dir);
+  }
   if (opts.shortDesc) lines.push('[B]Что нужно закупить (Кратко):[/B] ' + getShortDesc(item));
-  if (opts.manager) { const m = getMgrInfo(item); if (m.id) lines.push('[B]Менеджер:[/B] ' + m.name + (m.dept && m.dept !== '—' ? ' (' + m.dept + ')' : '')); }
-  if (opts.creator) { const c = getCreatorInfo(item); lines.push('[B]Кто создал запрос:[/B] ' + c.name + (c.dept && c.dept !== '—' ? ' (' + c.dept + ')' : '')); }
+  if (opts.manager) {
+    const m = getMgrInfo(item);
+    if (m.id)
+      lines.push(
+        '[B]Менеджер:[/B] ' + m.name + (m.dept && m.dept !== '—' ? ' (' + m.dept + ')' : ''),
+      );
+  }
+  if (opts.creator) {
+    const c = getCreatorInfo(item);
+    lines.push(
+      '[B]Кто создал запрос:[/B] ' + c.name + (c.dept && c.dept !== '—' ? ' (' + c.dept + ')' : ''),
+    );
+  }
   const product = parseAmount(item[actualFields.amountProduct]) || 0;
   const delivery = parseAmount(item[actualFields.amountDelivery]) || 0;
   const total = product + delivery;
-  if (opts.sumTotal) lines.push('[B]Сумма (с доставкой):[/B] ' + total.toLocaleString('ru-RU') + ' ₽');
+  if (opts.sumTotal)
+    lines.push('[B]Сумма (с доставкой):[/B] ' + total.toLocaleString('ru-RU') + ' ₽');
   if (opts.sumBreakdown) {
     lines.push('[B]Сумма (без доставки):[/B] ' + product.toLocaleString('ru-RU') + ' ₽');
     lines.push('[B]Сумма за доставку:[/B] ' + delivery.toLocaleString('ru-RU') + ' ₽');
@@ -13489,13 +16947,35 @@ function buildGroupBody(item, opts) {
 }
 
 const GROUP_STATUS_KINDS = {
-  assigned: { title: 'Передано в обработку', body: { deadline: true, dir: true, shortDesc: true, manager: true } },
-  sent_to_approval: { title: 'Отправлено на согласование', body: { deadline: true, dir: true, shortDesc: true, manager: true, creator: true, sumTotal: true } },
+  assigned: {
+    title: 'Передано в обработку',
+    body: { deadline: true, dir: true, shortDesc: true, manager: true },
+  },
+  sent_to_approval: {
+    title: 'Отправлено на согласование',
+    body: {
+      deadline: true,
+      dir: true,
+      shortDesc: true,
+      manager: true,
+      creator: true,
+      sumTotal: true,
+    },
+  },
   approved: { title: 'Согласовано', body: { shortDesc: true, manager: true, creator: true } },
   rejected: { title: 'Отклонено', body: { shortDesc: true, manager: true, creator: true } },
-  rework: { title: 'Отправлено на корректировки', body: { shortDesc: true, manager: true, creator: true } },
-  invoice_received: { title: 'Счёт на оплату получен, отправлен на утверждение и оплату', body: { deadline: true, dir: true, shortDesc: true, sumBreakdown: true } },
-  invoice_paid: { title: 'Счёт оплачен', body: { deadline: true, dir: true, shortDesc: true, sumTotal: true } }
+  rework: {
+    title: 'Отправлено на корректировки',
+    body: { shortDesc: true, manager: true, creator: true },
+  },
+  invoice_received: {
+    title: 'Счёт на оплату получен, отправлен на утверждение и оплату',
+    body: { deadline: true, dir: true, shortDesc: true, sumBreakdown: true },
+  },
+  invoice_paid: {
+    title: 'Счёт оплачен',
+    body: { deadline: true, dir: true, shortDesc: true, sumTotal: true },
+  },
 };
 
 function groupStatusNotify(item, kind, dedupeBase) {
@@ -13508,9 +16988,20 @@ function groupStatusNotify(item, kind, dedupeBase) {
     const message = (c.id ? greetUser(c.id) + '\n\n' : '') + buildGroupBody(item, conf.body);
     const userIds = [];
     if (c.id) userIds.push(parseInt(c.id));
-    const m = getMgrInfo(item); if (m.id) userIds.push(parseInt(m.id));
-    const h = resolveDeptHeadId(item, true); if (h) userIds.push(parseInt(h));
-    const dd = dedupeBase || ('group_' + kind + '_' + item.id + '_' + (item.stageId || '') + '_' + (kind === 'assigned' ? (m.id || '') : ''));
+    const m = getMgrInfo(item);
+    if (m.id) userIds.push(parseInt(m.id));
+    const h = resolveDeptHeadId(item, true);
+    if (h) userIds.push(parseInt(h));
+    const dd =
+      dedupeBase ||
+      'group_' +
+        kind +
+        '_' +
+        item.id +
+        '_' +
+        (item.stageId || '') +
+        '_' +
+        (kind === 'assigned' ? m.id || '' : '');
     notifyGroupStatus(title, message, userIds, null, dd);
   } catch (e) {
     logAction('Ошибка группового статуса "' + kind + '": ' + e.message, 'error');
@@ -13524,134 +17015,203 @@ window.groupStatusNotify = groupStatusNotify;
 
 ## src/js/api/notifications.js
 
-**Размер:** 8478 байт · **Строк:** 135 · **SHA-256:** `0ce9b15743a0384b4c83c343a8271b88a5a02bbd8e4143c1f6ed8fd1086a7a8c`
+**Размер:** 8880 байт · **Строк:** 204 · **SHA-256:** `a2ce08bd6bb03d2bda468e1a52753c8ab69338ea951f6a4015d3516ceab86d05`
 
 ```js
 // js/api/notifications.js — Индивидуальные уведомления через бота
 
 function notifySelectExecutor(userId, item, taskId, comment) {
-	userId = parseInt(userId);
-	if (!userId || !item) return;
-	const title = buildTitle('Необходимо выбрать исполнителя', item);
-	let message = greetUser(userId) + '\n' + buildBody(item, { creator: true, sum: true, comment: true });
-	if (comment && String(comment).trim() && message.indexOf('[B]Комментарий:[/B]') === -1) {
-		message += '\n[B]Комментарий:[/B] ' + cleanText(comment);
-	}
-	const domain = getPortalDomain();
-	const taskLink = taskId ? (domain ? domain + '/company/personal/user/' + userId + '/tasks/task/view/' + taskId + '/' : '') : '';
-	const links = [
-		{ text: '👤 Выбрать исполнителя', url: buildAppLink('select_executor', item.id, 'my_requests') },
-		taskLink ? { text: '✅ Открыть задачу', url: taskLink } : null,
-		{ text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'my_requests') }
-	].filter(function (l) { return l && l.url; });
-	sendBotNotification(userId, title, message, links, null, 'select_executor_' + item.id);
+  userId = parseInt(userId);
+  if (!userId || !item) return;
+  const title = buildTitle('Необходимо выбрать исполнителя', item);
+  let message =
+    greetUser(userId) + '\n' + buildBody(item, { creator: true, sum: true, comment: true });
+  if (comment && String(comment).trim() && message.indexOf('[B]Комментарий:[/B]') === -1) {
+    message += '\n[B]Комментарий:[/B] ' + cleanText(comment);
+  }
+  const domain = getPortalDomain();
+  const taskLink = taskId
+    ? domain
+      ? domain + '/company/personal/user/' + userId + '/tasks/task/view/' + taskId + '/'
+      : ''
+    : '';
+  const links = [
+    {
+      text: '👤 Выбрать исполнителя',
+      url: buildAppLink('select_executor', item.id, 'my_requests'),
+    },
+    taskLink ? { text: '✅ Открыть задачу', url: taskLink } : null,
+    { text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'my_requests') },
+  ].filter(function (l) {
+    return l && l.url;
+  });
+  sendBotNotification(userId, title, message, links, null, 'select_executor_' + item.id);
 }
 
 function notifyCollectData(userId, item) {
-	userId = parseInt(userId);
-	if (!userId || !item) return;
-	const title = buildTitle('Необходимо собрать данные и рассчитать стоимость', item);
-	const message = greetUser(userId) + '\n' + buildBody(item, { creator: true, sum: true, comment: true });
-	const links = [{ text: '📝 Заполнить данные', url: buildAppLink('fill', item.id, 'inbox') }].filter(l => l.url);
-	sendBotNotification(userId, title, message, links, null, 'collect_' + item.id);
+  userId = parseInt(userId);
+  if (!userId || !item) return;
+  const title = buildTitle('Необходимо собрать данные и рассчитать стоимость', item);
+  const message =
+    greetUser(userId) + '\n' + buildBody(item, { creator: true, sum: true, comment: true });
+  const links = [
+    { text: '📝 Заполнить данные', url: buildAppLink('fill', item.id, 'inbox') },
+  ].filter((l) => l.url);
+  sendBotNotification(userId, title, message, links, null, 'collect_' + item.id);
 }
 
 function notifyApprovalNeeded(headId, item) {
-	headId = parseInt(headId);
-	if (!headId || !item) { logAction('notifyApprovalNeeded: headId не определён', 'error'); return; }
-	const title = buildTitle('Согласование условий', item);
-	const message = greetUser(headId) + '\n' + buildBody(item, { manager: true, creator: true, sum: true, sumSplit: true, comment: true });
-	const links = [
-		{ text: '✅ Согласовать', url: buildAppLink('approve', item.id, 'inbox') },
-		{ text: '🔧 На доработку', url: buildAppLink('rework', item.id, 'inbox') },
-		{ text: '❌ Отклонить', url: buildAppLink('reject', item.id, 'inbox') },
-		{ text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') }
-	].filter(l => l.url);
-	notifyUserViaBot(headId, title, message, links, null, 'approval_' + item.id);
+  headId = parseInt(headId);
+  if (!headId || !item) {
+    logAction('notifyApprovalNeeded: headId не определён', 'error');
+    return;
+  }
+  const title = buildTitle('Согласование условий', item);
+  const message =
+    greetUser(headId) +
+    '\n' +
+    buildBody(item, { manager: true, creator: true, sum: true, sumSplit: true, comment: true });
+  const links = [
+    { text: '✅ Согласовать', url: buildAppLink('approve', item.id, 'inbox') },
+    { text: '🔧 На доработку', url: buildAppLink('rework', item.id, 'inbox') },
+    { text: '❌ Отклонить', url: buildAppLink('reject', item.id, 'inbox') },
+    { text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') },
+  ].filter((l) => l.url);
+  notifyUserViaBot(headId, title, message, links, null, 'approval_' + item.id);
 }
 
 function notifyReworkNeeded(managerId, item, reworkComment) {
-	managerId = parseInt(managerId);
-	if (!managerId || !item) return;
-	const title = buildTitle('Необходимо корректировать данные', item);
-	const body = buildBody(item, {});
-	const message = greetUser(managerId) + '\n' + body + (reworkComment ? '\n[B]Комментарий:[/B] ' + reworkComment : '');
-	const links = [{ text: '🔧 Исправить данные', url: buildAppLink('fill', item.id, 'inbox') }].filter(l => l.url);
-	notifyUserViaBot(managerId, title, message, links, null, 'rework_' + item.id);
+  managerId = parseInt(managerId);
+  if (!managerId || !item) return;
+  const title = buildTitle('Необходимо корректировать данные', item);
+  const body = buildBody(item, {});
+  const message =
+    greetUser(managerId) +
+    '\n' +
+    body +
+    (reworkComment ? '\n[B]Комментарий:[/B] ' + reworkComment : '');
+  const links = [
+    { text: '🔧 Исправить данные', url: buildAppLink('fill', item.id, 'inbox') },
+  ].filter((l) => l.url);
+  notifyUserViaBot(managerId, title, message, links, null, 'rework_' + item.id);
 }
 
 function notifyAfterDecision(managerId, item, approved) {
-	managerId = parseInt(managerId);
-	if (!managerId || !item) return;
-	if (approved) {
-		const title = buildTitle('Условия согласованы', item);
-		const message = greetUser(managerId) + '\n' + buildBody(item, { sum: true, sumSplit: true });
-		const links = [{ text: '📄 Загрузить счёт', url: buildAppLink('upload', item.id, 'inbox') }].filter(l => l.url);
-		notifyUserViaBot(managerId, title, message, links, null, 'decision_' + item.id + '_ok');
-	} else {
-		const title = buildTitle('Закупка отклонена', item);
-		const message = greetUser(managerId) + '\n' + buildBody(item, { comment: true });
-		const links = [{ text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') }].filter(l => l.url);
-		notifyUserViaBot(managerId, title, message, links, null, 'decision_' + item.id + '_no');
-	}
+  managerId = parseInt(managerId);
+  if (!managerId || !item) return;
+  if (approved) {
+    const title = buildTitle('Условия согласованы', item);
+    const message = greetUser(managerId) + '\n' + buildBody(item, { sum: true, sumSplit: true });
+    const links = [
+      { text: '📄 Загрузить счёт', url: buildAppLink('upload', item.id, 'inbox') },
+    ].filter((l) => l.url);
+    notifyUserViaBot(managerId, title, message, links, null, 'decision_' + item.id + '_ok');
+  } else {
+    const title = buildTitle('Закупка отклонена', item);
+    const message = greetUser(managerId) + '\n' + buildBody(item, { comment: true });
+    const links = [
+      { text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') },
+    ].filter((l) => l.url);
+    notifyUserViaBot(managerId, title, message, links, null, 'decision_' + item.id + '_no');
+  }
 }
 
 // ✅ FIX: dedupeBase теперь стабильный (item.id + stageId), а не Date.now() — дедуп снова работает
 function notifyDataChangedOnApproval(econId, item) {
-	econId = parseInt(econId);
-	if (!econId || !item) return;
-	const title = buildTitle('Изменены данные на этапе согласования', item);
-	const message = greetUser(econId) + '\n' + buildBody(item, { manager: true, creator: true, sum: true, sumSplit: true, comment: true });
-	const links = [
-		{ text: '✅ Согласовать', url: buildAppLink('approve', item.id, 'inbox') },
-		{ text: '🔧 На доработку', url: buildAppLink('rework', item.id, 'inbox') },
-		{ text: '❌ Отклонить', url: buildAppLink('reject', item.id, 'inbox') },
-		{ text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') }
-	].filter(l => l.url);
-	notifyUserViaBot(econId, title, message, links, null, 'data_changed_' + item.id + '_' + (item.stageId || ''));
+  econId = parseInt(econId);
+  if (!econId || !item) return;
+  const title = buildTitle('Изменены данные на этапе согласования', item);
+  const message =
+    greetUser(econId) +
+    '\n' +
+    buildBody(item, { manager: true, creator: true, sum: true, sumSplit: true, comment: true });
+  const links = [
+    { text: '✅ Согласовать', url: buildAppLink('approve', item.id, 'inbox') },
+    { text: '🔧 На доработку', url: buildAppLink('rework', item.id, 'inbox') },
+    { text: '❌ Отклонить', url: buildAppLink('reject', item.id, 'inbox') },
+    { text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') },
+  ].filter((l) => l.url);
+  notifyUserViaBot(
+    econId,
+    title,
+    message,
+    links,
+    null,
+    'data_changed_' + item.id + '_' + (item.stageId || ''),
+  );
 }
 
 function notifyInvoiceUploaded(econId, item) {
-	econId = parseInt(econId);
-	if (!econId || !item) return;
-	const title = buildTitle('Загружен счёт на оплату', item);
-	const message = greetUser(econId) + '\n' + buildBody(item, { sum: true, sumSplit: true, file: true });
-	const links = [
-		{ text: '✅ Утвердить счёт', url: buildAppLink('approve_invoice', item.id, 'inbox') },
-		{ text: '❌ Отклонить счёт', url: buildAppLink('reject_invoice', item.id, 'inbox') },
-		{ text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') }
-	].filter(l => l.url);
-	notifyUserViaBot(econId, title, message, links, null, 'inv_upload_' + item.id);
+  econId = parseInt(econId);
+  if (!econId || !item) return;
+  const title = buildTitle('Загружен счёт на оплату', item);
+  const message =
+    greetUser(econId) + '\n' + buildBody(item, { sum: true, sumSplit: true, file: true });
+  const links = [
+    { text: '✅ Утвердить счёт', url: buildAppLink('approve_invoice', item.id, 'inbox') },
+    { text: '❌ Отклонить счёт', url: buildAppLink('reject_invoice', item.id, 'inbox') },
+    { text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') },
+  ].filter((l) => l.url);
+  notifyUserViaBot(econId, title, message, links, null, 'inv_upload_' + item.id);
 }
 
 function notifyInvoiceEvent(item, kind) {
-	if (!item) return;
-	const mgrArr = Array.isArray(item[actualFields.manager]) ? item[actualFields.manager] : (item[actualFields.manager] ? [item[actualFields.manager]] : []);
-	const mgrId = mgrArr.length ? parseInt(mgrArr[0]) : null;
-	// Используем resolveDeptHeadId для получения руководителя отдела (fallback на createdBy)
-	const headId = resolveDeptHeadId(item, true) || parseInt(item.createdBy) || null;
-	const map = {
-		approved: { kind: 'Счёт на оплату утверждён', to: [mgrId], links: [
-			{ text: '💳 Подтвердить оплату', url: buildAppLink('confirm_payment', item.id, 'inbox') },
-			{ text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') }
-		], body: { sum: true, sumSplit: true, file: true } },
-		paid: { kind: 'Счёт на оплату оплачен', to: [mgrId, headId], links: [
-			{ text: '📦 Подтвердить получение', url: buildAppLink('confirm_receipt', item.id, 'inbox') },
-			{ text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') }
-		], body: { sum: true, sumSplit: true, file: true } },
-		rejected: { kind: 'Счёт на оплату отклонён', to: [mgrId], links: [
-			{ text: '🔧 Исправить данные', url: buildAppLink('fill', item.id, 'inbox') },
-			{ text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') }
-		], body: { comment: true } }
-	};
-	const info = map[kind];
-	if (!info) return;
-	const title = buildTitle(info.kind, item);
-	const message = buildBody(item, info.body);
-	const recipients = [...new Set((info.to || []).filter(Boolean))];
-	recipients.forEach(function (uid) {
-		notifyUserViaBot(uid, title, greetUser(uid) + '\n' + message, info.links, null, 'invoice_' + kind + '_' + item.id);
-	});
+  if (!item) return;
+  const mgrArr = Array.isArray(item[actualFields.manager])
+    ? item[actualFields.manager]
+    : item[actualFields.manager]
+      ? [item[actualFields.manager]]
+      : [];
+  const mgrId = mgrArr.length ? parseInt(mgrArr[0]) : null;
+  // Используем resolveDeptHeadId для получения руководителя отдела (fallback на createdBy)
+  const headId = resolveDeptHeadId(item, true) || parseInt(item.createdBy) || null;
+  const map = {
+    approved: {
+      kind: 'Счёт на оплату утверждён',
+      to: [mgrId],
+      links: [
+        { text: '💳 Подтвердить оплату', url: buildAppLink('confirm_payment', item.id, 'inbox') },
+        { text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') },
+      ],
+      body: { sum: true, sumSplit: true, file: true },
+    },
+    paid: {
+      kind: 'Счёт на оплату оплачен',
+      to: [mgrId, headId],
+      links: [
+        {
+          text: '📦 Подтвердить получение',
+          url: buildAppLink('confirm_receipt', item.id, 'inbox'),
+        },
+        { text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') },
+      ],
+      body: { sum: true, sumSplit: true, file: true },
+    },
+    rejected: {
+      kind: 'Счёт на оплату отклонён',
+      to: [mgrId],
+      links: [
+        { text: '🔧 Исправить данные', url: buildAppLink('fill', item.id, 'inbox') },
+        { text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') },
+      ],
+      body: { comment: true },
+    },
+  };
+  const info = map[kind];
+  if (!info) return;
+  const title = buildTitle(info.kind, item);
+  const message = buildBody(item, info.body);
+  const recipients = [...new Set((info.to || []).filter(Boolean))];
+  recipients.forEach(function (uid) {
+    notifyUserViaBot(
+      uid,
+      title,
+      greetUser(uid) + '\n' + message,
+      info.links,
+      null,
+      'invoice_' + kind + '_' + item.id,
+    );
+  });
 }
 
 window.notifySelectExecutor = notifySelectExecutor;
@@ -13666,32 +17226,56 @@ window.notifyInvoiceEvent = notifyInvoiceEvent;
 
 ## src/js/api/scenarios.js
 
-**Размер:** 1742 байт · **Строк:** 27 · **SHA-256:** `ebb6a54bfd664d30f2171bbc554345c28ea8d943b1ddf72103dc112aca471679`
+**Размер:** 1830 байт · **Строк:** 51 · **SHA-256:** `69c95b4ca3041cf629d78d1b7efd51584525b8c6a55e7653ee8d243fbf90b012`
 
 ```js
 // js/api/scenarios.js — Тестовые сценарии
 
-function changeScenario(val) { currentScenario = val; localStorage.setItem('purchase_scenario', val); showToast('Сценарий: ' + val); }
+function changeScenario(val) {
+  currentScenario = val;
+  localStorage.setItem('purchase_scenario', val);
+  showToast('Сценарий: ' + val);
+}
 
 function runScenarioAfterCreate(itemId) {
   if (!isTestMode || currentScenario === 'none') return;
   if (scenarioRunning[itemId]) return;
   scenarioRunning[itemId] = true;
-  var item = items.find(function (i) { return i.id === itemId; });
-  if (!item) return;
-  var targetStageName = currentScenario === 'upload' ? 'загрузка' : currentScenario === 'approval' ? 'согласование' : 'сбор данных';
-  var targetStageId = getStageIdByName(targetStageName);
-  if (!targetStageId) { logAction('Стадия "' + targetStageName + '" не найдена', 'error'); return; }
-  var fields = { stageId: targetStageId };
-  if (actualFields.manager && fieldDefs[actualFields.manager]) fields[actualFields.manager] = [String(currentUser.ID)];
-  if (actualFields.deptHead && fieldDefs[actualFields.deptHead]) fields[actualFields.deptHead] = [String(currentUser.ID)];
-  if (currentScenario === 'upload' || currentScenario === 'approval') {
-    if (!item[actualFields.amountProduct] || parseFloat(item[actualFields.amountProduct]) === 0) fields[actualFields.amountProduct] = 10000;
-  }
-  BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: parseInt(itemId), fields: fields }, function (res) {
-    if (res.error()) logAction('Ошибка сценария: ' + getApiErrorMessage(res), 'error');
-    else { showToast('Сценарий: ' + targetStageName); loadAllData(); }
+  var item = items.find(function (i) {
+    return i.id === itemId;
   });
+  if (!item) return;
+  var targetStageName =
+    currentScenario === 'upload'
+      ? 'загрузка'
+      : currentScenario === 'approval'
+        ? 'согласование'
+        : 'сбор данных';
+  var targetStageId = getStageIdByName(targetStageName);
+  if (!targetStageId) {
+    logAction('Стадия "' + targetStageName + '" не найдена', 'error');
+    return;
+  }
+  var fields = { stageId: targetStageId };
+  if (actualFields.manager && fieldDefs[actualFields.manager])
+    fields[actualFields.manager] = [String(currentUser.ID)];
+  if (actualFields.deptHead && fieldDefs[actualFields.deptHead])
+    fields[actualFields.deptHead] = [String(currentUser.ID)];
+  if (currentScenario === 'upload' || currentScenario === 'approval') {
+    if (!item[actualFields.amountProduct] || parseFloat(item[actualFields.amountProduct]) === 0)
+      fields[actualFields.amountProduct] = 10000;
+  }
+  BX24.callMethod(
+    'crm.item.update',
+    { entityTypeId: ENTITY_TYPE_ID, id: parseInt(itemId), fields: fields },
+    function (res) {
+      if (res.error()) logAction('Ошибка сценария: ' + getApiErrorMessage(res), 'error');
+      else {
+        showToast('Сценарий: ' + targetStageName);
+        loadAllData();
+      }
+    },
+  );
 }
 
 window.changeScenario = changeScenario;
@@ -13700,192 +17284,308 @@ window.runScenarioAfterCreate = runScenarioAfterCreate;
 
 ## src/js/api/sync.js
 
-**Размер:** 9076 байт · **Строк:** 188 · **SHA-256:** `e32d3732abf17bdfba3356da6be9ed3bbfb192629bfc71b2bf4eb770e39f9507`
+**Размер:** 11239 байт · **Строк:** 304 · **SHA-256:** `0ea6aa100d6275655b57f9bbc6d51cd4edb8201767481a5a80d3004bd20f7105`
 
 ```js
 // js/api/sync.js — Синхронизация менеджеров, загрузка данных, удаление, автообновление
 
 function deletePurchaseWithCleanup(id, done) {
-	id = parseInt(id);
-	if (!id) { if (done) done(false); return; }
-	// ✅ FIX: ранний return теперь вызывает done(), чтобы вызывающий не вис
-	if (deleteInProgress[id]) { if (done) done(false); return; }
-	deleteInProgress[id] = true;
-	const item = items.find(function (i) { return i.id === id; });
-	if (!item) { deleteInProgress[id] = false; if (done) done(false); return; }
-	logAction('[ОЧИСТКА] закупка ID ' + id, 'info');
-	var tasksToDelete = [];
-	[actualFields.taskVyborSotr, actualFields.taskSbor, actualFields.taskZagruz].forEach(function (f) {
-		const v = item[f]; if (v && /^\d+$/.test(String(v))) tasksToDelete.push(parseInt(String(v)));
-	});
-	function finalizeDelete() {
-		BX24.callMethod('crm.item.delete', { entityTypeId: ENTITY_TYPE_ID, id: id }, function (res) {
-			deleteInProgress[id] = false;
-			if (res.error()) { logAction('[ОЧИСТКА] ошибка: ' + getApiErrorMessage(res), 'error'); if (done) done(false); }
-			else { items = items.filter(function (i) { return i.id !== id; }); render(); if (done) done(true); }
-		});
-	}
-	if (tasksToDelete.length === 0) { finalizeDelete(); return; }
-	var taskBatch = {};
-	tasksToDelete.forEach(function (tid, idx) { taskBatch['t' + idx] = ['tasks.task.delete', { taskId: tid }]; });
-	BX24.callBatch(taskBatch, function (res) {
-		tasksToDelete.forEach(function (tid, idx) { var r = res['t' + idx]; if (r && r.error && r.error() && !/UNKNOWN/i.test(getApiErrorMessage(r))) logAction('[ОЧИСТКА] задача ' + tid + ': ' + getApiErrorMessage(r), 'error'); });
-		finalizeDelete();
-	});
+  id = parseInt(id);
+  if (!id) {
+    if (done) done(false);
+    return;
+  }
+  // ✅ FIX: ранний return теперь вызывает done(), чтобы вызывающий не вис
+  if (deleteInProgress[id]) {
+    if (done) done(false);
+    return;
+  }
+  deleteInProgress[id] = true;
+  const item = items.find(function (i) {
+    return i.id === id;
+  });
+  if (!item) {
+    deleteInProgress[id] = false;
+    if (done) done(false);
+    return;
+  }
+  logAction('[ОЧИСТКА] закупка ID ' + id, 'info');
+  var tasksToDelete = [];
+  [actualFields.taskVyborSotr, actualFields.taskSbor, actualFields.taskZagruz].forEach(
+    function (f) {
+      const v = item[f];
+      if (v && /^\d+$/.test(String(v))) tasksToDelete.push(parseInt(String(v)));
+    },
+  );
+  function finalizeDelete() {
+    BX24.callMethod('crm.item.delete', { entityTypeId: ENTITY_TYPE_ID, id: id }, function (res) {
+      deleteInProgress[id] = false;
+      if (res.error()) {
+        logAction('[ОЧИСТКА] ошибка: ' + getApiErrorMessage(res), 'error');
+        if (done) done(false);
+      } else {
+        items = items.filter(function (i) {
+          return i.id !== id;
+        });
+        render();
+        if (done) done(true);
+      }
+    });
+  }
+  if (tasksToDelete.length === 0) {
+    finalizeDelete();
+    return;
+  }
+  var taskBatch = {};
+  tasksToDelete.forEach(function (tid, idx) {
+    taskBatch['t' + idx] = ['tasks.task.delete', { taskId: tid }];
+  });
+  BX24.callBatch(taskBatch, function (res) {
+    tasksToDelete.forEach(function (tid, idx) {
+      var r = res['t' + idx];
+      if (r && r.error && r.error() && !/UNKNOWN/i.test(getApiErrorMessage(r)))
+        logAction('[ОЧИСТКА] задача ' + tid + ': ' + getApiErrorMessage(r), 'error');
+    });
+    finalizeDelete();
+  });
 }
 
 // ✅ FIX: добавлена пагинация (start/next) для загрузки >50 закупок
 function loadAllData(start) {
-	start = start || 0;
-	if (!b24Ready) return;
-	if (loadAllDataInProgress) { logAction('Загрузка уже идёт', 'info'); return; }
-	loadAllDataInProgress = true;
-	if (start === 0) items = [];
-	logAction('Загрузка списка закупок (start=' + start + ')...', 'info');
-	if (items.length === 0 && start === 0) document.getElementById('app-container').innerHTML = '<div class="loading loading-full">Загрузка данных...</div>';
-	BX24.callMethod('crm.item.list', { entityTypeId: ENTITY_TYPE_ID, select: ['*', 'UF_*'], start: start }, function (res) {
-		if (res.error()) {
-			loadAllDataInProgress = false;
-			if (start === 0) document.getElementById('app-container').innerHTML = '<div class="error-box">Ошибка: ' + getApiErrorMessage(res) + '</div>';
-			return;
-		}
-		const newItems = res.data().items || [];
-		items = items.concat(newItems);
-		const next = res.data().next;
-		if (next > 0) {
-			loadAllData(next);
-		} else {
-			loadAllDataInProgress = false;
-			logAction('Данные загружены. Всего: ' + items.length, 'success');
-			syncManagersFromTasks(function () { render(); handleUrlParams(); });
-		}
-	});
+  start = start || 0;
+  if (!b24Ready) return;
+  if (loadAllDataInProgress) {
+    logAction('Загрузка уже идёт', 'info');
+    return;
+  }
+  loadAllDataInProgress = true;
+  if (start === 0) items = [];
+  logAction('Загрузка списка закупок (start=' + start + ')...', 'info');
+  if (items.length === 0 && start === 0)
+    document.getElementById('app-container').innerHTML =
+      '<div class="loading loading-full">Загрузка данных...</div>';
+  BX24.callMethod(
+    'crm.item.list',
+    { entityTypeId: ENTITY_TYPE_ID, select: ['*', 'UF_*'], start: start },
+    function (res) {
+      if (res.error()) {
+        loadAllDataInProgress = false;
+        if (start === 0)
+          document.getElementById('app-container').innerHTML =
+            '<div class="error-box">Ошибка: ' + getApiErrorMessage(res) + '</div>';
+        return;
+      }
+      const newItems = res.data().items || [];
+      items = items.concat(newItems);
+      const next = res.data().next;
+      if (next > 0) {
+        loadAllData(next);
+      } else {
+        loadAllDataInProgress = false;
+        logAction('Данные загружены. Всего: ' + items.length, 'success');
+        syncManagersFromTasks(function () {
+          render();
+          handleUrlParams();
+        });
+      }
+    },
+  );
 }
 
 // ✅ FIX: pending защищён try/catch + флаг finished, чтобы done() вызвался всегда
 function syncManagersFromTasks(done) {
-	done = done || function () {};
-	var need = items.filter(function (i) {
-		if (syncManagersInProgress[i.id]) return false;
-		var mgr = i[actualFields.manager];
-		var has = Array.isArray(mgr) ? mgr.length > 0 : !!mgr;
-		var taskId = i[actualFields.taskVyborSotr];
-		return !has && taskId && String(taskId).match(/^\d+$/);
-	});
-	if (need.length === 0) { done(); return; }
-	need.forEach(function (i) { syncManagersInProgress[i.id] = true; });
-	var batch = {};
-	need.forEach(function (i) { batch['t' + i.id] = ['tasks.task.get', { taskId: parseInt(i[actualFields.taskVyborSotr]) }]; });
+  done = done || function () {};
+  var need = items.filter(function (i) {
+    if (syncManagersInProgress[i.id]) return false;
+    var mgr = i[actualFields.manager];
+    var has = Array.isArray(mgr) ? mgr.length > 0 : !!mgr;
+    var taskId = i[actualFields.taskVyborSotr];
+    return !has && taskId && String(taskId).match(/^\d+$/);
+  });
+  if (need.length === 0) {
+    done();
+    return;
+  }
+  need.forEach(function (i) {
+    syncManagersInProgress[i.id] = true;
+  });
+  var batch = {};
+  need.forEach(function (i) {
+    batch['t' + i.id] = ['tasks.task.get', { taskId: parseInt(i[actualFields.taskVyborSotr]) }];
+  });
 
-	var finished = false;
-	var finishAll = function () {
-		if (finished) return;
-		finished = true;
-		done();
-	};
+  var finished = false;
+  var finishAll = function () {
+    if (finished) return;
+    finished = true;
+    done();
+  };
 
-	try {
-		BX24.callBatch(batch, function (res) {
-			try {
-				var found = [];
-				need.forEach(function (i, idx) {
-					try {
-						var r = (res['t' + i.id]) || (Array.isArray(res) ? res[idx] : null);
-						if (!r) { syncManagersInProgress[i.id] = false; return; }
-						if (r.error && r.error()) { syncManagersInProgress[i.id] = false; return; }
-						var task = (r.data() && r.data().task) || r.data() || {};
-						var accomplices = task.accomplices || [];
-						var isCompleted = String(task.status) === '5';
-						if (accomplices.length > 0) found.push({ item: i, mgrId: String(accomplices[0]) });
-						else if (isCompleted && task.responsibleId) found.push({ item: i, mgrId: String(task.responsibleId) });
-						else syncManagersInProgress[i.id] = false;
-					} catch (e) {
-						syncManagersInProgress[i.id] = false;
-					}
-				});
-				if (found.length === 0) { finishAll(); return; }
-				var pending = found.length;
-				var finish = function (itemId) {
-					syncManagersInProgress[itemId] = false;
-					pending--;
-					if (pending === 0) finishAll();
-				};
-				found.forEach(function (f) {
-					try {
-						if (isUserUnavailable(f.mgrId)) {
-							logAction('Исполнитель недоступен: ' + (userNames[f.mgrId] || f.mgrId), 'error');
-							const headId = resolveDeptHeadId(f.item, true);
-							if (headId) sendBotNotification(headId, 'Исполнитель недоступен', greetUser(headId) + '\nИсполнитель ' + (userNames[f.mgrId] || f.mgrId) + ' недоступен. Делегируйте закупку №' + f.item.id + '.', [{ text: '📋 Открыть закупку №' + f.item.id, url: buildAppLink('view', f.item.id, 'my_requests') }].filter(l => l.url), null, 'unavail_' + f.item.id);
-							finish(f.item.id);
-							return;
-						}
-						var sborStageId = getStageIdByName('сбор данных');
-						var updFields = {};
-						updFields[actualFields.manager] = [f.mgrId];
-						if (sborStageId) updFields.stageId = sborStageId;
-						BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: parseInt(f.item.id), fields: updFields }, function (r2) {
-							if (r2.error()) { finish(f.item.id); return; }
-							f.item[actualFields.manager] = [f.mgrId];
-							if (sborStageId) f.item.stageId = sborStageId;
-							groupStatusNotify(f.item, 'assigned');
-							if (!f.item[actualFields.taskSbor]) {
-								var shortDescText = getShortDesc(f.item);
-								var headId = resolveDeptHeadId(f.item, true);
-								var createdBy = parseInt(systemUserId) || 1;
-								var taskPayload = {
-									TITLE: '[🛒] Сбор данных и расчет по закупке',
-									RESPONSIBLE_ID: parseInt(f.mgrId),
-									CREATED_BY: createdBy,
-									DESCRIPTION: 'Необходимо собрать данные по закупке "' + shortDescText + '".',
-									STATUS: 2,
-									ADD_IN_REPORT: 'Y'
-								};
-								if (headId) taskPayload.OBSERVERS = [headId];
-								BX24.callMethod('tasks.task.add', { fields: taskPayload }, function (tr) {
-									if (!tr.error()) {
-										var newTaskId = tr.data().task.id;
-										logAction('Задача сбора создана (ID: ' + newTaskId + ')', 'success');
-										try { notifyCollectData(parseInt(f.mgrId), f.item); } catch (e) { logAction('Ошибка уведомления: ' + e.message, 'error'); }
-										BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: parseInt(f.item.id), fields: { [actualFields.taskSbor]: String(newTaskId) } }, function () {
-											f.item[actualFields.taskSbor] = String(newTaskId);
-											finish(f.item.id);
-										});
-									} else { logAction('Ошибка создания задачи сбора: ' + getApiErrorMessage(tr), 'error'); finish(f.item.id); }
-								});
-							} else finish(f.item.id);
-						});
-					} catch (e) {
-						finish(f.item.id);
-					}
-				});
-			} catch (e) {
-				finishAll();
-			}
-		}, function () {
-			// Callback на случай ошибки самого callBatch
-			need.forEach(function (i) { syncManagersInProgress[i.id] = false; });
-			finishAll();
-		});
-	} catch (e) {
-		need.forEach(function (i) { syncManagersInProgress[i.id] = false; });
-		finishAll();
-	}
+  try {
+    BX24.callBatch(
+      batch,
+      function (res) {
+        try {
+          var found = [];
+          need.forEach(function (i, idx) {
+            try {
+              var r = res['t' + i.id] || (Array.isArray(res) ? res[idx] : null);
+              if (!r) {
+                syncManagersInProgress[i.id] = false;
+                return;
+              }
+              if (r.error && r.error()) {
+                syncManagersInProgress[i.id] = false;
+                return;
+              }
+              var task = (r.data() && r.data().task) || r.data() || {};
+              var accomplices = task.accomplices || [];
+              var isCompleted = String(task.status) === '5';
+              if (accomplices.length > 0) found.push({ item: i, mgrId: String(accomplices[0]) });
+              else if (isCompleted && task.responsibleId)
+                found.push({ item: i, mgrId: String(task.responsibleId) });
+              else syncManagersInProgress[i.id] = false;
+            } catch (e) {
+              syncManagersInProgress[i.id] = false;
+            }
+          });
+          if (found.length === 0) {
+            finishAll();
+            return;
+          }
+          var pending = found.length;
+          var finish = function (itemId) {
+            syncManagersInProgress[itemId] = false;
+            pending--;
+            if (pending === 0) finishAll();
+          };
+          found.forEach(function (f) {
+            try {
+              if (isUserUnavailable(f.mgrId)) {
+                logAction('Исполнитель недоступен: ' + (userNames[f.mgrId] || f.mgrId), 'error');
+                const headId = resolveDeptHeadId(f.item, true);
+                if (headId)
+                  sendBotNotification(
+                    headId,
+                    'Исполнитель недоступен',
+                    greetUser(headId) +
+                      '\nИсполнитель ' +
+                      (userNames[f.mgrId] || f.mgrId) +
+                      ' недоступен. Делегируйте закупку №' +
+                      f.item.id +
+                      '.',
+                    [
+                      {
+                        text: '📋 Открыть закупку №' + f.item.id,
+                        url: buildAppLink('view', f.item.id, 'my_requests'),
+                      },
+                    ].filter((l) => l.url),
+                    null,
+                    'unavail_' + f.item.id,
+                  );
+                finish(f.item.id);
+                return;
+              }
+              var sborStageId = getStageIdByName('сбор данных');
+              var updFields = {};
+              updFields[actualFields.manager] = [f.mgrId];
+              if (sborStageId) updFields.stageId = sborStageId;
+              BX24.callMethod(
+                'crm.item.update',
+                { entityTypeId: ENTITY_TYPE_ID, id: parseInt(f.item.id), fields: updFields },
+                function (r2) {
+                  if (r2.error()) {
+                    finish(f.item.id);
+                    return;
+                  }
+                  f.item[actualFields.manager] = [f.mgrId];
+                  if (sborStageId) f.item.stageId = sborStageId;
+                  groupStatusNotify(f.item, 'assigned');
+                  if (!f.item[actualFields.taskSbor]) {
+                    var shortDescText = getShortDesc(f.item);
+                    var headId = resolveDeptHeadId(f.item, true);
+                    var createdBy = parseInt(systemUserId) || 1;
+                    var taskPayload = {
+                      TITLE: '[🛒] Сбор данных и расчет по закупке',
+                      RESPONSIBLE_ID: parseInt(f.mgrId),
+                      CREATED_BY: createdBy,
+                      DESCRIPTION: 'Необходимо собрать данные по закупке "' + shortDescText + '".',
+                      STATUS: 2,
+                      ADD_IN_REPORT: 'Y',
+                    };
+                    if (headId) taskPayload.OBSERVERS = [headId];
+                    BX24.callMethod('tasks.task.add', { fields: taskPayload }, function (tr) {
+                      if (!tr.error()) {
+                        var newTaskId = tr.data().task.id;
+                        logAction('Задача сбора создана (ID: ' + newTaskId + ')', 'success');
+                        try {
+                          notifyCollectData(parseInt(f.mgrId), f.item);
+                        } catch (e) {
+                          logAction('Ошибка уведомления: ' + e.message, 'error');
+                        }
+                        BX24.callMethod(
+                          'crm.item.update',
+                          {
+                            entityTypeId: ENTITY_TYPE_ID,
+                            id: parseInt(f.item.id),
+                            fields: { [actualFields.taskSbor]: String(newTaskId) },
+                          },
+                          function () {
+                            f.item[actualFields.taskSbor] = String(newTaskId);
+                            finish(f.item.id);
+                          },
+                        );
+                      } else {
+                        logAction(
+                          'Ошибка создания задачи сбора: ' + getApiErrorMessage(tr),
+                          'error',
+                        );
+                        finish(f.item.id);
+                      }
+                    });
+                  } else finish(f.item.id);
+                },
+              );
+            } catch (e) {
+              finish(f.item.id);
+            }
+          });
+        } catch (e) {
+          finishAll();
+        }
+      },
+      function () {
+        // Callback на случай ошибки самого callBatch
+        need.forEach(function (i) {
+          syncManagersInProgress[i.id] = false;
+        });
+        finishAll();
+      },
+    );
+  } catch (e) {
+    need.forEach(function (i) {
+      syncManagersInProgress[i.id] = false;
+    });
+    finishAll();
+  }
 }
 
 (function setupAutoRefreshOnFocus() {
-	var lastSyncTime = 0;
-	var MIN_INTERVAL = 15000;
-	var tryReload = function () {
-		if (!b24Ready) return;
-		var now = Date.now();
-		if (now - lastSyncTime < MIN_INTERVAL) return;
-		lastSyncTime = now;
-		logAction('Возврат во вкладку — автообновление', 'info');
-		loadAllData();
-		handleUrlParams();
-	};
-	window.addEventListener('focus', tryReload);
-	document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') tryReload(); });
+  var lastSyncTime = 0;
+  var MIN_INTERVAL = 15000;
+  var tryReload = function () {
+    if (!b24Ready) return;
+    var now = Date.now();
+    if (now - lastSyncTime < MIN_INTERVAL) return;
+    lastSyncTime = now;
+    logAction('Возврат во вкладку — автообновление', 'info');
+    loadAllData();
+    handleUrlParams();
+  };
+  window.addEventListener('focus', tryReload);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') tryReload();
+  });
 })();
 
 window.deletePurchaseWithCleanup = deletePurchaseWithCleanup;
@@ -13895,7 +17595,7 @@ window.syncManagersFromTasks = syncManagersFromTasks;
 
 ## src/js/api/url-handler.js
 
-**Размер:** 3817 байт · **Строк:** 97 · **SHA-256:** `29f41cfa9974b0162fb2023538e534a5c7b66a25e031ed0290cb3ff050bd3983`
+**Размер:** 4004 байт · **Строк:** 114 · **SHA-256:** `89509543b5a496a8bbc708d677bef619b99250f26a1deb46bb6b07f77071451b`
 
 ```js
 // js/api/url-handler.js — Обработка URL-параметров при открытии приложения
@@ -13904,93 +17604,110 @@ var lastHandledAction = '';
 var urlCheckInterval = null;
 
 function clearUrlCheckInterval() {
-	if (urlCheckInterval) {
-		clearInterval(urlCheckInterval);
-		urlCheckInterval = null;
-	}
+  if (urlCheckInterval) {
+    clearInterval(urlCheckInterval);
+    urlCheckInterval = null;
+  }
 }
 
 // ✅ FIX: очистка setInterval при уходе со страницы
 window.addEventListener('beforeunload', clearUrlCheckInterval);
 
 function handleUrlParams() {
-	var params = getIncomingParams();
-	var itemId = params.itemId;
-	var action = params.action;
-	var tab = params.tab;
-	if (!itemId) return;
+  var params = getIncomingParams();
+  var itemId = params.itemId;
+  var action = params.action;
+  var tab = params.tab;
+  if (!itemId) return;
 
-	// ✅ FIX: поддержка повторного вызова с другим action (раньше игнорировался, если itemId совпадал)
-	var isSameItem = String(itemId) === String(lastHandledItemId);
-	var isSameAction = String(action) === String(lastHandledAction);
+  // ✅ FIX: поддержка повторного вызова с другим action (раньше игнорировался, если itemId совпадал)
+  var isSameItem = String(itemId) === String(lastHandledItemId);
+  var isSameAction = String(action) === String(lastHandledAction);
 
-	if (isSameItem && isSameAction && urlParamsProcessed) return;
+  if (isSameItem && isSameAction && urlParamsProcessed) return;
 
-	lastHandledItemId = itemId;
-	lastHandledAction = action;
-	urlParamsProcessed = true;
+  lastHandledItemId = itemId;
+  lastHandledAction = action;
+  urlParamsProcessed = true;
 
-	// ✅ FIX: очистка предыдущего интервала, если он ещё висит
-	clearUrlCheckInterval();
+  // ✅ FIX: очистка предыдущего интервала, если он ещё висит
+  clearUrlCheckInterval();
 
-	var attempts = 0;
-	var maxAttempts = 20;
-	urlCheckInterval = setInterval(function () {
-		attempts++;
-		var readyOrDone = items.length > 0 || (!loadAllDataInProgress && attempts >= 4) || attempts >= maxAttempts;
-		if (!readyOrDone) return;
-		clearUrlCheckInterval();
+  var attempts = 0;
+  var maxAttempts = 20;
+  urlCheckInterval = setInterval(function () {
+    attempts++;
+    var readyOrDone =
+      items.length > 0 || (!loadAllDataInProgress && attempts >= 4) || attempts >= maxAttempts;
+    if (!readyOrDone) return;
+    clearUrlCheckInterval();
 
-		var id = parseInt(itemId, 10);
-		var found = items.some(function (i) { return parseInt(i.id, 10) === id; });
-		if (found) {
-			if (tab) {
-				try {
-					if (typeof switchTab === 'function') switchTab(tab);
-				} catch (e) {}
-			}
-			if (action === 'fill') openDataModal(id);
-			else if (action === 'upload') openUploadModal(id);
-			else if (action === 'approve') openActionModal(id, 'approve_terms');
-			else if (action === 'reject') openActionModal(id, 'reject_terms');
-			else if (action === 'rework') openActionModal(id, 'send_to_rework');
-			else if (action === 'select_executor') openExecutorModal(id);
-			else if (action === 'approve_invoice') openActionModal(id, 'approve_invoice');
-			else if (action === 'reject_invoice') openActionModal(id, 'reject_invoice');
-			else if (action === 'confirm_payment') openActionModal(id, 'confirm_payment');
-			else if (action === 'confirm_receipt') openActionModal(id, 'confirm_receipt');
-			else openViewModal(id);
-			try {
-				window.history.replaceState({}, '', window.location.protocol + '//' + window.location.host + window.location.pathname);
-			} catch (e) {}
-		} else if (items.length === 0 && loadAllDataInProgress) {
-			showToast('Не удалось загрузить данные', 'error');
-		} else {
-			showToast('Закупка #' + id + ' не найдена', 'info');
-		}
-	}, 500);
+    var id = parseInt(itemId, 10);
+    var found = items.some(function (i) {
+      return parseInt(i.id, 10) === id;
+    });
+    if (found) {
+      if (tab) {
+        try {
+          if (typeof switchTab === 'function') switchTab(tab);
+        } catch (e) {}
+      }
+      if (action === 'fill') openDataModal(id);
+      else if (action === 'upload') openUploadModal(id);
+      else if (action === 'approve') openActionModal(id, 'approve_terms');
+      else if (action === 'reject') openActionModal(id, 'reject_terms');
+      else if (action === 'rework') openActionModal(id, 'send_to_rework');
+      else if (action === 'select_executor') openExecutorModal(id);
+      else if (action === 'approve_invoice') openActionModal(id, 'approve_invoice');
+      else if (action === 'reject_invoice') openActionModal(id, 'reject_invoice');
+      else if (action === 'confirm_payment') openActionModal(id, 'confirm_payment');
+      else if (action === 'confirm_receipt') openActionModal(id, 'confirm_receipt');
+      else openViewModal(id);
+      try {
+        window.history.replaceState(
+          {},
+          '',
+          window.location.protocol + '//' + window.location.host + window.location.pathname,
+        );
+      } catch (e) {}
+    } else if (items.length === 0 && loadAllDataInProgress) {
+      showToast('Не удалось загрузить данные', 'error');
+    } else {
+      showToast('Закупка #' + id + ' не найдена', 'info');
+    }
+  }, 500);
 }
 
 function getIncomingParams() {
-	try {
-		if (typeof BX24 !== 'undefined' && BX24.placement && typeof BX24.placement.info === 'function') {
-			const info = BX24.placement.info();
-			const o = (info && info.options) || {};
-			if (o.id) return { action: o.action || 'view', itemId: o.id, tab: o.tab || '' };
-		}
-	} catch (e) {}
-	try {
-		const up = new URLSearchParams(window.location.search);
-		if (up.get('id')) return { action: up.get('action') || 'view', itemId: up.get('id'), tab: up.get('tab') || '' };
-	} catch (e) {}
-	try {
-		const h = (window.location.hash || '').replace(/^#/, '');
-		if (h) {
-			const hp = new URLSearchParams(h);
-			if (hp.get('id')) return { action: hp.get('action') || 'view', itemId: hp.get('id'), tab: hp.get('tab') || '' };
-		}
-	} catch (e) {}
-	return { action: '', itemId: '', tab: '' };
+  try {
+    if (
+      typeof BX24 !== 'undefined' &&
+      BX24.placement &&
+      typeof BX24.placement.info === 'function'
+    ) {
+      const info = BX24.placement.info();
+      const o = (info && info.options) || {};
+      if (o.id) return { action: o.action || 'view', itemId: o.id, tab: o.tab || '' };
+    }
+  } catch (e) {}
+  try {
+    const up = new URLSearchParams(window.location.search);
+    if (up.get('id'))
+      return { action: up.get('action') || 'view', itemId: up.get('id'), tab: up.get('tab') || '' };
+  } catch (e) {}
+  try {
+    const h = (window.location.hash || '').replace(/^#/, '');
+    if (h) {
+      const hp = new URLSearchParams(h);
+      if (hp.get('id'))
+        return {
+          action: hp.get('action') || 'view',
+          itemId: hp.get('id'),
+          tab: hp.get('tab') || '',
+        };
+    }
+  } catch (e) {}
+  return { action: '', itemId: '', tab: '' };
 }
 
 window.handleUrlParams = handleUrlParams;
@@ -13999,7 +17716,7 @@ window.getIncomingParams = getIncomingParams;
 
 ## src/js/core/config.js
 
-**Размер:** 1874 байт · **Строк:** 64 · **SHA-256:** `4b72436dd945612cc4b165703193f20bfc209f1643f3ae2e6a00395b0769a96a`
+**Размер:** 1814 байт · **Строк:** 64 · **SHA-256:** `f19f7508c16a72b882a9cdf0ac4e0a82198d2eb54fda4a76ca339bf65e3255c6`
 
 ```js
 // js/core/config.js — Константы, ID сущностей, маппинги полей
@@ -14037,7 +17754,7 @@ const DEFAULT_MAPPING = {
   taskVyborSotr: 'ufCrm17_TECH_ZAD_VYBSOTR',
   taskSbor: 'ufCrm17_TECH_ZAD_SBOR',
   taskZagruz: 'ufCrm17_TECH_ZAD_ZAGRUZ',
-  delegateHistory: 'ufCrm17_TECH_DELEG'
+  delegateHistory: 'ufCrm17_TECH_DELEG',
 };
 
 const CACHE_KEY = 'purchase_app_meta_cache_1088';
@@ -14064,46 +17781,54 @@ let settings = {
   deadlineYellowDays: 7,
   unavailableUsers: [],
   lastBuildId: '',
-  lastHandlerUrl: ''
+  lastHandlerUrl: '',
 };
 ```
 
 ## src/js/core/init.js
 
-**Размер:** 22353 байт · **Строк:** 563 · **SHA-256:** `135e9e03a981fcce1185a9ef97491ff743b388a351e891f340748f1745b34ee3`
+**Размер:** 24309 байт · **Строк:** 641 · **SHA-256:** `bc8ede41a8a530dd9df7490e36af7923717b41e27fa8a10adc5329b4cfe6b2cd`
 
 ```js
 // js/core/init.js — Инициализация приложения
 
 window.addEventListener('error', function (ev) {
-	try {
-		if (typeof logAction === 'function') {
-			logAction('JS ERROR: ' + (ev.message || 'unknown') + ' @ ' + (ev.filename || '') + ':' + (ev.lineno || ''), 'error');
-		}
-	} catch (e) {}
+  try {
+    if (typeof logAction === 'function') {
+      logAction(
+        'JS ERROR: ' +
+          (ev.message || 'unknown') +
+          ' @ ' +
+          (ev.filename || '') +
+          ':' +
+          (ev.lineno || ''),
+        'error',
+      );
+    }
+  } catch (e) {}
 });
 
 window.addEventListener('unhandledrejection', function (ev) {
-	try {
-		if (typeof logAction === 'function') {
-			const reasonMsg = ev.reason && ev.reason.message ? ev.reason.message : ev.reason;
-			logAction('UNHANDLED REJECTION: ' + reasonMsg, 'error');
-		}
-	} catch (e) {}
+  try {
+    if (typeof logAction === 'function') {
+      const reasonMsg = ev.reason && ev.reason.message ? ev.reason.message : ev.reason;
+      logAction('UNHANDLED REJECTION: ' + reasonMsg, 'error');
+    }
+  } catch (e) {}
 });
 
 function setLoadingStep(step, total) {
-	const container = document.getElementById('app-container');
-	if (!container) return;
-	const safeTotal = total > 0 ? total : 1;
-	const pct = Math.max(0, Math.min(100, Math.round((step / safeTotal) * 100)));
-	container.innerHTML = `<div class="loading loading-full"><div style="margin-bottom:12px;">Загрузка данных... ${pct}%</div><div class="progress-bar"><div class="progress-bar-fill" style="width:${pct}%;"></div></div></div>`;
+  const container = document.getElementById('app-container');
+  if (!container) return;
+  const safeTotal = total > 0 ? total : 1;
+  const pct = Math.max(0, Math.min(100, Math.round((step / safeTotal) * 100)));
+  container.innerHTML = `<div class="loading loading-full"><div style="margin-bottom:12px;">Загрузка данных... ${pct}%</div><div class="progress-bar"><div class="progress-bar-fill" style="width:${pct}%;"></div></div></div>`;
 }
 
 function showNoAuthError() {
-	const container = document.getElementById('app-container');
-	if (!container) return;
-	container.innerHTML = `
+  const container = document.getElementById('app-container');
+  if (!container) return;
+  container.innerHTML = `
 		<div class="error-box error-center">
 			<h3 class="mt-0">Приложение открыто вне контекста Битрикс24</h3>
 			<p style="line-height:1.6; margin-bottom: 16px;">
@@ -14117,81 +17842,89 @@ function showNoAuthError() {
 			</ol>
 			<button class="btn btn-primary mt-8" onclick="tryRedirectToPortal()">Перейти в Битрикс24</button>
 		</div>`;
-	logAction('BX24.init не выполнился — приложение открыто без авторизации портала', 'error');
+  logAction('BX24.init не выполнился — приложение открыто без авторизации портала', 'error');
 }
 
 function tryRedirectToPortal() {
-	const domain = (typeof getPortalDomain === 'function') ? getPortalDomain() : '';
-	if (domain && /^https?:\/\//i.test(domain)) {
-		window.location.href = domain + '/crm/smartprocess/' + parseInt(ENTITY_TYPE_ID, 10) + '/';
-	} else {
-		showToast('Не удалось определить адрес портала.', 'error');
-	}
+  const domain = typeof getPortalDomain === 'function' ? getPortalDomain() : '';
+  if (domain && /^https?:\/\//i.test(domain)) {
+    window.location.href = domain + '/crm/smartprocess/' + parseInt(ENTITY_TYPE_ID, 10) + '/';
+  } else {
+    showToast('Не удалось определить адрес портала.', 'error');
+  }
 }
 
 // ✅ FIX: убран fallback на settings.clientId — защита от подмены/устаревшего ID
 function getClientId() {
-	try {
-		const auth = BX24.getAuth();
-		if (auth && (auth.client_id || auth.CLIENT_ID)) {
-			return String(auth.client_id || auth.CLIENT_ID).trim();
-		}
-	} catch (e) {}
-	try {
-		const params = new URLSearchParams(window.location.search);
-		const urlClientId = params.get('client_id') || params.get('CLIENT_ID');
-		if (urlClientId) return decodeURIComponent(urlClientId).trim();
-	} catch (e) {}
-	try {
-		if (typeof BX24 !== 'undefined' && BX24.placement && typeof BX24.placement.info === 'function') {
-			const info = BX24.placement.info();
-			const options = (info && info.options) || {};
-			if (options.client_id || options.CLIENT_ID) {
-				return String(options.client_id || options.CLIENT_ID).trim();
-			}
-		}
-	} catch (e) {}
-	return '';
+  try {
+    const auth = BX24.getAuth();
+    if (auth && (auth.client_id || auth.CLIENT_ID)) {
+      return String(auth.client_id || auth.CLIENT_ID).trim();
+    }
+  } catch (e) {}
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const urlClientId = params.get('client_id') || params.get('CLIENT_ID');
+    if (urlClientId) return decodeURIComponent(urlClientId).trim();
+  } catch (e) {}
+  try {
+    if (
+      typeof BX24 !== 'undefined' &&
+      BX24.placement &&
+      typeof BX24.placement.info === 'function'
+    ) {
+      const info = BX24.placement.info();
+      const options = (info && info.options) || {};
+      if (options.client_id || options.CLIENT_ID) {
+        return String(options.client_id || options.CLIENT_ID).trim();
+      }
+    }
+  } catch (e) {}
+  return '';
 }
 
 function getCurrentHandlerUrl() {
-	return window.location.href.split('?')[0].split('#')[0];
+  return window.location.href.split('?')[0].split('#')[0];
 }
 
 function ensureAppPlacement() {
-	const current = getCurrentHandlerUrl();
-	BX24.callMethod('placement.get', {}, function (res) {
-		if (res.error()) {
-			logAction('placement.get: ' + getApiErrorMessage(res), 'error');
-			return;
-		}
-		const list = res.data() || [];
-		const mine = list.filter(p => String(p.placement || '').toUpperCase() === 'REST_APP_URI');
-		const already = mine.some(p => p.handler === current);
-		if (already) {
-			logAction('placement: handler уже актуален (' + current + ')', 'info');
-			settings.lastHandlerUrl = current;
-			saveSettingsToBoth();
-			return;
-		}
-		BX24.callMethod('placement.unbind', { PLACEMENT: 'REST_APP_URI' }, function (u) {
-			if (u.error()) logAction('placement.unbind: ' + getApiErrorMessage(u), 'info');
-			bindNewPlacement(current);
-		});
-	});
+  const current = getCurrentHandlerUrl();
+  BX24.callMethod('placement.get', {}, function (res) {
+    if (res.error()) {
+      logAction('placement.get: ' + getApiErrorMessage(res), 'error');
+      return;
+    }
+    const list = res.data() || [];
+    const mine = list.filter((p) => String(p.placement || '').toUpperCase() === 'REST_APP_URI');
+    const already = mine.some((p) => p.handler === current);
+    if (already) {
+      logAction('placement: handler уже актуален (' + current + ')', 'info');
+      settings.lastHandlerUrl = current;
+      saveSettingsToBoth();
+      return;
+    }
+    BX24.callMethod('placement.unbind', { PLACEMENT: 'REST_APP_URI' }, function (u) {
+      if (u.error()) logAction('placement.unbind: ' + getApiErrorMessage(u), 'info');
+      bindNewPlacement(current);
+    });
+  });
 }
 
 function bindNewPlacement(current) {
-	logAction('placement.bind: привязываю handler ' + current, 'info');
-	BX24.callMethod('placement.bind', { PLACEMENT: 'REST_APP_URI', HANDLER: current, TITLE: 'Закупки' }, function (bindRes) {
-		if (bindRes.error()) {
-			logAction('placement.bind FAILED: ' + getApiErrorMessage(bindRes), 'error');
-			return;
-		}
-		logAction('placement.bind: успешно зарегистрирован', 'success');
-		settings.lastHandlerUrl = current;
-		saveSettingsToBoth();
-	});
+  logAction('placement.bind: привязываю handler ' + current, 'info');
+  BX24.callMethod(
+    'placement.bind',
+    { PLACEMENT: 'REST_APP_URI', HANDLER: current, TITLE: 'Закупки' },
+    function (bindRes) {
+      if (bindRes.error()) {
+        logAction('placement.bind FAILED: ' + getApiErrorMessage(bindRes), 'error');
+        return;
+      }
+      logAction('placement.bind: успешно зарегистрирован', 'success');
+      settings.lastHandlerUrl = current;
+      saveSettingsToBoth();
+    },
+  );
 }
 
 // ✅ FIX (регрессия аудита): возвращена проверка codeExists(cur).
@@ -14201,84 +17934,89 @@ function bindNewPlacement(current) {
 // Иначе — пересобираем из поиска по названию (например, если поле удалили из CRM
 // или в mapping остался устаревший код от прошлой версии).
 function autoMapInitFields() {
-	const fd = window.fieldDefs || {};
-	const mapping = settings.mapping || {};
-	let changed = false;
-	const searchTerms = {
-		comment: ['комментарий', 'comment'],
-		detailPrice: ['цена за 1', 'цена за единицу', 'price'],
-		detailSupplier: ['поставщик', 'supplier'],
-		manager: ['менеджер отдела', 'исполнитель', 'manager'],
-		deptHead: ['руководитель отдела', 'dept head', 'head'],
-		taskVyborSotr: ['задача по выбору', 'vybor', 'выбор сотрудника'],
-		taskSbor: ['задача по сбору', 'sbor', 'сбор данных'],
-		taskZagruz: ['задача по загрузке', 'zagruz', 'загрузка счёта'],
-		delegateHistory: ['делегирован', 'delegate', 'история делегирований'],
-		postponeDate: ['дата отложения', 'отложен'],
-		creator: ['кто создал', 'создал запрос', 'автор запроса']
-	};
+  const fd = window.fieldDefs || {};
+  const mapping = settings.mapping || {};
+  let changed = false;
+  const searchTerms = {
+    comment: ['комментарий', 'comment'],
+    detailPrice: ['цена за 1', 'цена за единицу', 'price'],
+    detailSupplier: ['поставщик', 'supplier'],
+    manager: ['менеджер отдела', 'исполнитель', 'manager'],
+    deptHead: ['руководитель отдела', 'dept head', 'head'],
+    taskVyborSotr: ['задача по выбору', 'vybor', 'выбор сотрудника'],
+    taskSbor: ['задача по сбору', 'sbor', 'сбор данных'],
+    taskZagruz: ['задача по загрузке', 'zagruz', 'загрузка счёта'],
+    delegateHistory: ['делегирован', 'delegate', 'история делегирований'],
+    postponeDate: ['дата отложения', 'отложен'],
+    creator: ['кто создал', 'создал запрос', 'автор запроса'],
+  };
 
-	const codeExists = (code) => code && Object.keys(fd).some(k => k.toLowerCase() === String(code).toLowerCase());
+  const codeExists = (code) =>
+    code && Object.keys(fd).some((k) => k.toLowerCase() === String(code).toLowerCase());
 
-	for (const key in searchTerms) {
-		const cur = mapping[key];
-		// ✅ FIX: пропускаем авто-маппинг, только если значение задано И поле существует
-		if (cur && String(cur).trim() !== '' && codeExists(cur)) continue;
-		for (const fieldCode in fd) {
-			const title = String((fd[fieldCode] && fd[fieldCode].title) || '').toLowerCase();
-			let hit = false;
-			for (const term of searchTerms[key]) {
-				if (title.includes(term.toLowerCase())) {
-					hit = true;
-					break;
-				}
-			}
-			if (hit) {
-				mapping[key] = fieldCode;
-				changed = true;
-				logAction(`Авто-маппинг: ${key} → ${fieldCode} (${fd[fieldCode].title})`, 'info');
-				break;
-			}
-		}
-	}
+  for (const key in searchTerms) {
+    const cur = mapping[key];
+    // ✅ FIX: пропускаем авто-маппинг, только если значение задано И поле существует
+    if (cur && String(cur).trim() !== '' && codeExists(cur)) continue;
+    for (const fieldCode in fd) {
+      const title = String((fd[fieldCode] && fd[fieldCode].title) || '').toLowerCase();
+      let hit = false;
+      for (const term of searchTerms[key]) {
+        if (title.includes(term.toLowerCase())) {
+          hit = true;
+          break;
+        }
+      }
+      if (hit) {
+        mapping[key] = fieldCode;
+        changed = true;
+        logAction(`Авто-маппинг: ${key} → ${fieldCode} (${fd[fieldCode].title})`, 'info');
+        break;
+      }
+    }
+  }
 
-	if (changed) {
-		settings.mapping = mapping;
-		saveSettingsToBoth();
-	}
-	return changed;
+  if (changed) {
+    settings.mapping = mapping;
+    saveSettingsToBoth();
+  }
+  return changed;
 }
 
 function loadSettingsWithFallback() {
-	return new Promise(function (resolve) {
-		BX24.callMethod('app.option.get', {}, function (res) {
-			let loaded = false;
-			if (res && !res.error() && res.data() && res.data().settings) {
-				try {
-					settings = { ...settings, ...JSON.parse(res.data().settings) };
-					loaded = true;
-					logAction('Настройки загружены из app.option', 'success');
-				} catch (e) {
-					logAction('Ошибка парсинга app.option: ' + e.message, 'error');
-				}
-			}
-			if (!loaded) {
-				try {
-					const backup = localStorage.getItem('purchase_settings_backup');
-					if (backup) {
-						settings = { ...settings, ...JSON.parse(backup) };
-						logAction('Настройки восстановлены из localStorage', 'info');
-						BX24.callMethod('app.option.set', { options: { settings: JSON.stringify(settings) } }, function () {});
-					} else {
-						logAction('Настройки не найдены — используются значения по умолчанию', 'info');
-					}
-				} catch (e) {
-					logAction('Ошибка чтения backup: ' + e.message, 'error');
-				}
-			}
-			resolve();
-		});
-	});
+  return new Promise(function (resolve) {
+    BX24.callMethod('app.option.get', {}, function (res) {
+      let loaded = false;
+      if (res && !res.error() && res.data() && res.data().settings) {
+        try {
+          settings = { ...settings, ...JSON.parse(res.data().settings) };
+          loaded = true;
+          logAction('Настройки загружены из app.option', 'success');
+        } catch (e) {
+          logAction('Ошибка парсинга app.option: ' + e.message, 'error');
+        }
+      }
+      if (!loaded) {
+        try {
+          const backup = localStorage.getItem('purchase_settings_backup');
+          if (backup) {
+            settings = { ...settings, ...JSON.parse(backup) };
+            logAction('Настройки восстановлены из localStorage', 'info');
+            BX24.callMethod(
+              'app.option.set',
+              { options: { settings: JSON.stringify(settings) } },
+              function () {},
+            );
+          } else {
+            logAction('Настройки не найдены — используются значения по умолчанию', 'info');
+          }
+        } catch (e) {
+          logAction('Ошибка чтения backup: ' + e.message, 'error');
+        }
+      }
+      resolve();
+    });
+  });
 }
 
 // ✅ ВНИМАНИЕ: идентичная копия этой функции есть в src/js/api/bot.js.
@@ -14286,352 +18024,409 @@ function loadSettingsWithFallback() {
 // побеждает эта версия. Логика одинаковая, поэтому безопасно. При рефакторинге
 // стоит оставить одну (в этом модуле).
 function saveSettingsToBoth() {
-	const json = JSON.stringify(settings);
-	try {
-		localStorage.setItem('purchase_settings_backup', json);
-	} catch (e) {}
-	BX24.callMethod('app.option.set', { options: { settings: json } }, function (res) {
-		if (res && res.error()) logAction('Ошибка сохранения в app.option: ' + getApiErrorMessage(res), 'error');
-		else logAction('Настройки сохранены в app.option + localStorage', 'success');
-	});
+  const json = JSON.stringify(settings);
+  try {
+    localStorage.setItem('purchase_settings_backup', json);
+  } catch (e) {}
+  BX24.callMethod('app.option.set', { options: { settings: json } }, function (res) {
+    if (res && res.error())
+      logAction('Ошибка сохранения в app.option: ' + getApiErrorMessage(res), 'error');
+    else logAction('Настройки сохранены в app.option + localStorage', 'success');
+  });
 }
 
 function syncClientIdAndBuild() {
-	const liveId = getClientId();
-	const savedId = (settings.clientId || '').trim();
-	if (liveId && liveId !== savedId) {
-		logAction('client_id обновлён: ' + (savedId || '—') + ' → ' + liveId, 'info');
-		settings.clientId = liveId;
-	} else if (!liveId) {
-		logAction('⚠ client_id недоступен. Впишите его вручную: ⚙ Настройки → "Client ID приложения".', 'error');
-	}
-	const savedBuild = (settings.lastBuildId || '').trim();
-	if ((savedBuild && savedBuild !== APP_BUILD_ID) || !savedBuild) {
-		logAction('Обнаружено обновление архива (' + (savedBuild || 'первый запуск') + ' → ' + APP_BUILD_ID + '). Сбрасываю кэш бота.', 'info');
-		try {
-			if (typeof clearBotCache === 'function') clearBotCache();
-		} catch (e) {}
-		settings.lastBuildId = APP_BUILD_ID;
-		saveSettingsToBoth();
-	} else if (liveId && liveId !== savedId) {
-		saveSettingsToBoth();
-	}
+  const liveId = getClientId();
+  const savedId = (settings.clientId || '').trim();
+  if (liveId && liveId !== savedId) {
+    logAction('client_id обновлён: ' + (savedId || '—') + ' → ' + liveId, 'info');
+    settings.clientId = liveId;
+  } else if (!liveId) {
+    logAction(
+      '⚠ client_id недоступен. Впишите его вручную: ⚙ Настройки → "Client ID приложения".',
+      'error',
+    );
+  }
+  const savedBuild = (settings.lastBuildId || '').trim();
+  if ((savedBuild && savedBuild !== APP_BUILD_ID) || !savedBuild) {
+    logAction(
+      'Обнаружено обновление архива (' +
+        (savedBuild || 'первый запуск') +
+        ' → ' +
+        APP_BUILD_ID +
+        '). Сбрасываю кэш бота.',
+      'info',
+    );
+    try {
+      if (typeof clearBotCache === 'function') clearBotCache();
+    } catch (e) {}
+    settings.lastBuildId = APP_BUILD_ID;
+    saveSettingsToBoth();
+  } else if (liveId && liveId !== savedId) {
+    saveSettingsToBoth();
+  }
 }
 
 function readLocalStorageSafe(key) {
-	try {
-		return localStorage.getItem(key);
-	} catch (e) {
-		return null;
-	}
+  try {
+    return localStorage.getItem(key);
+  } catch (e) {
+    return null;
+  }
 }
 
 function init() {
-	logAction('Инициализация приложения... build=' + APP_BUILD_ID, 'info');
-	setLoadingStep(0, 5);
+  logAction('Инициализация приложения... build=' + APP_BUILD_ID, 'info');
+  setLoadingStep(0, 5);
 
-	if (typeof BX24 === 'undefined') {
-		logAction('ОШИБКА: BX24 API не загружен.', 'error');
-		const container = document.getElementById('app-container');
-		if (container) {
-			container.innerHTML = '<div class="error-box">Ошибка подключения к Битрикс24. Обновите страницу.</div>';
-		}
-		return;
-	}
+  if (typeof BX24 === 'undefined') {
+    logAction('ОШИБКА: BX24 API не загружен.', 'error');
+    const container = document.getElementById('app-container');
+    if (container) {
+      container.innerHTML =
+        '<div class="error-box">Ошибка подключения к Битрикс24. Обновите страницу.</div>';
+    }
+    return;
+  }
 
-	let inited = false;
-	const initTimeout = setTimeout(function () {
-		if (inited) return;
-		showNoAuthError();
-	}, 8000);
+  let inited = false;
+  const initTimeout = setTimeout(function () {
+    if (inited) return;
+    showNoAuthError();
+  }, 8000);
 
-	BX24.init(() => {
-		inited = true;
-		clearTimeout(initTimeout);
-		b24Ready = true;
+  BX24.init(() => {
+    inited = true;
+    clearTimeout(initTimeout);
+    b24Ready = true;
 
-		try {
-			const d = BX24.getDomain();
-			if (d && d.indexOf('cdn-') === -1) window.__portalDomain = 'https://' + d;
-		} catch (e) {}
+    try {
+      const d = BX24.getDomain();
+      if (d && d.indexOf('cdn-') === -1) window.__portalDomain = 'https://' + d;
+    } catch (e) {}
 
-		setLoadingStep(1, 5);
+    setLoadingStep(1, 5);
 
-		BX24.callBatch({ user: ['user.current', {}], isAdmin: ['user.admin', {}] }, (res) => {
-			if (res.user && !res.user.error()) {
-				currentUser = res.user.data();
-				userNames[currentUser.ID] = `${currentUser.NAME} ${currentUser.LAST_NAME}`;
-			} else {
-				logAction('Ошибка получения пользователя', 'error');
-				return;
-			}
+    BX24.callBatch({ user: ['user.current', {}], isAdmin: ['user.admin', {}] }, (res) => {
+      if (res.user && !res.user.error()) {
+        currentUser = res.user.data();
+        userNames[currentUser.ID] = `${currentUser.NAME} ${currentUser.LAST_NAME}`;
+      } else {
+        logAction('Ошибка получения пользователя', 'error');
+        return;
+      }
 
-			if (res.isAdmin && !res.isAdmin.error()) {
-				actualRoles.isAdmin = res.isAdmin.data() === true;
-				if (actualRoles.isAdmin) {
-					const adminControls = document.getElementById('admin-controls');
-					if (adminControls) adminControls.style.display = 'flex';
+      if (res.isAdmin && !res.isAdmin.error()) {
+        actualRoles.isAdmin = res.isAdmin.data() === true;
+        if (actualRoles.isAdmin) {
+          const adminControls = document.getElementById('admin-controls');
+          if (adminControls) adminControls.style.display = 'flex';
 
-					// Остальной код оставляем как есть:
-					const btnSettings = document.getElementById('btn-settings');
-					const roleViewerContainer = document.getElementById('role-viewer-container');
-					const testModeContainer = document.getElementById('test-mode-container');
-					const scenarioContainer = document.getElementById('scenario-container');
-					const scenarioSelect = document.getElementById('scenario-select');
-					if (btnSettings) btnSettings.style.display = 'flex';
-					if (roleViewerContainer) roleViewerContainer.style.display = 'flex';
-					if (testModeContainer) testModeContainer.style.display = 'flex';
-					if (scenarioContainer) {
-						scenarioContainer.style.display = 'flex';
-						if (scenarioSelect) scenarioSelect.value = currentScenario;
-					}
-				}
-			}
+          // Остальной код оставляем как есть:
+          const btnSettings = document.getElementById('btn-settings');
+          const roleViewerContainer = document.getElementById('role-viewer-container');
+          const testModeContainer = document.getElementById('test-mode-container');
+          const scenarioContainer = document.getElementById('scenario-container');
+          const scenarioSelect = document.getElementById('scenario-select');
+          if (btnSettings) btnSettings.style.display = 'flex';
+          if (roleViewerContainer) roleViewerContainer.style.display = 'flex';
+          if (testModeContainer) testModeContainer.style.display = 'flex';
+          if (scenarioContainer) {
+            scenarioContainer.style.display = 'flex';
+            if (scenarioSelect) scenarioSelect.value = currentScenario;
+          }
+        }
+      }
 
-			loadSettingsWithFallback().then(function () {
-				let mappingMigrated = false;
-				if (!settings.mapping) {
-					settings.mapping = { ...DEFAULT_MAPPING };
-					mappingMigrated = true;
-				} else {
-					if (settings.mapping.shortDesc === 'ufCrm17_1792761268') {
-						settings.mapping.shortDesc = DEFAULT_MAPPING.shortDesc;
-						mappingMigrated = true;
-					}
-					if (settings.mapping.detailPrice === 'ufCrm17_price_ed') {
-						settings.mapping.detailPrice = DEFAULT_MAPPING.detailPrice;
-						mappingMigrated = true;
-					}
-					['manager', 'deptHead', 'approver', 'taskVyborSotr', 'taskSbor', 'taskZagruz', 'delegateHistory'].forEach(k => {
-						if (!settings.mapping[k]) {
-							settings.mapping[k] = DEFAULT_MAPPING[k];
-							mappingMigrated = true;
-						}
-					});
-				}
-				if (mappingMigrated) {
-					logAction('Миграция маппинга выполнена', 'info');
-					saveSettingsToBoth();
-				}
+      loadSettingsWithFallback().then(function () {
+        let mappingMigrated = false;
+        if (!settings.mapping) {
+          settings.mapping = { ...DEFAULT_MAPPING };
+          mappingMigrated = true;
+        } else {
+          if (settings.mapping.shortDesc === 'ufCrm17_1792761268') {
+            settings.mapping.shortDesc = DEFAULT_MAPPING.shortDesc;
+            mappingMigrated = true;
+          }
+          if (settings.mapping.detailPrice === 'ufCrm17_price_ed') {
+            settings.mapping.detailPrice = DEFAULT_MAPPING.detailPrice;
+            mappingMigrated = true;
+          }
+          [
+            'manager',
+            'deptHead',
+            'approver',
+            'taskVyborSotr',
+            'taskSbor',
+            'taskZagruz',
+            'delegateHistory',
+          ].forEach((k) => {
+            if (!settings.mapping[k]) {
+              settings.mapping[k] = DEFAULT_MAPPING[k];
+              mappingMigrated = true;
+            }
+          });
+        }
+        if (mappingMigrated) {
+          logAction('Миграция маппинга выполнена', 'info');
+          saveSettingsToBoth();
+        }
 
-				isTestMode = readLocalStorageSafe('purchase_test_mode') === 'true';
-				const testToggle = document.getElementById('test-mode-toggle');
-				if (testToggle) testToggle.checked = isTestMode;
-				currentScenario = readLocalStorageSafe('purchase_scenario') || 'none';
-				ENTITY_TYPE_ID = settings.entityTypeId || 1072;
-				currentCategoryId = settings.categoryId || 65;
-				systemUserId = settings.systemUserId || 175;
+        isTestMode = readLocalStorageSafe('purchase_test_mode') === 'true';
+        const testToggle = document.getElementById('test-mode-toggle');
+        if (testToggle) testToggle.checked = isTestMode;
+        currentScenario = readLocalStorageSafe('purchase_scenario') || 'none';
+        ENTITY_TYPE_ID = settings.entityTypeId || 1072;
+        currentCategoryId = settings.categoryId || 65;
+        systemUserId = settings.systemUserId || 175;
 
-				setLoadingStep(2, 5);
+        setLoadingStep(2, 5);
 
-				syncClientIdAndBuild();
-				try {
-					if (actualRoles.isAdmin) ensureAppPlacement();
-				} catch (e) {}
+        syncClientIdAndBuild();
+        try {
+          if (actualRoles.isAdmin) ensureAppPlacement();
+        } catch (e) {}
 
-				const CACHE_TTL = 5 * 60 * 1000;
-				const cachedMeta = readLocalStorageSafe(CACHE_KEY);
-				let useCache = false;
+        const CACHE_TTL = 5 * 60 * 1000;
+        const cachedMeta = readLocalStorageSafe(CACHE_KEY);
+        let useCache = false;
 
-				if (cachedMeta) {
-					try {
-						const parsed = JSON.parse(cachedMeta);
-						if (parsed.timestamp && (Date.now() - parsed.timestamp) < CACHE_TTL) {
-							useCache = true;
-							fieldDefs = parsed.fieldDefs || {};
-							spStages = parsed.spStages || {};
-							spStagesSorted = parsed.spStagesSorted || [];
-							departments = parsed.departments || [];
-							allUsers = parsed.allUsers || [];
-							userNames = { ...userNames, ...(parsed.userNames || {}) };
-							userDepts = { ...userDepts, ...(parsed.userDepts || {}) };
-							logAction(`Использован свежий кэш метаданных (${Math.round((Date.now() - parsed.timestamp) / 1000)} сек назад)`, 'info');
-						}
-					} catch (e) {
-						console.warn('Ошибка чтения кэша', e);
-					}
-				}
+        if (cachedMeta) {
+          try {
+            const parsed = JSON.parse(cachedMeta);
+            if (parsed.timestamp && Date.now() - parsed.timestamp < CACHE_TTL) {
+              useCache = true;
+              fieldDefs = parsed.fieldDefs || {};
+              spStages = parsed.spStages || {};
+              spStagesSorted = parsed.spStagesSorted || [];
+              departments = parsed.departments || [];
+              allUsers = parsed.allUsers || [];
+              userNames = { ...userNames, ...(parsed.userNames || {}) };
+              userDepts = { ...userDepts, ...(parsed.userDepts || {}) };
+              logAction(
+                `Использован свежий кэш метаданных (${Math.round((Date.now() - parsed.timestamp) / 1000)} сек назад)`,
+                'info',
+              );
+            }
+          } catch (e) {
+            console.warn('Ошибка чтения кэша', e);
+          }
+        }
 
-				if (useCache) {
-					applyActualFieldsFromMapping();
-					if (autoMapInitFields()) {
-						applyActualFieldsFromMapping();
-						saveToCacheWithTimestamp();
-					}
-					checkUserRoles();
-					refreshUnavailableUsers(function () {
-						setLoadingStep(5, 5);
-						loadAllData();
-					});
-					return;
-				}
+        if (useCache) {
+          applyActualFieldsFromMapping();
+          if (autoMapInitFields()) {
+            applyActualFieldsFromMapping();
+            saveToCacheWithTimestamp();
+          }
+          checkUserRoles();
+          refreshUnavailableUsers(function () {
+            setLoadingStep(5, 5);
+            loadAllData();
+          });
+          return;
+        }
 
-				logAction('Загрузка свежих полей и справочников...', 'info');
-				setLoadingStep(3, 5);
+        logAction('Загрузка свежих полей и справочников...', 'info');
+        setLoadingStep(3, 5);
 
-				BX24.callBatch({
-					uCurrent: ['user.get', { ID: currentUser.ID }],
-					fields: ['crm.item.fields', { entityTypeId: ENTITY_TYPE_ID }],
-					statuses: ['crm.status.list', {}],
-					depts: ['department.get', {}],
-					users: ['user.get', { active: true, SELECT: ['ID', 'NAME', 'LAST_NAME', 'UF_DEPARTMENT', 'ACTIVE'], ORDER: { LAST_NAME: 'ASC' } }]
-				}, (metaRes) => {
-					setLoadingStep(4, 5);
+        BX24.callBatch(
+          {
+            uCurrent: ['user.get', { ID: currentUser.ID }],
+            fields: ['crm.item.fields', { entityTypeId: ENTITY_TYPE_ID }],
+            statuses: ['crm.status.list', {}],
+            depts: ['department.get', {}],
+            users: [
+              'user.get',
+              {
+                active: true,
+                SELECT: ['ID', 'NAME', 'LAST_NAME', 'UF_DEPARTMENT', 'ACTIVE'],
+                ORDER: { LAST_NAME: 'ASC' },
+              },
+            ],
+          },
+          (metaRes) => {
+            setLoadingStep(4, 5);
 
-					if (metaRes.uCurrent && !metaRes.uCurrent.error() && metaRes.uCurrent.data().length > 0) {
-						currentUser.UF_DEPARTMENT = metaRes.uCurrent.data()[0].UF_DEPARTMENT;
-					}
+            if (
+              metaRes.uCurrent &&
+              !metaRes.uCurrent.error() &&
+              metaRes.uCurrent.data().length > 0
+            ) {
+              currentUser.UF_DEPARTMENT = metaRes.uCurrent.data()[0].UF_DEPARTMENT;
+            }
 
-					if (metaRes.fields && !metaRes.fields.error()) {
-						fieldDefs = metaRes.fields.data().fields;
-						applyActualFieldsFromMapping();
-						autoMapInitFields();
-						applyActualFieldsFromMapping();
-						logAction('Поля успешно обновлены', 'success');
-					}
+            if (metaRes.fields && !metaRes.fields.error()) {
+              fieldDefs = metaRes.fields.data().fields;
+              applyActualFieldsFromMapping();
+              autoMapInitFields();
+              applyActualFieldsFromMapping();
+              logAction('Поля успешно обновлены', 'success');
+            }
 
-					if (metaRes.statuses && !metaRes.statuses.error()) {
-						spStages = {};
-						spStagesSorted = [];
-						const prefix = `DT${ENTITY_TYPE_ID}_${currentCategoryId}:`;
-						metaRes.statuses.data().forEach(s => {
-							if (s.STATUS_ID && s.STATUS_ID.startsWith(prefix)) {
-								spStages[s.STATUS_ID] = { name: s.NAME, color: s.COLOR };
-								spStagesSorted.push({ id: s.STATUS_ID, name: s.NAME, sort: parseInt(s.SORT, 10) || 0 });
-							}
-						});
-						spStagesSorted.sort((a, b) => a.sort - b.sort);
-					}
+            if (metaRes.statuses && !metaRes.statuses.error()) {
+              spStages = {};
+              spStagesSorted = [];
+              const prefix = `DT${ENTITY_TYPE_ID}_${currentCategoryId}:`;
+              metaRes.statuses.data().forEach((s) => {
+                if (s.STATUS_ID && s.STATUS_ID.startsWith(prefix)) {
+                  spStages[s.STATUS_ID] = { name: s.NAME, color: s.COLOR };
+                  spStagesSorted.push({
+                    id: s.STATUS_ID,
+                    name: s.NAME,
+                    sort: parseInt(s.SORT, 10) || 0,
+                  });
+                }
+              });
+              spStagesSorted.sort((a, b) => a.sort - b.sort);
+            }
 
-					if (metaRes.depts && !metaRes.depts.error()) {
-						departments = metaRes.depts.data() || [];
-						departments.sort((a, b) => a.NAME.localeCompare(b.NAME));
-					}
+            if (metaRes.depts && !metaRes.depts.error()) {
+              departments = metaRes.depts.data() || [];
+              departments.sort((a, b) => a.NAME.localeCompare(b.NAME));
+            }
 
-					if (metaRes.users && !metaRes.users.error()) {
-						allUsers = metaRes.users.data() || [];
-						allUsers.forEach(u => {
-							userNames[u.ID] = `${u.NAME} ${u.LAST_NAME}`;
-							if (u.UF_DEPARTMENT && Array.isArray(u.UF_DEPARTMENT) && u.UF_DEPARTMENT.length > 0) {
-								const deptNames = u.UF_DEPARTMENT.map(dId => {
-									const dept = departments.find(d => String(d.ID) === String(dId));
-									return dept ? dept.NAME : '';
-								}).filter(n => n);
-								if (deptNames.length > 0) userDepts[u.ID] = deptNames.join(', ');
-							}
-						});
-						if (!userDepts[currentUser.ID] && currentUser.UF_DEPARTMENT) {
-							const dIds = Array.isArray(currentUser.UF_DEPARTMENT) ? currentUser.UF_DEPARTMENT : [currentUser.UF_DEPARTMENT];
-							const deptNames = dIds.map(dId => {
-								const dept = departments.find(d => String(d.ID) === String(dId));
-								return dept ? dept.NAME : '';
-							}).filter(n => n);
-							if (deptNames.length > 0) userDepts[currentUser.ID] = deptNames.join(', ');
-						}
-						logAction(`Загружено пользователей: ${allUsers.length} (все активные)`, 'info');
-					}
+            if (metaRes.users && !metaRes.users.error()) {
+              allUsers = metaRes.users.data() || [];
+              allUsers.forEach((u) => {
+                userNames[u.ID] = `${u.NAME} ${u.LAST_NAME}`;
+                if (
+                  u.UF_DEPARTMENT &&
+                  Array.isArray(u.UF_DEPARTMENT) &&
+                  u.UF_DEPARTMENT.length > 0
+                ) {
+                  const deptNames = u.UF_DEPARTMENT.map((dId) => {
+                    const dept = departments.find((d) => String(d.ID) === String(dId));
+                    return dept ? dept.NAME : '';
+                  }).filter((n) => n);
+                  if (deptNames.length > 0) userDepts[u.ID] = deptNames.join(', ');
+                }
+              });
+              if (!userDepts[currentUser.ID] && currentUser.UF_DEPARTMENT) {
+                const dIds = Array.isArray(currentUser.UF_DEPARTMENT)
+                  ? currentUser.UF_DEPARTMENT
+                  : [currentUser.UF_DEPARTMENT];
+                const deptNames = dIds
+                  .map((dId) => {
+                    const dept = departments.find((d) => String(d.ID) === String(dId));
+                    return dept ? dept.NAME : '';
+                  })
+                  .filter((n) => n);
+                if (deptNames.length > 0) userDepts[currentUser.ID] = deptNames.join(', ');
+              }
+              logAction(`Загружено пользователей: ${allUsers.length} (все активные)`, 'info');
+            }
 
-					saveToCacheWithTimestamp();
-					checkUserRoles();
-					refreshUnavailableUsers(function () {
-						setLoadingStep(5, 5);
-						loadAllData();
-					});
-				});
-			});
-		});
-	});
+            saveToCacheWithTimestamp();
+            checkUserRoles();
+            refreshUnavailableUsers(function () {
+              setLoadingStep(5, 5);
+              loadAllData();
+            });
+          },
+        );
+      });
+    });
+  });
 }
 
 function applyActualFieldsFromMapping() {
-	actualFields = {};
-	for (const key in settings.mapping) {
-		const fieldCode = settings.mapping[key];
-		const foundKey = Object.keys(fieldDefs).find(k => k.toLowerCase() === String(fieldCode).toLowerCase());
-		actualFields[key] = foundKey || fieldCode;
-	}
+  actualFields = {};
+  for (const key in settings.mapping) {
+    const fieldCode = settings.mapping[key];
+    const foundKey = Object.keys(fieldDefs).find(
+      (k) => k.toLowerCase() === String(fieldCode).toLowerCase(),
+    );
+    actualFields[key] = foundKey || fieldCode;
+  }
 
-	function findByTitle(needles) {
-		return Object.keys(fieldDefs).find(code => {
-			const t = String((fieldDefs[code] && fieldDefs[code].title) || '').toLowerCase().replace(/ё/g, 'е');
-			return needles.some(n => t.includes(n));
-		});
-	}
+  function findByTitle(needles) {
+    return Object.keys(fieldDefs).find((code) => {
+      const t = String((fieldDefs[code] && fieldDefs[code].title) || '')
+        .toLowerCase()
+        .replace(/ё/g, 'е');
+      return needles.some((n) => t.includes(n));
+    });
+  }
 
-	const codeExists = (code) => code && Object.keys(fieldDefs).some(k => k.toLowerCase() === String(code).toLowerCase());
+  const codeExists = (code) =>
+    code && Object.keys(fieldDefs).some((k) => k.toLowerCase() === String(code).toLowerCase());
 
-	if (!codeExists(actualFields.dept)) {
-		const f = findByTitle(['ответственный отдел']);
-		if (f) actualFields.dept = f;
-	}
-	if (!codeExists(actualFields.combinedDir)) {
-		const f = findByTitle(['раздел+направление', 'раздел + направление']);
-		if (f) actualFields.combinedDir = f;
-	}
-	if (!codeExists(actualFields.postponeDate)) {
-		const f = findByTitle(['дата отложения', 'отложен']);
-		if (f) actualFields.postponeDate = f;
-	}
-	if (!codeExists(actualFields.creator)) {
-		const f = findByTitle(['кто создал', 'создал запрос', 'автор запроса']);
-		if (f) actualFields.creator = f;
-	}
-	if (!codeExists(actualFields.detailSupplier)) {
-		const f = findByTitle(['поставщик', 'supplier']);
-		if (f) actualFields.detailSupplier = f;
-	}
+  if (!codeExists(actualFields.dept)) {
+    const f = findByTitle(['ответственный отдел']);
+    if (f) actualFields.dept = f;
+  }
+  if (!codeExists(actualFields.combinedDir)) {
+    const f = findByTitle(['раздел+направление', 'раздел + направление']);
+    if (f) actualFields.combinedDir = f;
+  }
+  if (!codeExists(actualFields.postponeDate)) {
+    const f = findByTitle(['дата отложения', 'отложен']);
+    if (f) actualFields.postponeDate = f;
+  }
+  if (!codeExists(actualFields.creator)) {
+    const f = findByTitle(['кто создал', 'создал запрос', 'автор запроса']);
+    if (f) actualFields.creator = f;
+  }
+  if (!codeExists(actualFields.detailSupplier)) {
+    const f = findByTitle(['поставщик', 'supplier']);
+    if (f) actualFields.detailSupplier = f;
+  }
 }
 
 function saveToCacheWithTimestamp() {
-	try {
-		localStorage.setItem(CACHE_KEY, JSON.stringify({
-			timestamp: Date.now(),
-			fieldDefs,
-			spStages,
-			spStagesSorted,
-			departments,
-			allUsers,
-			userNames,
-			userDepts
-		}));
-	} catch (e) {
-		console.warn('Ошибка сохранения кэша', e);
-	}
+  try {
+    localStorage.setItem(
+      CACHE_KEY,
+      JSON.stringify({
+        timestamp: Date.now(),
+        fieldDefs,
+        spStages,
+        spStagesSorted,
+        departments,
+        allUsers,
+        userNames,
+        userDepts,
+      }),
+    );
+  } catch (e) {
+    console.warn('Ошибка сохранения кэша', e);
+  }
 }
 
 window.onload = init;
 
 /* ── User menu (профиль + админ-контролы) ── */
 function toggleUserMenu(e) {
-	if (e) e.stopPropagation();
-	const dd = document.getElementById('user-menu-dropdown');
-	const trigger = document.getElementById('user-menu-trigger');
-	if (!dd || !trigger) return;
-	const open = dd.hasAttribute('hidden');
-	if (open) {
-		dd.removeAttribute('hidden');
-		trigger.setAttribute('aria-expanded', 'true');
-	} else {
-		dd.setAttribute('hidden', '');
-		trigger.setAttribute('aria-expanded', 'false');
-	}
+  if (e) e.stopPropagation();
+  const dd = document.getElementById('user-menu-dropdown');
+  const trigger = document.getElementById('user-menu-trigger');
+  if (!dd || !trigger) return;
+  const open = dd.hasAttribute('hidden');
+  if (open) {
+    dd.removeAttribute('hidden');
+    trigger.setAttribute('aria-expanded', 'true');
+  } else {
+    dd.setAttribute('hidden', '');
+    trigger.setAttribute('aria-expanded', 'false');
+  }
 }
 
 function closeUserMenu() {
-	const dd = document.getElementById('user-menu-dropdown');
-	const trigger = document.getElementById('user-menu-trigger');
-	if (dd) dd.setAttribute('hidden', '');
-	if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  const dd = document.getElementById('user-menu-dropdown');
+  const trigger = document.getElementById('user-menu-trigger');
+  if (dd) dd.setAttribute('hidden', '');
+  if (trigger) trigger.setAttribute('aria-expanded', 'false');
 }
 
 document.addEventListener('click', function (e) {
-	const menu = document.getElementById('user-menu');
-	if (!menu) return;
-	if (!menu.contains(e.target)) closeUserMenu();
+  const menu = document.getElementById('user-menu');
+  if (!menu) return;
+  if (!menu.contains(e.target)) closeUserMenu();
 });
 
 document.addEventListener('keydown', function (e) {
-	if (e.key === 'Escape') closeUserMenu();
+  if (e.key === 'Escape') closeUserMenu();
 });
 
 window.toggleUserMenu = toggleUserMenu;
@@ -14640,7 +18435,7 @@ window.closeUserMenu = closeUserMenu;
 
 ## src/js/core/state.js
 
-**Размер:** 1856 байт · **Строк:** 47 · **SHA-256:** `9ef61256610f4f45f3aa3b192276f2aa0e2f2f5a8c21d4cbcb9ea0b385ff7291`
+**Размер:** 1811 байт · **Строк:** 47 · **SHA-256:** `8fc401ceae6a976165e5ea991b523865dea0e825a0c1f404fed3afb8da5d5bf2`
 
 ```js
 // js/core/state.js — Глобальное состояние приложения
@@ -14694,251 +18489,265 @@ let loadAllDataInProgress = false;
 
 ## src/js/core/utils.js
 
-**Размер:** 10720 байт · **Строк:** 261 · **SHA-256:** `5e5445814ca4ddd81b2a9e2a89b098f8a000a57d85cc60300f25d740503d96a5`
+**Размер:** 10681 байт · **Строк:** 274 · **SHA-256:** `cf7f13c2c0f74d4eb15c58d38664648587447db206477dcb9ace0d87e40f8acf`
 
 ```js
 // js/core/utils.js — Утилиты и хелперы
 
 // Надёжное получение текста ошибки из ответа BX24.
 function getApiErrorMessage(res) {
-	if (!res || typeof res.error !== 'function') return 'Неизвестная ошибка';
-	const err = res.error();
-	if (!err) return 'Неизвестная ошибка';
-	const rawCode = (err.error != null ? String(err.error) : '') ||
-		(err.code != null ? String(err.code) : '');
-	const desc = err.error_description || err.errorDescription || err.description || '';
-	const exception = err.errorException || err.exception || '';
-	let msg = rawCode ? (rawCode + ': ' + desc) : (desc || 'Без кода и описания');
-	if (exception) msg += ' | ' + exception;
-	return msg.trim();
+  if (!res || typeof res.error !== 'function') return 'Неизвестная ошибка';
+  const err = res.error();
+  if (!err) return 'Неизвестная ошибка';
+  const rawCode =
+    (err.error != null ? String(err.error) : '') || (err.code != null ? String(err.code) : '');
+  const desc = err.error_description || err.errorDescription || err.description || '';
+  const exception = err.errorException || err.exception || '';
+  let msg = rawCode ? rawCode + ': ' + desc : desc || 'Без кода и описания';
+  if (exception) msg += ' | ' + exception;
+  return msg.trim();
 }
 
 // Экранирование HTML для безопасного вывода
 function escapeHtml(str) {
-	if (str === null || str === undefined) return '';
-	return String(str).replace(/[&<>"']/g, c =>
-		({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])
-	);
+  if (str === null || str === undefined) return '';
+  return String(str).replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  );
 }
 
 // Проверка безопасности URL (защита от javascript: и data:)
 function isSafeHttpUrl(url) {
-	if (!url) return false;
-	try {
-		const parsed = new URL(String(url).trim());
-		return parsed.protocol === 'http:' || parsed.protocol === 'https:';
-	} catch (e) {
-		return false;
-	}
+  if (!url) return false;
+  try {
+    const parsed = new URL(String(url).trim());
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch (e) {
+    return false;
+  }
 }
 
 // Логирование действий в консоль и UI (исправлен ID контейнера)
 function logAction(message, type = 'info') {
-	const timestamp = new Date().toLocaleTimeString('ru-RU');
-	console.log(`[${timestamp}] ${type === 'error' ? '❌' : (type === 'success' ? '✅' : 'ℹ️')} ${message}`);
-	const logContainer = document.getElementById('logs-container');
-	if (logContainer) {
-		const div = document.createElement('div');
-		div.className = `log-line log-${type}`;
-		div.innerHTML = `<span class="log-time">[${timestamp}]</span> ${escapeHtml(message)}`;
-		logContainer.appendChild(div);
-		logContainer.scrollTop = logContainer.scrollHeight;
-		while (logContainer.children.length > 500) {
-			logContainer.removeChild(logContainer.firstChild);
-		}
-	}
+  const timestamp = new Date().toLocaleTimeString('ru-RU');
+  console.log(
+    `[${timestamp}] ${type === 'error' ? '❌' : type === 'success' ? '✅' : 'ℹ️'} ${message}`,
+  );
+  const logContainer = document.getElementById('logs-container');
+  if (logContainer) {
+    const div = document.createElement('div');
+    div.className = `log-line log-${type}`;
+    div.innerHTML = `<span class="log-time">[${timestamp}]</span> ${escapeHtml(message)}`;
+    logContainer.appendChild(div);
+    logContainer.scrollTop = logContainer.scrollHeight;
+    while (logContainer.children.length > 500) {
+      logContainer.removeChild(logContainer.firstChild);
+    }
+  }
 }
 
 // Показ всплывающего уведомления (toast)
 function showToast(message, type = 'info') {
-	let toast = document.getElementById('app-toast') || document.getElementById('toast');
-	if (!toast) {
-		toast = document.createElement('div');
-		toast.id = 'app-toast';
-		toast.style.cssText = 'position:fixed;bottom:20px;right:20px;padding:12px 20px;border-radius:8px;color:#fff;font-weight:500;z-index:10001;opacity:0;transition:opacity 0.3s;box-shadow:0 4px 12px rgba(0,0,0,0.15);';
-		document.body.appendChild(toast);
-	}
-	toast.textContent = message;
-	toast.className = `toast show ${type}`;
-	setTimeout(() => {
-		toast.classList.remove('show');
-	}, 3000);
+  let toast = document.getElementById('app-toast') || document.getElementById('toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'app-toast';
+    toast.style.cssText =
+      'position:fixed;bottom:20px;right:20px;padding:12px 20px;border-radius:8px;color:#fff;font-weight:500;z-index:10001;opacity:0;transition:opacity 0.3s;box-shadow:0 4px 12px rgba(0,0,0,0.15);';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.className = `toast show ${type}`;
+  setTimeout(() => {
+    toast.classList.remove('show');
+  }, 3000);
 }
 
 // Очистка текста от HTML-тегов и лишних пробелов
 function cleanText(text) {
-	if (!text) return '';
-	return String(text).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  if (!text) return '';
+  return String(text)
+    .replace(/<[^>]*>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 // Подсчёт общей суммы (товары + доставка)
 function calculateTotalAmount(item) {
-	if (!item) return 0;
-	const productField = actualFields.amountProduct;
-	const deliveryField = actualFields.amountDelivery;
-	const product = productField ? (parseAmount(item[productField]) || 0) : 0;
-	const delivery = deliveryField ? (parseAmount(item[deliveryField]) || 0) : 0;
-	return product + delivery;
+  if (!item) return 0;
+  const productField = actualFields.amountProduct;
+  const deliveryField = actualFields.amountDelivery;
+  const product = productField ? parseAmount(item[productField]) || 0 : 0;
+  const delivery = deliveryField ? parseAmount(item[deliveryField]) || 0 : 0;
+  return product + delivery;
 }
 
 // Форматирование денег
 function formatMoney(amount) {
-	if (amount === undefined || amount === null || isNaN(amount)) return '0 ₽';
-	return Number(amount).toLocaleString('ru-RU', {
-		minimumFractionDigits: 0,
-		maximumFractionDigits: 2
-	}) + ' ₽';
-}
-
-function cleanMoney(amount) {
-	return formatMoney(amount);
+  if (amount === undefined || amount === null || isNaN(amount)) return '0 ₽';
+  return (
+    Number(amount).toLocaleString('ru-RU', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }) + ' ₽'
+  );
 }
 
 // Получение отображаемого значения поля (списки, отделы)
 function getDisplayValue(item, fieldCode, type) {
-	if (!fieldCode || !item || item[fieldCode] === undefined || item[fieldCode] === null) return '—';
-	const raw = item[fieldCode];
-	const val = Array.isArray(raw) ? raw[0] : raw;
-	if (!val) return '—';
-	if (type === 'dept') {
-		const short = settings.deptShortNames[String(val)];
-		if (short) return short;
-		const dept = departments.find(d => String(d.ID) === String(val));
-		return dept ? dept.NAME : String(val);
-	}
-	const def = fieldDefs[fieldCode];
-	if (def && def.items && def.items.length) {
-		const found = def.items.find(i => String(i.ID) === String(val));
-		if (found) return found.VALUE;
-	}
-	return String(val);
+  if (!fieldCode || !item || item[fieldCode] === undefined || item[fieldCode] === null) return '—';
+  const raw = item[fieldCode];
+  const val = Array.isArray(raw) ? raw[0] : raw;
+  if (!val) return '—';
+  if (type === 'dept') {
+    const short = settings.deptShortNames[String(val)];
+    if (short) return short;
+    const dept = departments.find((d) => String(d.ID) === String(val));
+    return dept ? dept.NAME : String(val);
+  }
+  const def = fieldDefs[fieldCode];
+  if (def && def.items && def.items.length) {
+    const found = def.items.find((i) => String(i.ID) === String(val));
+    if (found) return found.VALUE;
+  }
+  return String(val);
 }
 
 // Отображение дедлайна с цветовой индикацией (возвращает безопасный HTML)
 function getDeadlineDisplay(dateStr) {
-	if (!dateStr) return '—';
-	const d = new Date(dateStr);
-	if (isNaN(d.getTime())) return '—';
-	const dateText = d.toLocaleDateString('ru-RU');
-	const now = new Date();
-	const diffDays = Math.ceil((d.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-	let color = '';
-	if (diffDays < 0) color = 'var(--st-danger-text)';
-	else if (diffDays <= (settings.deadlineRedDays || 3)) color = 'var(--st-danger-text)';
-	else if (diffDays <= (settings.deadlineYellowDays || 7)) color = 'var(--st-warning-text)';
-	if (color) {
-		return `<span class="date-colored" style="color:${color};">${escapeHtml(dateText)}</span>`;
-	}
-	return escapeHtml(dateText);
+  if (!dateStr) return '—';
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return '—';
+  const dateText = d.toLocaleDateString('ru-RU');
+  const now = new Date();
+  const diffDays = Math.ceil((d.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+  let color = '';
+  if (diffDays < 0) color = 'var(--st-danger-text)';
+  else if (diffDays <= (settings.deadlineRedDays || 3)) color = 'var(--st-danger-text)';
+  else if (diffDays <= (settings.deadlineYellowDays || 7)) color = 'var(--st-warning-text)';
+  if (color) {
+    return `<span class="date-colored" style="color:${color};">${escapeHtml(dateText)}</span>`;
+  }
+  return escapeHtml(dateText);
 }
 
 // Извлечение информации о файле
 function getFileInfo(item, fileFieldCode) {
-	if (!fileFieldCode || !item || !item[fileFieldCode]) return null;
-	const raw = item[fileFieldCode];
-	const arr = Array.isArray(raw) ? raw : [raw];
-	const file = arr.find(f => f && (f.url || f.downloadUrl || f.id));
-	if (!file) return null;
-	const url = file.url || file.downloadUrl || '';
-	const name = file.name || file.originalName || 'Файл';
-	return { url, name };
+  if (!fileFieldCode || !item || !item[fileFieldCode]) return null;
+  const raw = item[fileFieldCode];
+  const arr = Array.isArray(raw) ? raw : [raw];
+  const file = arr.find((f) => f && (f.url || f.downloadUrl || f.id));
+  if (!file) return null;
+  const url = file.url || file.downloadUrl || '';
+  const name = file.name || file.originalName || 'Файл';
+  return { url, name };
 }
 
 // Парсинг числовых значений (поддержка форматов 12.345,67 и 12,345.67)
 function parseAmount(v) {
-	if (v === undefined || v === null) return '';
-	if (Array.isArray(v)) v = v[0];
-	if (typeof v === 'number') return isFinite(v) ? v : '';
-	let s = String(v).replace(/\s/g, '');
-	const lastComma = s.lastIndexOf(',');
-	const lastDot = s.lastIndexOf('.');
-	if (lastComma !== -1 && lastDot !== -1) {
-		if (lastComma > lastDot) {
-			s = s.replace(/\./g, '').replace(',', '.');
-		} else {
-			s = s.replace(/,/g, '');
-		}
-	} else if (lastComma !== -1) {
-		s = s.replace(',', '.');
-	}
-	s = s.replace(/[^\d.-]/g, '');
-	const num = parseFloat(s);
-	return isFinite(num) ? num : '';
+  if (v === undefined || v === null) return '';
+  if (Array.isArray(v)) v = v[0];
+  if (typeof v === 'number') return isFinite(v) ? v : '';
+  let s = String(v).replace(/\s/g, '');
+  const lastComma = s.lastIndexOf(',');
+  const lastDot = s.lastIndexOf('.');
+  if (lastComma !== -1 && lastDot !== -1) {
+    if (lastComma > lastDot) {
+      s = s.replace(/\./g, '').replace(',', '.');
+    } else {
+      s = s.replace(/,/g, '');
+    }
+  } else if (lastComma !== -1) {
+    s = s.replace(',', '.');
+  }
+  s = s.replace(/[^\d.-]/g, '');
+  const num = parseFloat(s);
+  return isFinite(num) ? num : '';
 }
 
 // Формирование тела уведомления для бота
 function buildBody(item, opts) {
-	opts = opts || {};
-	const lines = [];
-	lines.push('[B]Срок:[/B] ' + formatDeadline(item[actualFields.deadlineZakup]));
-	const dir = resolveCombinedDir(item);
-	if (dir) lines.push('[B]Раздел/Направление:[/B] ' + dir);
-	lines.push('[B]Что нужно закупить (Кратко):[/B] ' + getShortDesc(item));
-	if (opts.manager) { const m = getMgrInfo(item); if (m.id) lines.push('[B]Менеджер:[/B] ' + m.name + ' (' + m.dept + ')'); }
-	if (opts.creator) { const c = getCreatorInfo(item); lines.push('[B]Кто создал запрос:[/B] ' + c.name + ' (' + c.dept + ')'); }
-	if (opts.sum) {
-		const product = parseAmount(item[actualFields.amountProduct]) || 0;
-		const delivery = parseAmount(item[actualFields.amountDelivery]) || 0;
-		const total = product + delivery;
-		if (opts.sumSplit) {
-			lines.push('[B]Сумма (без доставки):[/B] ' + product.toLocaleString('ru-RU') + ' ₽');
-			lines.push('[B]Сумма за доставку:[/B] ' + delivery.toLocaleString('ru-RU') + ' ₽');
-			lines.push('[B]ИТОГО:[/B] ' + total.toLocaleString('ru-RU') + ' ₽');
-		} else if (total) {
-			lines.push('[B]Сумма:[/B] ' + total.toLocaleString('ru-RU') + ' ₽');
-		}
-	}
-	if (opts.comment) { const c = item[actualFields.comment] ? cleanText(item[actualFields.comment]) : ''; if (c) lines.push('[B]Комментарий:[/B] ' + c); }
-	if (opts.file) {
-		const f = getFileInfo(item, actualFields.fileInvoice);
-		if (f && f.url && isSafeHttpUrl(f.url)) {
-			lines.push('[B]Файл для скачки:[/B] [URL=' + f.url + ']' + escapeHtml(f.name) + '[/URL]');
-		}
-	}
-	return lines.join('\n');
+  opts = opts || {};
+  const lines = [];
+  lines.push('[B]Срок:[/B] ' + formatDeadline(item[actualFields.deadlineZakup]));
+  const dir = resolveCombinedDir(item);
+  if (dir) lines.push('[B]Раздел/Направление:[/B] ' + dir);
+  lines.push('[B]Что нужно закупить (Кратко):[/B] ' + getShortDesc(item));
+  if (opts.manager) {
+    const m = getMgrInfo(item);
+    if (m.id) lines.push('[B]Менеджер:[/B] ' + m.name + ' (' + m.dept + ')');
+  }
+  if (opts.creator) {
+    const c = getCreatorInfo(item);
+    lines.push('[B]Кто создал запрос:[/B] ' + c.name + ' (' + c.dept + ')');
+  }
+  if (opts.sum) {
+    const product = parseAmount(item[actualFields.amountProduct]) || 0;
+    const delivery = parseAmount(item[actualFields.amountDelivery]) || 0;
+    const total = product + delivery;
+    if (opts.sumSplit) {
+      lines.push('[B]Сумма (без доставки):[/B] ' + product.toLocaleString('ru-RU') + ' ₽');
+      lines.push('[B]Сумма за доставку:[/B] ' + delivery.toLocaleString('ru-RU') + ' ₽');
+      lines.push('[B]ИТОГО:[/B] ' + total.toLocaleString('ru-RU') + ' ₽');
+    } else if (total) {
+      lines.push('[B]Сумма:[/B] ' + total.toLocaleString('ru-RU') + ' ₽');
+    }
+  }
+  if (opts.comment) {
+    const c = item[actualFields.comment] ? cleanText(item[actualFields.comment]) : '';
+    if (c) lines.push('[B]Комментарий:[/B] ' + c);
+  }
+  if (opts.file) {
+    const f = getFileInfo(item, actualFields.fileInvoice);
+    if (f && f.url && isSafeHttpUrl(f.url)) {
+      lines.push('[B]Файл для скачки:[/B] [URL=' + f.url + ']' + escapeHtml(f.name) + '[/URL]');
+    }
+  }
+  return lines.join('\n');
 }
 
 // Переключение темы
 function toggleTheme() {
-	const current = document.documentElement.getAttribute('data-theme');
-	const next = current === 'dark' ? 'light' : 'dark';
-	document.documentElement.setAttribute('data-theme', next);
-	localStorage.setItem('purchase_theme', next);
-	updateThemeIcons();
+  const current = document.documentElement.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('purchase_theme', next);
+  updateThemeIcons();
 }
 
 function updateThemeIcons() {
-	const theme = document.documentElement.getAttribute('data-theme');
-	const sun = document.querySelector('.icon-sun');
-	const moon = document.querySelector('.icon-moon');
-	if (sun && moon) {
-		sun.classList.toggle('hidden', theme === 'dark');
-		moon.classList.toggle('hidden', theme === 'light');
-	}
+  const theme = document.documentElement.getAttribute('data-theme');
+  const sun = document.querySelector('.icon-sun');
+  const moon = document.querySelector('.icon-moon');
+  if (sun && moon) {
+    sun.classList.toggle('hidden', theme === 'dark');
+    moon.classList.toggle('hidden', theme === 'light');
+  }
 }
 
 // Восстановление темы при загрузке
-(function() {
-	const savedTheme = localStorage.getItem('purchase_theme') || 'light';
-	document.documentElement.setAttribute('data-theme', savedTheme);
-	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', updateThemeIcons);
-	} else {
-		updateThemeIcons();
-	}
+(function () {
+  const savedTheme = localStorage.getItem('purchase_theme') || 'light';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', updateThemeIcons);
+  } else {
+    updateThemeIcons();
+  }
 })();
 
 // Очистка панели логов (вызывается из index.html по клику кнопки "Очистить")
 function clearLogPanel() {
-	const logContainer = document.getElementById('logs-container');
-	const countEl = document.getElementById('logs-count');
-	if (logContainer) {
-		logContainer.innerHTML = '';
-	}
-	if (countEl) {
-		countEl.textContent = '0 записей';
-	}
-	logAction('Лог очищен', 'info');
+  const logContainer = document.getElementById('logs-container');
+  const countEl = document.getElementById('logs-count');
+  if (logContainer) {
+    logContainer.innerHTML = '';
+  }
+  if (countEl) {
+    countEl.textContent = '0 записей';
+  }
+  logAction('Лог очищен', 'info');
 }
 
 // Экспорт в глобальную область
@@ -14950,7 +18759,6 @@ window.showToast = showToast;
 window.cleanText = cleanText;
 window.calculateTotalAmount = calculateTotalAmount;
 window.formatMoney = formatMoney;
-window.cleanMoney = cleanMoney;
 window.getDisplayValue = getDisplayValue;
 window.getDeadlineDisplay = getDeadlineDisplay;
 window.getFileInfo = getFileInfo;
@@ -14962,411 +18770,485 @@ window.clearLogPanel = clearLogPanel;
 
 ## src/js/logic/actions.js
 
-**Размер:** 16699 байт · **Строк:** 408 · **SHA-256:** `7bb8c0045c554ae6910f26749be76cf35d5146b8927c6d3dda129020ca72a7a9`
+**Размер:** 17926 байт · **Строк:** 482 · **SHA-256:** `c92b41a5a856f307ca6937df95b6a2a52a084dd2b67216a1b6740f2d3f96217a`
 
 ```js
 // js/actions.js — Действия: согласование, отклонение, доработка, откат, отправка в работу
 
 function saveApprovedInvoices() {
-	try {
-		localStorage.setItem('approved_invoices_1088', JSON.stringify(approvedInvoices));
-	} catch (e) {
-		console.warn('Ошибка сохранения approved_invoices_1088:', e);
-	}
+  try {
+    localStorage.setItem('approved_invoices_1088', JSON.stringify(approvedInvoices));
+  } catch (e) {
+    console.warn('Ошибка сохранения approved_invoices_1088:', e);
+  }
 }
 
 function saveApprovedAmounts() {
-	try {
-		localStorage.setItem('approved_amounts_1088', JSON.stringify(approvedAmounts));
-	} catch (e) {
-		console.warn('Ошибка сохранения approved_amounts_1088:', e);
-	}
+  try {
+    localStorage.setItem('approved_amounts_1088', JSON.stringify(approvedAmounts));
+  } catch (e) {
+    console.warn('Ошибка сохранения approved_amounts_1088:', e);
+  }
 }
 
 function getStageIdByName(keyword) {
-	var search = keyword.toLowerCase().replace(/ё/g, 'е');
-	// Синонимы для каждой ключевой стадии (все значения — в нижнем регистре, «ё» → «е»)
-	var synonyms = {
-		'создание':       ['создание', 'новая', 'начало'],
-		'сбор данных':    ['сбор данных', 'сбор', 'заполнение'],
-		'согласование':   ['согласование', 'утверждение', 'рассмотрение'],
-		'корректировк':   ['корректировк', 'доработк', 'правка', 'изменен'],
-		'загрузка':       ['загрузка', 'загрузк', 'загруж', 'upload'],
-		'обработка':      ['обработка', 'обработк', 'processing'],
-		'ожидание':       ['ожидание', 'ожидан', 'pending', 'ожидает'],
-		'получение':      ['получение', 'получен', 'received'],
-		'отмен':          ['отмен', 'провал', 'cancel', 'rejected', 'отклонен'],
-		'успех':          ['успех', 'заверш', 'success', 'done', 'completed', 'оплачен'],
-		'исполн':         ['исполн', 'исполнен', 'executed', 'finished']
-	};
-	var stage = spStagesSorted.find(function (s) {
-		var n = s.name.toLowerCase().replace(/ё/g, 'е');
-		if (n === search) return true;
-		var syns = synonyms[search] || [search];
-		return syns.some(function (syn) { return n.includes(syn); });
-	});
-	if (stage) return stage.id;
-	// Fallback: прямой поиск по подстроке (на случай нестандартного названия)
-	stage = spStagesSorted.find(function (s) {
-		return s.name.toLowerCase().replace(/ё/g, 'е').includes(search);
-	});
-	return stage ? stage.id : null;
+  var search = keyword.toLowerCase().replace(/ё/g, 'е');
+  // Синонимы для каждой ключевой стадии (все значения — в нижнем регистре, «ё» → «е»)
+  var synonyms = {
+    создание: ['создание', 'новая', 'начало'],
+    'сбор данных': ['сбор данных', 'сбор', 'заполнение'],
+    согласование: ['согласование', 'утверждение', 'рассмотрение'],
+    корректировк: ['корректировк', 'доработк', 'правка', 'изменен'],
+    загрузка: ['загрузка', 'загрузк', 'загруж', 'upload'],
+    обработка: ['обработка', 'обработк', 'processing'],
+    ожидание: ['ожидание', 'ожидан', 'pending', 'ожидает'],
+    получение: ['получение', 'получен', 'received'],
+    отмен: ['отмен', 'провал', 'cancel', 'rejected', 'отклонен'],
+    успех: ['успех', 'заверш', 'success', 'done', 'completed', 'оплачен'],
+    исполн: ['исполн', 'исполнен', 'executed', 'finished'],
+  };
+  var stage = spStagesSorted.find(function (s) {
+    var n = s.name.toLowerCase().replace(/ё/g, 'е');
+    if (n === search) return true;
+    var syns = synonyms[search] || [search];
+    return syns.some(function (syn) {
+      return n.includes(syn);
+    });
+  });
+  if (stage) return stage.id;
+  // Fallback: прямой поиск по подстроке (на случай нестандартного названия)
+  stage = spStagesSorted.find(function (s) {
+    return s.name.toLowerCase().replace(/ё/g, 'е').includes(search);
+  });
+  return stage ? stage.id : null;
 }
 
 function getNextStageId(currentStageId) {
-	var currentIndex = spStagesSorted.findIndex(function (s) { return s.id === currentStageId; });
-	if (currentIndex === -1) return null;
-	for (var i = currentIndex + 1; i < spStagesSorted.length; i++) {
-		var stName = spStagesSorted[i].name.toLowerCase().replace(/ё/g, 'е');
-		if (!stName.includes('успех') && !stName.includes('провал') && !stName.includes('отмен')) return spStagesSorted[i].id;
-	}
-	return null;
+  var currentIndex = spStagesSorted.findIndex(function (s) {
+    return s.id === currentStageId;
+  });
+  if (currentIndex === -1) return null;
+  for (var i = currentIndex + 1; i < spStagesSorted.length; i++) {
+    var stName = spStagesSorted[i].name.toLowerCase().replace(/ё/g, 'е');
+    if (!stName.includes('успех') && !stName.includes('провал') && !stName.includes('отмен'))
+      return spStagesSorted[i].id;
+  }
+  return null;
 }
 
 function submitAction(e) {
-	if (e && typeof e.preventDefault === 'function') e.preventDefault();
+  if (e && typeof e.preventDefault === 'function') e.preventDefault();
 
-	const id = parseInt(document.getElementById('action-id').value, 10);
-	const type = document.getElementById('action-type').value;
-	const comment = document.getElementById('action-comment').value;
-	const postponeDate = document.getElementById('action-postpone-date').value;
+  const id = parseInt(document.getElementById('action-id').value, 10);
+  const type = document.getElementById('action-type').value;
+  const comment = document.getElementById('action-comment').value;
+  const postponeDate = document.getElementById('action-postpone-date').value;
 
-	if (!id) {
-		showToast('Некорректный ID закупки', 'error');
-		return;
-	}
+  if (!id) {
+    showToast('Некорректный ID закупки', 'error');
+    return;
+  }
 
-	let targetStageId = null;
-	const fields = {};
+  let targetStageId = null;
+  const fields = {};
 
-	logAction(`Инициализация действия: ${type} для закупки ID ${id}`, 'info');
+  logAction(`Инициализация действия: ${type} для закупки ID ${id}`, 'info');
 
-	// ── Снятие отложки ──
-	if (type === 'remove_postpone') {
-		// ✅ проверка fieldDefs[postponeDate] перед использованием
-		const pf = actualFields.postponeDate;
-		if (!pf || !fieldDefs[pf]) {
-			logAction('Поле отложения не найдено в CRM', 'error');
-			showToast('Поле «Дата отложения» не найдено в CRM — обратитесь к администратору (проверьте маппинг postponeDate)', 'error');
-			return;
-		}
-		fields[pf] = null;
-		if (comment && actualFields.comment && fieldDefs[actualFields.comment]) {
-			fields[actualFields.comment] = comment;
-		}
-		BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: id, fields: fields }, (res) => {
-			if (res.error()) {
-				const err = getApiErrorMessage(res);
-				logAction('Ошибка снятия отложки: ' + err, 'error');
-				showToast('Ошибка снятия отложки: ' + err, 'error');
-			} else {
-				showToast('Отложка снята');
-				closeModal('modal-action');
-				loadAllData();
-			}
-		});
-		return;
-	}
+  // ── Снятие отложки ──
+  if (type === 'remove_postpone') {
+    // ✅ проверка fieldDefs[postponeDate] перед использованием
+    const pf = actualFields.postponeDate;
+    if (!pf || !fieldDefs[pf]) {
+      logAction('Поле отложения не найдено в CRM', 'error');
+      showToast(
+        'Поле «Дата отложения» не найдено в CRM — обратитесь к администратору (проверьте маппинг postponeDate)',
+        'error',
+      );
+      return;
+    }
+    fields[pf] = null;
+    if (comment && actualFields.comment && fieldDefs[actualFields.comment]) {
+      fields[actualFields.comment] = comment;
+    }
+    BX24.callMethod(
+      'crm.item.update',
+      { entityTypeId: ENTITY_TYPE_ID, id: id, fields: fields },
+      (res) => {
+        if (res.error()) {
+          const err = getApiErrorMessage(res);
+          logAction('Ошибка снятия отложки: ' + err, 'error');
+          showToast('Ошибка снятия отложки: ' + err, 'error');
+        } else {
+          showToast('Отложка снята');
+          closeModal('modal-action');
+          loadAllData();
+        }
+      },
+    );
+    return;
+  }
 
-	// ── Отправка в работу (создание задачи для руководителя) ──
-	if (type === 'send_to_work') {
-		if (sendToWorkInProgress[id]) return;
-		const item = items.find(i => i.id == id);
-		if (!item) {
-			showToast('Закупка не найдена', 'error');
-			return;
-		}
+  // ── Отправка в работу (создание задачи для руководителя) ──
+  if (type === 'send_to_work') {
+    if (sendToWorkInProgress[id]) return;
+    const item = items.find((i) => i.id == id);
+    if (!item) {
+      showToast('Закупка не найдена', 'error');
+      return;
+    }
 
-		const existingTaskId = item[actualFields.taskVyborSotr];
-		if (existingTaskId && String(existingTaskId).match(/^\d+$/)) {
-			showToast(`Задача уже создана (ID: ${existingTaskId})`, 'info');
-			closeModal('modal-action');
-			return;
-		}
+    const existingTaskId = item[actualFields.taskVyborSotr];
+    if (existingTaskId && String(existingTaskId).match(/^\d+$/)) {
+      showToast(`Задача уже создана (ID: ${existingTaskId})`, 'info');
+      closeModal('modal-action');
+      return;
+    }
 
-		const submitBtn = document.querySelector('#action-footer-buttons button[type="submit"]');
-		if (submitBtn) {
-			submitBtn.disabled = true;
-			submitBtn.dataset.originalText = submitBtn.innerText;
-			submitBtn.innerText = 'Создание...';
-		}
-		sendToWorkInProgress[id] = true;
+    const submitBtn = document.querySelector('#action-footer-buttons button[type="submit"]');
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.dataset.originalText = submitBtn.innerText;
+      submitBtn.innerText = 'Создание...';
+    }
+    sendToWorkInProgress[id] = true;
 
-		const resetWorkState = () => {
-			sendToWorkInProgress[id] = false;
-			if (submitBtn) {
-				submitBtn.disabled = false;
-				submitBtn.innerText = submitBtn.dataset.originalText || 'Отправить';
-			}
-		};
+    const resetWorkState = () => {
+      sendToWorkInProgress[id] = false;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerText = submitBtn.dataset.originalText || 'Отправить';
+      }
+    };
 
-		const shortDescText = cleanText(item[actualFields.shortDesc]) || item.title;
-		let headId = null;
-		if (isTestMode && currentUser) {
-			headId = parseInt(currentUser.ID, 10);
-		} else {
-			const deptId = String(Array.isArray(item[actualFields.dept]) ? item[actualFields.dept][0] : (item[actualFields.dept] || ''));
-			headId = settings.deptHeads[deptId] ? parseInt(settings.deptHeads[deptId], 10) : null;
-			if (!headId) {
-				const b24Dept = departments.find(d => String(d.ID) === deptId);
-				if (b24Dept && b24Dept.UF_HEAD) headId = parseInt(b24Dept.UF_HEAD, 10);
-			}
-			if (!headId) {
-				const existingHead = item[actualFields.deptHead];
-				// ✅ обработка null для UF-поля
-				const arr = Array.isArray(existingHead) ? existingHead : (existingHead ? [existingHead] : []);
-				if (arr.length) headId = parseInt(arr[0], 10);
-			}
-			if (!headId && currentUser) headId = parseInt(currentUser.ID, 10);
-			// ✅ проверка fieldDefs перед записью
-			if (headId && actualFields.deptHead && fieldDefs[actualFields.deptHead]) {
-				fields[actualFields.deptHead] = [String(headId)];
-			}
-		}
+    const shortDescText = cleanText(item[actualFields.shortDesc]) || item.title;
+    let headId = null;
+    if (isTestMode && currentUser) {
+      headId = parseInt(currentUser.ID, 10);
+    } else {
+      const deptId = String(
+        Array.isArray(item[actualFields.dept])
+          ? item[actualFields.dept][0]
+          : item[actualFields.dept] || '',
+      );
+      headId = settings.deptHeads[deptId] ? parseInt(settings.deptHeads[deptId], 10) : null;
+      if (!headId) {
+        const b24Dept = departments.find((d) => String(d.ID) === deptId);
+        if (b24Dept && b24Dept.UF_HEAD) headId = parseInt(b24Dept.UF_HEAD, 10);
+      }
+      if (!headId) {
+        const existingHead = item[actualFields.deptHead];
+        // ✅ обработка null для UF-поля
+        const arr = Array.isArray(existingHead) ? existingHead : existingHead ? [existingHead] : [];
+        if (arr.length) headId = parseInt(arr[0], 10);
+      }
+      if (!headId && currentUser) headId = parseInt(currentUser.ID, 10);
+      // ✅ проверка fieldDefs перед записью
+      if (headId && actualFields.deptHead && fieldDefs[actualFields.deptHead]) {
+        fields[actualFields.deptHead] = [String(headId)];
+      }
+    }
 
-		if (comment && actualFields.comment && fieldDefs[actualFields.comment]) {
-			fields[actualFields.comment] = comment;
-		}
+    if (comment && actualFields.comment && fieldDefs[actualFields.comment]) {
+      fields[actualFields.comment] = comment;
+    }
 
-		const headIdNum = parseInt(headId, 10);
-		if (!headIdNum) {
-			showToast('Не определён руководитель отдела', 'error');
-			resetWorkState();
-			return;
-		}
+    const headIdNum = parseInt(headId, 10);
+    if (!headIdNum) {
+      showToast('Не определён руководитель отдела', 'error');
+      resetWorkState();
+      return;
+    }
 
-		const proceedToTask = () => {
-			const adminUserId = parseInt(settings.systemUserId, 10) || 1;
-			const taskPayload = {
-				TITLE: '[🛒] Утверждение исполняющего сотрудника по закупке',
-				RESPONSIBLE_ID: headIdNum,
-				CREATED_BY: adminUserId,
-				DESCRIPTION: `Задача:
+    const proceedToTask = () => {
+      const adminUserId = parseInt(settings.systemUserId, 10) || 1;
+      const taskPayload = {
+        TITLE: '[🛒] Утверждение исполняющего сотрудника по закупке',
+        RESPONSIBLE_ID: headIdNum,
+        CREATED_BY: adminUserId,
+        DESCRIPTION: `Задача:
 1. Выбрать в качестве СОИСПОЛНИТЕЛЯ сотрудника, который будет выполнять сбор данных и расчёт примерной стоимости закупки
 2. Завершить задачу
 Необходимо закупить:
 ${shortDescText}`,
-				STATUS: 2,
-				ADD_IN_REPORT: 'Y'
-			};
-			if (item[actualFields.deadlineZakup]) {
-				const d = new Date(item[actualFields.deadlineZakup]);
-				if (!isNaN(d.getTime())) {
-					d.setDate(d.getDate() - 1);
-					taskPayload.DEADLINE = d.toISOString();
-				}
-			}
+        STATUS: 2,
+        ADD_IN_REPORT: 'Y',
+      };
+      if (item[actualFields.deadlineZakup]) {
+        const d = new Date(item[actualFields.deadlineZakup]);
+        if (!isNaN(d.getTime())) {
+          d.setDate(d.getDate() - 1);
+          taskPayload.DEADLINE = d.toISOString();
+        }
+      }
 
-			BX24.callMethod('tasks.task.add', { fields: taskPayload }, (taskRes) => {
-				if (taskRes.error()) {
-					showToast('Ошибка создания задачи: ' + getApiErrorMessage(taskRes), 'error');
-					resetWorkState();
-					return;
-				}
-				const taskId = taskRes.data().task.id;
-				logAction(`Задача для руководителя создана (ID: ${taskId})`, 'success');
-				try {
-					notifySelectExecutor(headIdNum, item, taskId, comment);
-				} catch (err) {
-					logAction('Ошибка уведомления руководителю: ' + err.message, 'error');
-				}
+      BX24.callMethod('tasks.task.add', { fields: taskPayload }, (taskRes) => {
+        if (taskRes.error()) {
+          showToast('Ошибка создания задачи: ' + getApiErrorMessage(taskRes), 'error');
+          resetWorkState();
+          return;
+        }
+        const taskId = taskRes.data().task.id;
+        logAction(`Задача для руководителя создана (ID: ${taskId})`, 'success');
+        try {
+          notifySelectExecutor(headIdNum, item, taskId, comment);
+        } catch (err) {
+          logAction('Ошибка уведомления руководителю: ' + err.message, 'error');
+        }
 
-				const finish = () => {
-					sendToWorkInProgress[id] = false;
-					showToast('Задача создана', 'success');
-					closeModal('modal-action');
-					loadAllData();
-				};
+        const finish = () => {
+          sendToWorkInProgress[id] = false;
+          showToast('Задача создана', 'success');
+          closeModal('modal-action');
+          loadAllData();
+        };
 
-				if (actualFields.taskVyborSotr && fieldDefs[actualFields.taskVyborSotr]) {
-					BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: id, fields: { [actualFields.taskVyborSotr]: String(taskId) } }, (saveRes) => {
-						if (saveRes.error()) logAction('Ошибка сохранения ID задачи: ' + getApiErrorMessage(saveRes), 'error');
-						else item[actualFields.taskVyborSotr] = String(taskId);
-						finish();
-					});
-				} else {
-					finish();
-				}
-			});
-		};
+        if (actualFields.taskVyborSotr && fieldDefs[actualFields.taskVyborSotr]) {
+          BX24.callMethod(
+            'crm.item.update',
+            {
+              entityTypeId: ENTITY_TYPE_ID,
+              id: id,
+              fields: { [actualFields.taskVyborSotr]: String(taskId) },
+            },
+            (saveRes) => {
+              if (saveRes.error())
+                logAction('Ошибка сохранения ID задачи: ' + getApiErrorMessage(saveRes), 'error');
+              else item[actualFields.taskVyborSotr] = String(taskId);
+              finish();
+            },
+          );
+        } else {
+          finish();
+        }
+      });
+    };
 
-		if (Object.keys(fields).length === 0) {
-			proceedToTask();
-			return;
-		}
+    if (Object.keys(fields).length === 0) {
+      proceedToTask();
+      return;
+    }
 
-		BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: id, fields: fields }, (res) => {
-			if (res.error()) {
-				showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
-				resetWorkState();
-				return;
-			}
-			try {
-				Object.keys(fields).forEach(function (k) { item[k] = fields[k]; });
-			} catch (err) {}
-			proceedToTask();
-		});
-		return;
-	}
+    BX24.callMethod(
+      'crm.item.update',
+      { entityTypeId: ENTITY_TYPE_ID, id: id, fields: fields },
+      (res) => {
+        if (res.error()) {
+          showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
+          resetWorkState();
+          return;
+        }
+        try {
+          Object.keys(fields).forEach(function (k) {
+            item[k] = fields[k];
+          });
+        } catch (err) {}
+        proceedToTask();
+      },
+    );
+    return;
+  }
 
-	// ── Остальные действия ──
-	const item = items.find(i => i.id == id);
-	if (!item) {
-		showToast('Закупка не найдена', 'error');
-		return;
-	}
+  // ── Остальные действия ──
+  const item = items.find((i) => i.id == id);
+  if (!item) {
+    showToast('Закупка не найдена', 'error');
+    return;
+  }
 
-	if (type === 'send_to_rework') {
-		if (!comment || !comment.trim()) {
-			showToast('Для отправки на доработку обязательно укажите комментарий', 'error');
-			return;
-		}
-		targetStageId = getStageIdByName('корректировк') || getStageIdByName('доработк');
-		if (!targetStageId) {
-			showToast('Не найдена стадия "Корректировка"/"Доработка". Добавьте её в справочник статусов.', 'error');
-			return;
-		}
-		fields.stageId = targetStageId;
-		if (actualFields.comment && fieldDefs[actualFields.comment]) {
-			fields[actualFields.comment] = comment;
-		}
-		BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: id, fields: fields }, (res) => {
-			if (res.error()) {
-				showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
-			} else {
-				showToast('Отправлено на доработку', 'success');
-				try {
-					const mgrArr = Array.isArray(item[actualFields.manager]) ? item[actualFields.manager] : (item[actualFields.manager] ? [item[actualFields.manager]] : []);
-					const mgrId = mgrArr.length > 0 ? parseInt(mgrArr[0], 10) : null;
-					if (mgrId) notifyReworkNeeded(mgrId, item, comment);
-					item.stageId = targetStageId;
-					if (comment) item[actualFields.comment] = comment;
-					groupStatusNotify(item, 'rework');
-				} catch (err) {}
-				closeModal('modal-action');
-				loadAllData();
-			}
-		});
-		return;
-	}
+  if (type === 'send_to_rework') {
+    if (!comment || !comment.trim()) {
+      showToast('Для отправки на доработку обязательно укажите комментарий', 'error');
+      return;
+    }
+    targetStageId = getStageIdByName('корректировк') || getStageIdByName('доработк');
+    if (!targetStageId) {
+      showToast(
+        'Не найдена стадия "Корректировка"/"Доработка". Добавьте её в справочник статусов.',
+        'error',
+      );
+      return;
+    }
+    fields.stageId = targetStageId;
+    if (actualFields.comment && fieldDefs[actualFields.comment]) {
+      fields[actualFields.comment] = comment;
+    }
+    BX24.callMethod(
+      'crm.item.update',
+      { entityTypeId: ENTITY_TYPE_ID, id: id, fields: fields },
+      (res) => {
+        if (res.error()) {
+          showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
+        } else {
+          showToast('Отправлено на доработку', 'success');
+          try {
+            const mgrArr = Array.isArray(item[actualFields.manager])
+              ? item[actualFields.manager]
+              : item[actualFields.manager]
+                ? [item[actualFields.manager]]
+                : [];
+            const mgrId = mgrArr.length > 0 ? parseInt(mgrArr[0], 10) : null;
+            if (mgrId) notifyReworkNeeded(mgrId, item, comment);
+            item.stageId = targetStageId;
+            if (comment) item[actualFields.comment] = comment;
+            groupStatusNotify(item, 'rework');
+          } catch (err) {}
+          closeModal('modal-action');
+          loadAllData();
+        }
+      },
+    );
+    return;
+  }
 
-	if (type === 'approve_terms') {
-		targetStageId = getStageIdByName('загрузка');
-	} else if (type === 'reject_terms') {
-		targetStageId = getStageIdByName('отмен') || getStageIdByName('провал');
-	} else if (type === 'approve_invoice') {
-		approvedInvoices[id] = true;
-		saveApprovedInvoices();
-		targetStageId = getStageIdByName('обработка') || item.stageId;
-	} else if (type === 'reject_invoice') {
-		targetStageId = getStageIdByName('отмен') || getStageIdByName('провал');
-	} else if (type === 'confirm_payment') {
-		targetStageId = getStageIdByName('получение') || getStageIdByName('ожидание') || getStageIdByName('успех');
-	} else if (type === 'confirm_receipt') {
-		targetStageId = getStageIdByName('исполн') || getStageIdByName('успех') || getStageIdByName('заверш');
-	}
+  if (type === 'approve_terms') {
+    targetStageId = getStageIdByName('загрузка');
+  } else if (type === 'reject_terms') {
+    targetStageId = getStageIdByName('отмен') || getStageIdByName('провал');
+  } else if (type === 'approve_invoice') {
+    approvedInvoices[id] = true;
+    saveApprovedInvoices();
+    targetStageId = getStageIdByName('обработка') || item.stageId;
+  } else if (type === 'reject_invoice') {
+    targetStageId = getStageIdByName('отмен') || getStageIdByName('провал');
+  } else if (type === 'confirm_payment') {
+    targetStageId =
+      getStageIdByName('получение') || getStageIdByName('ожидание') || getStageIdByName('успех');
+  } else if (type === 'confirm_receipt') {
+    targetStageId =
+      getStageIdByName('исполн') || getStageIdByName('успех') || getStageIdByName('заверш');
+  }
 
-	if (!targetStageId) {
-		showToast('Критическая ошибка: не найдена стадия для перехода.', 'error');
-		return;
-	}
+  if (!targetStageId) {
+    showToast('Критическая ошибка: не найдена стадия для перехода.', 'error');
+    return;
+  }
 
-	fields.stageId = targetStageId;
-	// ✅ проверка fieldDefs перед записью
-	if (comment && actualFields.comment && fieldDefs[actualFields.comment]) {
-		fields[actualFields.comment] = comment;
-	}
-	if (postponeDate && actualFields.postponeDate && fieldDefs[actualFields.postponeDate]) {
-		fields[actualFields.postponeDate] = postponeDate;
-	}
+  fields.stageId = targetStageId;
+  // ✅ проверка fieldDefs перед записью
+  if (comment && actualFields.comment && fieldDefs[actualFields.comment]) {
+    fields[actualFields.comment] = comment;
+  }
+  if (postponeDate && actualFields.postponeDate && fieldDefs[actualFields.postponeDate]) {
+    fields[actualFields.postponeDate] = postponeDate;
+  }
 
-	if (type === 'approve_terms') {
-		if (currentUser && actualFields.approver && fieldDefs[actualFields.approver]) {
-			fields[actualFields.approver] = [String(currentUser.ID)];
-		}
-		const amt = calculateTotalAmount(item);
-		approvedAmounts[id] = amt;
-		saveApprovedAmounts();
-	}
+  if (type === 'approve_terms') {
+    if (currentUser && actualFields.approver && fieldDefs[actualFields.approver]) {
+      fields[actualFields.approver] = [String(currentUser.ID)];
+    }
+    const amt = calculateTotalAmount(item);
+    approvedAmounts[id] = amt;
+    saveApprovedAmounts();
+  }
 
-	BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: id, fields: fields }, (res) => {
-		if (res.error()) {
-			showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
-		} else {
-			showToast('Статус обновлен', 'success');
-			try {
-				item.stageId = targetStageId;
-				if (comment) item[actualFields.comment] = comment;
-			} catch (err) {}
+  BX24.callMethod(
+    'crm.item.update',
+    { entityTypeId: ENTITY_TYPE_ID, id: id, fields: fields },
+    (res) => {
+      if (res.error()) {
+        showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
+      } else {
+        showToast('Статус обновлен', 'success');
+        try {
+          item.stageId = targetStageId;
+          if (comment) item[actualFields.comment] = comment;
+        } catch (err) {}
 
-			if (type === 'approve_terms' || type === 'reject_terms') {
-				try {
-					const mgrArr = Array.isArray(item[actualFields.manager]) ? item[actualFields.manager] : (item[actualFields.manager] ? [item[actualFields.manager]] : []);
-					const mgrId = mgrArr.length > 0 ? parseInt(mgrArr[0], 10) : null;
-					if (mgrId) notifyAfterDecision(mgrId, item, type === 'approve_terms');
-				} catch (err) {}
-				try {
-					groupStatusNotify(item, type === 'approve_terms' ? 'approved' : 'rejected');
-				} catch (err) {}
-			}
-			if (type === 'approve_invoice') {
-				try { notifyInvoiceEvent(item, 'approved'); } catch (err) {}
-			}
-			if (type === 'confirm_payment') {
-				try { notifyInvoiceEvent(item, 'paid'); } catch (err) {}
-				try { groupStatusNotify(item, 'invoice_paid'); } catch (err) {}
-			}
-			if (type === 'reject_invoice') {
-				try { notifyInvoiceEvent(item, 'rejected'); } catch (err) {}
-			}
+        if (type === 'approve_terms' || type === 'reject_terms') {
+          try {
+            const mgrArr = Array.isArray(item[actualFields.manager])
+              ? item[actualFields.manager]
+              : item[actualFields.manager]
+                ? [item[actualFields.manager]]
+                : [];
+            const mgrId = mgrArr.length > 0 ? parseInt(mgrArr[0], 10) : null;
+            if (mgrId) notifyAfterDecision(mgrId, item, type === 'approve_terms');
+          } catch (err) {}
+          try {
+            groupStatusNotify(item, type === 'approve_terms' ? 'approved' : 'rejected');
+          } catch (err) {}
+        }
+        if (type === 'approve_invoice') {
+          try {
+            notifyInvoiceEvent(item, 'approved');
+          } catch (err) {}
+        }
+        if (type === 'confirm_payment') {
+          try {
+            notifyInvoiceEvent(item, 'paid');
+          } catch (err) {}
+          try {
+            groupStatusNotify(item, 'invoice_paid');
+          } catch (err) {}
+        }
+        if (type === 'reject_invoice') {
+          try {
+            notifyInvoiceEvent(item, 'rejected');
+          } catch (err) {}
+        }
 
-			closeModal('modal-action');
-			loadAllData();
-		}
-	});
+        closeModal('modal-action');
+        loadAllData();
+      }
+    },
+  );
 }
 
 function rollbackItem(id) {
-	if (!confirm('Вернуть закупку на предыдущую стадию?')) return;
-	const item = items.find(i => i.id === id);
-	if (!item) {
-		showToast('Закупка не найдена', 'error');
-		return;
-	}
+  if (!confirm('Вернуть закупку на предыдущую стадию?')) return;
+  const item = items.find((i) => i.id === id);
+  if (!item) {
+    showToast('Закупка не найдена', 'error');
+    return;
+  }
 
-	const currentStage = spStages[item.stageId];
-	const stName = currentStage ? String(currentStage.name || '').toLowerCase().replace(/ё/g, 'е') : '';
-	let prevStageId = null;
+  const currentStage = spStages[item.stageId];
+  const stName = currentStage
+    ? String(currentStage.name || '')
+        .toLowerCase()
+        .replace(/ё/g, 'е')
+    : '';
+  let prevStageId = null;
 
-	if (stName.includes('отмен') || stName.includes('провал')) {
-		prevStageId = getStageIdByName('сбор данных') || getStageIdByName('создание');
-	} else {
-		const currentIndex = spStagesSorted.findIndex(s => s.id === item.stageId);
-		if (currentIndex <= 0) {
-			showToast('Это первая стадия', 'error');
-			return;
-		}
-		for (let i = currentIndex - 1; i >= 0; i--) {
-			const prevStName = String(spStagesSorted[i].name || '').toLowerCase().replace(/ё/g, 'е');
-			if (!prevStName.includes('успех') && !prevStName.includes('провал') && !prevStName.includes('отмен')) {
-				prevStageId = spStagesSorted[i].id;
-				break;
-			}
-		}
-	}
+  if (stName.includes('отмен') || stName.includes('провал')) {
+    prevStageId = getStageIdByName('сбор данных') || getStageIdByName('создание');
+  } else {
+    const currentIndex = spStagesSorted.findIndex((s) => s.id === item.stageId);
+    if (currentIndex <= 0) {
+      showToast('Это первая стадия', 'error');
+      return;
+    }
+    for (let i = currentIndex - 1; i >= 0; i--) {
+      const prevStName = String(spStagesSorted[i].name || '')
+        .toLowerCase()
+        .replace(/ё/g, 'е');
+      if (
+        !prevStName.includes('успех') &&
+        !prevStName.includes('провал') &&
+        !prevStName.includes('отмен')
+      ) {
+        prevStageId = spStagesSorted[i].id;
+        break;
+      }
+    }
+  }
 
-	if (!prevStageId) {
-		showToast('Не найдена предыдущая рабочая стадия для возврата.', 'error');
-		return;
-	}
+  if (!prevStageId) {
+    showToast('Не найдена предыдущая рабочая стадия для возврата.', 'error');
+    return;
+  }
 
-	BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: parseInt(id, 10), fields: { stageId: prevStageId } }, (res) => {
-		if (res.error()) showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
-		else {
-			showToast('Стадия откачена');
-			loadAllData();
-		}
-	});
+  BX24.callMethod(
+    'crm.item.update',
+    { entityTypeId: ENTITY_TYPE_ID, id: parseInt(id, 10), fields: { stageId: prevStageId } },
+    (res) => {
+      if (res.error()) showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
+      else {
+        showToast('Стадия откачена');
+        loadAllData();
+      }
+    },
+  );
 }
 
 window.submitAction = submitAction;
@@ -15377,7 +19259,7 @@ window.getNextStageId = getNextStageId;
 
 ## src/js/logic/roles.js
 
-**Размер:** 5483 байт · **Строк:** 116 · **SHA-256:** `052b09474e77be61a40d2e807c17b274a2fee9c24ed8464ed26de27ce5e05832`
+**Размер:** 5621 байт · **Строк:** 139 · **SHA-256:** `7cbec5226ef179afdabb8790296544fcda4fafe2d6cf6acbe8fffad3130c5036`
 
 ```js
 // js/logic/roles.js — Роли и права доступа
@@ -15386,110 +19268,133 @@ window.getNextStageId = getNextStageId;
 let simulatedHeadDeptId = '';
 
 function toggleTestMode(val) {
-	isTestMode = val;
-	localStorage.setItem('purchase_test_mode', isTestMode);
-	logAction(isTestMode ? 'Включен режим тестирования' : 'Выключен режим тестирования', 'info');
-	showToast(isTestMode ? 'Режим тестирования ВКЛ' : 'Режим тестирования ВЫКЛ');
-	render();
+  isTestMode = val;
+  localStorage.setItem('purchase_test_mode', isTestMode);
+  logAction(isTestMode ? 'Включен режим тестирования' : 'Выключен режим тестирования', 'info');
+  showToast(isTestMode ? 'Режим тестирования ВКЛ' : 'Режим тестирования ВЫКЛ');
+  render();
 }
 
 // ✅ Является ли текущий пользователь руководителем хотя бы одного отдела (по настройкам или UF_HEAD)?
 function isRealDeptHead() {
-	if (!currentUser) return false;
-	const uid = String(currentUser.ID);
-	const heads = settings.deptHeads || {};
-	for (const k in heads) { if (String(heads[k]) === uid) return true; }
-	for (const d of departments) { if (d.UF_HEAD && String(d.UF_HEAD) === uid) return true; }
-	return false;
+  if (!currentUser) return false;
+  const uid = String(currentUser.ID);
+  const heads = settings.deptHeads || {};
+  for (const k in heads) {
+    if (String(heads[k]) === uid) return true;
+  }
+  for (const d of departments) {
+    if (d.UF_HEAD && String(d.UF_HEAD) === uid) return true;
+  }
+  return false;
 }
 
 // ✅ Первый отдел, которым руководит пользователь (для симуляции head)
 function getFirstManagedDeptId() {
-	if (!currentUser) return '';
-	const uid = String(currentUser.ID);
-	const heads = settings.deptHeads || {};
-	for (const k in heads) { if (String(heads[k]) === uid) return String(k); }
-	for (const d of departments) { if (d.UF_HEAD && String(d.UF_HEAD) === uid) return String(d.ID); }
-	return '';
+  if (!currentUser) return '';
+  const uid = String(currentUser.ID);
+  const heads = settings.deptHeads || {};
+  for (const k in heads) {
+    if (String(heads[k]) === uid) return String(k);
+  }
+  for (const d of departments) {
+    if (d.UF_HEAD && String(d.UF_HEAD) === uid) return String(d.ID);
+  }
+  return '';
 }
 
 function checkUserRoles() {
-	if (!currentUser) return;
-	actualRoles.isEcon = actualRoles.isAdmin;
-	let userDeptIds = currentUser.UF_DEPARTMENT || [];
-	if (!Array.isArray(userDeptIds)) userDeptIds = userDeptIds ? [userDeptIds] : [];
-	userDeptIds.forEach(dId => {
-		if (settings.econDepts.includes(String(dId))) actualRoles.isEcon = true;
-	});
-	actualRoles.isHead = isRealDeptHead();
-	const rv = document.getElementById('role-viewer');
-	if (!rv || !rv.value || rv.value === 'admin') {
-		currentRole = actualRoles.isAdmin ? 'admin' : (actualRoles.isEcon ? 'econ' : (actualRoles.isHead ? 'head' : 'employee'));
-		if (rv) rv.value = currentRole;
-	}
-	if (currentRole === 'head' && !simulatedHeadDeptId) {
-		simulatedHeadDeptId = getFirstManagedDeptId() || (userDeptIds[0] ? String(userDeptIds[0]) : '');
-	}
-	let roleName = 'Сотрудник';
-	if (currentRole === 'admin') roleName = 'Администратор';
-	else if (currentRole === 'econ') roleName = 'Экономист';
-	else if (currentRole === 'manager') roleName = 'Менеджер';
-	else if (currentRole === 'head') roleName = 'Руководитель';
-	let userDeptName = userDepts[currentUser.ID] || '';
-	if (userDeptIds.length > 0 && !userDeptName) {
-		const firstDeptId = userDeptIds[0];
-		userDeptName = settings.deptShortNames[firstDeptId] || (departments.find(d => String(d.ID) === String(firstDeptId))?.NAME || '');
-	}
-	// ✅ FIX: экранирование всех пользовательских данных (XSS)
-	const fullName = `${currentUser.NAME || ''} ${currentUser.LAST_NAME || ''}`.trim() || 'Пользователь';
-	const roleLabel = roleName + (userDeptName ? ' • ' + userDeptName : '');
-	const userDisplay = document.getElementById('user-display');
-	if (userDisplay) {
-		userDisplay.textContent = fullName;
-	}
-	const userMenuName = document.getElementById('user-menu-name');
-	if (userMenuName) userMenuName.textContent = fullName;
-	const userMenuRole = document.getElementById('user-menu-role');
-	if (userMenuRole) userMenuRole.textContent = roleLabel;
-	const userAvatar = document.getElementById('user-avatar');
-	if (userAvatar) {
-		const initials = ((currentUser.NAME || '')[0] || '') + ((currentUser.LAST_NAME || '')[0] || '');
-		userAvatar.textContent = (initials || 'А').toUpperCase();
-	}
+  if (!currentUser) return;
+  actualRoles.isEcon = actualRoles.isAdmin;
+  let userDeptIds = currentUser.UF_DEPARTMENT || [];
+  if (!Array.isArray(userDeptIds)) userDeptIds = userDeptIds ? [userDeptIds] : [];
+  userDeptIds.forEach((dId) => {
+    if (settings.econDepts.includes(String(dId))) actualRoles.isEcon = true;
+  });
+  actualRoles.isHead = isRealDeptHead();
+  const rv = document.getElementById('role-viewer');
+  if (!rv || !rv.value || rv.value === 'admin') {
+    currentRole = actualRoles.isAdmin
+      ? 'admin'
+      : actualRoles.isEcon
+        ? 'econ'
+        : actualRoles.isHead
+          ? 'head'
+          : 'employee';
+    if (rv) rv.value = currentRole;
+  }
+  if (currentRole === 'head' && !simulatedHeadDeptId) {
+    simulatedHeadDeptId = getFirstManagedDeptId() || (userDeptIds[0] ? String(userDeptIds[0]) : '');
+  }
+  let roleName = 'Сотрудник';
+  if (currentRole === 'admin') roleName = 'Администратор';
+  else if (currentRole === 'econ') roleName = 'Экономист';
+  else if (currentRole === 'manager') roleName = 'Менеджер';
+  else if (currentRole === 'head') roleName = 'Руководитель';
+  let userDeptName = userDepts[currentUser.ID] || '';
+  if (userDeptIds.length > 0 && !userDeptName) {
+    const firstDeptId = userDeptIds[0];
+    userDeptName =
+      settings.deptShortNames[firstDeptId] ||
+      departments.find((d) => String(d.ID) === String(firstDeptId))?.NAME ||
+      '';
+  }
+  // ✅ FIX: экранирование всех пользовательских данных (XSS)
+  const fullName =
+    `${currentUser.NAME || ''} ${currentUser.LAST_NAME || ''}`.trim() || 'Пользователь';
+  const roleLabel = roleName + (userDeptName ? ' • ' + userDeptName : '');
+  const userDisplay = document.getElementById('user-display');
+  if (userDisplay) {
+    userDisplay.textContent = fullName;
+  }
+  const userMenuName = document.getElementById('user-menu-name');
+  if (userMenuName) userMenuName.textContent = fullName;
+  const userMenuRole = document.getElementById('user-menu-role');
+  if (userMenuRole) userMenuRole.textContent = roleLabel;
+  const userAvatar = document.getElementById('user-avatar');
+  if (userAvatar) {
+    const initials = ((currentUser.NAME || '')[0] || '') + ((currentUser.LAST_NAME || '')[0] || '');
+    userAvatar.textContent = (initials || 'А').toUpperCase();
+  }
 }
 
 // ✅ Симуляция роли: для head подставляем ведомый отдел
 function simulateRole(role) {
-	currentRole = role;
-	if (role === 'head') {
-		let d = getFirstManagedDeptId();
-		if (!d) {
-			d = currentUser && currentUser.UF_DEPARTMENT ? (Array.isArray(currentUser.UF_DEPARTMENT) ? currentUser.UF_DEPARTMENT[0] : currentUser.UF_DEPARTMENT) : '';
-		}
-		if (!d && settings.visibleDepts && settings.visibleDepts.length) d = settings.visibleDepts[0];
-		simulatedHeadDeptId = d ? String(d) : '';
-	} else {
-		simulatedHeadDeptId = '';
-	}
-	checkUserRoles();
-	render();
+  currentRole = role;
+  if (role === 'head') {
+    let d = getFirstManagedDeptId();
+    if (!d) {
+      d =
+        currentUser && currentUser.UF_DEPARTMENT
+          ? Array.isArray(currentUser.UF_DEPARTMENT)
+            ? currentUser.UF_DEPARTMENT[0]
+            : currentUser.UF_DEPARTMENT
+          : '';
+    }
+    if (!d && settings.visibleDepts && settings.visibleDepts.length) d = settings.visibleDepts[0];
+    simulatedHeadDeptId = d ? String(d) : '';
+  } else {
+    simulatedHeadDeptId = '';
+  }
+  checkUserRoles();
+  render();
 }
 
 function isManagerRole(item) {
-	if (currentRole === 'admin') return true;
-	if (currentRole === 'manager') return true;
-	const mgrVal = item[actualFields.manager];
-	const mgrIds = Array.isArray(mgrVal) ? mgrVal : (mgrVal ? [mgrVal] : []);
-	if (mgrIds.some(id => String(id) === String(currentUser.ID))) return true;
-	const deptVal = item[actualFields.dept];
-	if (deptVal) {
-		const deptId = Array.isArray(deptVal) ? deptVal[0] : deptVal;
-		if (settings.deptHeads[deptId] === String(currentUser.ID)) return true;
-		if (settings.deptManagers[deptId] === String(currentUser.ID)) return true;
-		const deptObj = departments.find(d => String(d.ID) === String(deptId));
-		if (deptObj && String(deptObj.UF_HEAD) === String(currentUser.ID)) return true;
-	}
-	return false;
+  if (currentRole === 'admin') return true;
+  if (currentRole === 'manager') return true;
+  const mgrVal = item[actualFields.manager];
+  const mgrIds = Array.isArray(mgrVal) ? mgrVal : mgrVal ? [mgrVal] : [];
+  if (mgrIds.some((id) => String(id) === String(currentUser.ID))) return true;
+  const deptVal = item[actualFields.dept];
+  if (deptVal) {
+    const deptId = Array.isArray(deptVal) ? deptVal[0] : deptVal;
+    if (settings.deptHeads[deptId] === String(currentUser.ID)) return true;
+    if (settings.deptManagers[deptId] === String(currentUser.ID)) return true;
+    const deptObj = departments.find((d) => String(d.ID) === String(deptId));
+    if (deptObj && String(deptObj.UF_HEAD) === String(currentUser.ID)) return true;
+  }
+  return false;
 }
 
 window.toggleTestMode = toggleTestMode;
@@ -15500,65 +19405,74 @@ window.isManagerRole = isManagerRole;
 
 ## src/js/logic/settings/absence.js
 
-**Размер:** 2326 байт · **Строк:** 60 · **SHA-256:** `0f21a664411226fafe9687ad0ac0171ba4a3820d4185d30432b936d303183874`
+**Размер:** 2385 байт · **Строк:** 69 · **SHA-256:** `5c8f198a3aba8e8f002a165dd4aaa3b3081e1a9b11daf01e805d20062e74e649`
 
 ```js
 // js/logic/settings/absence.js — Вкладка "Отсутствия"
 
 function renderUnavailableUsers() {
-	const container = document.getElementById('unavailable-users-container');
-	if (!container) return;
-	container.innerHTML = '';
-	const meta = document.getElementById('absence-meta');
-	if (meta) {
-		meta.textContent = 'Проверено: ' + (localStorage.getItem('b24_absence_check_date') || '—') +
-			' · сейчас отсутствуют: ' + ((settings.unavailableUsers || []).length);
-	}
-	if (!allUsers || !allUsers.length) {
-		container.innerHTML = '<p class="empty-note">Список не загружен</p>';
-		return;
-	}
-	const list = (settings.unavailableUsers || []).map(String);
-	// ✅ FIX: DocumentFragment + createElement/textContent вместо innerHTML (XSS)
-	const fragment = document.createDocumentFragment();
-	allUsers.forEach(u => {
-		if (String(u.ACTIVE) === 'N') return;
-		const checked = list.includes(String(u.ID));
-		const deptName = userDepts[u.ID] || '';
+  const container = document.getElementById('unavailable-users-container');
+  if (!container) return;
+  container.innerHTML = '';
+  const meta = document.getElementById('absence-meta');
+  if (meta) {
+    meta.textContent =
+      'Проверено: ' +
+      (localStorage.getItem('b24_absence_check_date') || '—') +
+      ' · сейчас отсутствуют: ' +
+      (settings.unavailableUsers || []).length;
+  }
+  if (!allUsers || !allUsers.length) {
+    container.innerHTML = '<p class="empty-note">Список не загружен</p>';
+    return;
+  }
+  const list = (settings.unavailableUsers || []).map(String);
+  // ✅ FIX: DocumentFragment + createElement/textContent вместо innerHTML (XSS)
+  const fragment = document.createDocumentFragment();
+  allUsers.forEach((u) => {
+    if (String(u.ACTIVE) === 'N') return;
+    const checked = list.includes(String(u.ID));
+    const deptName = userDepts[u.ID] || '';
 
-		const label = document.createElement('label');
-		label.className = 'user-row';
+    const label = document.createElement('label');
+    label.className = 'user-row';
 
-		const input = document.createElement('input');
-		input.type = 'checkbox';
-		input.className = 'unavail-check';
-		input.setAttribute('data-uid', String(u.ID));
-		input.checked = checked;
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.className = 'unavail-check';
+    input.setAttribute('data-uid', String(u.ID));
+    input.checked = checked;
 
-		const nameSpan = document.createElement('span');
-		nameSpan.className = 'ur-name';
-		nameSpan.textContent = (u.LAST_NAME || '') + ' ' + (u.NAME || '');
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'ur-name';
+    nameSpan.textContent = (u.LAST_NAME || '') + ' ' + (u.NAME || '');
 
-		const deptSpan = document.createElement('span');
-		deptSpan.className = 'ur-dept';
-		deptSpan.textContent = deptName;
+    const deptSpan = document.createElement('span');
+    deptSpan.className = 'ur-dept';
+    deptSpan.textContent = deptName;
 
-		label.appendChild(input);
-		label.appendChild(nameSpan);
-		label.appendChild(deptSpan);
-		fragment.appendChild(label);
-	});
-	container.appendChild(fragment);
+    label.appendChild(input);
+    label.appendChild(nameSpan);
+    label.appendChild(deptSpan);
+    fragment.appendChild(label);
+  });
+  container.appendChild(fragment);
 }
 
 function runManualAbsenceCheck() {
-	const btn = document.getElementById('btn-absence-check');
-	if (btn) { btn.disabled = true; btn.textContent = 'Проверка...'; }
-	refreshUnavailableUsersForce(function () {
-		if (btn) { btn.disabled = false; btn.textContent = 'Проверить отсутствия сейчас'; }
-		renderUnavailableUsers();
-		showToast('Проверка отсутствий выполнена', 'success');
-	});
+  const btn = document.getElementById('btn-absence-check');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Проверка...';
+  }
+  refreshUnavailableUsersForce(function () {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Проверить отсутствия сейчас';
+    }
+    renderUnavailableUsers();
+    showToast('Проверка отсутствий выполнена', 'success');
+  });
 }
 
 window.renderUnavailableUsers = renderUnavailableUsers;
@@ -15567,7 +19481,7 @@ window.runManualAbsenceCheck = runManualAbsenceCheck;
 
 ## src/js/logic/settings/bot.js
 
-**Размер:** 4708 байт · **Строк:** 79 · **SHA-256:** `d475142438b1e22b7c25a89a1942275992c1910db47267a014a1439d028f6619`
+**Размер:** 4715 байт · **Строк:** 95 · **SHA-256:** `52acdf6b6aa296f0b02cb87450b1118f05b9efed37646883131b16c5a948c19c`
 
 ```js
 // js/logic/settings/bot.js — Вкладка "Чат-бот" в панели настроек
@@ -15575,8 +19489,9 @@ window.runManualAbsenceCheck = runManualAbsenceCheck;
 function renderBotStatus() {
   const box = document.getElementById('bot-status-box');
   if (!box) return;
-  const botId = (settings.botId || localStorage.getItem('b24_bot_id') || '—');
-  const chatId = (lastBotStatus.chatId || settings.chatId || localStorage.getItem('b24_group_chat_id') || '—');
+  const botId = settings.botId || localStorage.getItem('b24_bot_id') || '—';
+  const chatId =
+    lastBotStatus.chatId || settings.chatId || localStorage.getItem('b24_group_chat_id') || '—';
   const res = lastBotStatus.result || 'нет данных';
   const ts = lastBotStatus.ts ? new Date(lastBotStatus.ts).toLocaleTimeString('ru-RU') : '—';
   const ok = /ok/.test(res);
@@ -15594,23 +19509,34 @@ function renderBotStatus() {
 }
 
 function resetBotChat() {
-  if (!confirm('Сбросить диалоги бота? Приложение создаст новые при следующем уведомлении.')) return;
+  if (!confirm('Сбросить диалоги бота? Приложение создаст новые при следующем уведомлении.'))
+    return;
   if (typeof resetAutoChat === 'function') {
     resetAutoChat();
   } else {
     localStorage.removeItem('b24_group_chat_id');
     Object.keys(localStorage)
-      .filter(function (k) { return k.indexOf('b24_bot_chat_') === 0; })
-      .forEach(function (k) { localStorage.removeItem(k); });
+      .filter(function (k) {
+        return k.indexOf('b24_bot_chat_') === 0;
+      })
+      .forEach(function (k) {
+        localStorage.removeItem(k);
+      });
   }
   Object.keys(localStorage)
-    .filter(function (k) { return k.indexOf('b24_dk_') === 0; })
-    .forEach(function (k) { localStorage.removeItem(k); });
+    .filter(function (k) {
+      return k.indexOf('b24_dk_') === 0;
+    })
+    .forEach(function (k) {
+      localStorage.removeItem(k);
+    });
   const el = document.getElementById('set-chatid');
   if (el) el.value = '';
   logAction('Диалоги бота сброшены. Перезагрузка...', 'info');
   showToast('Диалоги сброшены, перезагрузка...', 'success');
-  setTimeout(function () { location.reload(); }, 800);
+  setTimeout(function () {
+    location.reload();
+  }, 800);
 }
 
 // Тестовая отправка. dedupeBase содержит Date.now() — это КОРРЕКТНО для теста:
@@ -15622,27 +19548,31 @@ function testBotSend() {
   notifyUserViaBot(
     uid,
     'Тестовое сообщение',
-    'Проверка ЛИЧНОЙ ветки чат-бота «' + BOT_NAME + '». Если вы видите это в личном чате с ботом — личная доставка работает.',
+    'Проверка ЛИЧНОЙ ветки чат-бота «' +
+      BOT_NAME +
+      '». Если вы видите это в личном чате с ботом — личная доставка работает.',
     [{ text: '📋 Открыть приложение', url: buildAppLink('view', uid, 'my_requests') }],
     function (ok) {
       renderBotStatus();
       if (ok) showToast('Личное тестовое сообщение отправлено', 'success');
       else showToast('Личная доставка не удалась — см. логи', 'error');
     },
-    'test_' + uid + '_' + Date.now()
+    'test_' + uid + '_' + Date.now(),
   );
 
   logAction('Тестовая отправка (групповой статус)...', 'info');
   notifyGroupStatus(
     'Тест группового чата',
-    'Проверка СТАТУСНОЙ доставки в общий чат «' + GROUP_CHAT_TITLE + '». Если видите это здесь — групповая доставка работает.',
+    'Проверка СТАТУСНОЙ доставки в общий чат «' +
+      GROUP_CHAT_TITLE +
+      '». Если видите это здесь — групповая доставка работает.',
     [uid],
     function (okG) {
       renderBotStatus();
       if (okG) showToast('Групповой тестовый статус отправлен', 'success');
       else showToast('Групповая доставка не удалась — см. логи', 'error');
     },
-    'test_group_' + uid + '_' + Date.now()
+    'test_group_' + uid + '_' + Date.now(),
   );
 }
 
@@ -15653,7 +19583,7 @@ window.testBotSend = testBotSend;
 
 ## src/js/logic/settings/core.js
 
-**Размер:** 6732 байт · **Строк:** 147 · **SHA-256:** `1736357972b56bb453bb4476d777da7322c649ede52207c404ffa644d1b7c7b2`
+**Размер:** 6817 байт · **Строк:** 149 · **SHA-256:** `3888707174f10dc67cd8e1a5f16fe269085d9b8fca02e51f05723eba4a15ace3`
 
 ```js
 // js/logic/settings/core.js — Ядро панели настроек (переключение вкладок, открытие, сохранение)
@@ -15661,143 +19591,145 @@ window.testBotSend = testBotSend;
 var adminActiveTab = 'main';
 
 function switchAdminTab(tab) {
-	adminActiveTab = tab;
-	document.querySelectorAll('.admin-tab').forEach(function (b) {
-		b.classList.toggle('active', b.getAttribute('data-tab') === tab);
-	});
-	document.querySelectorAll('.admin-panel').forEach(function (p) {
-		p.classList.toggle('active', p.getAttribute('data-panel') === tab);
-	});
-	if (tab === 'bot') renderBotStatus();
-	if (tab === 'absence') renderUnavailableUsers();
+  adminActiveTab = tab;
+  document.querySelectorAll('.admin-tab').forEach(function (b) {
+    b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+  });
+  document.querySelectorAll('.admin-panel').forEach(function (p) {
+    p.classList.toggle('active', p.getAttribute('data-panel') === tab);
+  });
+  if (tab === 'bot') renderBotStatus();
+  if (tab === 'absence') renderUnavailableUsers();
 }
 
 function openAdminPanel() {
-	if (!document.getElementById('modal-settings')) return;
-	try {
-		document.getElementById('set-entityid').value = settings.entityTypeId;
-		document.getElementById('set-categoryid').value = settings.categoryId;
-		document.getElementById('set-systemuserid').value = settings.systemUserId || 175;
-		document.getElementById('set-clientid').value = settings.clientId || '';
-		document.getElementById('set-clientsecret').value = settings.clientSecret || '';
-		document.getElementById('set-chatid').value = settings.chatId || '';
-		document.getElementById('set-botid').value = settings.botId || '';
-		document.getElementById('set-bothandler').value = settings.botHandler || '';
-		document.getElementById('set-absence-field').value = settings.absenceField || '';
-		document.getElementById('set-absence-values').value = settings.absenceValues || 'отпуск,больничный,командировка';
-		document.getElementById('set-deadline-red').value = settings.deadlineRedDays;
-		document.getElementById('set-deadline-yellow').value = settings.deadlineYellowDays;
-		renderSettingsTable();
-		renderListDependencies();
-		renderMappingSettings();
-		renderFieldsStatus();
-		renderUnavailableUsers();
-		renderBotStatus();
-		switchAdminTab('main');
-		document.getElementById('modal-settings').style.display = 'flex';
-	} catch (e) {
-		console.error('Ошибка открытия настроек:', e);
-		showToast('Ошибка: ' + e.message, 'error');
-	}
+  if (!document.getElementById('modal-settings')) return;
+  try {
+    document.getElementById('set-entityid').value = settings.entityTypeId;
+    document.getElementById('set-categoryid').value = settings.categoryId;
+    document.getElementById('set-systemuserid').value = settings.systemUserId || 175;
+    document.getElementById('set-clientid').value = settings.clientId || '';
+    document.getElementById('set-clientsecret').value = settings.clientSecret || '';
+    document.getElementById('set-chatid').value = settings.chatId || '';
+    document.getElementById('set-botid').value = settings.botId || '';
+    document.getElementById('set-bothandler').value = settings.botHandler || '';
+    document.getElementById('set-absence-field').value = settings.absenceField || '';
+    document.getElementById('set-absence-values').value =
+      settings.absenceValues || 'отпуск,больничный,командировка';
+    document.getElementById('set-deadline-red').value = settings.deadlineRedDays;
+    document.getElementById('set-deadline-yellow').value = settings.deadlineYellowDays;
+    renderSettingsTable();
+    renderListDependencies();
+    renderMappingSettings();
+    renderFieldsStatus();
+    renderUnavailableUsers();
+    renderBotStatus();
+    switchAdminTab('main');
+    document.getElementById('modal-settings').style.display = 'flex';
+  } catch (e) {
+    console.error('Ошибка открытия настроек:', e);
+    showToast('Ошибка: ' + e.message, 'error');
+  }
 }
 
 // ✅ Безопасный парсинг числа с дефолтом
 function safeInt(v, def) {
-	const n = parseInt(v, 10);
-	return Number.isFinite(n) ? n : def;
+  const n = parseInt(v, 10);
+  return Number.isFinite(n) ? n : def;
 }
 
 function saveSettings() {
-	// ✅ FIX: НЕ сбрасываем объекты настроек. Собираем только то, что реально есть в DOM
-	// (т.е. только из отрендеренных вкладок). Если вкладка не открывалась — её данные сохраняются.
-	settings.entityTypeId = safeInt(document.getElementById('set-entityid').value, 1072);
-	settings.categoryId = safeInt(document.getElementById('set-categoryid').value, 65);
-	settings.systemUserId = safeInt(document.getElementById('set-systemuserid').value, 175);
-	settings.clientId = document.getElementById('set-clientid').value.trim();
-	settings.clientSecret = document.getElementById('set-clientsecret').value.trim();
-	settings.chatId = document.getElementById('set-chatid').value.trim();
-	settings.botId = document.getElementById('set-botid').value.trim();
-	settings.botHandler = document.getElementById('set-bothandler').value.trim();
-	settings.absenceField = document.getElementById('set-absence-field').value.trim();
-	settings.absenceValues = document.getElementById('set-absence-values').value.trim();
-	settings.deadlineRedDays = safeInt(document.getElementById('set-deadline-red').value, 3);
-	settings.deadlineYellowDays = safeInt(document.getElementById('set-deadline-yellow').value, 7);
+  // ✅ FIX: НЕ сбрасываем объекты настроек. Собираем только то, что реально есть в DOM
+  // (т.е. только из отрендеренных вкладок). Если вкладка не открывалась — её данные сохраняются.
+  settings.entityTypeId = safeInt(document.getElementById('set-entityid').value, 1072);
+  settings.categoryId = safeInt(document.getElementById('set-categoryid').value, 65);
+  settings.systemUserId = safeInt(document.getElementById('set-systemuserid').value, 175);
+  settings.clientId = document.getElementById('set-clientid').value.trim();
+  settings.clientSecret = document.getElementById('set-clientsecret').value.trim();
+  settings.chatId = document.getElementById('set-chatid').value.trim();
+  settings.botId = document.getElementById('set-botid').value.trim();
+  settings.botHandler = document.getElementById('set-bothandler').value.trim();
+  settings.absenceField = document.getElementById('set-absence-field').value.trim();
+  settings.absenceValues = document.getElementById('set-absence-values').value.trim();
+  settings.deadlineRedDays = safeInt(document.getElementById('set-deadline-red').value, 3);
+  settings.deadlineYellowDays = safeInt(document.getElementById('set-deadline-yellow').value, 7);
 
-	// ✅ FIX: собираем только из DOM, не трогая остальные поля.
-	// Роли отделов — только если таблица отрендерена.
-	const shortInputs = document.querySelectorAll('.short-input');
-	if (shortInputs.length > 0) {
-		settings.deptShortNames = {};
-		shortInputs.forEach(inp => {
-			if (inp.value.trim()) settings.deptShortNames[inp.getAttribute('data-dept')] = inp.value.trim();
-		});
-	}
-	const visibleChecks = document.querySelectorAll('.visible-check');
-	if (visibleChecks.length > 0) {
-		settings.visibleDepts = [];
-		visibleChecks.forEach(chk => {
-			if (chk.checked) settings.visibleDepts.push(chk.getAttribute('data-dept'));
-		});
-	}
-	const headSelects = document.querySelectorAll('.head-select');
-	if (headSelects.length > 0) {
-		settings.deptHeads = {};
-		headSelects.forEach(sel => {
-			if (sel.value) settings.deptHeads[sel.getAttribute('data-dept')] = sel.value;
-		});
-	}
-	const mgrSelects = document.querySelectorAll('.mgr-select');
-	if (mgrSelects.length > 0) {
-		settings.deptManagers = {};
-		mgrSelects.forEach(sel => {
-			if (sel.value) settings.deptManagers[sel.getAttribute('data-dept')] = sel.value;
-		});
-	}
-	const econChecks = document.querySelectorAll('.econ-check');
-	if (econChecks.length > 0) {
-		settings.econDepts = [];
-		econChecks.forEach(chk => {
-			if (chk.checked) settings.econDepts.push(chk.getAttribute('data-dept'));
-		});
-	}
+  // ✅ FIX: собираем только из DOM, не трогая остальные поля.
+  // Роли отделов — только если таблица отрендерена.
+  const shortInputs = document.querySelectorAll('.short-input');
+  if (shortInputs.length > 0) {
+    settings.deptShortNames = {};
+    shortInputs.forEach((inp) => {
+      if (inp.value.trim())
+        settings.deptShortNames[inp.getAttribute('data-dept')] = inp.value.trim();
+    });
+  }
+  const visibleChecks = document.querySelectorAll('.visible-check');
+  if (visibleChecks.length > 0) {
+    settings.visibleDepts = [];
+    visibleChecks.forEach((chk) => {
+      if (chk.checked) settings.visibleDepts.push(chk.getAttribute('data-dept'));
+    });
+  }
+  const headSelects = document.querySelectorAll('.head-select');
+  if (headSelects.length > 0) {
+    settings.deptHeads = {};
+    headSelects.forEach((sel) => {
+      if (sel.value) settings.deptHeads[sel.getAttribute('data-dept')] = sel.value;
+    });
+  }
+  const mgrSelects = document.querySelectorAll('.mgr-select');
+  if (mgrSelects.length > 0) {
+    settings.deptManagers = {};
+    mgrSelects.forEach((sel) => {
+      if (sel.value) settings.deptManagers[sel.getAttribute('data-dept')] = sel.value;
+    });
+  }
+  const econChecks = document.querySelectorAll('.econ-check');
+  if (econChecks.length > 0) {
+    settings.econDepts = [];
+    econChecks.forEach((chk) => {
+      if (chk.checked) settings.econDepts.push(chk.getAttribute('data-dept'));
+    });
+  }
 
-	// Связи списков — только если контейнер отрендерен
-	const dirDepChecks = document.querySelectorAll('.dir-dep-check');
-	if (dirDepChecks.length > 0) {
-		settings.listDependencies = {};
-		dirDepChecks.forEach(chk => {
-			if (chk.checked) {
-				const secId = chk.getAttribute('data-sec');
-				const dirId = chk.value;
-				if (!settings.listDependencies[secId]) settings.listDependencies[secId] = [];
-				settings.listDependencies[secId].push(dirId);
-			}
-		});
-	}
+  // Связи списков — только если контейнер отрендерен
+  const dirDepChecks = document.querySelectorAll('.dir-dep-check');
+  if (dirDepChecks.length > 0) {
+    settings.listDependencies = {};
+    dirDepChecks.forEach((chk) => {
+      if (chk.checked) {
+        const secId = chk.getAttribute('data-sec');
+        const dirId = chk.value;
+        if (!settings.listDependencies[secId]) settings.listDependencies[secId] = [];
+        settings.listDependencies[secId].push(dirId);
+      }
+    });
+  }
 
-	// Маппинг полей CRM — только если отрендерен
-	const mapSelects = document.querySelectorAll('.map-select');
-	if (mapSelects.length > 0) {
-		settings.mapping = {};
-		mapSelects.forEach(sel => {
-			if (sel.value) settings.mapping[sel.getAttribute('data-key')] = sel.value;
-		});
-	}
+  // Маппинг полей CRM — только если отрендерен
+  const mapSelects = document.querySelectorAll('.map-select');
+  if (mapSelects.length > 0) {
+    settings.mapping = {};
+    mapSelects.forEach((sel) => {
+      if (sel.value) settings.mapping[sel.getAttribute('data-key')] = sel.value;
+    });
+  }
 
-	// Отсутствия — только если отрендерены
-	const unavailChecks = document.querySelectorAll('.unavail-check');
-	if (unavailChecks.length > 0) {
-		settings.unavailableUsers = [];
-		unavailChecks.forEach(chk => {
-			if (chk.checked) settings.unavailableUsers.push(chk.getAttribute('data-uid'));
-		});
-	}
+  // Отсутствия — только если отрендерены
+  const unavailChecks = document.querySelectorAll('.unavail-check');
+  if (unavailChecks.length > 0) {
+    settings.unavailableUsers = [];
+    unavailChecks.forEach((chk) => {
+      if (chk.checked) settings.unavailableUsers.push(chk.getAttribute('data-uid'));
+    });
+  }
 
-	logAction('Сохранение настроек...', 'info');
-	// saveSettingsToBoth определена в core/init.js (hoisted в глобальный scope)
-	saveSettingsToBoth();
-	showToast('Настройки сохранены');
-	closeModal('modal-settings');
+  logAction('Сохранение настроек...', 'info');
+  // saveSettingsToBoth определена в core/init.js (hoisted в глобальный scope)
+  saveSettingsToBoth();
+  showToast('Настройки сохранены');
+  closeModal('modal-settings');
 }
 
 window.switchAdminTab = switchAdminTab;
@@ -15807,171 +19739,216 @@ window.saveSettings = saveSettings;
 
 ## src/js/logic/settings/crm.js
 
-**Размер:** 7586 байт · **Строк:** 168 · **SHA-256:** `ac7fd61c598e796f95489e71c556bf374acfd6cca061e288712804b9ef04f2dd`
+**Размер:** 7905 байт · **Строк:** 213 · **SHA-256:** `52e8737ebf2e9356f0d7ca979c5c9056546d2e17b05f58285b588ba05f34664d`
 
 ```js
 // js/logic/settings/crm.js — Вкладка "Поля CRM"
 
 function renderFieldsStatus() {
-	const container = document.getElementById('fields-status-container');
-	if (!container) return;
-	container.innerHTML = '';
-	const required = ['manager', 'deptHead', 'approver', 'taskVyborSotr', 'taskSbor', 'taskZagruz', 'delegateHistory', 'combinedDir', 'postponeDate', 'detailSupplier', 'section', 'direction', 'creator', 'comment', 'fileInvoice', 'deadlineZakup', 'deadlinePay'];
-	// ✅ FIX: DocumentFragment + createElement/textContent вместо innerHTML (XSS)
-	const fragment = document.createDocumentFragment();
-	required.forEach(key => {
-		const code = settings.mapping[key];
-		const exists = code && fieldDefs[code];
+  const container = document.getElementById('fields-status-container');
+  if (!container) return;
+  container.innerHTML = '';
+  const required = [
+    'manager',
+    'deptHead',
+    'approver',
+    'taskVyborSotr',
+    'taskSbor',
+    'taskZagruz',
+    'delegateHistory',
+    'combinedDir',
+    'postponeDate',
+    'detailSupplier',
+    'section',
+    'direction',
+    'creator',
+    'comment',
+    'fileInvoice',
+    'deadlineZakup',
+    'deadlinePay',
+  ];
+  // ✅ FIX: DocumentFragment + createElement/textContent вместо innerHTML (XSS)
+  const fragment = document.createDocumentFragment();
+  required.forEach((key) => {
+    const code = settings.mapping[key];
+    const exists = code && fieldDefs[code];
 
-		const row = document.createElement('div');
-		row.className = 'field-status-row';
+    const row = document.createElement('div');
+    row.className = 'field-status-row';
 
-		const nameSpan = document.createElement('span');
-		nameSpan.className = 'fs-name';
-		nameSpan.textContent = key + ' ';
-		const codeChip = document.createElement('code');
-		codeChip.textContent = code || '—';
-		nameSpan.appendChild(codeChip);
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'fs-name';
+    nameSpan.textContent = key + ' ';
+    const codeChip = document.createElement('code');
+    codeChip.textContent = code || '—';
+    nameSpan.appendChild(codeChip);
 
-		const badge = document.createElement('span');
-		badge.className = 'fs-badge ' + (exists ? 'ok' : 'bad');
-		badge.textContent = exists ? '✓' : '✗';
+    const badge = document.createElement('span');
+    badge.className = 'fs-badge ' + (exists ? 'ok' : 'bad');
+    badge.textContent = exists ? '✓' : '✗';
 
-		row.appendChild(nameSpan);
-		row.appendChild(badge);
-		fragment.appendChild(row);
-	});
-	container.appendChild(fragment);
+    row.appendChild(nameSpan);
+    row.appendChild(badge);
+    fragment.appendChild(row);
+  });
+  container.appendChild(fragment);
 }
 
 // ✅ FIX: createField теперь использует xmlId вместо code (BX24 REST API)
 function createField(key) {
-	const code = settings.mapping[key];
-	if (!code) { showToast('Для поля "' + key + '" не задан код', 'error'); return; }
-	if (fieldDefs[code]) { showToast('Поле "' + code + '" уже существует', 'info'); return; }
-	logAction('Создание поля: ' + code, 'info');
-	BX24.callMethod('crm.item.field.add', {
-		entityTypeId: ENTITY_TYPE_ID,
-		fields: {
-			name: 'Тех: ' + key,
-			xmlId: code,
-			type: 'string',
-			multiple: 'N',
-			isRequired: 'N'
-		}
-	}, function(res) {
-		if (res.error()) { showToast('Ошибка: ' + getApiErrorMessage(res), 'error'); }
-		else { showToast('Поле создано. Обновите страницу (F5).', 'success'); }
-	});
+  const code = settings.mapping[key];
+  if (!code) {
+    showToast('Для поля "' + key + '" не задан код', 'error');
+    return;
+  }
+  if (fieldDefs[code]) {
+    showToast('Поле "' + code + '" уже существует', 'info');
+    return;
+  }
+  logAction('Создание поля: ' + code, 'info');
+  BX24.callMethod(
+    'crm.item.field.add',
+    {
+      entityTypeId: ENTITY_TYPE_ID,
+      fields: {
+        name: 'Тех: ' + key,
+        xmlId: code,
+        type: 'string',
+        multiple: 'N',
+        isRequired: 'N',
+      },
+    },
+    function (res) {
+      if (res.error()) {
+        showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
+      } else {
+        showToast('Поле создано. Обновите страницу (F5).', 'success');
+      }
+    },
+  );
 }
 
 function autoMapFields() {
-	const titleMap = {
-		shortDesc: ['что нужно закупить', 'кратко'],
-		amountProduct: ['сумма закупки', 'сумма товаров'],
-		amountDelivery: ['доставка'],
-		deadlineZakup: ['крайний срок закупки'],
-		deadlinePay: ['крайний срок оплаты'],
-		section: ['раздел направления', 'раздел расхода'],
-		direction: ['направление расхода'],
-		combinedDir: ['раздел+направление', 'раздел + направление'],
-		fileInvoice: ['копия сч', 'счёт'],
-		comment: ['комментарий'],
-		postponeDate: ['дата отложения'],
-		manager: ['менеджер отдела', 'исполнитель'],
-		deptHead: ['руководитель отдела'],
-		approver: ['согласующий'],
-		detailSupplier: ['поставщик', 'supplier'],
-		creator: ['кто создал', 'создал запрос', 'автор запроса']
-	};
-	let changed = 0;
-	for (const key in titleMap) {
-		const needles = titleMap[key];
-		const found = Object.keys(fieldDefs).find(code => {
-			const t = (fieldDefs[code].title || '').toLowerCase().replace(/ё/g, 'е');
-			return needles.some(n => t.includes(n));
-		});
-		if (found && settings.mapping[key] !== found) {
-			settings.mapping[key] = found;
-			changed++;
-		}
-	}
-	logAction('Автонастройка: ' + changed + ' полей', 'info');
-	showToast('Автонастройка: ' + changed + ' полей. Сохраните.', 'success');
-	renderMappingSettings();
-	renderFieldsStatus();
+  const titleMap = {
+    shortDesc: ['что нужно закупить', 'кратко'],
+    amountProduct: ['сумма закупки', 'сумма товаров'],
+    amountDelivery: ['доставка'],
+    deadlineZakup: ['крайний срок закупки'],
+    deadlinePay: ['крайний срок оплаты'],
+    section: ['раздел направления', 'раздел расхода'],
+    direction: ['направление расхода'],
+    combinedDir: ['раздел+направление', 'раздел + направление'],
+    fileInvoice: ['копия сч', 'счёт'],
+    comment: ['комментарий'],
+    postponeDate: ['дата отложения'],
+    manager: ['менеджер отдела', 'исполнитель'],
+    deptHead: ['руководитель отдела'],
+    approver: ['согласующий'],
+    detailSupplier: ['поставщик', 'supplier'],
+    creator: ['кто создал', 'создал запрос', 'автор запроса'],
+  };
+  let changed = 0;
+  for (const key in titleMap) {
+    const needles = titleMap[key];
+    const found = Object.keys(fieldDefs).find((code) => {
+      const t = (fieldDefs[code].title || '').toLowerCase().replace(/ё/g, 'е');
+      return needles.some((n) => t.includes(n));
+    });
+    if (found && settings.mapping[key] !== found) {
+      settings.mapping[key] = found;
+      changed++;
+    }
+  }
+  logAction('Автонастройка: ' + changed + ' полей', 'info');
+  showToast('Автонастройка: ' + changed + ' полей. Сохраните.', 'success');
+  renderMappingSettings();
+  renderFieldsStatus();
 }
 
 function renderMappingSettings() {
-	const container = document.getElementById('mapping-container');
-	if (!container) return;
-	container.innerHTML = '';
-	const fieldsToMap = [
-		{ key: 'shortDesc', label: 'Что закупить (Кратко)' },
-		{ key: 'amountProduct', label: 'Сумма товаров' },
-		{ key: 'amountDelivery', label: 'Сумма доставки' },
-		{ key: 'deadlineZakup', label: 'Крайний срок закупки' },
-		{ key: 'deadlinePay', label: 'Крайний срок оплаты' },
-		{ key: 'section', label: 'Раздел' },
-		{ key: 'direction', label: 'Направление' },
-		{ key: 'combinedDir', label: 'Раздел+Направление' },
-		{ key: 'fileInvoice', label: 'Копия счета' },
-		{ key: 'comment', label: 'Комментарий' },
-		{ key: 'postponeDate', label: 'Дата отложения' },
-		{ key: 'detailName', label: 'Детализация: Наименование' },
-		{ key: 'detailPurpose', label: 'Детализация: Цель' },
-		{ key: 'detailSupplier', label: 'Детализация: Поставщик' },
-		{ key: 'detailPrice', label: 'Детализация: Цена' },
-		{ key: 'detailQty', label: 'Детализация: Количество' },
-		{ key: 'detailLink', label: 'Детализация: Ссылка' },
-		{ key: 'manager', label: 'Менеджер отдела' },
-		{ key: 'deptHead', label: 'Руководитель отдела' },
-		{ key: 'approver', label: 'Согласующий' },
-		{ key: 'creator', label: 'Кто создал запрос' },
-		{ key: 'taskVyborSotr', label: '[Тех] ID задачи выбора сотрудника' },
-		{ key: 'taskSbor', label: '[Тех] ID задачи сбора' },
-		{ key: 'taskZagruz', label: '[Тех] ID задачи загрузки' },
-		{ key: 'delegateHistory', label: '[Тех] История делегирований' }
-	];
-	// ✅ FIX: DocumentFragment + createElement/textContent вместо innerHTML (XSS)
-	const fragment = document.createDocumentFragment();
-	const skipCodes = ['id', 'xmlId', 'createdTime', 'updatedTime', 'createdBy', 'updatedBy', 'opened', 'webformId', 'assignedById', 'categoryId', 'previousStageId', 'movedTime', 'movedBy'];
+  const container = document.getElementById('mapping-container');
+  if (!container) return;
+  container.innerHTML = '';
+  const fieldsToMap = [
+    { key: 'shortDesc', label: 'Что закупить (Кратко)' },
+    { key: 'amountProduct', label: 'Сумма товаров' },
+    { key: 'amountDelivery', label: 'Сумма доставки' },
+    { key: 'deadlineZakup', label: 'Крайний срок закупки' },
+    { key: 'deadlinePay', label: 'Крайний срок оплаты' },
+    { key: 'section', label: 'Раздел' },
+    { key: 'direction', label: 'Направление' },
+    { key: 'combinedDir', label: 'Раздел+Направление' },
+    { key: 'fileInvoice', label: 'Копия счета' },
+    { key: 'comment', label: 'Комментарий' },
+    { key: 'postponeDate', label: 'Дата отложения' },
+    { key: 'detailName', label: 'Детализация: Наименование' },
+    { key: 'detailPurpose', label: 'Детализация: Цель' },
+    { key: 'detailSupplier', label: 'Детализация: Поставщик' },
+    { key: 'detailPrice', label: 'Детализация: Цена' },
+    { key: 'detailQty', label: 'Детализация: Количество' },
+    { key: 'detailLink', label: 'Детализация: Ссылка' },
+    { key: 'manager', label: 'Менеджер отдела' },
+    { key: 'deptHead', label: 'Руководитель отдела' },
+    { key: 'approver', label: 'Согласующий' },
+    { key: 'creator', label: 'Кто создал запрос' },
+    { key: 'taskVyborSotr', label: '[Тех] ID задачи выбора сотрудника' },
+    { key: 'taskSbor', label: '[Тех] ID задачи сбора' },
+    { key: 'taskZagruz', label: '[Тех] ID задачи загрузки' },
+    { key: 'delegateHistory', label: '[Тех] История делегирований' },
+  ];
+  // ✅ FIX: DocumentFragment + createElement/textContent вместо innerHTML (XSS)
+  const fragment = document.createDocumentFragment();
+  const skipCodes = [
+    'id',
+    'xmlId',
+    'createdTime',
+    'updatedTime',
+    'createdBy',
+    'updatedBy',
+    'opened',
+    'webformId',
+    'assignedById',
+    'categoryId',
+    'previousStageId',
+    'movedTime',
+    'movedBy',
+  ];
 
-	fieldsToMap.forEach(f => {
-		const item = document.createElement('div');
-		item.className = 'map-item';
+  fieldsToMap.forEach((f) => {
+    const item = document.createElement('div');
+    item.className = 'map-item';
 
-		const label = document.createElement('label');
-		label.textContent = f.label + ' ';
-		const exists = settings.mapping[f.key] && fieldDefs[settings.mapping[f.key]];
-		const status = document.createElement('span');
-		status.className = exists ? 'ok' : 'bad';
-		status.textContent = exists ? '✓' : '✗';
-		label.appendChild(status);
+    const label = document.createElement('label');
+    label.textContent = f.label + ' ';
+    const exists = settings.mapping[f.key] && fieldDefs[settings.mapping[f.key]];
+    const status = document.createElement('span');
+    status.className = exists ? 'ok' : 'bad';
+    status.textContent = exists ? '✓' : '✗';
+    label.appendChild(status);
 
-		const select = document.createElement('select');
-		select.className = 'map-select';
-		select.setAttribute('data-key', f.key);
+    const select = document.createElement('select');
+    select.className = 'map-select';
+    select.setAttribute('data-key', f.key);
 
-		const optEmpty = document.createElement('option');
-		optEmpty.value = '';
-		optEmpty.textContent = '-- Не выбрано --';
-		select.appendChild(optEmpty);
+    const optEmpty = document.createElement('option');
+    optEmpty.value = '';
+    optEmpty.textContent = '-- Не выбрано --';
+    select.appendChild(optEmpty);
 
-		Object.keys(fieldDefs).forEach(code => {
-			if (skipCodes.includes(code)) return;
-			const opt = document.createElement('option');
-			opt.value = code;
-			opt.textContent = fieldDefs[code].title + ' (' + code + ')';
-			if (settings.mapping[f.key] === code) opt.selected = true;
-			select.appendChild(opt);
-		});
+    Object.keys(fieldDefs).forEach((code) => {
+      if (skipCodes.includes(code)) return;
+      const opt = document.createElement('option');
+      opt.value = code;
+      opt.textContent = fieldDefs[code].title + ' (' + code + ')';
+      if (settings.mapping[f.key] === code) opt.selected = true;
+      select.appendChild(opt);
+    });
 
-		item.appendChild(label);
-		item.appendChild(select);
-		fragment.appendChild(item);
-	});
-	container.appendChild(fragment);
+    item.appendChild(label);
+    item.appendChild(select);
+    fragment.appendChild(item);
+  });
+  container.appendChild(fragment);
 }
 
 window.renderFieldsStatus = renderFieldsStatus;
@@ -15982,61 +19959,61 @@ window.renderMappingSettings = renderMappingSettings;
 
 ## src/js/logic/settings/deps.js
 
-**Размер:** 1941 байт · **Строк:** 55 · **SHA-256:** `5e5aa29f4f79874a90cd618d8b9fc8b51a51175d3514b9da6359abc2e69cf635`
+**Размер:** 1975 байт · **Строк:** 55 · **SHA-256:** `65ae81c9e1450681312cb09293147da641c6e5a0e765651b81a3c1a30532704a`
 
 ```js
 // js/logic/settings/deps.js — Вкладка "Связи списков"
 
 function renderListDependencies() {
-	const container = document.getElementById('list-dependencies-container');
-	if (!container) return;
-	container.innerHTML = '';
-	const secDef = fieldDefs[actualFields.section];
-	const dirDef = fieldDefs[actualFields.direction];
-	if (!secDef || !secDef.items || !dirDef || !dirDef.items) {
-		container.innerHTML = '<p class="empty-note">Не найдены поля "Раздел" или "Направление"</p>';
-		return;
-	}
-	// ✅ FIX: DocumentFragment + createElement/textContent вместо innerHTML (XSS)
-	const fragment = document.createDocumentFragment();
-	secDef.items.forEach(sec => {
-		const secId = String(sec.ID);
-		const checkedDirs = settings.listDependencies[secId] || [];
+  const container = document.getElementById('list-dependencies-container');
+  if (!container) return;
+  container.innerHTML = '';
+  const secDef = fieldDefs[actualFields.section];
+  const dirDef = fieldDefs[actualFields.direction];
+  if (!secDef || !secDef.items || !dirDef || !dirDef.items) {
+    container.innerHTML = '<p class="empty-note">Не найдены поля "Раздел" или "Направление"</p>';
+    return;
+  }
+  // ✅ FIX: DocumentFragment + createElement/textContent вместо innerHTML (XSS)
+  const fragment = document.createDocumentFragment();
+  secDef.items.forEach((sec) => {
+    const secId = String(sec.ID);
+    const checkedDirs = settings.listDependencies[secId] || [];
 
-		const block = document.createElement('div');
-		block.className = 'dep-block';
+    const block = document.createElement('div');
+    block.className = 'dep-block';
 
-		const title = document.createElement('div');
-		title.className = 'dep-title';
-		title.textContent = 'Раздел: ' + String(sec.VALUE || '');
-		block.appendChild(title);
+    const title = document.createElement('div');
+    title.className = 'dep-title';
+    title.textContent = 'Раздел: ' + String(sec.VALUE || '');
+    block.appendChild(title);
 
-		const list = document.createElement('div');
-		list.className = 'dep-list';
+    const list = document.createElement('div');
+    list.className = 'dep-list';
 
-		dirDef.items.forEach(dir => {
-			const isChecked = checkedDirs.includes(String(dir.ID));
-			const label = document.createElement('label');
-			label.className = 'dep-chip' + (isChecked ? ' selected' : '');
+    dirDef.items.forEach((dir) => {
+      const isChecked = checkedDirs.includes(String(dir.ID));
+      const label = document.createElement('label');
+      label.className = 'dep-chip' + (isChecked ? ' selected' : '');
 
-			const input = document.createElement('input');
-			input.type = 'checkbox';
-			input.className = 'dir-dep-check';
-			input.setAttribute('data-sec', secId);
-			input.value = String(dir.ID);
-			input.checked = isChecked;
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.className = 'dir-dep-check';
+      input.setAttribute('data-sec', secId);
+      input.value = String(dir.ID);
+      input.checked = isChecked;
 
-			const text = document.createTextNode(String(dir.VALUE || ''));
+      const text = document.createTextNode(String(dir.VALUE || ''));
 
-			label.appendChild(input);
-			label.appendChild(text);
-			list.appendChild(label);
-		});
+      label.appendChild(input);
+      label.appendChild(text);
+      list.appendChild(label);
+    });
 
-		block.appendChild(list);
-		fragment.appendChild(block);
-	});
-	container.appendChild(fragment);
+    block.appendChild(list);
+    fragment.appendChild(block);
+  });
+  container.appendChild(fragment);
 }
 
 window.renderListDependencies = renderListDependencies;
@@ -16044,130 +20021,130 @@ window.renderListDependencies = renderListDependencies;
 
 ## src/js/logic/settings/roles.js
 
-**Размер:** 4750 байт · **Строк:** 125 · **SHA-256:** `943978c8835a1dabaa6b2895e91a1245e00bb51a55a47a39b0f6946e5fd3e3df`
+**Размер:** 4847 байт · **Строк:** 125 · **SHA-256:** `a457f2a3f50eaec2ed88fa5962562dde08072b32c0364908c77ab3870bbca2c8`
 
 ```js
 // js/logic/settings/roles.js — Вкладка "Роли отделов"
 
 function renderSettingsTable() {
-	const tbody = document.querySelector('#dept-roles-table tbody');
-	if (!tbody) return;
-	tbody.innerHTML = '';
-	if (!departments || !allUsers) {
-		tbody.innerHTML = '<tr><td colspan="6">Данные не загружены</td></tr>';
-		return;
-	}
-	// ✅ FIX: DocumentFragment + createElement/textContent вместо innerHTML с пользовательскими данными (XSS)
-	const fragment = document.createDocumentFragment();
-	departments.forEach(d => {
-		const isEcon = settings.econDepts.includes(String(d.ID));
-		const isVisible = settings.visibleDepts.includes(String(d.ID));
-		const manualHead = settings.deptHeads[d.ID] || '';
-		const manualMgr = settings.deptManagers[d.ID] || '';
-		const shortName = settings.deptShortNames[d.ID] || '';
-		const autoHeadId = d.UF_HEAD;
-		const autoHeadName = autoHeadId ? (userNames[autoHeadId] || 'Сотрудник') : null;
+  const tbody = document.querySelector('#dept-roles-table tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  if (!departments || !allUsers) {
+    tbody.innerHTML = '<tr><td colspan="6">Данные не загружены</td></tr>';
+    return;
+  }
+  // ✅ FIX: DocumentFragment + createElement/textContent вместо innerHTML с пользовательскими данными (XSS)
+  const fragment = document.createDocumentFragment();
+  departments.forEach((d) => {
+    const isEcon = settings.econDepts.includes(String(d.ID));
+    const isVisible = settings.visibleDepts.includes(String(d.ID));
+    const manualHead = settings.deptHeads[d.ID] || '';
+    const manualMgr = settings.deptManagers[d.ID] || '';
+    const shortName = settings.deptShortNames[d.ID] || '';
+    const autoHeadId = d.UF_HEAD;
+    const autoHeadName = autoHeadId ? userNames[autoHeadId] || 'Сотрудник' : null;
 
-		const tr = document.createElement('tr');
+    const tr = document.createElement('tr');
 
-		// ── Отдел (d.NAME + авто-руководитель из Б24) ──
-		const tdName = document.createElement('td');
-		tdName.className = 'dept-name';
-		tdName.appendChild(document.createTextNode(String(d.NAME || '')));
-		if (autoHeadName) {
-			tdName.appendChild(document.createTextNode(' '));
-			const span = document.createElement('span');
-			span.className = 'dept-auto';
-			span.textContent = 'Б24: ' + autoHeadName;
-			tdName.appendChild(span);
-		}
-		tr.appendChild(tdName);
+    // ── Отдел (d.NAME + авто-руководитель из Б24) ──
+    const tdName = document.createElement('td');
+    tdName.className = 'dept-name';
+    tdName.appendChild(document.createTextNode(String(d.NAME || '')));
+    if (autoHeadName) {
+      tdName.appendChild(document.createTextNode(' '));
+      const span = document.createElement('span');
+      span.className = 'dept-auto';
+      span.textContent = 'Б24: ' + autoHeadName;
+      tdName.appendChild(span);
+    }
+    tr.appendChild(tdName);
 
-		// ── Краткое имя ──
-		const tdShort = document.createElement('td');
-		const inpShort = document.createElement('input');
-		inpShort.type = 'text';
-		inpShort.className = 'short-input';
-		inpShort.setAttribute('data-dept', String(d.ID));
-		inpShort.value = shortName;
-		tdShort.appendChild(inpShort);
-		tr.appendChild(tdShort);
+    // ── Краткое имя ──
+    const tdShort = document.createElement('td');
+    const inpShort = document.createElement('input');
+    inpShort.type = 'text';
+    inpShort.className = 'short-input';
+    inpShort.setAttribute('data-dept', String(d.ID));
+    inpShort.value = shortName;
+    tdShort.appendChild(inpShort);
+    tr.appendChild(tdShort);
 
-		// ── Выводить ──
-		const tdVisible = document.createElement('td');
-		tdVisible.className = 'tc';
-		const chkVisible = document.createElement('input');
-		chkVisible.type = 'checkbox';
-		chkVisible.className = 'visible-check';
-		chkVisible.setAttribute('data-dept', String(d.ID));
-		chkVisible.checked = isVisible;
-		tdVisible.appendChild(chkVisible);
-		tr.appendChild(tdVisible);
+    // ── Выводить ──
+    const tdVisible = document.createElement('td');
+    tdVisible.className = 'tc';
+    const chkVisible = document.createElement('input');
+    chkVisible.type = 'checkbox';
+    chkVisible.className = 'visible-check';
+    chkVisible.setAttribute('data-dept', String(d.ID));
+    chkVisible.checked = isVisible;
+    tdVisible.appendChild(chkVisible);
+    tr.appendChild(tdVisible);
 
-		// ── Руководитель (ФИО сотрудников через textContent) ──
-		const tdHead = document.createElement('td');
-		const selHead = document.createElement('select');
-		selHead.className = 'head-select';
-		selHead.setAttribute('data-dept', String(d.ID));
-		const optEmptyHead = document.createElement('option');
-		optEmptyHead.value = '';
-		optEmptyHead.textContent = '-- Не выбран --';
-		selHead.appendChild(optEmptyHead);
-		allUsers.forEach(u => {
-			const opt = document.createElement('option');
-			opt.value = String(u.ID);
-			opt.textContent = (u.LAST_NAME || '') + ' ' + (u.NAME || '');
-			if (String(manualHead) === String(u.ID)) opt.selected = true;
-			selHead.appendChild(opt);
-		});
-		tdHead.appendChild(selHead);
-		tr.appendChild(tdHead);
+    // ── Руководитель (ФИО сотрудников через textContent) ──
+    const tdHead = document.createElement('td');
+    const selHead = document.createElement('select');
+    selHead.className = 'head-select';
+    selHead.setAttribute('data-dept', String(d.ID));
+    const optEmptyHead = document.createElement('option');
+    optEmptyHead.value = '';
+    optEmptyHead.textContent = '-- Не выбран --';
+    selHead.appendChild(optEmptyHead);
+    allUsers.forEach((u) => {
+      const opt = document.createElement('option');
+      opt.value = String(u.ID);
+      opt.textContent = (u.LAST_NAME || '') + ' ' + (u.NAME || '');
+      if (String(manualHead) === String(u.ID)) opt.selected = true;
+      selHead.appendChild(opt);
+    });
+    tdHead.appendChild(selHead);
+    tr.appendChild(tdHead);
 
-		// ── Менеджер по умолчанию ──
-		const tdMgr = document.createElement('td');
-		const selMgr = document.createElement('select');
-		selMgr.className = 'mgr-select';
-		selMgr.setAttribute('data-dept', String(d.ID));
-		const optEmptyMgr = document.createElement('option');
-		optEmptyMgr.value = '';
-		optEmptyMgr.textContent = '-- Не выбран --';
-		selMgr.appendChild(optEmptyMgr);
-		allUsers.forEach(u => {
-			const opt = document.createElement('option');
-			opt.value = String(u.ID);
-			opt.textContent = (u.LAST_NAME || '') + ' ' + (u.NAME || '');
-			if (String(manualMgr) === String(u.ID)) opt.selected = true;
-			selMgr.appendChild(opt);
-		});
-		tdMgr.appendChild(selMgr);
-		tr.appendChild(tdMgr);
+    // ── Менеджер по умолчанию ──
+    const tdMgr = document.createElement('td');
+    const selMgr = document.createElement('select');
+    selMgr.className = 'mgr-select';
+    selMgr.setAttribute('data-dept', String(d.ID));
+    const optEmptyMgr = document.createElement('option');
+    optEmptyMgr.value = '';
+    optEmptyMgr.textContent = '-- Не выбран --';
+    selMgr.appendChild(optEmptyMgr);
+    allUsers.forEach((u) => {
+      const opt = document.createElement('option');
+      opt.value = String(u.ID);
+      opt.textContent = (u.LAST_NAME || '') + ' ' + (u.NAME || '');
+      if (String(manualMgr) === String(u.ID)) opt.selected = true;
+      selMgr.appendChild(opt);
+    });
+    tdMgr.appendChild(selMgr);
+    tr.appendChild(tdMgr);
 
-		// ── Экономисты? ──
-		const tdEcon = document.createElement('td');
-		tdEcon.className = 'tc';
-		const chkEcon = document.createElement('input');
-		chkEcon.type = 'checkbox';
-		chkEcon.className = 'econ-check';
-		chkEcon.setAttribute('data-dept', String(d.ID));
-		chkEcon.checked = isEcon;
-		tdEcon.appendChild(chkEcon);
-		tr.appendChild(tdEcon);
+    // ── Экономисты? ──
+    const tdEcon = document.createElement('td');
+    tdEcon.className = 'tc';
+    const chkEcon = document.createElement('input');
+    chkEcon.type = 'checkbox';
+    chkEcon.className = 'econ-check';
+    chkEcon.setAttribute('data-dept', String(d.ID));
+    chkEcon.checked = isEcon;
+    tdEcon.appendChild(chkEcon);
+    tr.appendChild(tdEcon);
 
-		fragment.appendChild(tr);
-	});
-	tbody.appendChild(fragment);
+    fragment.appendChild(tr);
+  });
+  tbody.appendChild(fragment);
 }
 
 function autoFillHeadsFromB24() {
-	let filled = 0;
-	departments.forEach(d => {
-		if (d.UF_HEAD && !settings.deptHeads[d.ID]) {
-			settings.deptHeads[d.ID] = String(d.UF_HEAD);
-			filled++;
-		}
-	});
-	showToast('Заполнено: ' + filled, 'success');
-	renderSettingsTable();
+  let filled = 0;
+  departments.forEach((d) => {
+    if (d.UF_HEAD && !settings.deptHeads[d.ID]) {
+      settings.deptHeads[d.ID] = String(d.UF_HEAD);
+      filled++;
+    }
+  });
+  showToast('Заполнено: ' + filled, 'success');
+  renderSettingsTable();
 }
 
 window.renderSettingsTable = renderSettingsTable;
@@ -16176,78 +20153,77 @@ window.autoFillHeadsFromB24 = autoFillHeadsFromB24;
 
 ## src/js/ui/dragdrop.js
 
-**Размер:** 2242 байт · **Строк:** 57 · **SHA-256:** `6008c8989f8ec5f8af8c01b9b0c16ba3590ad9f26edb5728aeb0297b18f9e4f3`
+**Размер:** 2263 байт · **Строк:** 57 · **SHA-256:** `f5d72a8e546853f78a39ea1db1efb2ba2a51155bdd6a7de0af7d4d124fa6edd1`
 
 ```js
 // js/ui/dragdrop.js — Drag & Drop для карточек
 let dragSrcEl = null;
 
 function handleDragStart(e) {
-	if (currentSort !== 'default') {
-		showToast('Сбросьте сортировку в "По умолчанию", чтобы менять порядок вручную', 'info');
-		return;
-	}
-	dragSrcEl = this;
-	e.dataTransfer.effectAllowed = 'move';
-	e.dataTransfer.setData('text/plain', this.getAttribute('data-id'));
-	this.classList.add('dragging');
+  if (currentSort !== 'default') {
+    showToast('Сбросьте сортировку в "По умолчанию", чтобы менять порядок вручную', 'info');
+    return;
+  }
+  dragSrcEl = this;
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', this.getAttribute('data-id'));
+  this.classList.add('dragging');
 }
 
 // ✅ FIX: добавлен класс .drag-over при dragover для визуальной обратной связи
 function handleDragOver(e) {
-	e.preventDefault();
-	e.dataTransfer.dropEffect = 'move';
-	document.querySelectorAll('.note-card').forEach(c => c.classList.remove('drag-over'));
-	if (this !== dragSrcEl) {
-		this.classList.add('drag-over');
-	}
-	return false;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  document.querySelectorAll('.note-card').forEach((c) => c.classList.remove('drag-over'));
+  if (this !== dragSrcEl) {
+    this.classList.add('drag-over');
+  }
+  return false;
 }
 
 // ✅ FIX: сдвиг targetIdx при srcIdx < targetIdx, чтобы карточка вставала в правильную позицию
 function handleDrop(e) {
-	e.stopPropagation();
-	if (dragSrcEl !== this) {
-		const srcId = parseInt(dragSrcEl.getAttribute('data-id'));
-		const targetId = parseInt(this.getAttribute('data-id'));
-		const container = document.getElementById('app-container');
-		const cards = Array.from(container.querySelectorAll('.note-card'));
-		if (customOrder.length === 0) {
-			cards.forEach(c => customOrder.push(parseInt(c.getAttribute('data-id'))));
-		}
-		const srcIdx = customOrder.indexOf(srcId);
-		let targetIdx = customOrder.indexOf(targetId);
-		if (srcIdx !== -1 && targetIdx !== -1) {
-			customOrder.splice(srcIdx, 1);
-			// ✅ FIX: если перемещаем элемент вниз по списку, индекс цели сдвигается на 1
-			if (srcIdx < targetIdx) {
-				targetIdx--;
-			}
-			customOrder.splice(targetIdx, 0, srcId);
-		}
-		localStorage.setItem('purchase_custom_order_1088', JSON.stringify(customOrder));
-		render();
-	}
-	return false;
+  e.stopPropagation();
+  if (dragSrcEl !== this) {
+    const srcId = parseInt(dragSrcEl.getAttribute('data-id'));
+    const targetId = parseInt(this.getAttribute('data-id'));
+    const container = document.getElementById('app-container');
+    const cards = Array.from(container.querySelectorAll('.note-card'));
+    if (customOrder.length === 0) {
+      cards.forEach((c) => customOrder.push(parseInt(c.getAttribute('data-id'))));
+    }
+    const srcIdx = customOrder.indexOf(srcId);
+    let targetIdx = customOrder.indexOf(targetId);
+    if (srcIdx !== -1 && targetIdx !== -1) {
+      customOrder.splice(srcIdx, 1);
+      // ✅ FIX: если перемещаем элемент вниз по списку, индекс цели сдвигается на 1
+      if (srcIdx < targetIdx) {
+        targetIdx--;
+      }
+      customOrder.splice(targetIdx, 0, srcId);
+    }
+    localStorage.setItem('purchase_custom_order_1088', JSON.stringify(customOrder));
+    render();
+  }
+  return false;
 }
 
 // ✅ FIX: очистка всех drag-классов при dragend
 function handleDragEnd(e) {
-	this.classList.remove('dragging');
-	document.querySelectorAll('.note-card').forEach(c => c.classList.remove('drag-over'));
+  this.classList.remove('dragging');
+  document.querySelectorAll('.note-card').forEach((c) => c.classList.remove('drag-over'));
 }
 ```
 
 ## src/js/ui/forms/positions.js
 
-**Размер:** 12957 байт · **Строк:** 267 · **SHA-256:** `aba5d0e8287c7f8687e44e869fe2364876d681c9d551eb52058eff018230e590`
+**Размер:** 12522 байт · **Строк:** 283 · **SHA-256:** `9599ad5ae4030d8794734dbd7b3829fbe74000bbdc74da5a879d220d79bf16c9`
 
 ```js
 // js/ui/forms/positions.js — Карточки позиций закупки
 
-const ICON_LINK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
-const ICON_AI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>';
-
+const ICON_LINK =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
 function renderEmptyState() {
   const container = document.getElementById('purchase-items-container');
   if (!container) return;
@@ -16259,7 +20235,8 @@ function renderEmptyState() {
   if (container.querySelector('.pos-empty')) return;
   const div = document.createElement('div');
   div.className = 'pos-empty';
-  div.innerHTML = '<b>Детализация необязательна</b>Можно сохранить запрос без позиций, либо добавить их вручную или «Выбрать из прошлых».';
+  div.innerHTML =
+    '<b>Детализация необязательна</b>Можно сохранить запрос без позиций, либо добавить их вручную или «Выбрать из прошлых».';
   container.appendChild(div);
 }
 
@@ -16309,19 +20286,29 @@ function addDetailRow(data) {
   const purposeVal = data.purpose || '';
   const noteVal = data.note || '';
 
-  const totalVal = (parseFloat(priceVal) * parseFloat(qtyVal)) || 0;
+  const totalVal = parseFloat(priceVal) * parseFloat(qtyVal) || 0;
   const totalTxt = totalVal > 0 ? totalVal.toFixed(2) + ' ₽' : '0.00 ₽';
 
   const hasExtra = !!(supplierVal || articleVal || noteVal);
 
   const purposeChips = _topPurposes.length
     ? '<div class="chip-row"><span class="chip-hint">Частые варианты</span>' +
-    _topPurposes.map(function (p) { return `<span class="chip" data-val="${escapeHtml(p)}" onclick="applyChip(this)">${escapeHtml(p)}</span>`; }).join('') + '</div>'
+      _topPurposes
+        .map(function (p) {
+          return `<span class="chip" data-val="${escapeHtml(p)}" onclick="applyChip(this)">${escapeHtml(p)}</span>`;
+        })
+        .join('') +
+      '</div>'
     : '';
 
   const supplierChips = _topSuppliers.length
     ? '<div class="chip-row"><span class="chip-hint">Частые поставщики</span>' +
-    _topSuppliers.map(function (p) { return `<span class="chip" data-val="${escapeHtml(p)}" onclick="applyChip(this)">${escapeHtml(p)}</span>`; }).join('') + '</div>'
+      _topSuppliers
+        .map(function (p) {
+          return `<span class="chip" data-val="${escapeHtml(p)}" onclick="applyChip(this)">${escapeHtml(p)}</span>`;
+        })
+        .join('') +
+      '</div>'
     : '';
 
   details.innerHTML = `
@@ -16427,13 +20414,15 @@ function updateHeaderSum() {
   const el = document.getElementById('create-header-sum');
   if (!el) return;
   const sum = parseFloat(document.getElementById('create-amount-product').value) || 0;
-  el.innerText = sum.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
+  el.innerText =
+    sum.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
   el.classList.toggle('hidden', sum <= 0);
 }
 
 function addDataDetailRow() {
   const tr = document.createElement('tr');
-  tr.innerHTML = `<td><input type="text" class="data-det-name"></td>` +
+  tr.innerHTML =
+    `<td><input type="text" class="data-det-name"></td>` +
     `<td><input type="text" class="data-det-purpose"></td>` +
     `<td><input type="number" class="data-det-price" step="0.01" oninput="calculateDataRowTotal(this)"></td>` +
     `<td><input type="number" class="data-det-qty" step="1" oninput="calculateDataRowTotal(this)"></td>` +
@@ -16448,7 +20437,7 @@ function calculateDataRowTotal(input) {
   const tr = input.closest('tr');
   const price = parseFloat(tr.querySelector('.data-det-price').value) || 0;
   const qty = parseFloat(tr.querySelector('.data-det-qty').value) || 0;
-  tr.querySelector('.data-det-total').value = (price * qty) > 0 ? (price * qty).toFixed(2) : '';
+  tr.querySelector('.data-det-total').value = price * qty > 0 ? (price * qty).toFixed(2) : '';
 }
 
 function updateFileName(input) {
@@ -16482,10 +20471,14 @@ function initResizableTable(tableId) {
     handle.className = 'resize-handle';
     th.appendChild(handle);
     handle.addEventListener('mousedown', function (e) {
-      e.preventDefault(); e.stopPropagation();
+      e.preventDefault();
+      e.stopPropagation();
       handle.classList.add('active');
-      const startX = e.pageX, startWidth = th.offsetWidth;
-      function onMove(ev) { th.style.width = Math.max(60, startWidth + (ev.pageX - startX)) + 'px'; }
+      const startX = e.pageX,
+        startWidth = th.offsetWidth;
+      function onMove(ev) {
+        th.style.width = Math.max(60, startWidth + (ev.pageX - startX)) + 'px';
+      }
       function onUp() {
         handle.classList.remove('active');
         document.removeEventListener('mousemove', onMove);
@@ -16514,7 +20507,7 @@ window.initResizableTable = initResizableTable;
 
 ## src/js/ui/forms/smart-parse.js
 
-**Размер:** 4398 байт · **Строк:** 103 · **SHA-256:** `21117dd2607b48ddf73223e473904e721662edd4aedc6583633b40d5a11ad678`
+**Размер:** 4552 байт · **Строк:** 121 · **SHA-256:** `c0125170ffd5d03d1b8113fcb6c92e93e6f41d66cb80e94240581d531e22ba67`
 
 ```js
 // js/ui/forms/smart-parse.js — Умный парсинг строки и вставка из Excel/Word
@@ -16523,98 +20516,116 @@ window.initResizableTable = initResizableTable;
 let _batchPaste = false;
 
 function smartParseItemLine(input) {
-	const raw = input.value.trim();
-	if (!raw) return;
-	// ✅ FIX: проверка на null — input может быть вне .pos-card (например, в таблице детализации)
-	const card = input.closest('.pos-card');
-	if (!card) return;
+  const raw = input.value.trim();
+  if (!raw) return;
+  // ✅ FIX: проверка на null — input может быть вне .pos-card (например, в таблице детализации)
+  const card = input.closest('.pos-card');
+  if (!card) return;
 
-	let name = raw;
-	const qtyMatch = raw.match(/(\d+)\s*(шт\.?|ед\.?|упак\.?|коробк|компл\.?)/i);
-	const priceMatch = raw.match(/(?:по\s*)?(\d[\d\s]*[.,]?\d*)\s*(?:р\.?|руб\.?|₽)/i);
-	if (qtyMatch) {
-		const cur = card.querySelector('.det-qty');
-		if (cur && !cur.value) cur.value = qtyMatch[1];
-		name = name.replace(qtyMatch[0], '').trim();
-	}
-	if (priceMatch) {
-		const cur = card.querySelector('.det-price');
-		if (cur && !cur.value) cur.value = priceMatch[1].replace(/\s/g, '').replace(',', '.');
-		name = name.replace(priceMatch[0], '').trim();
-	}
-	name = name.replace(/\s{2,}/g, ' ').replace(/[,\s]+$/g, '').trim();
-	if (name) input.value = name;
-	calculateRowTotal(input);
-	maybeAutoFillShortDesc();
+  let name = raw;
+  const qtyMatch = raw.match(/(\d+)\s*(шт\.?|ед\.?|упак\.?|коробк|компл\.?)/i);
+  const priceMatch = raw.match(/(?:по\s*)?(\d[\d\s]*[.,]?\d*)\s*(?:р\.?|руб\.?|₽)/i);
+  if (qtyMatch) {
+    const cur = card.querySelector('.det-qty');
+    if (cur && !cur.value) cur.value = qtyMatch[1];
+    name = name.replace(qtyMatch[0], '').trim();
+  }
+  if (priceMatch) {
+    const cur = card.querySelector('.det-price');
+    if (cur && !cur.value) cur.value = priceMatch[1].replace(/\s/g, '').replace(',', '.');
+    name = name.replace(priceMatch[0], '').trim();
+  }
+  name = name
+    .replace(/\s{2,}/g, ' ')
+    .replace(/[,\s]+$/g, '')
+    .trim();
+  if (name) input.value = name;
+  calculateRowTotal(input);
+  maybeAutoFillShortDesc();
 }
 
 function maybeAutoFillShortDesc() {
-	const sd = document.getElementById('create-short-desc');
-	if (!sd) return;
-	const names = Array.from(document.querySelectorAll('.pos-card .det-name')).map(function (i) { return i.value.trim(); }).filter(Boolean);
-	if (!names.length) return;
-	const auto = names[0] + (names.length > 1 ? ' и ещё ' + (names.length - 1) + ' поз.' : '');
-	if (!sd.value.trim() || sd.dataset.autofilled === '1') {
-		sd.value = auto;
-		sd.dataset.autofilled = '1';
-	}
+  const sd = document.getElementById('create-short-desc');
+  if (!sd) return;
+  const names = Array.from(document.querySelectorAll('.pos-card .det-name'))
+    .map(function (i) {
+      return i.value.trim();
+    })
+    .filter(Boolean);
+  if (!names.length) return;
+  const auto = names[0] + (names.length > 1 ? ' и ещё ' + (names.length - 1) + ' поз.' : '');
+  if (!sd.value.trim() || sd.dataset.autofilled === '1') {
+    sd.value = auto;
+    sd.dataset.autofilled = '1';
+  }
 }
 
 // ✅ Вспомогательная функция: корректно ставит/снимает класс .filled
 function updateFilledState(card) {
-	if (!card) return;
-	const hasData = ['.det-name', '.det-price', '.det-qty', '.det-supplier'].some(function (sel) {
-		const el = card.querySelector(sel);
-		return el && String(el.value || '').trim();
-	});
-	card.classList.toggle('filled', hasData);
+  if (!card) return;
+  const hasData = ['.det-name', '.det-price', '.det-qty', '.det-supplier'].some(function (sel) {
+    const el = card.querySelector(sel);
+    return el && String(el.value || '').trim();
+  });
+  card.classList.toggle('filled', hasData);
 }
 
 function handleItemsPaste(e) {
-	const input = e.target.closest('.det-name');
-	if (!input) return;
-	const text = (e.clipboardData || window.clipboardData).getData('text');
-	if (!text) return;
-	const lines = text.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
-	const hasTabs = /\t/.test(text);
-	const multiLine = lines.length > 1;
-	if (!hasTabs && !multiLine) return;
-	e.preventDefault();
-	const container = document.getElementById('purchase-items-container');
-	const emptyCard = container.querySelector('.pos-card:not(.filled)');
+  const input = e.target.closest('.det-name');
+  if (!input) return;
+  const text = (e.clipboardData || window.clipboardData).getData('text');
+  if (!text) return;
+  const lines = text
+    .split(/\r?\n/)
+    .map(function (l) {
+      return l.trim();
+    })
+    .filter(Boolean);
+  const hasTabs = /\t/.test(text);
+  const multiLine = lines.length > 1;
+  if (!hasTabs && !multiLine) return;
+  e.preventDefault();
+  const container = document.getElementById('purchase-items-container');
+  const emptyCard = container.querySelector('.pos-card:not(.filled)');
 
-	// ✅ FIX: флаг массовой вставки — отключает showSuggestions
-	_batchPaste = true;
-	try {
-		lines.forEach(function (line, idx) {
-			const cols = line.split(/\t/).map(function (c) { return c.trim(); });
-			let target;
-			if (idx === 0 && emptyCard) { target = emptyCard; }
-			else { addDetailRow(); target = container.querySelector('.pos-card:last-child'); }
-			// ✅ FIX: корректно ставим .filled
-			updateFilledState(target);
-			if (cols.length >= 3) {
-				const nameEl = target.querySelector('.det-name');
-				const priceEl = target.querySelector('.det-price');
-				const qtyEl = target.querySelector('.det-qty');
-				if (nameEl) nameEl.value = cols[0];
-				if (priceEl) priceEl.value = (cols[1] || '').replace(/[^\d.,]/g, '').replace(',', '.');
-				if (qtyEl) qtyEl.value = (cols[2] || '').replace(/[^\d]/g, '');
-			} else if (cols.length === 2) {
-				const nameEl = target.querySelector('.det-name');
-				const qtyEl = target.querySelector('.det-qty');
-				if (nameEl) nameEl.value = cols[0];
-				if (qtyEl) qtyEl.value = (cols[1] || '').replace(/[^\d]/g, '');
-			} else {
-				const nameEl = target.querySelector('.det-name');
-				if (nameEl) nameEl.value = cols[0];
-			}
-			onDetNameInput(target.querySelector('.det-name'));
-		});
-	} finally {
-		_batchPaste = false;
-	}
-	showToast('Добавлено позиций: ' + lines.length, 'success');
+  // ✅ FIX: флаг массовой вставки — отключает showSuggestions
+  _batchPaste = true;
+  try {
+    lines.forEach(function (line, idx) {
+      const cols = line.split(/\t/).map(function (c) {
+        return c.trim();
+      });
+      let target;
+      if (idx === 0 && emptyCard) {
+        target = emptyCard;
+      } else {
+        addDetailRow();
+        target = container.querySelector('.pos-card:last-child');
+      }
+      // ✅ FIX: корректно ставим .filled
+      updateFilledState(target);
+      if (cols.length >= 3) {
+        const nameEl = target.querySelector('.det-name');
+        const priceEl = target.querySelector('.det-price');
+        const qtyEl = target.querySelector('.det-qty');
+        if (nameEl) nameEl.value = cols[0];
+        if (priceEl) priceEl.value = (cols[1] || '').replace(/[^\d.,]/g, '').replace(',', '.');
+        if (qtyEl) qtyEl.value = (cols[2] || '').replace(/[^\d]/g, '');
+      } else if (cols.length === 2) {
+        const nameEl = target.querySelector('.det-name');
+        const qtyEl = target.querySelector('.det-qty');
+        if (nameEl) nameEl.value = cols[0];
+        if (qtyEl) qtyEl.value = (cols[1] || '').replace(/[^\d]/g, '');
+      } else {
+        const nameEl = target.querySelector('.det-name');
+        if (nameEl) nameEl.value = cols[0];
+      }
+      onDetNameInput(target.querySelector('.det-name'));
+    });
+  } finally {
+    _batchPaste = false;
+  }
+  showToast('Добавлено позиций: ' + lines.length, 'success');
 }
 
 window.smartParseItemLine = smartParseItemLine;
@@ -16624,231 +20635,322 @@ window.handleItemsPaste = handleItemsPaste;
 
 ## src/js/ui/forms/submit.js
 
-**Размер:** 12163 байт · **Строк:** 226 · **SHA-256:** `59fb2ebf71fb6dc6724f25940ee45f6c381dd851bcdda2f5b5185b0878e16eca`
+**Размер:** 13278 байт · **Строк:** 317 · **SHA-256:** `07cfb3a33bb8dfcecbe513c6943cc95b52f5f5fcceec85df0746ffefcc9ddfbc`
 
 ```js
 // js/ui/forms/submit.js — Отправка форм на сервер (create, data, edit-amount, upload)
 
 function submitCreateRequest(e) {
-	e.preventDefault();
-	if (!validateCreateStep(1)) { goCreateStep(1, 'back'); return; }
-	if (!validateCreateStep(2)) { goCreateStep(2, 'back'); return; }
-	const btn = document.getElementById('btn-save-create');
-	if (btn.disabled) return;
-	btn.disabled = true;
-	btn.innerText = 'Создание...';
-	logAction('Начало создания запроса...', 'info');
+  e.preventDefault();
+  if (!validateCreateStep(1)) {
+    goCreateStep(1, 'back');
+    return;
+  }
+  if (!validateCreateStep(2)) {
+    goCreateStep(2, 'back');
+    return;
+  }
+  const btn = document.getElementById('btn-save-create');
+  if (btn.disabled) return;
+  btn.disabled = true;
+  btn.innerText = 'Создание...';
+  logAction('Начало создания запроса...', 'info');
 
-	const editId = document.getElementById('edit-item-id').value;
-	const deadline = document.getElementById('create-deadline').value;
-	const deptId = document.getElementById('create-dept').value;
-	const shortDesc = document.getElementById('create-short-desc').value;
-	const amountProduct = document.getElementById('create-amount-product').value;
-	const section = document.getElementById('create-section').value;
-	const direction = document.getElementById('create-direction').value;
-	const secText = document.getElementById('create-section').options[document.getElementById('create-section').selectedIndex]?.text || '';
-	const dirText = document.getElementById('create-direction').options[document.getElementById('create-direction').selectedIndex]?.text || '';
-	let combinedText = '';
-	if (secText && dirText) combinedText = `${secText} / ${dirText}`;
-	else if (secText) combinedText = secText;
+  const editId = document.getElementById('edit-item-id').value;
+  const deadline = document.getElementById('create-deadline').value;
+  const deptId = document.getElementById('create-dept').value;
+  const shortDesc = document.getElementById('create-short-desc').value;
+  const amountProduct = document.getElementById('create-amount-product').value;
+  const section = document.getElementById('create-section').value;
+  const direction = document.getElementById('create-direction').value;
+  const secText =
+    document.getElementById('create-section').options[
+      document.getElementById('create-section').selectedIndex
+    ]?.text || '';
+  const dirText =
+    document.getElementById('create-direction').options[
+      document.getElementById('create-direction').selectedIndex
+    ]?.text || '';
+  let combinedText = '';
+  if (secText && dirText) combinedText = `${secText} / ${dirText}`;
+  else if (secText) combinedText = secText;
 
-	const cards = document.querySelectorAll('.pos-card');
-	const arrNames = [], arrPurposes = [], arrPrices = [], arrQtys = [], arrLinks = [], arrSuppliers = [], arrArticles = [], arrNotes = [];
-	let hasDetails = false;
-	cards.forEach(card => {
-		const n = card.querySelector('.det-name').value.trim();
-		const l = card.querySelector('.det-link').value.trim();
-		const q = card.querySelector('.det-qty').value.trim();
-		const pr = card.querySelector('.det-price').value.trim();
-		const s = card.querySelector('.det-supplier').value.trim();
-		const art = card.querySelector('.det-article') ? card.querySelector('.det-article').value.trim() : '';
-		const p = card.querySelector('.det-purpose').value.trim();
-		const note = card.querySelector('.det-note') ? card.querySelector('.det-note').value.trim() : '';
-		if (n || l || q || pr || s || art || p || note) {
-			arrNames.push(n);
-			arrLinks.push(l);
-			arrQtys.push(q);
-			// ✅ FIX: нормализация цены через parseAmount + isFinite
-			const parsedPrice = parseAmount(pr);
-			const safePrice = Number.isFinite(parsedPrice) ? parsedPrice : 0;
-			arrPrices.push(pr !== '' ? `${safePrice}|RUB` : '0|RUB');
-			arrSuppliers.push(s);
-			if (actualFields.detailArticle) arrArticles.push(art);
-			if (actualFields.detailNote) arrNotes.push(note);
-			arrPurposes.push(p);
-			hasDetails = true;
-		}
-	});
+  const cards = document.querySelectorAll('.pos-card');
+  const arrNames = [],
+    arrPurposes = [],
+    arrPrices = [],
+    arrQtys = [],
+    arrLinks = [],
+    arrSuppliers = [],
+    arrArticles = [],
+    arrNotes = [];
+  let hasDetails = false;
+  cards.forEach((card) => {
+    const n = card.querySelector('.det-name').value.trim();
+    const l = card.querySelector('.det-link').value.trim();
+    const q = card.querySelector('.det-qty').value.trim();
+    const pr = card.querySelector('.det-price').value.trim();
+    const s = card.querySelector('.det-supplier').value.trim();
+    const art = card.querySelector('.det-article')
+      ? card.querySelector('.det-article').value.trim()
+      : '';
+    const p = card.querySelector('.det-purpose').value.trim();
+    const note = card.querySelector('.det-note')
+      ? card.querySelector('.det-note').value.trim()
+      : '';
+    if (n || l || q || pr || s || art || p || note) {
+      arrNames.push(n);
+      arrLinks.push(l);
+      arrQtys.push(q);
+      // ✅ FIX: нормализация цены через parseAmount + isFinite
+      const parsedPrice = parseAmount(pr);
+      const safePrice = Number.isFinite(parsedPrice) ? parsedPrice : 0;
+      arrPrices.push(pr !== '' ? `${safePrice}|RUB` : '0|RUB');
+      arrSuppliers.push(s);
+      if (actualFields.detailArticle) arrArticles.push(art);
+      if (actualFields.detailNote) arrNotes.push(note);
+      arrPurposes.push(p);
+      hasDetails = true;
+    }
+  });
 
-	const shortDept = settings.deptShortNames[deptId] || (departments.find(d => d.ID == deptId)?.NAME || 'Отдел');
-	const dateStr = new Date().toLocaleDateString('ru-RU');
-	const fields = {
-		categoryId: currentCategoryId,
-		[actualFields.shortDesc]: shortDesc,
-		[actualFields.deadlineZakup]: deadline,
-		[actualFields.dept]: deptId,
-		[actualFields.creator]: currentUser.ID,
-		// ✅ FIX: нормализация суммы через parseAmount + isFinite
-		[actualFields.amountProduct]: amountProduct ? (Number.isFinite(parseAmount(amountProduct)) ? parseAmount(amountProduct) : 0) : 0
-	};
-	if (section) fields[actualFields.section] = section;
-	if (direction) fields[actualFields.direction] = direction;
-	if (actualFields.combinedDir && combinedText) fields[actualFields.combinedDir] = combinedText;
-	if (hasDetails) {
-		fields[actualFields.detailName] = arrNames;
-		fields[actualFields.detailPurpose] = arrPurposes;
-		fields[actualFields.detailPrice] = arrPrices;
-		fields[actualFields.detailQty] = arrQtys;
-		fields[actualFields.detailLink] = arrLinks;
-		if (actualFields.detailSupplier && fieldDefs[actualFields.detailSupplier]) fields[actualFields.detailSupplier] = arrSuppliers;
-		if (actualFields.detailArticle && arrArticles.length) fields[actualFields.detailArticle] = arrArticles;
-		if (actualFields.detailNote && arrNotes.length) fields[actualFields.detailNote] = arrNotes;
-	} else {
-		fields[actualFields.detailName] = [];
-		fields[actualFields.detailPurpose] = [];
-		fields[actualFields.detailPrice] = [];
-		fields[actualFields.detailQty] = [];
-		fields[actualFields.detailLink] = [];
-		if (actualFields.detailSupplier && fieldDefs[actualFields.detailSupplier]) fields[actualFields.detailSupplier] = [];
-	}
+  const shortDept =
+    settings.deptShortNames[deptId] || departments.find((d) => d.ID == deptId)?.NAME || 'Отдел';
+  const dateStr = new Date().toLocaleDateString('ru-RU');
+  const fields = {
+    categoryId: currentCategoryId,
+    [actualFields.shortDesc]: shortDesc,
+    [actualFields.deadlineZakup]: deadline,
+    [actualFields.dept]: deptId,
+    [actualFields.creator]: currentUser.ID,
+    // ✅ FIX: нормализация суммы через parseAmount + isFinite
+    [actualFields.amountProduct]: amountProduct
+      ? Number.isFinite(parseAmount(amountProduct))
+        ? parseAmount(amountProduct)
+        : 0
+      : 0,
+  };
+  if (section) fields[actualFields.section] = section;
+  if (direction) fields[actualFields.direction] = direction;
+  if (actualFields.combinedDir && combinedText) fields[actualFields.combinedDir] = combinedText;
+  if (hasDetails) {
+    fields[actualFields.detailName] = arrNames;
+    fields[actualFields.detailPurpose] = arrPurposes;
+    fields[actualFields.detailPrice] = arrPrices;
+    fields[actualFields.detailQty] = arrQtys;
+    fields[actualFields.detailLink] = arrLinks;
+    if (actualFields.detailSupplier && fieldDefs[actualFields.detailSupplier])
+      fields[actualFields.detailSupplier] = arrSuppliers;
+    if (actualFields.detailArticle && arrArticles.length)
+      fields[actualFields.detailArticle] = arrArticles;
+    if (actualFields.detailNote && arrNotes.length) fields[actualFields.detailNote] = arrNotes;
+  } else {
+    fields[actualFields.detailName] = [];
+    fields[actualFields.detailPurpose] = [];
+    fields[actualFields.detailPrice] = [];
+    fields[actualFields.detailQty] = [];
+    fields[actualFields.detailLink] = [];
+    if (actualFields.detailSupplier && fieldDefs[actualFields.detailSupplier])
+      fields[actualFields.detailSupplier] = [];
+  }
 
-	const restoreBtn = () => { btn.disabled = false; btn.innerText = 'Сохранить'; };
+  const restoreBtn = () => {
+    btn.disabled = false;
+    btn.innerText = 'Сохранить';
+  };
 
-	if (editId) {
-		const oldItem = items.find(i => i.id == editId);
-		const createdDate = oldItem ? new Date(oldItem.createdTime).toLocaleDateString('ru-RU') : dateStr;
-		fields.title = `Закупка №${editId} отделом ${shortDept} от ${createdDate}`;
-		BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: editId, fields: fields }, (res) => {
-			if (res.error()) { logAction('Ошибка редактирования: ' + getApiErrorMessage(res), 'error'); showToast('Ошибка: ' + getApiErrorMessage(res), 'error'); restoreBtn(); }
-			else { logAction('Закупка обновлена', 'success'); showToast('Закупка обновлена'); closeModal('modal-create'); invalidateSuggestions(); restoreBtn(); loadAllData(); }
-		});
-	} else {
-		fields.title = `Закупка отделом ${shortDept} от ${dateStr}`;
-		// ✅ FIX: xmlId с рандомом для защиты от коллизий при параллельном создании
-		fields.xmlId = isTestMode
-			? 'TEST_APP_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8)
-			: 'APP_PURCHASE_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-		BX24.callMethod('crm.item.add', { entityTypeId: ENTITY_TYPE_ID, fields: fields }, (res) => {
-			if (res.error()) { logAction('Ошибка создания: ' + getApiErrorMessage(res), 'error'); showToast('Ошибка: ' + getApiErrorMessage(res), 'error'); restoreBtn(); }
-			else {
-				const newId = res.data().item.id;
-				const finalTitle = `Закупка №${newId} отделом ${shortDept} от ${dateStr}`;
-				BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: newId, fields: { title: finalTitle } }, () => {
-					restoreBtn();
-					logAction('Запрос создан ID: ' + newId, 'success');
-					showToast('Запрос создан');
-					closeModal('modal-create');
-					invalidateSuggestions();
-					loadAllData();
-					if (isTestMode && currentScenario !== 'none') { setTimeout(() => { const createdItem = items.find(i => i.id === newId); if (createdItem) runScenarioAfterCreate(newId); }, 1500); }
-				});
-			}
-		});
-	}
+  if (editId) {
+    const oldItem = items.find((i) => i.id == editId);
+    const createdDate = oldItem
+      ? new Date(oldItem.createdTime).toLocaleDateString('ru-RU')
+      : dateStr;
+    fields.title = `Закупка №${editId} отделом ${shortDept} от ${createdDate}`;
+    BX24.callMethod(
+      'crm.item.update',
+      { entityTypeId: ENTITY_TYPE_ID, id: editId, fields: fields },
+      (res) => {
+        if (res.error()) {
+          logAction('Ошибка редактирования: ' + getApiErrorMessage(res), 'error');
+          showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
+          restoreBtn();
+        } else {
+          logAction('Закупка обновлена', 'success');
+          showToast('Закупка обновлена');
+          closeModal('modal-create');
+          invalidateSuggestions();
+          restoreBtn();
+          loadAllData();
+        }
+      },
+    );
+  } else {
+    fields.title = `Закупка отделом ${shortDept} от ${dateStr}`;
+    // ✅ FIX: xmlId с рандомом для защиты от коллизий при параллельном создании
+    fields.xmlId = isTestMode
+      ? 'TEST_APP_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8)
+      : 'APP_PURCHASE_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    BX24.callMethod('crm.item.add', { entityTypeId: ENTITY_TYPE_ID, fields: fields }, (res) => {
+      if (res.error()) {
+        logAction('Ошибка создания: ' + getApiErrorMessage(res), 'error');
+        showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
+        restoreBtn();
+      } else {
+        const newId = res.data().item.id;
+        const finalTitle = `Закупка №${newId} отделом ${shortDept} от ${dateStr}`;
+        BX24.callMethod(
+          'crm.item.update',
+          { entityTypeId: ENTITY_TYPE_ID, id: newId, fields: { title: finalTitle } },
+          () => {
+            restoreBtn();
+            logAction('Запрос создан ID: ' + newId, 'success');
+            showToast('Запрос создан');
+            closeModal('modal-create');
+            invalidateSuggestions();
+            loadAllData();
+            if (isTestMode && currentScenario !== 'none') {
+              setTimeout(() => {
+                const createdItem = items.find((i) => i.id === newId);
+                if (createdItem) runScenarioAfterCreate(newId);
+              }, 1500);
+            }
+          },
+        );
+      }
+    });
+  }
 }
 
 function submitData(e) {
-	e.preventDefault();
-	const id = document.getElementById('data-id').value;
-	const amountProduct = document.getElementById('data-amount-product').value;
-	const amountDelivery = document.getElementById('data-amount-delivery').value;
-	const rows = document.querySelectorAll('#data-detail-tbody tr');
-	const arrNames = [], arrPurposes = [], arrPrices = [], arrQtys = [], arrLinks = [], arrSuppliers = [];
-	let hasDetails = false;
-	rows.forEach(tr => {
-		const n = tr.querySelector('.data-det-name').value.trim();
-		const p = tr.querySelector('.data-det-purpose').value.trim();
-		const pr = tr.querySelector('.data-det-price').value.trim();
-		const q = tr.querySelector('.data-det-qty').value.trim();
-		const l = tr.querySelector('.data-det-link').value.trim();
-		const s = tr.querySelector('.data-det-supplier').value.trim();
-		if (n || p || q || l || pr || s) {
-			arrNames.push(n);
-			arrPurposes.push(p);
-			// ✅ FIX: нормализация цены через parseAmount + isFinite
-			const parsedPrice = parseAmount(pr);
-			const safePrice = Number.isFinite(parsedPrice) ? parsedPrice : 0;
-			arrPrices.push(pr !== '' ? `${safePrice}|RUB` : '0|RUB');
-			arrQtys.push(q);
-			arrLinks.push(l);
-			arrSuppliers.push(s);
-			hasDetails = true;
-		}
-	});
+  e.preventDefault();
+  const id = document.getElementById('data-id').value;
+  const amountProduct = document.getElementById('data-amount-product').value;
+  const amountDelivery = document.getElementById('data-amount-delivery').value;
+  const rows = document.querySelectorAll('#data-detail-tbody tr');
+  const arrNames = [],
+    arrPurposes = [],
+    arrPrices = [],
+    arrQtys = [],
+    arrLinks = [],
+    arrSuppliers = [];
+  let hasDetails = false;
+  rows.forEach((tr) => {
+    const n = tr.querySelector('.data-det-name').value.trim();
+    const p = tr.querySelector('.data-det-purpose').value.trim();
+    const pr = tr.querySelector('.data-det-price').value.trim();
+    const q = tr.querySelector('.data-det-qty').value.trim();
+    const l = tr.querySelector('.data-det-link').value.trim();
+    const s = tr.querySelector('.data-det-supplier').value.trim();
+    if (n || p || q || l || pr || s) {
+      arrNames.push(n);
+      arrPurposes.push(p);
+      // ✅ FIX: нормализация цены через parseAmount + isFinite
+      const parsedPrice = parseAmount(pr);
+      const safePrice = Number.isFinite(parsedPrice) ? parsedPrice : 0;
+      arrPrices.push(pr !== '' ? `${safePrice}|RUB` : '0|RUB');
+      arrQtys.push(q);
+      arrLinks.push(l);
+      arrSuppliers.push(s);
+      hasDetails = true;
+    }
+  });
 
-	const targetStageId = getStageIdByName('согласование');
-	const fields = {
-		// ✅ FIX: нормализация суммы через parseAmount + isFinite
-		[actualFields.amountProduct]: amountProduct ? (Number.isFinite(parseAmount(amountProduct)) ? parseAmount(amountProduct) : 0) : 0
-	};
-	if (amountDelivery) {
-		const parsedDelivery = parseAmount(amountDelivery);
-		fields[actualFields.amountDelivery] = Number.isFinite(parsedDelivery) ? parsedDelivery : 0;
-	}
-	if (hasDetails) {
-		fields[actualFields.detailName] = arrNames;
-		fields[actualFields.detailPurpose] = arrPurposes;
-		fields[actualFields.detailPrice] = arrPrices;
-		fields[actualFields.detailQty] = arrQtys;
-		fields[actualFields.detailLink] = arrLinks;
-		if (actualFields.detailSupplier && fieldDefs[actualFields.detailSupplier]) fields[actualFields.detailSupplier] = arrSuppliers;
-	} else {
-		fields[actualFields.detailName] = [];
-		fields[actualFields.detailPurpose] = [];
-		fields[actualFields.detailPrice] = [];
-		fields[actualFields.detailQty] = [];
-		fields[actualFields.detailLink] = [];
-		if (actualFields.detailSupplier && fieldDefs[actualFields.detailSupplier]) fields[actualFields.detailSupplier] = [];
-	}
+  const targetStageId = getStageIdByName('согласование');
+  const fields = {
+    // ✅ FIX: нормализация суммы через parseAmount + isFinite
+    [actualFields.amountProduct]: amountProduct
+      ? Number.isFinite(parseAmount(amountProduct))
+        ? parseAmount(amountProduct)
+        : 0
+      : 0,
+  };
+  if (amountDelivery) {
+    const parsedDelivery = parseAmount(amountDelivery);
+    fields[actualFields.amountDelivery] = Number.isFinite(parsedDelivery) ? parsedDelivery : 0;
+  }
+  if (hasDetails) {
+    fields[actualFields.detailName] = arrNames;
+    fields[actualFields.detailPurpose] = arrPurposes;
+    fields[actualFields.detailPrice] = arrPrices;
+    fields[actualFields.detailQty] = arrQtys;
+    fields[actualFields.detailLink] = arrLinks;
+    if (actualFields.detailSupplier && fieldDefs[actualFields.detailSupplier])
+      fields[actualFields.detailSupplier] = arrSuppliers;
+  } else {
+    fields[actualFields.detailName] = [];
+    fields[actualFields.detailPurpose] = [];
+    fields[actualFields.detailPrice] = [];
+    fields[actualFields.detailQty] = [];
+    fields[actualFields.detailLink] = [];
+    if (actualFields.detailSupplier && fieldDefs[actualFields.detailSupplier])
+      fields[actualFields.detailSupplier] = [];
+  }
 
-	const curItem = items.find(i => i.id == id);
-	const curStage = curItem ? spStages[curItem.stageId] : null;
-	const curName = curStage ? curStage.name.toLowerCase().replace(/ё/g, 'е') : '';
-	const onApproval = curName.includes('согласование') && !curName.includes('обработка');
-	if (!onApproval && targetStageId) fields.stageId = targetStageId;
+  const curItem = items.find((i) => i.id == id);
+  const curStage = curItem ? spStages[curItem.stageId] : null;
+  const curName = curStage ? curStage.name.toLowerCase().replace(/ё/g, 'е') : '';
+  const onApproval = curName.includes('согласование') && !curName.includes('обработка');
+  if (!onApproval && targetStageId) fields.stageId = targetStageId;
 
-	logAction('Сохранение данных расчета...', 'info');
-	BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: id, fields: fields }, (res) => {
-		if (res.error()) { logAction('Ошибка сохранения: ' + getApiErrorMessage(res), 'error'); showToast('Ошибка: ' + getApiErrorMessage(res), 'error'); }
-		else {
-			logAction('Данные сохранены', 'success');
-			const item = items.find(i => i.id == id);
-			if (!onApproval) {
-				const taskSborId = item ? item[actualFields.taskSbor] : null;
-				if (taskSborId && String(taskSborId).match(/^\d+$/)) {
-					BX24.callMethod('tasks.task.update', { taskId: parseInt(taskSborId), fields: { STATUS: 5 } }, (trRes) => {
-						if (trRes.error()) logAction('Ошибка завершения задачи сбора: ' + getApiErrorMessage(trRes), 'error');
-						else logAction('Задача сбора завершена', 'success');
-					});
-				}
-			}
-			try {
-				if (item) {
-					// ✅ FIX: нормализация сумм при обновлении локального объекта
-					const parsedProd = parseAmount(amountProduct);
-					item[actualFields.amountProduct] = Number.isFinite(parsedProd) ? parsedProd : 0;
-					if (amountDelivery) {
-						const parsedDel = parseAmount(amountDelivery);
-						item[actualFields.amountDelivery] = Number.isFinite(parsedDel) ? parsedDel : 0;
-					}
-					if (!onApproval && targetStageId) item.stageId = targetStageId;
-					const headId = resolveDeptHeadId(item, true);
-					if (headId) {
-						if (onApproval) { logAction(`Уведомление об изменении данных → ID ${headId}`, 'info'); notifyDataChangedOnApproval(headId, item); }
-						else {
-							logAction(`Уведомление о согласовании → ID ${headId}`, 'info');
-							notifyApprovalNeeded(headId, item);
-							groupStatusNotify(item, 'sent_to_approval');
-						}
-					} else logAction('Не удалось определить руководителя', 'error');
-				}
-			} catch (e) { logAction('Ошибка уведомления: ' + e.message, 'error'); }
-			showToast('Данные сохранены');
-			closeModal('modal-data');
-			invalidateSuggestions();
-			loadAllData();
-		}
-	});
+  logAction('Сохранение данных расчета...', 'info');
+  BX24.callMethod(
+    'crm.item.update',
+    { entityTypeId: ENTITY_TYPE_ID, id: id, fields: fields },
+    (res) => {
+      if (res.error()) {
+        logAction('Ошибка сохранения: ' + getApiErrorMessage(res), 'error');
+        showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
+      } else {
+        logAction('Данные сохранены', 'success');
+        const item = items.find((i) => i.id == id);
+        if (!onApproval) {
+          const taskSborId = item ? item[actualFields.taskSbor] : null;
+          if (taskSborId && String(taskSborId).match(/^\d+$/)) {
+            BX24.callMethod(
+              'tasks.task.update',
+              { taskId: parseInt(taskSborId), fields: { STATUS: 5 } },
+              (trRes) => {
+                if (trRes.error())
+                  logAction(
+                    'Ошибка завершения задачи сбора: ' + getApiErrorMessage(trRes),
+                    'error',
+                  );
+                else logAction('Задача сбора завершена', 'success');
+              },
+            );
+          }
+        }
+        try {
+          if (item) {
+            // ✅ FIX: нормализация сумм при обновлении локального объекта
+            const parsedProd = parseAmount(amountProduct);
+            item[actualFields.amountProduct] = Number.isFinite(parsedProd) ? parsedProd : 0;
+            if (amountDelivery) {
+              const parsedDel = parseAmount(amountDelivery);
+              item[actualFields.amountDelivery] = Number.isFinite(parsedDel) ? parsedDel : 0;
+            }
+            if (!onApproval && targetStageId) item.stageId = targetStageId;
+            const headId = resolveDeptHeadId(item, true);
+            if (headId) {
+              if (onApproval) {
+                logAction(`Уведомление об изменении данных → ID ${headId}`, 'info');
+                notifyDataChangedOnApproval(headId, item);
+              } else {
+                logAction(`Уведомление о согласовании → ID ${headId}`, 'info');
+                notifyApprovalNeeded(headId, item);
+                groupStatusNotify(item, 'sent_to_approval');
+              }
+            } else logAction('Не удалось определить руководителя', 'error');
+          }
+        } catch (e) {
+          logAction('Ошибка уведомления: ' + e.message, 'error');
+        }
+        showToast('Данные сохранены');
+        closeModal('modal-data');
+        invalidateSuggestions();
+        loadAllData();
+      }
+    },
+  );
 }
 
 window.submitCreateRequest = submitCreateRequest;
@@ -16857,7 +20959,7 @@ window.submitData = submitData;
 
 ## src/js/ui/forms/suggestions.js
 
-**Размер:** 9524 байт · **Строк:** 230 · **SHA-256:** `f81ce84c8a9686ac47a682b40b77e30dcfede0b76b6eb4ed2d13a9615e02e5ee`
+**Размер:** 10034 байт · **Строк:** 290 · **SHA-256:** `8681608c9adaa2444b356047c671c7469decb99ce3b906bb90562d1403f0d258`
 
 ```js
 // js/ui/forms/suggestions.js — Автоподсказки из кэша закупок
@@ -16867,58 +20969,99 @@ let _topPurposes = [];
 let _topSuppliers = [];
 
 function buildItemSuggestions() {
-	if (_itemSuggestions) return _itemSuggestions;
-	const map = new Map();
-	(items || []).forEach(function (it) {
-		const names = Array.isArray(it[actualFields.detailName]) ? it[actualFields.detailName] : (it[actualFields.detailName] ? [it[actualFields.detailName]] : []);
-		const purposes = Array.isArray(it[actualFields.detailPurpose]) ? it[actualFields.detailPurpose] : (it[actualFields.detailPurpose] ? [it[actualFields.detailPurpose]] : []);
-		const prices = Array.isArray(it[actualFields.detailPrice]) ? it[actualFields.detailPrice] : (it[actualFields.detailPrice] ? [it[actualFields.detailPrice]] : []);
-		const qtys = Array.isArray(it[actualFields.detailQty]) ? it[actualFields.detailQty] : (it[actualFields.detailQty] ? [it[actualFields.detailQty]] : []);
-		const links = Array.isArray(it[actualFields.detailLink]) ? it[actualFields.detailLink] : (it[actualFields.detailLink] ? [it[actualFields.detailLink]] : []);
-		const sups = actualFields.detailSupplier ? (Array.isArray(it[actualFields.detailSupplier]) ? it[actualFields.detailSupplier] : (it[actualFields.detailSupplier] ? [it[actualFields.detailSupplier]] : [])) : [];
-		names.forEach(function (nm, i) {
-			const key = (nm || '').trim().toLowerCase();
-			if (!key) return;
-			const price = parseAmount(prices[i]) || 0;
-			const qty = parseAmount(qtys[i]) || 0;
-			const sup = (sups[i] || '').trim();
-			const pur = (purposes[i] || '').trim();
-			const lnk = (links[i] || '').trim();
-			if (!map.has(key)) {
-				map.set(key, { name: nm.trim(), price: price, qty: qty, supplier: sup, purpose: pur, link: lnk, count: 1 });
-			} else {
-				const rec = map.get(key);
-				rec.count++;
-				if (price > 0) rec.price = price;
-				if (qty > 0) rec.qty = qty;
-				if (sup) rec.supplier = sup;
-				if (pur) rec.purpose = pur;
-				if (lnk) rec.link = lnk;
-			}
-		});
-	});
-	_itemSuggestions = Array.from(map.values()).sort((a, b) => b.count - a.count);
-	const pc = new Map(), sc = new Map();
-	_itemSuggestions.forEach(function (r) {
-		if (r.purpose) pc.set(r.purpose, (pc.get(r.purpose) || 0) + r.count);
-		if (r.supplier) sc.set(r.supplier, (sc.get(r.supplier) || 0) + r.count);
-	});
-	_topPurposes = Array.from(pc.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5).map(e => e[0]);
-	_topSuppliers = Array.from(sc.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5).map(e => e[0]);
-	return _itemSuggestions;
+  if (_itemSuggestions) return _itemSuggestions;
+  const map = new Map();
+  (items || []).forEach(function (it) {
+    const names = Array.isArray(it[actualFields.detailName])
+      ? it[actualFields.detailName]
+      : it[actualFields.detailName]
+        ? [it[actualFields.detailName]]
+        : [];
+    const purposes = Array.isArray(it[actualFields.detailPurpose])
+      ? it[actualFields.detailPurpose]
+      : it[actualFields.detailPurpose]
+        ? [it[actualFields.detailPurpose]]
+        : [];
+    const prices = Array.isArray(it[actualFields.detailPrice])
+      ? it[actualFields.detailPrice]
+      : it[actualFields.detailPrice]
+        ? [it[actualFields.detailPrice]]
+        : [];
+    const qtys = Array.isArray(it[actualFields.detailQty])
+      ? it[actualFields.detailQty]
+      : it[actualFields.detailQty]
+        ? [it[actualFields.detailQty]]
+        : [];
+    const links = Array.isArray(it[actualFields.detailLink])
+      ? it[actualFields.detailLink]
+      : it[actualFields.detailLink]
+        ? [it[actualFields.detailLink]]
+        : [];
+    const sups = actualFields.detailSupplier
+      ? Array.isArray(it[actualFields.detailSupplier])
+        ? it[actualFields.detailSupplier]
+        : it[actualFields.detailSupplier]
+          ? [it[actualFields.detailSupplier]]
+          : []
+      : [];
+    names.forEach(function (nm, i) {
+      const key = (nm || '').trim().toLowerCase();
+      if (!key) return;
+      const price = parseAmount(prices[i]) || 0;
+      const qty = parseAmount(qtys[i]) || 0;
+      const sup = (sups[i] || '').trim();
+      const pur = (purposes[i] || '').trim();
+      const lnk = (links[i] || '').trim();
+      if (!map.has(key)) {
+        map.set(key, {
+          name: nm.trim(),
+          price: price,
+          qty: qty,
+          supplier: sup,
+          purpose: pur,
+          link: lnk,
+          count: 1,
+        });
+      } else {
+        const rec = map.get(key);
+        rec.count++;
+        if (price > 0) rec.price = price;
+        if (qty > 0) rec.qty = qty;
+        if (sup) rec.supplier = sup;
+        if (pur) rec.purpose = pur;
+        if (lnk) rec.link = lnk;
+      }
+    });
+  });
+  _itemSuggestions = Array.from(map.values()).sort((a, b) => b.count - a.count);
+  const pc = new Map(),
+    sc = new Map();
+  _itemSuggestions.forEach(function (r) {
+    if (r.purpose) pc.set(r.purpose, (pc.get(r.purpose) || 0) + r.count);
+    if (r.supplier) sc.set(r.supplier, (sc.get(r.supplier) || 0) + r.count);
+  });
+  _topPurposes = Array.from(pc.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map((e) => e[0]);
+  _topSuppliers = Array.from(sc.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map((e) => e[0]);
+  return _itemSuggestions;
 }
 
 // ✅ FIX: полная инвалидация кэша + сброс DOM-элемента подсказок
 function invalidateSuggestions() {
-	_itemSuggestions = null;
-	_topPurposes = [];
-	_topSuppliers = [];
-	// Сбрасываем DOM-элемент, чтобы при следующем открытии он пересоздался чистым
-	if (_suggestEl) {
-		_suggestEl._list = null;
-		_suggestEl._input = null;
-		_suggestEl.classList.remove('open');
-	}
+  _itemSuggestions = null;
+  _topPurposes = [];
+  _topSuppliers = [];
+  // Сбрасываем DOM-элемент, чтобы при следующем открытии он пересоздался чистым
+  if (_suggestEl) {
+    _suggestEl._list = null;
+    _suggestEl._input = null;
+    _suggestEl.classList.remove('open');
+  }
 }
 
 let _suggestEl = null;
@@ -16931,158 +21074,177 @@ let _keydownHandler = null;
 let _scrollHandler = null;
 
 function ensureSuggestEl() {
-	if (_suggestEl) return _suggestEl;
-	_suggestEl = document.createElement('div');
-	_suggestEl.className = 'suggest-dropdown';
-	document.body.appendChild(_suggestEl);
-	if (!_suggestHandlersBound) {
-		_suggestHandlersBound = true;
-		// ✅ FIX: сохраняем ссылки на хендлеры для отвязки
-		_mousedownHandler = function (e) {
-			const item = e.target.closest('.suggest-item');
-			if (!item || !_suggestEl || !_suggestEl.classList.contains('open')) return;
-			e.preventDefault();
-			const idx = +item.dataset.idx;
-			const rec = _suggestEl._list && _suggestEl._list[idx];
-			const input = _suggestEl._input;
-			const card = input && input.closest('.pos-card');
-			if (rec && card) {
-				fillCardFromSuggestion(card, rec);
-			}
-			_suggestEl.classList.remove('open');
-		};
-		_keydownHandler = function (e) {
-			if (e.key === 'Escape' && _suggestEl) _suggestEl.classList.remove('open');
-		};
-		// ✅ FIX: при любом скролле (capture=true) — закрываем dropdown.
-		// Позиционирование position:fixed не пересчитывается на scroll,
-		// поэтому корректнее просто скрыть подсказку, а не тащить её за полем.
-		_scrollHandler = function () {
-			if (_suggestEl && _suggestEl.classList.contains('open')) {
-				hideSuggestions();
-			}
-		};
-		document.addEventListener('mousedown', _mousedownHandler);
-		document.addEventListener('keydown', _keydownHandler);
-		document.addEventListener('scroll', _scrollHandler, true);
-	}
-	return _suggestEl;
+  if (_suggestEl) return _suggestEl;
+  _suggestEl = document.createElement('div');
+  _suggestEl.className = 'suggest-dropdown';
+  document.body.appendChild(_suggestEl);
+  if (!_suggestHandlersBound) {
+    _suggestHandlersBound = true;
+    // ✅ FIX: сохраняем ссылки на хендлеры для отвязки
+    _mousedownHandler = function (e) {
+      const item = e.target.closest('.suggest-item');
+      if (!item || !_suggestEl || !_suggestEl.classList.contains('open')) return;
+      e.preventDefault();
+      const idx = +item.dataset.idx;
+      const rec = _suggestEl._list && _suggestEl._list[idx];
+      const input = _suggestEl._input;
+      const card = input && input.closest('.pos-card');
+      if (rec && card) {
+        fillCardFromSuggestion(card, rec);
+      }
+      _suggestEl.classList.remove('open');
+    };
+    _keydownHandler = function (e) {
+      if (e.key === 'Escape' && _suggestEl) _suggestEl.classList.remove('open');
+    };
+    // ✅ FIX: при любом скролле (capture=true) — закрываем dropdown.
+    // Позиционирование position:fixed не пересчитывается на scroll,
+    // поэтому корректнее просто скрыть подсказку, а не тащить её за полем.
+    _scrollHandler = function () {
+      if (_suggestEl && _suggestEl.classList.contains('open')) {
+        hideSuggestions();
+      }
+    };
+    document.addEventListener('mousedown', _mousedownHandler);
+    document.addEventListener('keydown', _keydownHandler);
+    document.addEventListener('scroll', _scrollHandler, true);
+  }
+  return _suggestEl;
 }
 
 // ✅ FIX: очистка хендлеров при уходе со страницы
 function cleanupSuggestions() {
-	if (_mousedownHandler) {
-		document.removeEventListener('mousedown', _mousedownHandler);
-		_mousedownHandler = null;
-	}
-	if (_keydownHandler) {
-		document.removeEventListener('keydown', _keydownHandler);
-		_keydownHandler = null;
-	}
-	if (_scrollHandler) {
-		document.removeEventListener('scroll', _scrollHandler, true);
-		_scrollHandler = null;
-	}
-	if (_suggestEl && _suggestEl.parentNode) {
-		_suggestEl.parentNode.removeChild(_suggestEl);
-	}
-	_suggestEl = null;
-	_suggestHandlersBound = false;
+  if (_mousedownHandler) {
+    document.removeEventListener('mousedown', _mousedownHandler);
+    _mousedownHandler = null;
+  }
+  if (_keydownHandler) {
+    document.removeEventListener('keydown', _keydownHandler);
+    _keydownHandler = null;
+  }
+  if (_scrollHandler) {
+    document.removeEventListener('scroll', _scrollHandler, true);
+    _scrollHandler = null;
+  }
+  if (_suggestEl && _suggestEl.parentNode) {
+    _suggestEl.parentNode.removeChild(_suggestEl);
+  }
+  _suggestEl = null;
+  _suggestHandlersBound = false;
 }
 window.addEventListener('beforeunload', cleanupSuggestions);
 
 function onDetNameInput(input) {
-	const card = input.closest('.pos-card');
-	if (!card) return;
-	const pv = card.querySelector('.pos-preview');
-	const v = input.value.trim();
-	if (pv) {
-		pv.textContent = v || 'Без названия';
-		pv.classList.toggle('empty', !v);
-	}
-	calculateRowTotal(input);
-	maybeAutoFillShortDesc();
-	// ✅ FIX: не показываем подсказки во время массовой вставки
-	if (!_batchPaste) {
-		showSuggestions(input);
-	}
+  const card = input.closest('.pos-card');
+  if (!card) return;
+  const pv = card.querySelector('.pos-preview');
+  const v = input.value.trim();
+  if (pv) {
+    pv.textContent = v || 'Без названия';
+    pv.classList.toggle('empty', !v);
+  }
+  calculateRowTotal(input);
+  maybeAutoFillShortDesc();
+  // ✅ FIX: не показываем подсказки во время массовой вставки
+  if (!_batchPaste) {
+    showSuggestions(input);
+  }
 }
 
 function showSuggestions(input) {
-	const dd = ensureSuggestEl();
-	dd._input = input;
-	const q = input.value.trim().toLowerCase();
-	if (q.length < 2) { dd.classList.remove('open'); return; }
-	const list = buildItemSuggestions().filter(function (r) {
-		return r.name.toLowerCase().indexOf(q) !== -1;
-	}).slice(0, 8);
-	if (!list.length) { dd.classList.remove('open'); return; }
-	const rect = input.getBoundingClientRect();
-	dd.style.position = 'fixed';
-	dd.style.top = (rect.bottom + 4) + 'px';
-	dd.style.left = rect.left + 'px';
-	dd.style.width = rect.width + 'px';
-	dd.innerHTML = list.map(function (r, idx) {
-		return '<div class="suggest-item" data-idx="' + idx + '">' +
-			'<div class="suggest-name">' + escapeHtml(r.name) + '</div>' +
-			'<div class="suggest-meta">' +
-			(r.price > 0 ? '<span class="s-price">' + r.price.toFixed(2) + ' ₽</span>' : '') +
-			(r.supplier ? ' · ' + escapeHtml(r.supplier) : '') +
-			(r.count > 1 ? ' · брали ' + r.count + ' раз' : '') +
-			'</div></div>';
-	}).join('');
-	dd.classList.add('open');
-	// ✅ FIX: сохраняем список для mousedown-хендлера
-	dd._list = list;
+  const dd = ensureSuggestEl();
+  dd._input = input;
+  const q = input.value.trim().toLowerCase();
+  if (q.length < 2) {
+    dd.classList.remove('open');
+    return;
+  }
+  const list = buildItemSuggestions()
+    .filter(function (r) {
+      return r.name.toLowerCase().indexOf(q) !== -1;
+    })
+    .slice(0, 8);
+  if (!list.length) {
+    dd.classList.remove('open');
+    return;
+  }
+  const rect = input.getBoundingClientRect();
+  dd.style.position = 'fixed';
+  dd.style.top = rect.bottom + 4 + 'px';
+  dd.style.left = rect.left + 'px';
+  dd.style.width = rect.width + 'px';
+  dd.innerHTML = list
+    .map(function (r, idx) {
+      return (
+        '<div class="suggest-item" data-idx="' +
+        idx +
+        '">' +
+        '<div class="suggest-name">' +
+        escapeHtml(r.name) +
+        '</div>' +
+        '<div class="suggest-meta">' +
+        (r.price > 0 ? '<span class="s-price">' + r.price.toFixed(2) + ' ₽</span>' : '') +
+        (r.supplier ? ' · ' + escapeHtml(r.supplier) : '') +
+        (r.count > 1 ? ' · брали ' + r.count + ' раз' : '') +
+        '</div></div>'
+      );
+    })
+    .join('');
+  dd.classList.add('open');
+  // ✅ FIX: сохраняем список для mousedown-хендлера
+  dd._list = list;
 }
 
 // ✅ FIX: очистка _list при скрытии
 function hideSuggestions() {
-	if (_suggestEl) {
-		_suggestEl.classList.remove('open');
-		_suggestEl._list = null;
-		_suggestEl._input = null;
-	}
+  if (_suggestEl) {
+    _suggestEl.classList.remove('open');
+    _suggestEl._list = null;
+    _suggestEl._input = null;
+  }
 }
 
 function fillCardFromSuggestion(card, rec) {
-	if (!rec || !card) return;
-	const set = (sel, val) => {
-		const el = card.querySelector(sel);
-		if (el && val !== undefined && val !== null && String(val).trim() !== '') {
-			el.value = val;
-			el.dispatchEvent(new Event('input', { bubbles: true }));
-		}
-	};
-	set('.det-name', rec.name);
-	if (rec.price > 0) set('.det-price', rec.price);
-	if (rec.qty > 0) set('.det-qty', rec.qty);
-	if (rec.supplier) set('.det-supplier', rec.supplier);
-	if (rec.purpose) set('.det-purpose', rec.purpose);
-	if (rec.link) set('.det-link', rec.link);
-	// ✅ После заполнения из подсказки — обновляем .filled
-	if (typeof updateFilledState === 'function') updateFilledState(card);
+  if (!rec || !card) return;
+  const set = (sel, val) => {
+    const el = card.querySelector(sel);
+    if (el && val !== undefined && val !== null && String(val).trim() !== '') {
+      el.value = val;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  };
+  set('.det-name', rec.name);
+  if (rec.price > 0) set('.det-price', rec.price);
+  if (rec.qty > 0) set('.det-qty', rec.qty);
+  if (rec.supplier) set('.det-supplier', rec.supplier);
+  if (rec.purpose) set('.det-purpose', rec.purpose);
+  if (rec.link) set('.det-link', rec.link);
+  // ✅ После заполнения из подсказки — обновляем .filled
+  if (typeof updateFilledState === 'function') updateFilledState(card);
 }
 
 function applyChip(chip) {
-	if (window.event) {
-		try { window.event.preventDefault(); window.event.stopPropagation(); } catch (_) { }
-	}
-	const val = chip.getAttribute('data-val');
-	if (val === null) return;
-	const group = chip.closest('.form-group');
-	let input = null;
-	if (group) {
-		if (group.classList.contains('pg-supplier')) input = group.querySelector('.det-supplier');
-		else if (group.classList.contains('pg-purpose')) input = group.querySelector('.det-purpose');
-		else input = group.querySelector('input');
-	}
-	if (input) {
-		input.value = val;
-		input.dispatchEvent(new Event('input', { bubbles: true }));
-		input.dispatchEvent(new Event('change', { bubbles: true }));
-		input.focus();
-	}
+  if (window.event) {
+    try {
+      window.event.preventDefault();
+      window.event.stopPropagation();
+    } catch (_) {}
+  }
+  const val = chip.getAttribute('data-val');
+  if (val === null) return;
+  const group = chip.closest('.form-group');
+  let input = null;
+  if (group) {
+    if (group.classList.contains('pg-supplier')) input = group.querySelector('.det-supplier');
+    else if (group.classList.contains('pg-purpose')) input = group.querySelector('.det-purpose');
+    else input = group.querySelector('input');
+  }
+  if (input) {
+    input.value = val;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    input.focus();
+  }
 }
 
 window.buildItemSuggestions = buildItemSuggestions;
@@ -17094,7 +21256,7 @@ window.applyChip = applyChip;
 
 ## src/js/ui/forms/wizard.js
 
-**Размер:** 13106 байт · **Строк:** 274 · **SHA-256:** `0a84dc1b5660438a1c754f7af3aaa128db6939ce85bea99c763e6315ddd34f92`
+**Размер:** 13101 байт · **Строк:** 326 · **SHA-256:** `e21ec07cbaef1b2ed8b2426c0fdaebc29483fa57d58f91bc93d03e6df07506f1`
 
 ```js
 // js/ui/forms/wizard.js — Мастер создания закупки (шаги, валидация, сводка)
@@ -17113,7 +21275,9 @@ function getTodayISO() {
 function attachDatePicker(el) {
   if (!el) return;
   el.setAttribute('min', getTodayISO());
-  el.oninput = function () { this.classList.remove('field-error'); };
+  el.oninput = function () {
+    this.classList.remove('field-error');
+  };
 }
 
 function populateCreateSection() {
@@ -17122,7 +21286,10 @@ function populateCreateSection() {
   secSelect.innerHTML = '<option value="">-- Выберите раздел --</option>';
   dirSelect.innerHTML = '<option value="">-- Сначала выберите раздел --</option>';
   const secDef = fieldDefs[actualFields.section];
-  if (secDef && secDef.items) secDef.items.forEach(i => { secSelect.innerHTML += `<option value="${i.ID}">${i.VALUE}</option>`; });
+  if (secDef && secDef.items)
+    secDef.items.forEach((i) => {
+      secSelect.innerHTML += `<option value="${i.ID}">${i.VALUE}</option>`;
+    });
 }
 
 function updateDirectionsCreate(selectedDirId = null) {
@@ -17130,11 +21297,14 @@ function updateDirectionsCreate(selectedDirId = null) {
   const secId = secSelect.value;
   const dirSelect = document.getElementById('create-direction');
   dirSelect.innerHTML = '<option value="">-- Выберите направление --</option>';
-  if (!secId) { dirSelect.innerHTML += '<option value="">-- Сначала выберите раздел --</option>'; return; }
+  if (!secId) {
+    dirSelect.innerHTML += '<option value="">-- Сначала выберите раздел --</option>';
+    return;
+  }
   const dirDef = fieldDefs[actualFields.direction];
   if (!dirDef || !dirDef.items) return;
   const allowedDirs = settings.listDependencies[secId] || [];
-  dirDef.items.forEach(item => {
+  dirDef.items.forEach((item) => {
     const isSel = String(selectedDirId) === String(item.ID) ? 'selected' : '';
     if (allowedDirs.length > 0 && allowedDirs.includes(String(item.ID))) {
       dirSelect.innerHTML += `<option value="${item.ID}" ${isSel}>${item.VALUE}</option>`;
@@ -17162,7 +21332,7 @@ function goCreateStep(n, dir) {
     s.classList.toggle('done', sn < n);
   });
   const fill = document.getElementById('cs-fill');
-  if (fill) fill.style.width = ((n - 1) / 2 * 66.66) + '%';
+  if (fill) fill.style.width = ((n - 1) / 2) * 66.66 + '%';
   const back = document.getElementById('btn-create-back');
   const next = document.getElementById('btn-create-next');
   const save = document.getElementById('btn-save-create');
@@ -17200,7 +21370,10 @@ function validateCreateStep(n) {
     const sd = document.getElementById('create-short-desc');
     const badDesc = !sd.value.trim();
     sd.classList.toggle('field-error', badDesc);
-    if (badDesc) { showToast('Укажите краткое описание', 'error'); return false; }
+    if (badDesc) {
+      showToast('Укажите краткое описание', 'error');
+      return false;
+    }
     return true;
   }
   return true;
@@ -17217,9 +21390,15 @@ function prevCreateStep() {
 
 function tryGoCreateStep(n) {
   if (n === createStep) return;
-  if (n < createStep) { goCreateStep(n, 'back'); return; }
+  if (n < createStep) {
+    goCreateStep(n, 'back');
+    return;
+  }
   for (let s = createStep; s < n; s++) {
-    if (!validateCreateStep(s)) { goCreateStep(s, 'back'); return; }
+    if (!validateCreateStep(s)) {
+      goCreateStep(s, 'back');
+      return;
+    }
   }
   goCreateStep(n, 'forward');
 }
@@ -17238,7 +21417,8 @@ function renderCreateSummary() {
   const shortDesc = document.getElementById('create-short-desc').value.trim() || '—';
   const posCount = document.querySelectorAll('.pos-card').length;
   const sum = parseFloat(document.getElementById('create-amount-product').value) || 0;
-  const sumText = sum.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
+  const sumText =
+    sum.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
   c.innerHTML = `
     <div class="review-grid">
       <div class="review-item"><div class="review-label">Ответственный отдел</div><div class="review-value">${escapeHtml(deptText)}</div></div>
@@ -17256,10 +21436,13 @@ function openCreateModal() {
   let availableDepts = 0;
 
   if (!Array.isArray(departments) || departments.length === 0) {
-    return showToast('Справочник отделов ещё не загружен. Подождите завершения инициализации или обновите страницу.', 'error');
+    return showToast(
+      'Справочник отделов ещё не загружен. Подождите завершения инициализации или обновите страницу.',
+      'error',
+    );
   }
 
-  departments.forEach(d => {
+  departments.forEach((d) => {
     if (settings.visibleDepts.includes(String(d.ID)) && settings.deptShortNames[d.ID]) {
       deptSelect.innerHTML += `<option value="${d.ID}">${d.NAME} (${settings.deptShortNames[d.ID]})</option>`;
       availableDepts++;
@@ -17267,7 +21450,10 @@ function openCreateModal() {
   });
 
   if (availableDepts === 0) {
-    return showToast('Нет доступных отделов. Проверьте настройки видимости отделов и кратких названий в панели администратора.', 'error');
+    return showToast(
+      'Нет доступных отделов. Проверьте настройки видимости отделов и кратких названий в панели администратора.',
+      'error',
+    );
   }
 
   document.getElementById('create-modal-title').innerText = 'Создать запрос на закупку';
@@ -17281,7 +21467,9 @@ function openCreateModal() {
   document.getElementById('btn-save-create').disabled = false;
   document.getElementById('btn-save-create').innerText = 'Сохранить';
   document.getElementById('create-modal-content').style.borderTop = '';
-  document.querySelectorAll('#modal-create .field-error').forEach(el => el.classList.remove('field-error'));
+  document
+    .querySelectorAll('#modal-create .field-error')
+    .forEach((el) => el.classList.remove('field-error'));
 
   const sd = document.getElementById('create-short-desc');
   if (sd) delete sd.dataset.autofilled;
@@ -17296,7 +21484,7 @@ function openCreateModal() {
 }
 
 function openEditModal(id) {
-  const item = items.find(i => i.id === id);
+  const item = items.find((i) => i.id === id);
   if (!item) return;
 
   document.getElementById('create-modal-title').innerText = 'Редактировать закупку';
@@ -17304,23 +21492,36 @@ function openEditModal(id) {
 
   const deptSelect = document.getElementById('create-dept');
   deptSelect.innerHTML = '';
-  departments.forEach(d => {
+  departments.forEach((d) => {
     const sn = settings.deptShortNames[d.ID];
     if ((settings.visibleDepts.includes(String(d.ID)) && sn) || item[actualFields.dept] == d.ID) {
       deptSelect.innerHTML += `<option value="${d.ID}" ${item[actualFields.dept] == d.ID ? 'selected' : ''}>${d.NAME} (${sn || '—'})</option>`;
     }
   });
 
-  document.getElementById('create-deadline').value = item[actualFields.deadlineZakup] ? item[actualFields.deadlineZakup].split('T')[0] : '';
+  document.getElementById('create-deadline').value = item[actualFields.deadlineZakup]
+    ? item[actualFields.deadlineZakup].split('T')[0]
+    : '';
   document.getElementById('create-short-desc').value = getShortDesc(item);
-  document.getElementById('create-amount-product').value = parseAmount(item[actualFields.amountProduct]) || '';
-  document.querySelectorAll('#modal-create .field-error').forEach(el => el.classList.remove('field-error'));
+  document.getElementById('create-amount-product').value =
+    parseAmount(item[actualFields.amountProduct]) || '';
+  document
+    .querySelectorAll('#modal-create .field-error')
+    .forEach((el) => el.classList.remove('field-error'));
 
   attachDatePicker(document.getElementById('create-deadline'));
 
   populateCreateSection();
-  const curSec = String(Array.isArray(item[actualFields.section]) ? item[actualFields.section][0] : (item[actualFields.section] || ''));
-  const curDir = String(Array.isArray(item[actualFields.direction]) ? item[actualFields.direction][0] : (item[actualFields.direction] || ''));
+  const curSec = String(
+    Array.isArray(item[actualFields.section])
+      ? item[actualFields.section][0]
+      : item[actualFields.section] || '',
+  );
+  const curDir = String(
+    Array.isArray(item[actualFields.direction])
+      ? item[actualFields.direction][0]
+      : item[actualFields.direction] || '',
+  );
   if (curSec) {
     document.getElementById('create-section').value = curSec;
     updateDirectionsCreate(curDir);
@@ -17335,8 +21536,20 @@ function openEditModal(id) {
   const qtys = item[actualFields.detailQty] || [];
   const links = item[actualFields.detailLink] || [];
   const suppliers = item[actualFields.detailSupplier] || [];
-  const arrArt = actualFields.detailArticle ? (Array.isArray(item[actualFields.detailArticle]) ? item[actualFields.detailArticle] : (item[actualFields.detailArticle] ? [item[actualFields.detailArticle]] : [])) : [];
-  const arrNote = actualFields.detailNote ? (Array.isArray(item[actualFields.detailNote]) ? item[actualFields.detailNote] : (item[actualFields.detailNote] ? [item[actualFields.detailNote]] : [])) : [];
+  const arrArt = actualFields.detailArticle
+    ? Array.isArray(item[actualFields.detailArticle])
+      ? item[actualFields.detailArticle]
+      : item[actualFields.detailArticle]
+        ? [item[actualFields.detailArticle]]
+        : []
+    : [];
+  const arrNote = actualFields.detailNote
+    ? Array.isArray(item[actualFields.detailNote])
+      ? item[actualFields.detailNote]
+      : item[actualFields.detailNote]
+        ? [item[actualFields.detailNote]]
+        : []
+    : [];
 
   for (let i = 0; i < names.length; i++) {
     addDetailRow({
@@ -17347,7 +21560,7 @@ function openEditModal(id) {
       supplier: suppliers[i] || '',
       article: arrArt[i] || '',
       purpose: purposes[i] || '',
-      note: arrNote[i] || ''
+      note: arrNote[i] || '',
     });
   }
 
@@ -17355,7 +21568,8 @@ function openEditModal(id) {
   calculateAllTotals();
 
   const stage = spStages[item.stageId];
-  document.getElementById('create-modal-content').style.borderTop = `6px solid ${stage ? stage.color : '#64748b'}`;
+  document.getElementById('create-modal-content').style.borderTop =
+    `6px solid ${stage ? stage.color : '#64748b'}`;
   goCreateStep(1, 'forward');
   document.getElementById('modal-create').style.display = 'flex';
 }
@@ -17375,7 +21589,7 @@ window.getTodayISO = getTodayISO;
 
 ## src/js/ui/modals/action.js
 
-**Размер:** 3986 байт · **Строк:** 69 · **SHA-256:** `c2d46aff9a70722342c71fe09ff1f1deab5df278d558d3def4e9693350444ab9`
+**Размер:** 3921 байт · **Строк:** 69 · **SHA-256:** `9659f0f7d4e00201cbd31841c213343775beb5b0655dd669f9aa781412fec0e3`
 
 ```js
 // js/ui/modals/action.js — Модалка действий (согласование, отклонение и т.д.)
@@ -17394,7 +21608,7 @@ function openActionModal(id, type) {
   let btnHtml = `<button type="button" class="btn" onclick="closeModal('modal-action')">Отмена</button>`;
 
   if (type === 'send_to_work') {
-    const item = items.find(i => i.id == id);
+    const item = items.find((i) => i.id == id);
     const existingTaskId = item ? item[actualFields.taskVyborSotr] : null;
     if (existingTaskId && String(existingTaskId).match(/^\d+$/)) {
       title.innerText = 'Задача уже создана';
@@ -17451,7 +21665,7 @@ window.openActionModal = openActionModal;
 
 ## src/js/ui/modals/core.js
 
-**Размер:** 6171 байт · **Строк:** 160 · **SHA-256:** `759d5d71c82c0658d7db7b90e380a77d5555019e82d0ea26de93b54e8823de83`
+**Размер:** 6074 байт · **Строк:** 171 · **SHA-256:** `8f99b5f64f9d51bbba558163c300bb9e54447e843b6066f9fccd346f99befb9a`
 
 ```js
 // js/ui/modals/core.js — Ядро модалок: открытие, закрытие, изоляция фона
@@ -17464,8 +21678,9 @@ window.openActionModal = openActionModal;
 (function setupModalIsolation() {
   // Проверяем, есть ли хоть одна открытая модалка
   function anyModalOpen() {
-    return Array.from(document.querySelectorAll('.modal-overlay'))
-      .some(function (o) { return o.style.display === 'flex'; });
+    return Array.from(document.querySelectorAll('.modal-overlay')).some(function (o) {
+      return o.style.display === 'flex';
+    });
   }
 
   // Синхронизирует состояние body / app-layout
@@ -17474,9 +21689,7 @@ window.openActionModal = openActionModal;
     document.body.classList.toggle('modal-open', open);
 
     // inert — убирает фоновые элементы из tab-order и клика
-    var inertTargets = document.querySelectorAll(
-      '.app-layout, .fab-btn, .mobile-nav'
-    );
+    var inertTargets = document.querySelectorAll('.app-layout, .fab-btn, .mobile-nav');
     for (var i = 0; i < inertTargets.length; i++) {
       if (open) inertTargets[i].setAttribute('inert', '');
       else inertTargets[i].removeAttribute('inert');
@@ -17494,13 +21707,13 @@ window.openActionModal = openActionModal;
     for (var i = 0; i < overlays.length; i++) {
       observer.observe(overlays[i], {
         attributes: true,
-        attributeFilter: ['style']
+        attributeFilter: ['style'],
       });
     }
     // Также следим за добавлением новых оверлеев (на случай динамических)
     observer.observe(document.body, {
       childList: true,
-      subtree: true
+      subtree: true,
     });
   }
 
@@ -17529,7 +21742,9 @@ function closeModal(id) {
   // Возвращаем фокус на элемент, который открыл модалку (если запомнили)
   var opener = overlay._opener;
   if (opener && typeof opener.focus === 'function') {
-    try { opener.focus(); } catch (e) {}
+    try {
+      opener.focus();
+    } catch (e) {}
   }
 
   // 🆕 Синхронизируем состояние изоляции
@@ -17548,10 +21763,14 @@ function openModal(id, openerEl) {
 
   // Фокус на первый интерактивный элемент внутри модалки
   var focusable = overlay.querySelector(
-    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
   );
   if (focusable && typeof focusable.focus === 'function') {
-    try { setTimeout(function () { focusable.focus(); }, 50); } catch (e) {}
+    try {
+      setTimeout(function () {
+        focusable.focus();
+      }, 50);
+    } catch (e) {}
   }
 
   // 🆕 Синхронизируем состояние изоляции
@@ -17579,7 +21798,7 @@ document.addEventListener('keydown', function (e) {
   if (!openOverlay) return;
 
   var focusable = openOverlay.querySelectorAll(
-    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
   );
   if (focusable.length === 0) return;
 
@@ -17588,9 +21807,15 @@ document.addEventListener('keydown', function (e) {
   var active = document.activeElement;
 
   if (e.shiftKey) {
-    if (active === first) { e.preventDefault(); last.focus(); }
+    if (active === first) {
+      e.preventDefault();
+      last.focus();
+    }
   } else {
-    if (active === last) { e.preventDefault(); first.focus(); }
+    if (active === last) {
+      e.preventDefault();
+      first.focus();
+    }
   }
 });
 
@@ -17618,78 +21843,101 @@ document.addEventListener('keydown', function (e) {
 
 ## src/js/ui/modals/data.js
 
-**Размер:** 5090 байт · **Строк:** 72 · **SHA-256:** `29b223932c7833fe28e874075f7fc0e20f87e877fcb062055aeb716cbc1973fc`
+**Размер:** 5208 байт · **Строк:** 95 · **SHA-256:** `ad00ef3a7bf261db0b844ac2f8ffa6249e8b41fae7ee1d5c4ddc22fa9abbc8b7`
 
 ```js
 // js/ui/modals/data.js — Модалка сбора данных и расчёта
 
 function openDataModal(id) {
-	const item = items.find(i => i.id === id);
-	if (!item) return;
-	const stage = spStages[item.stageId];
-	const stName = stage ? stage.name.toLowerCase().replace(/ё/g, 'е') : '';
-	const isAdminUI = currentRole === 'admin';
-	const isMgrUI = isAdminUI || currentRole === 'manager';
-	const allowSbor = stName.includes('сбор данных') || stName.includes('корректировк');
-	const allowApprovalEdit = stName.includes('согласование') && !stName.includes('обработка') && isMgrUI;
-	if (!allowSbor && !allowApprovalEdit) {
-		showToast('Данные уже отправлены дальше — редактирование недоступно', 'info');
-		return;
-	}
-	document.getElementById('form-data').reset();
-	document.getElementById('data-id').value = id;
-	document.getElementById('data-modal-title').innerText = cleanText(item.title);
-	document.getElementById('data-modal-desc').innerText = getShortDesc(item);
-	document.getElementById('data-amount-product').value = parseAmount(item[actualFields.amountProduct]) || '';
-	document.getElementById('data-amount-delivery').value = parseAmount(item[actualFields.amountDelivery]) || '';
-	const tbody = document.getElementById('data-detail-tbody');
-	tbody.innerHTML = '';
-	const names = item[actualFields.detailName] || [];
-	const purposes = item[actualFields.detailPurpose] || [];
-	const prices = item[actualFields.detailPrice] || [];
-	const qtys = item[actualFields.detailQty] || [];
-	const links = item[actualFields.detailLink] || [];
-	const suppliers = item[actualFields.detailSupplier] || [];
-	const arrN = Array.isArray(names) ? names : (names ? [names] : []);
-	const arrP = Array.isArray(purposes) ? purposes : (purposes ? [purposes] : []);
-	const arrPr = Array.isArray(prices) ? prices : (prices ? [prices] : []);
-	const arrQ = Array.isArray(qtys) ? qtys : (qtys ? [qtys] : []);
-	const arrL = Array.isArray(links) ? links : (links ? [links] : []);
-	const arrS = Array.isArray(suppliers) ? suppliers : (suppliers ? [suppliers] : []);
-	// ✅ FIX: maxLen должен учитывать все массивы, чтобы не потерять данные (например, цену без имени)
-	const maxLen = Math.max(arrN.length, arrP.length, arrPr.length, arrQ.length, arrL.length, arrS.length, 1);
-	for (let i = 0; i < maxLen; i++) {
-		const tr = document.createElement('tr');
-		const priceVal = parseAmount(arrPr[i]);
-		const qtyVal = parseAmount(arrQ[i]);
-		const totalVal = (parseFloat(priceVal) * parseFloat(qtyVal)) || '';
-		// ✅ FIX: XSS — экранирование всех полей перед вставкой в innerHTML
-		tr.innerHTML = `<td><input type="text" class="data-det-name" value="${escapeHtml(arrN[i] || '')}"></td>` +
-			`<td><input type="text" class="data-det-purpose" value="${escapeHtml(arrP[i] || '')}"></td>` +
-			`<td><input type="number" class="data-det-price" step="0.01" value="${escapeHtml(String(priceVal))}" oninput="calculateDataRowTotal(this)"></td>` +
-			`<td><input type="number" class="data-det-qty" step="1" value="${escapeHtml(String(qtyVal))}" oninput="calculateDataRowTotal(this)"></td>` +
-			`<td><input type="text" class="data-det-total" value="${totalVal ? escapeHtml(totalVal.toFixed(2)) : ''}" readonly></td>` +
-			`<td><input type="text" class="data-det-supplier" value="${escapeHtml(arrS[i] || '')}"></td>` +
-			`<td><input type="url" class="data-det-link" value="${escapeHtml(arrL[i] || '')}"></td>` +
-			`<td class="text-center" style="text-align:center;"><button type="button" class="btn-remove-row" onclick="this.closest('tr').remove();">&times;</button></td>`;
-		tbody.appendChild(tr);
-	}
-	const modalTitle = document.querySelector('#modal-data .modal-header h2');
-	const submitBtn = document.querySelector('#form-data button[type="submit"]');
-	if (allowApprovalEdit) {
-		if (modalTitle) modalTitle.innerText = 'Редактирование данных (согласование)';
-		if (submitBtn) { submitBtn.innerText = 'Сохранить изменения'; submitBtn.className = 'btn btn-primary'; }
-	} else if (stName.includes('корректировк')) {
-		if (modalTitle) modalTitle.innerText = 'Корректировка данных';
-		if (submitBtn) { submitBtn.innerText = 'Отправить на согласование'; submitBtn.className = 'btn btn-primary'; }
-	} else {
-		if (modalTitle) modalTitle.innerText = 'Сбор данных и расчет';
-		if (submitBtn) { submitBtn.innerText = 'Отправить на согласование'; submitBtn.className = 'btn btn-primary'; }
-	}
-	const modal = document.querySelector('#modal-data .modal');
-	if (modal) modal.style.borderTop = `6px solid ${stage ? stage.color : '#64748b'}`;
-	document.getElementById('modal-data').style.display = 'flex';
-	setTimeout(function () { initResizableTable('data-detail-table'); }, 50);
+  const item = items.find((i) => i.id === id);
+  if (!item) return;
+  const stage = spStages[item.stageId];
+  const stName = stage ? stage.name.toLowerCase().replace(/ё/g, 'е') : '';
+  const isAdminUI = currentRole === 'admin';
+  const isMgrUI = isAdminUI || currentRole === 'manager';
+  const allowSbor = stName.includes('сбор данных') || stName.includes('корректировк');
+  const allowApprovalEdit =
+    stName.includes('согласование') && !stName.includes('обработка') && isMgrUI;
+  if (!allowSbor && !allowApprovalEdit) {
+    showToast('Данные уже отправлены дальше — редактирование недоступно', 'info');
+    return;
+  }
+  document.getElementById('form-data').reset();
+  document.getElementById('data-id').value = id;
+  document.getElementById('data-modal-title').innerText = cleanText(item.title);
+  document.getElementById('data-modal-desc').innerText = getShortDesc(item);
+  document.getElementById('data-amount-product').value =
+    parseAmount(item[actualFields.amountProduct]) || '';
+  document.getElementById('data-amount-delivery').value =
+    parseAmount(item[actualFields.amountDelivery]) || '';
+  const tbody = document.getElementById('data-detail-tbody');
+  tbody.innerHTML = '';
+  const names = item[actualFields.detailName] || [];
+  const purposes = item[actualFields.detailPurpose] || [];
+  const prices = item[actualFields.detailPrice] || [];
+  const qtys = item[actualFields.detailQty] || [];
+  const links = item[actualFields.detailLink] || [];
+  const suppliers = item[actualFields.detailSupplier] || [];
+  const arrN = Array.isArray(names) ? names : names ? [names] : [];
+  const arrP = Array.isArray(purposes) ? purposes : purposes ? [purposes] : [];
+  const arrPr = Array.isArray(prices) ? prices : prices ? [prices] : [];
+  const arrQ = Array.isArray(qtys) ? qtys : qtys ? [qtys] : [];
+  const arrL = Array.isArray(links) ? links : links ? [links] : [];
+  const arrS = Array.isArray(suppliers) ? suppliers : suppliers ? [suppliers] : [];
+  // ✅ FIX: maxLen должен учитывать все массивы, чтобы не потерять данные (например, цену без имени)
+  const maxLen = Math.max(
+    arrN.length,
+    arrP.length,
+    arrPr.length,
+    arrQ.length,
+    arrL.length,
+    arrS.length,
+    1,
+  );
+  for (let i = 0; i < maxLen; i++) {
+    const tr = document.createElement('tr');
+    const priceVal = parseAmount(arrPr[i]);
+    const qtyVal = parseAmount(arrQ[i]);
+    const totalVal = parseFloat(priceVal) * parseFloat(qtyVal) || '';
+    // ✅ FIX: XSS — экранирование всех полей перед вставкой в innerHTML
+    tr.innerHTML =
+      `<td><input type="text" class="data-det-name" value="${escapeHtml(arrN[i] || '')}"></td>` +
+      `<td><input type="text" class="data-det-purpose" value="${escapeHtml(arrP[i] || '')}"></td>` +
+      `<td><input type="number" class="data-det-price" step="0.01" value="${escapeHtml(String(priceVal))}" oninput="calculateDataRowTotal(this)"></td>` +
+      `<td><input type="number" class="data-det-qty" step="1" value="${escapeHtml(String(qtyVal))}" oninput="calculateDataRowTotal(this)"></td>` +
+      `<td><input type="text" class="data-det-total" value="${totalVal ? escapeHtml(totalVal.toFixed(2)) : ''}" readonly></td>` +
+      `<td><input type="text" class="data-det-supplier" value="${escapeHtml(arrS[i] || '')}"></td>` +
+      `<td><input type="url" class="data-det-link" value="${escapeHtml(arrL[i] || '')}"></td>` +
+      `<td class="text-center" style="text-align:center;"><button type="button" class="btn-remove-row" onclick="this.closest('tr').remove();">&times;</button></td>`;
+    tbody.appendChild(tr);
+  }
+  const modalTitle = document.querySelector('#modal-data .modal-header h2');
+  const submitBtn = document.querySelector('#form-data button[type="submit"]');
+  if (allowApprovalEdit) {
+    if (modalTitle) modalTitle.innerText = 'Редактирование данных (согласование)';
+    if (submitBtn) {
+      submitBtn.innerText = 'Сохранить изменения';
+      submitBtn.className = 'btn btn-primary';
+    }
+  } else if (stName.includes('корректировк')) {
+    if (modalTitle) modalTitle.innerText = 'Корректировка данных';
+    if (submitBtn) {
+      submitBtn.innerText = 'Отправить на согласование';
+      submitBtn.className = 'btn btn-primary';
+    }
+  } else {
+    if (modalTitle) modalTitle.innerText = 'Сбор данных и расчет';
+    if (submitBtn) {
+      submitBtn.innerText = 'Отправить на согласование';
+      submitBtn.className = 'btn btn-primary';
+    }
+  }
+  const modal = document.querySelector('#modal-data .modal');
+  if (modal) modal.style.borderTop = `6px solid ${stage ? stage.color : '#64748b'}`;
+  document.getElementById('modal-data').style.display = 'flex';
+  setTimeout(function () {
+    initResizableTable('data-detail-table');
+  }, 50);
 }
 
 window.openDataModal = openDataModal;
@@ -17697,83 +21945,102 @@ window.openDataModal = openDataModal;
 
 ## src/js/ui/modals/delegate.js
 
-**Размер:** 3570 байт · **Строк:** 78 · **SHA-256:** `04a2a1adfdbfa37a174905b7e92420d0467070aa8de16560cb7642299949402f`
+**Размер:** 3733 байт · **Строк:** 97 · **SHA-256:** `6afc01330d3ed78fea19489b47b86dc1d10b2de716f1618af8915f61a946f6cf`
 
 ```js
 // js/ui/modals/delegate.js — Модалка делегирования закупки
 
 function openDelegateModal(id) {
-	const item = items.find(i => i.id === id);
-	if (!item) return;
-	document.getElementById('delegate-id').value = id;
-	document.getElementById('delegate-note').value = '';
-	let deptId = '';
-	const deptVal = item[actualFields.dept];
-	if (deptVal) deptId = String(Array.isArray(deptVal) ? deptVal[0] : deptVal);
-	if (!deptId) {
-		const cu = allUsers.find(u => String(u.ID) === String(item.createdBy));
-		if (cu && cu.UF_DEPARTMENT) deptId = String(Array.isArray(cu.UF_DEPARTMENT) ? cu.UF_DEPARTMENT[0] : cu.UF_DEPARTMENT);
-	}
-	const deptObj = departments.find(d => String(d.ID) === deptId);
-	const mgrVal = item[actualFields.manager];
-	const mgrIds = Array.isArray(mgrVal) ? mgrVal : (mgrVal ? [mgrVal] : []);
-	const currentMgr = mgrIds[0] || '';
-	const displayMgr = currentMgr ? (userNames[currentMgr] || currentMgr) : (userNames[item.createdBy] || '—');
-	document.getElementById('delegate-title').innerText = 'Делегировать закупку №' + item.id;
-	document.getElementById('delegate-from').value = displayMgr;
-	document.getElementById('delegate-dept').value = deptObj ? deptObj.NAME : (deptId || '—');
+  const item = items.find((i) => i.id === id);
+  if (!item) return;
+  document.getElementById('delegate-id').value = id;
+  document.getElementById('delegate-note').value = '';
+  let deptId = '';
+  const deptVal = item[actualFields.dept];
+  if (deptVal) deptId = String(Array.isArray(deptVal) ? deptVal[0] : deptVal);
+  if (!deptId) {
+    const cu = allUsers.find((u) => String(u.ID) === String(item.createdBy));
+    if (cu && cu.UF_DEPARTMENT)
+      deptId = String(Array.isArray(cu.UF_DEPARTMENT) ? cu.UF_DEPARTMENT[0] : cu.UF_DEPARTMENT);
+  }
+  const deptObj = departments.find((d) => String(d.ID) === deptId);
+  const mgrVal = item[actualFields.manager];
+  const mgrIds = Array.isArray(mgrVal) ? mgrVal : mgrVal ? [mgrVal] : [];
+  const currentMgr = mgrIds[0] || '';
+  const displayMgr = currentMgr
+    ? userNames[currentMgr] || currentMgr
+    : userNames[item.createdBy] || '—';
+  document.getElementById('delegate-title').innerText = 'Делегировать закупку №' + item.id;
+  document.getElementById('delegate-from').value = displayMgr;
+  document.getElementById('delegate-dept').value = deptObj ? deptObj.NAME : deptId || '—';
 
-	// ✅ FIX: XSS — опции создаются через createElement/textContent, а не через innerHTML
-	const sel = document.getElementById('delegate-to');
-	sel.innerHTML = '';
-	const optEmpty = document.createElement('option');
-	optEmpty.value = '';
-	optEmpty.textContent = '-- Выберите сотрудника --';
-	sel.appendChild(optEmpty);
+  // ✅ FIX: XSS — опции создаются через createElement/textContent, а не через innerHTML
+  const sel = document.getElementById('delegate-to');
+  sel.innerHTML = '';
+  const optEmpty = document.createElement('option');
+  optEmpty.value = '';
+  optEmpty.textContent = '-- Выберите сотрудника --';
+  sel.appendChild(optEmpty);
 
-	let added = 0;
-	allUsers.forEach(u => {
-		if (String(u.ID) === String(currentMgr)) return;
-		if (String(u.ACTIVE) === 'N') return;
-		const depts = Array.isArray(u.UF_DEPARTMENT) ? u.UF_DEPARTMENT : (u.UF_DEPARTMENT ? [u.UF_DEPARTMENT] : []);
-		const inDept = deptId ? depts.some(d => String(d) === deptId) : true;
-		const isSelf = String(u.ID) === String(currentUser.ID);
-		if (inDept || isSelf) {
-			const opt = document.createElement('option');
-			opt.value = String(u.ID);
-			opt.textContent = (u.LAST_NAME || '') + ' ' + (u.NAME || '') +
-				(isSelf ? ' (я)' : '') +
-				(isUserUnavailable(u.ID) ? ' (недоступен)' : '');
-			sel.appendChild(opt);
-			added++;
-		}
-	});
-	if (added === 0) {
-		allUsers.forEach(u => {
-			if (String(u.ID) !== String(currentMgr) && String(u.ACTIVE) !== 'N') {
-				const opt = document.createElement('option');
-				opt.value = String(u.ID);
-				opt.textContent = (u.LAST_NAME || '') + ' ' + (u.NAME || '') +
-					(isUserUnavailable(u.ID) ? ' (недоступен)' : '');
-				sel.appendChild(opt);
-			}
-		});
-	}
-	document.getElementById('modal-delegate').style.display = 'flex';
+  let added = 0;
+  allUsers.forEach((u) => {
+    if (String(u.ID) === String(currentMgr)) return;
+    if (String(u.ACTIVE) === 'N') return;
+    const depts = Array.isArray(u.UF_DEPARTMENT)
+      ? u.UF_DEPARTMENT
+      : u.UF_DEPARTMENT
+        ? [u.UF_DEPARTMENT]
+        : [];
+    const inDept = deptId ? depts.some((d) => String(d) === deptId) : true;
+    const isSelf = String(u.ID) === String(currentUser.ID);
+    if (inDept || isSelf) {
+      const opt = document.createElement('option');
+      opt.value = String(u.ID);
+      opt.textContent =
+        (u.LAST_NAME || '') +
+        ' ' +
+        (u.NAME || '') +
+        (isSelf ? ' (я)' : '') +
+        (isUserUnavailable(u.ID) ? ' (недоступен)' : '');
+      sel.appendChild(opt);
+      added++;
+    }
+  });
+  if (added === 0) {
+    allUsers.forEach((u) => {
+      if (String(u.ID) !== String(currentMgr) && String(u.ACTIVE) !== 'N') {
+        const opt = document.createElement('option');
+        opt.value = String(u.ID);
+        opt.textContent =
+          (u.LAST_NAME || '') +
+          ' ' +
+          (u.NAME || '') +
+          (isUserUnavailable(u.ID) ? ' (недоступен)' : '');
+        sel.appendChild(opt);
+      }
+    });
+  }
+  document.getElementById('modal-delegate').style.display = 'flex';
 }
 
 function submitDelegate(e) {
-	e.preventDefault();
-	const id = document.getElementById('delegate-id').value;
-	const toUserId = document.getElementById('delegate-to').value;
-	const note = document.getElementById('delegate-note').value.trim();
-	if (!toUserId) return showToast('Выберите сотрудника', 'error');
-	const btn = document.getElementById('btn-delegate-save');
-	if (btn) { btn.disabled = true; btn.innerText = 'Делегирование...'; }
-	delegatePurchase(parseInt(id), parseInt(toUserId), note, function (ok) {
-		if (btn) { btn.disabled = false; btn.innerText = 'Делегировать'; }
-		if (ok) closeModal('modal-delegate');
-	});
+  e.preventDefault();
+  const id = document.getElementById('delegate-id').value;
+  const toUserId = document.getElementById('delegate-to').value;
+  const note = document.getElementById('delegate-note').value.trim();
+  if (!toUserId) return showToast('Выберите сотрудника', 'error');
+  const btn = document.getElementById('btn-delegate-save');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerText = 'Делегирование...';
+  }
+  delegatePurchase(parseInt(id), parseInt(toUserId), note, function (ok) {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerText = 'Делегировать';
+    }
+    if (ok) closeModal('modal-delegate');
+  });
 }
 
 window.openDelegateModal = openDelegateModal;
@@ -17782,16 +22049,17 @@ window.submitDelegate = submitDelegate;
 
 ## src/js/ui/modals/edit-amount.js
 
-**Размер:** 1390 байт · **Строк:** 26 · **SHA-256:** `a6777b946e8292c8754789be956aaac767d1be0689c138baaff418cdaa3b5023`
+**Размер:** 1457 байт · **Строк:** 39 · **SHA-256:** `2d972f2aea34a2380a206c3b4f5cb91a2483d82486dede57ddbab7be603508ec`
 
 ```js
 // js/ui/modals/edit-amount.js — Модалка изменения суммы
 
 function openEditAmountModal(id) {
-  const item = items.find(i => i.id === id);
+  const item = items.find((i) => i.id === id);
   if (!item) return;
   document.getElementById('edit-amount-id').value = id;
-  document.getElementById('edit-amount-value').value = parseAmount(item[actualFields.amountProduct]) || '';
+  document.getElementById('edit-amount-value').value =
+    parseAmount(item[actualFields.amountProduct]) || '';
   document.getElementById('modal-edit-amount').style.display = 'flex';
 }
 
@@ -17803,10 +22071,22 @@ function submitEditAmount(e) {
   const numeric = parsed === '' ? 0 : parseFloat(parsed);
   const fields = { [actualFields.amountProduct]: numeric };
   logAction('Обновление суммы...', 'info');
-  BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: id, fields: fields }, (res) => {
-    if (res.error()) { logAction('Ошибка: ' + getApiErrorMessage(res), 'error'); showToast('Ошибка: ' + getApiErrorMessage(res), 'error'); }
-    else { logAction('Сумма обновлена', 'success'); showToast('Сумма обновлена'); closeModal('modal-edit-amount'); invalidateSuggestions(); loadAllData(); }
-  });
+  BX24.callMethod(
+    'crm.item.update',
+    { entityTypeId: ENTITY_TYPE_ID, id: id, fields: fields },
+    (res) => {
+      if (res.error()) {
+        logAction('Ошибка: ' + getApiErrorMessage(res), 'error');
+        showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
+      } else {
+        logAction('Сумма обновлена', 'success');
+        showToast('Сумма обновлена');
+        closeModal('modal-edit-amount');
+        invalidateSuggestions();
+        loadAllData();
+      }
+    },
+  );
 }
 
 window.openEditAmountModal = openEditAmountModal;
@@ -17815,202 +22095,224 @@ window.submitEditAmount = submitEditAmount;
 
 ## src/js/ui/modals/executor.js
 
-**Размер:** 7835 байт · **Строк:** 197 · **SHA-256:** `3f1e74c2ef597b0252d670c73acd2c0e52b91ef318e67214ecb532bfad35476a`
+**Размер:** 8141 байт · **Строк:** 219 · **SHA-256:** `b5c9caafc001af4ac8b188b69523e1b4e43b3db9c4113cdb0c365829bcaa27ea`
 
 ```js
 // js/ui/modals/executor.js — Модалка выбора исполнителя
 
 // ✅ Promise-обёртка над BX24.callMethod для async/await
 function bx24Call(method, params) {
-	return new Promise(function (resolve, reject) {
-		BX24.callMethod(method, params, function (res) {
-			if (res && res.error()) reject(new Error(getApiErrorMessage(res)));
-			else resolve(res);
-		});
-	});
+  return new Promise(function (resolve, reject) {
+    BX24.callMethod(method, params, function (res) {
+      if (res && res.error()) reject(new Error(getApiErrorMessage(res)));
+      else resolve(res);
+    });
+  });
 }
 
 function openExecutorModal(id) {
-	const item = items.find(i => i.id === id);
-	if (!item) return;
+  const item = items.find((i) => i.id === id);
+  if (!item) return;
 
-	const taskId = item[actualFields.taskVyborSotr];
-	if (!taskId || !String(taskId).match(/^\d+$/)) {
-		showToast('Задача на выбор исполнителя не найдена', 'error');
-		return;
-	}
+  const taskId = item[actualFields.taskVyborSotr];
+  if (!taskId || !String(taskId).match(/^\d+$/)) {
+    showToast('Задача на выбор исполнителя не найдена', 'error');
+    return;
+  }
 
-	const mgrRaw = item[actualFields.manager];
-	const mgrIds = Array.isArray(mgrRaw) ? mgrRaw : (mgrRaw ? [mgrRaw] : []);
-	const hasValidManager = mgrIds.some(function (m) { return parseInt(m, 10) > 0; });
-	if (hasValidManager) {
-		showToast('Исполнитель уже выбран. Откройте карточку закупки.', 'info');
-		openViewModal(id);
-		return;
-	}
+  const mgrRaw = item[actualFields.manager];
+  const mgrIds = Array.isArray(mgrRaw) ? mgrRaw : mgrRaw ? [mgrRaw] : [];
+  const hasValidManager = mgrIds.some(function (m) {
+    return parseInt(m, 10) > 0;
+  });
+  if (hasValidManager) {
+    showToast('Исполнитель уже выбран. Откройте карточку закупки.', 'info');
+    openViewModal(id);
+    return;
+  }
 
-	document.getElementById('executor-id').value = id;
-	document.getElementById('executor-task-id').value = taskId;
-	document.getElementById('executor-title').innerText = 'Выбор исполнителя — закупка №' + id;
-	document.getElementById('executor-desc').value = getShortDesc(item);
+  document.getElementById('executor-id').value = id;
+  document.getElementById('executor-task-id').value = taskId;
+  document.getElementById('executor-title').innerText = 'Выбор исполнителя — закупка №' + id;
+  document.getElementById('executor-desc').value = getShortDesc(item);
 
-	let deptId = '';
-	const deptVal = item[actualFields.dept];
-	if (deptVal) deptId = String(Array.isArray(deptVal) ? deptVal[0] : deptVal);
+  let deptId = '';
+  const deptVal = item[actualFields.dept];
+  if (deptVal) deptId = String(Array.isArray(deptVal) ? deptVal[0] : deptVal);
 
-	const sel = document.getElementById('executor-to');
-	sel.innerHTML = '';
-	const optEmpty = document.createElement('option');
-	optEmpty.value = '';
-	optEmpty.textContent = '-- Выберите сотрудника из отдела --';
-	sel.appendChild(optEmpty);
+  const sel = document.getElementById('executor-to');
+  sel.innerHTML = '';
+  const optEmpty = document.createElement('option');
+  optEmpty.value = '';
+  optEmpty.textContent = '-- Выберите сотрудника из отдела --';
+  sel.appendChild(optEmpty);
 
-	const addedIds = new Set();
-	let added = 0;
+  const addedIds = new Set();
+  let added = 0;
 
-	// ✅ XSS-fix: опции создаются через createElement/textContent
-	allUsers.forEach(u => {
-		if (String(u.ACTIVE) === 'N') return;
-		const depts = Array.isArray(u.UF_DEPARTMENT) ? u.UF_DEPARTMENT : (u.UF_DEPARTMENT ? [u.UF_DEPARTMENT] : []);
-		const inDept = deptId ? depts.some(d => String(d) === deptId) : false;
-		const isSelf = String(u.ID) === String(currentUser.ID);
-		if (inDept || isSelf) {
-			const opt = document.createElement('option');
-			opt.value = String(u.ID);
-			opt.textContent = (u.LAST_NAME || '') + ' ' + (u.NAME || '') +
-				(isSelf ? ' (я)' : '') +
-				(isUserUnavailable(u.ID) ? ' (недоступен)' : '');
-			sel.appendChild(opt);
-			addedIds.add(String(u.ID));
-			added++;
-		}
-	});
-	if (added === 0) {
-		allUsers.forEach(u => {
-			if (String(u.ACTIVE) === 'N') return;
-			const isSelf = String(u.ID) === String(currentUser.ID);
-			const opt = document.createElement('option');
-			opt.value = String(u.ID);
-			opt.textContent = (u.LAST_NAME || '') + ' ' + (u.NAME || '') +
-				(isSelf ? ' (я)' : '') +
-				(isUserUnavailable(u.ID) ? ' (недоступен)' : '');
-			sel.appendChild(opt);
-			addedIds.add(String(u.ID));
-		});
-	}
-	if (currentUser && currentUser.ID && !addedIds.has(String(currentUser.ID))) {
-		const cu = allUsers.find(u => String(u.ID) === String(currentUser.ID));
-		const opt = document.createElement('option');
-		opt.value = String(currentUser.ID);
-		opt.textContent = (cu ? (cu.LAST_NAME + ' ' + cu.NAME) : (userNames[currentUser.ID] || 'Я')) + ' (я)';
-		sel.appendChild(opt);
-	}
-	document.getElementById('modal-executor').style.display = 'flex';
+  // ✅ XSS-fix: опции создаются через createElement/textContent
+  allUsers.forEach((u) => {
+    if (String(u.ACTIVE) === 'N') return;
+    const depts = Array.isArray(u.UF_DEPARTMENT)
+      ? u.UF_DEPARTMENT
+      : u.UF_DEPARTMENT
+        ? [u.UF_DEPARTMENT]
+        : [];
+    const inDept = deptId ? depts.some((d) => String(d) === deptId) : false;
+    const isSelf = String(u.ID) === String(currentUser.ID);
+    if (inDept || isSelf) {
+      const opt = document.createElement('option');
+      opt.value = String(u.ID);
+      opt.textContent =
+        (u.LAST_NAME || '') +
+        ' ' +
+        (u.NAME || '') +
+        (isSelf ? ' (я)' : '') +
+        (isUserUnavailable(u.ID) ? ' (недоступен)' : '');
+      sel.appendChild(opt);
+      addedIds.add(String(u.ID));
+      added++;
+    }
+  });
+  if (added === 0) {
+    allUsers.forEach((u) => {
+      if (String(u.ACTIVE) === 'N') return;
+      const isSelf = String(u.ID) === String(currentUser.ID);
+      const opt = document.createElement('option');
+      opt.value = String(u.ID);
+      opt.textContent =
+        (u.LAST_NAME || '') +
+        ' ' +
+        (u.NAME || '') +
+        (isSelf ? ' (я)' : '') +
+        (isUserUnavailable(u.ID) ? ' (недоступен)' : '');
+      sel.appendChild(opt);
+      addedIds.add(String(u.ID));
+    });
+  }
+  if (currentUser && currentUser.ID && !addedIds.has(String(currentUser.ID))) {
+    const cu = allUsers.find((u) => String(u.ID) === String(currentUser.ID));
+    const opt = document.createElement('option');
+    opt.value = String(currentUser.ID);
+    opt.textContent =
+      (cu ? cu.LAST_NAME + ' ' + cu.NAME : userNames[currentUser.ID] || 'Я') + ' (я)';
+    sel.appendChild(opt);
+  }
+  document.getElementById('modal-executor').style.display = 'flex';
 }
 
 // ✅ async/await + try/finally (кнопка всегда разблокируется)
 async function submitExecutor(e) {
-	e.preventDefault();
+  e.preventDefault();
 
-	const id = parseInt(document.getElementById('executor-id').value, 10);
-	const taskId = parseInt(document.getElementById('executor-task-id').value, 10);
-	const toUserId = parseInt(document.getElementById('executor-to').value, 10);
+  const id = parseInt(document.getElementById('executor-id').value, 10);
+  const taskId = parseInt(document.getElementById('executor-task-id').value, 10);
+  const toUserId = parseInt(document.getElementById('executor-to').value, 10);
 
-	// ✅ FIX (аудит #12): валидация id и taskId (могли стать NaN при гонке с закрытием)
-	if (!id) {
-		showToast('Некорректный ID закупки', 'error');
-		return;
-	}
-	if (!taskId) {
-		showToast('Задача на выбор исполнителя не найдена', 'error');
-		return;
-	}
-	if (!toUserId) {
-		showToast('Выберите сотрудника', 'error');
-		return;
-	}
-	if (isUserUnavailable(toUserId)) {
-		showToast('Сотрудник недоступен (отсутствие)', 'error');
-		return;
-	}
+  // ✅ FIX (аудит #12): валидация id и taskId (могли стать NaN при гонке с закрытием)
+  if (!id) {
+    showToast('Некорректный ID закупки', 'error');
+    return;
+  }
+  if (!taskId) {
+    showToast('Задача на выбор исполнителя не найдена', 'error');
+    return;
+  }
+  if (!toUserId) {
+    showToast('Выберите сотрудника', 'error');
+    return;
+  }
+  if (isUserUnavailable(toUserId)) {
+    showToast('Сотрудник недоступен (отсутствие)', 'error');
+    return;
+  }
 
-	const btn = document.getElementById('btn-executor-save');
-	if (btn) { btn.disabled = true; btn.innerText = 'Утверждение...'; }
+  const btn = document.getElementById('btn-executor-save');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerText = 'Утверждение...';
+  }
 
-	const item = items.find(i => i.id === id);
-	logAction('Утверждение исполнителя ' + toUserId + ' для закупки ' + id, 'info');
+  const item = items.find((i) => i.id === id);
+  logAction('Утверждение исполнителя ' + toUserId + ' для закупки ' + id, 'info');
 
-	try {
-		// 1. Закрываем задачу на выбор исполнителя
-		try {
-			await bx24Call('tasks.task.update', { taskId: taskId, fields: { ACCOMPLICES: [toUserId], STATUS: 5 } });
-			logAction('Задача закрыта, соисполнитель назначен', 'success');
-		} catch (err) {
-			logAction('Ошибка обновления задачи: ' + err.message, 'error');
-		}
+  try {
+    // 1. Закрываем задачу на выбор исполнителя
+    try {
+      await bx24Call('tasks.task.update', {
+        taskId: taskId,
+        fields: { ACCOMPLICES: [toUserId], STATUS: 5 },
+      });
+      logAction('Задача закрыта, соисполнитель назначен', 'success');
+    } catch (err) {
+      logAction('Ошибка обновления задачи: ' + err.message, 'error');
+    }
 
-		// 2. Записываем менеджера и переводим стадию
-		const sborStageId = getStageIdByName('сбор данных');
-		const updFields = {};
-		updFields[actualFields.manager] = [String(toUserId)];
-		if (sborStageId) updFields.stageId = sborStageId;
+    // 2. Записываем менеджера и переводим стадию
+    const sborStageId = getStageIdByName('сбор данных');
+    const updFields = {};
+    updFields[actualFields.manager] = [String(toUserId)];
+    if (sborStageId) updFields.stageId = sborStageId;
 
-		await bx24Call('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: id, fields: updFields });
+    await bx24Call('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: id, fields: updFields });
 
-		if (item) {
-			item[actualFields.manager] = [String(toUserId)];
-			if (sborStageId) item.stageId = sborStageId;
-		}
+    if (item) {
+      item[actualFields.manager] = [String(toUserId)];
+      if (sborStageId) item.stageId = sborStageId;
+    }
 
-		closeModal('modal-executor');
-		showToast('Исполнитель утверждён: ' + (userNames[toUserId] || toUserId), 'success');
+    closeModal('modal-executor');
+    showToast('Исполнитель утверждён: ' + (userNames[toUserId] || toUserId), 'success');
 
-		// 3. Групповой статус
-		try {
-			if (item) groupStatusNotify(item, 'assigned', 'group_assigned_' + item.id + '_' + toUserId);
-		} catch (err) {
-			logAction('Ошибка группового статуса: ' + err.message, 'error');
-		}
+    // 3. Групповой статус
+    try {
+      if (item) groupStatusNotify(item, 'assigned', 'group_assigned_' + item.id + '_' + toUserId);
+    } catch (err) {
+      logAction('Ошибка группового статуса: ' + err.message, 'error');
+    }
 
-		// 4. Создание задачи сбора данных (если ещё нет)
-		try {
-			if (item && !item[actualFields.taskSbor]) {
-				const shortDescText = getShortDesc(item);
-				const headId = resolveDeptHeadId(item, true);
-				const taskPayload = {
-					TITLE: '[🛒] Сбор данных и расчет по закупке',
-					RESPONSIBLE_ID: toUserId,
-					CREATED_BY: parseInt(systemUserId) || 1,
-					DESCRIPTION: 'Необходимо собрать данные по закупке "' + shortDescText + '".',
-					STATUS: 2,
-					ADD_IN_REPORT: 'Y'
-				};
-				if (headId) taskPayload.OBSERVERS = [headId];
+    // 4. Создание задачи сбора данных (если ещё нет)
+    try {
+      if (item && !item[actualFields.taskSbor]) {
+        const shortDescText = getShortDesc(item);
+        const headId = resolveDeptHeadId(item, true);
+        const taskPayload = {
+          TITLE: '[🛒] Сбор данных и расчет по закупке',
+          RESPONSIBLE_ID: toUserId,
+          CREATED_BY: parseInt(systemUserId) || 1,
+          DESCRIPTION: 'Необходимо собрать данные по закупке "' + shortDescText + '".',
+          STATUS: 2,
+          ADD_IN_REPORT: 'Y',
+        };
+        if (headId) taskPayload.OBSERVERS = [headId];
 
-				const tr2 = await bx24Call('tasks.task.add', { fields: taskPayload });
-				const newTaskId = tr2.data().task.id;
-				notifyCollectData(toUserId, item);
-				await bx24Call('crm.item.update', {
-					entityTypeId: ENTITY_TYPE_ID,
-					id: id,
-					fields: { [actualFields.taskSbor]: String(newTaskId) }
-				});
-				loadAllData();
-			} else {
-				if (item) notifyCollectData(toUserId, item);
-				loadAllData();
-			}
-		} catch (err) {
-			logAction('Ошибка уведомления менеджера: ' + err.message, 'error');
-			loadAllData();
-		}
-	} catch (err) {
-		logAction('Ошибка утверждения исполнителя: ' + err.message, 'error');
-		showToast('Ошибка: ' + err.message, 'error');
-	} finally {
-		// ✅ Кнопка всегда разблокируется
-		if (btn) { btn.disabled = false; btn.innerText = 'Утвердить'; }
-	}
+        const tr2 = await bx24Call('tasks.task.add', { fields: taskPayload });
+        const newTaskId = tr2.data().task.id;
+        notifyCollectData(toUserId, item);
+        await bx24Call('crm.item.update', {
+          entityTypeId: ENTITY_TYPE_ID,
+          id: id,
+          fields: { [actualFields.taskSbor]: String(newTaskId) },
+        });
+        loadAllData();
+      } else {
+        if (item) notifyCollectData(toUserId, item);
+        loadAllData();
+      }
+    } catch (err) {
+      logAction('Ошибка уведомления менеджера: ' + err.message, 'error');
+      loadAllData();
+    }
+  } catch (err) {
+    logAction('Ошибка утверждения исполнителя: ' + err.message, 'error');
+    showToast('Ошибка: ' + err.message, 'error');
+  } finally {
+    // ✅ Кнопка всегда разблокируется
+    if (btn) {
+      btn.disabled = false;
+      btn.innerText = 'Утвердить';
+    }
+  }
 }
 
 window.openExecutorModal = openExecutorModal;
@@ -18019,7 +22321,7 @@ window.submitExecutor = submitExecutor;
 
 ## src/js/ui/modals/past.js
 
-**Размер:** 2461 байт · **Строк:** 53 · **SHA-256:** `b68960114220c27429480c56dbe3e80143ebf7b33024deac218d599c7d7f0c27`
+**Размер:** 2509 байт · **Строк:** 67 · **SHA-256:** `509885d62c2d057eb3e6e362950dddd2cce6917b5ff9269f279be7f1f12d602c`
 
 ```js
 // js/ui/modals/past.js — Модалка "Выбрать из прошлых закупок"
@@ -18037,13 +22339,22 @@ function renderPastItems() {
   if (!list) return;
   const q = (document.getElementById('past-search').value || '').trim().toLowerCase();
   const all = buildItemSuggestions();
-  const filtered = q ? all.filter(function (r) { return r.name.toLowerCase().indexOf(q) !== -1 || (r.supplier || '').toLowerCase().indexOf(q) !== -1; }) : all;
+  const filtered = q
+    ? all.filter(function (r) {
+        return (
+          r.name.toLowerCase().indexOf(q) !== -1 ||
+          (r.supplier || '').toLowerCase().indexOf(q) !== -1
+        );
+      })
+    : all;
   if (!filtered.length) {
-    list.innerHTML = '<div class="past-empty">Ничего не найдено. Добавьте первую позицию вручную — она появится в истории после сохранения.</div>';
+    list.innerHTML =
+      '<div class="past-empty">Ничего не найдено. Добавьте первую позицию вручную — она появится в истории после сохранения.</div>';
     return;
   }
-  list.innerHTML = filtered.map(function (r, idx) {
-    return `<label class="past-row">
+  list.innerHTML = filtered
+    .map(function (r, idx) {
+      return `<label class="past-row">
       <input type="checkbox" class="past-check" data-idx="${idx}">
       <div class="past-info">
         <div class="past-name">${escapeHtml(r.name)}</div>
@@ -18051,7 +22362,8 @@ function renderPastItems() {
       </div>
       <span class="past-count">${r.count}×</span>
     </label>`;
-  }).join('');
+    })
+    .join('');
   list._filtered = filtered;
 }
 
@@ -18062,8 +22374,12 @@ function addSelectedPastItems() {
   checks.forEach(function (ch) {
     const rec = list._filtered[+ch.dataset.idx];
     addDetailRow({
-      name: rec.name, link: rec.link || '', qty: rec.qty || '', price: rec.price || '',
-      supplier: rec.supplier || '', purpose: rec.purpose || ''
+      name: rec.name,
+      link: rec.link || '',
+      qty: rec.qty || '',
+      price: rec.price || '',
+      supplier: rec.supplier || '',
+      purpose: rec.purpose || '',
     });
   });
   closeModal('modal-past');
@@ -18079,114 +22395,127 @@ window.addSelectedPastItems = addSelectedPastItems;
 
 ## src/js/ui/modals/upload.js
 
-**Размер:** 5033 байт · **Строк:** 109 · **SHA-256:** `c9de62b70944d44037edafedf155eaa41c74e576b0331a0941f259ea86a97664`
+**Размер:** 5306 байт · **Строк:** 122 · **SHA-256:** `66d3f2ad02cd3259c087a8f601ba89e89f3490939a9ee83ea7a35ea8ca067694`
 
 ```js
 // js/ui/modals/upload.js — Модалка загрузки входящего счёта
 
 function openUploadModal(id) {
-	const item = items.find(i => i.id === id);
-	if (!item) return;
-	const stage = spStages[item.stageId];
-	const stName = stage ? stage.name.toLowerCase().replace(/ё/g, 'е') : '';
-	if (!stName.includes('загрузка')) {
-		showToast('Счёт уже передан экономисту — загрузка/замена недоступна', 'info');
-		return;
-	}
-	document.getElementById('form-upload').reset();
-	document.getElementById('upload-id').value = id;
-	const nameDisplay = document.getElementById('file-name-display');
-	const fileInput = document.getElementById('upload-file');
-	const fileInfo = getFileInfo(item, actualFields.fileInvoice);
-	if (fileInfo && fileInfo.url) {
-		nameDisplay.innerText = 'Уже загружен: ' + fileInfo.name + ' (можно заменить)';
-		nameDisplay.style.color = '#10b981';
-	} else {
-		nameDisplay.innerText = 'Нажмите, чтобы выбрать файл';
-		nameDisplay.style.color = '#0f172a';
-	}
-	
-	const modal = document.querySelector('#modal-upload .modal');
-	if (modal) modal.style.borderTop = `6px solid ${stage ? stage.color : '#64748b'}`;
-	if (item[actualFields.deadlinePay]) document.getElementById('upload-deadline').value = String(item[actualFields.deadlinePay]).split('T')[0];
-	document.getElementById('modal-upload').style.display = 'flex';
+  const item = items.find((i) => i.id === id);
+  if (!item) return;
+  const stage = spStages[item.stageId];
+  const stName = stage ? stage.name.toLowerCase().replace(/ё/g, 'е') : '';
+  if (!stName.includes('загрузка')) {
+    showToast('Счёт уже передан экономисту — загрузка/замена недоступна', 'info');
+    return;
+  }
+  document.getElementById('form-upload').reset();
+  document.getElementById('upload-id').value = id;
+  const nameDisplay = document.getElementById('file-name-display');
+  const fileInput = document.getElementById('upload-file');
+  const fileInfo = getFileInfo(item, actualFields.fileInvoice);
+  if (fileInfo && fileInfo.url) {
+    nameDisplay.innerText = 'Уже загружен: ' + fileInfo.name + ' (можно заменить)';
+    nameDisplay.style.color = '#10b981';
+  } else {
+    nameDisplay.innerText = 'Нажмите, чтобы выбрать файл';
+    nameDisplay.style.color = '#0f172a';
+  }
+
+  const modal = document.querySelector('#modal-upload .modal');
+  if (modal) modal.style.borderTop = `6px solid ${stage ? stage.color : '#64748b'}`;
+  if (item[actualFields.deadlinePay])
+    document.getElementById('upload-deadline').value = String(item[actualFields.deadlinePay]).split(
+      'T',
+    )[0];
+  document.getElementById('modal-upload').style.display = 'flex';
 }
 
 function submitUpload(e) {
-	e.preventDefault();
-	const id = document.getElementById('upload-id').value;
-	const fileInput = document.getElementById('upload-file');
-	const deadline = document.getElementById('upload-deadline').value;
-	const item = items.find(i => i.id == id);
-	const existingFile = item ? getFileInfo(item, actualFields.fileInvoice) : null;
-	const hasNewFile = fileInput.files.length > 0;
+  e.preventDefault();
+  const id = document.getElementById('upload-id').value;
+  const fileInput = document.getElementById('upload-file');
+  const deadline = document.getElementById('upload-deadline').value;
+  const item = items.find((i) => i.id == id);
+  const existingFile = item ? getFileInfo(item, actualFields.fileInvoice) : null;
+  const hasNewFile = fileInput.files.length > 0;
 
-	if (!hasNewFile && !existingFile) return showToast('Выберите файл счёта', 'error');
+  if (!hasNewFile && !existingFile) return showToast('Выберите файл счёта', 'error');
 
-	const doUpdate = (filePayload) => {
-		const targetStageId = getStageIdByName('обработка');
-		const fields = { [actualFields.deadlinePay]: deadline };
-		if (filePayload) fields[actualFields.fileInvoice] = filePayload;
-		if (targetStageId) fields.stageId = targetStageId;
+  const doUpdate = (filePayload) => {
+    const targetStageId = getStageIdByName('обработка');
+    const fields = { [actualFields.deadlinePay]: deadline };
+    if (filePayload) fields[actualFields.fileInvoice] = filePayload;
+    if (targetStageId) fields.stageId = targetStageId;
 
-		logAction('Сохранение счёта...', 'info');
-		BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: id, fields: fields }, (res) => {
-			if (res.error()) {
-				logAction('Ошибка загрузки счёта: ' + getApiErrorMessage(res), 'error');
-				showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
-				return;
-			}
-			logAction('Счёт загружен', 'success');
-			if (item) {
-				if (filePayload) item[actualFields.fileInvoice] = filePayload;
-				item[actualFields.deadlinePay] = deadline;
-				if (targetStageId) item.stageId = targetStageId;
-			}
-			// ✅ FIX: Убран лишний crm.item.get — используем локальный item
-			try {
-				// ✅ FIX: Уведомление уходит экономисту (руководителю econ-отдела), а не просто руководителю отдела закупки
-				const deptVal = item[actualFields.dept];
-				const deptId = String(Array.isArray(deptVal) ? deptVal[0] : (deptVal || ''));
-				let econId = null;
-				if (settings.econDepts && settings.econDepts.includes(deptId)) {
-					econId = settings.deptHeads[deptId] ? parseInt(settings.deptHeads[deptId], 10) : null;
-					if (!econId) {
-						const d = departments.find(x => String(x.ID) === deptId);
-						if (d && d.UF_HEAD) econId = parseInt(d.UF_HEAD, 10);
-					}
-				}
-				if (!econId) econId = resolveDeptHeadId(item, true); // fallback
+    logAction('Сохранение счёта...', 'info');
+    BX24.callMethod(
+      'crm.item.update',
+      { entityTypeId: ENTITY_TYPE_ID, id: id, fields: fields },
+      (res) => {
+        if (res.error()) {
+          logAction('Ошибка загрузки счёта: ' + getApiErrorMessage(res), 'error');
+          showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
+          return;
+        }
+        logAction('Счёт загружен', 'success');
+        if (item) {
+          if (filePayload) item[actualFields.fileInvoice] = filePayload;
+          item[actualFields.deadlinePay] = deadline;
+          if (targetStageId) item.stageId = targetStageId;
+        }
+        // ✅ FIX: Убран лишний crm.item.get — используем локальный item
+        try {
+          // ✅ FIX: Уведомление уходит экономисту (руководителю econ-отдела), а не просто руководителю отдела закупки
+          const deptVal = item[actualFields.dept];
+          const deptId = String(Array.isArray(deptVal) ? deptVal[0] : deptVal || '');
+          let econId = null;
+          if (settings.econDepts && settings.econDepts.includes(deptId)) {
+            econId = settings.deptHeads[deptId] ? parseInt(settings.deptHeads[deptId], 10) : null;
+            if (!econId) {
+              const d = departments.find((x) => String(x.ID) === deptId);
+              if (d && d.UF_HEAD) econId = parseInt(d.UF_HEAD, 10);
+            }
+          }
+          if (!econId) econId = resolveDeptHeadId(item, true); // fallback
 
-				if (econId) notifyInvoiceUploaded(econId, item);
-			} catch (e) { logAction('Ошибка уведомления по счёту: ' + e.message, 'error'); }
-			try { groupStatusNotify(item, 'invoice_received'); } catch (e) { logAction('Ошибка группового статуса по счёту: ' + e.message, 'error'); }
-			closeModal('modal-upload');
-			invalidateSuggestions();
-			loadAllData();
-		});
-	};
+          if (econId) notifyInvoiceUploaded(econId, item);
+        } catch (e) {
+          logAction('Ошибка уведомления по счёту: ' + e.message, 'error');
+        }
+        try {
+          groupStatusNotify(item, 'invoice_received');
+        } catch (e) {
+          logAction('Ошибка группового статуса по счёту: ' + e.message, 'error');
+        }
+        closeModal('modal-upload');
+        invalidateSuggestions();
+        loadAllData();
+      },
+    );
+  };
 
-	if (hasNewFile) {
-		const file = fileInput.files[0];
-		// ✅ FIX: Лимит размера файла (10 МБ)
-		if (file.size > 10 * 1024 * 1024) {
-			return showToast('Файл слишком большой (макс. 10 МБ)', 'error');
-		}
-		logAction('Чтение файла...', 'info');
-		const reader = new FileReader();
-		// ✅ FIX: Обработка ошибки чтения файла
-		reader.onerror = function () {
-			showToast('Ошибка чтения файла', 'error');
-			logAction('FileReader error', 'error');
-		};
-		reader.onload = function (evt) {
-			const base64 = evt.target.result.split(',')[1];
-			doUpdate([[file.name, base64]]);
-		};
-		reader.readAsDataURL(file);
-	} else {
-		doUpdate(null);
-	}
+  if (hasNewFile) {
+    const file = fileInput.files[0];
+    // ✅ FIX: Лимит размера файла (10 МБ)
+    if (file.size > 10 * 1024 * 1024) {
+      return showToast('Файл слишком большой (макс. 10 МБ)', 'error');
+    }
+    logAction('Чтение файла...', 'info');
+    const reader = new FileReader();
+    // ✅ FIX: Обработка ошибки чтения файла
+    reader.onerror = function () {
+      showToast('Ошибка чтения файла', 'error');
+      logAction('FileReader error', 'error');
+    };
+    reader.onload = function (evt) {
+      const base64 = evt.target.result.split(',')[1];
+      doUpdate([[file.name, base64]]);
+    };
+    reader.readAsDataURL(file);
+  } else {
+    doUpdate(null);
+  }
 }
 
 window.openUploadModal = openUploadModal;
@@ -18195,38 +22524,45 @@ window.submitUpload = submitUpload;
 
 ## src/js/ui/modals/view.js
 
-**Размер:** 8110 байт · **Строк:** 126 · **SHA-256:** `33780cc5adea2798aa468f50f2424a3428462a964db6f40beb1a06dcb64be2de`
+**Размер:** 8243 байт · **Строк:** 143 · **SHA-256:** `4af3b5d05f8d64880968a0a83b1d1013ae7d9b90b62f26d0f1dd0585bef11d8c`
 
 ```js
 // js/ui/modals/view.js — Модалка просмотра закупки
 
 function openViewModal(id) {
-	const item = items.find(i => i.id === id);
-	if (!item) return;
-	const mainTitle = cleanText(item.title) || 'Детали закупки';
-	const shortDesc = getShortDesc(item);
-	document.getElementById('view-title').innerText = mainTitle;
-	const c = getCreatorInfo(item);
-	const creatorName = escapeHtml(c.name);
-	const creatorDept = escapeHtml(c.dept);
-	const mgrVal = item[actualFields.manager];
-	const mgrIds = Array.isArray(mgrVal) ? mgrVal : (mgrVal ? [mgrVal] : []);
-	const managerName = escapeHtml(mgrIds.map(m => userNames[m]).filter(Boolean).join(', ') || '—');
-	const deptName = escapeHtml(getDisplayValue(item, actualFields.dept, 'dept'));
-	const deadlineDisplay = getDeadlineDisplay(item[actualFields.deadlineZakup]);
-	const createdDate = new Date(item.createdTime).toLocaleDateString('ru-RU');
-	const econComment = escapeHtml(cleanText(item[actualFields.comment]));
-	const commentAuthorName = escapeHtml(userNames[item.updatedBy] || 'Система');
-	const postponeDate = item[actualFields.postponeDate];
-	const isPostponed = postponeDate && new Date(postponeDate) > new Date();
-	const safePostponeDateStr = isPostponed ? escapeHtml(new Date(postponeDate).toLocaleDateString('ru-RU')) : '';
-	const totalAmount = calculateTotalAmount(item);
-	const productAmount = parseAmount(item[actualFields.amountProduct]) || 0;
-	const deliveryAmount = parseAmount(item[actualFields.amountDelivery]) || 0;
-	const combinedDirText = escapeHtml(resolveCombinedDir(item) || '—');
-	const safeShortDesc = escapeHtml(shortDesc);
-	const canSeeInvoice = !(activeTab === 'all' && currentRole !== 'admin' && currentRole !== 'econ');
-	let html = `${isPostponed ? `<div class="note-badge postponed mt-15">Отложено до: ${safePostponeDateStr}</div>` : ''}
+  const item = items.find((i) => i.id === id);
+  if (!item) return;
+  const mainTitle = cleanText(item.title) || 'Детали закупки';
+  const shortDesc = getShortDesc(item);
+  document.getElementById('view-title').innerText = mainTitle;
+  const c = getCreatorInfo(item);
+  const creatorName = escapeHtml(c.name);
+  const creatorDept = escapeHtml(c.dept);
+  const mgrVal = item[actualFields.manager];
+  const mgrIds = Array.isArray(mgrVal) ? mgrVal : mgrVal ? [mgrVal] : [];
+  const managerName = escapeHtml(
+    mgrIds
+      .map((m) => userNames[m])
+      .filter(Boolean)
+      .join(', ') || '—',
+  );
+  const deptName = escapeHtml(getDisplayValue(item, actualFields.dept, 'dept'));
+  const deadlineDisplay = getDeadlineDisplay(item[actualFields.deadlineZakup]);
+  const createdDate = new Date(item.createdTime).toLocaleDateString('ru-RU');
+  const econComment = escapeHtml(cleanText(item[actualFields.comment]));
+  const commentAuthorName = escapeHtml(userNames[item.updatedBy] || 'Система');
+  const postponeDate = item[actualFields.postponeDate];
+  const isPostponed = postponeDate && new Date(postponeDate) > new Date();
+  const safePostponeDateStr = isPostponed
+    ? escapeHtml(new Date(postponeDate).toLocaleDateString('ru-RU'))
+    : '';
+  const totalAmount = calculateTotalAmount(item);
+  const productAmount = parseAmount(item[actualFields.amountProduct]) || 0;
+  const deliveryAmount = parseAmount(item[actualFields.amountDelivery]) || 0;
+  const combinedDirText = escapeHtml(resolveCombinedDir(item) || '—');
+  const safeShortDesc = escapeHtml(shortDesc);
+  const canSeeInvoice = !(activeTab === 'all' && currentRole !== 'admin' && currentRole !== 'econ');
+  let html = `${isPostponed ? `<div class="note-badge postponed mt-15">Отложено до: ${safePostponeDateStr}</div>` : ''}
 <div class="view-meta-block">
 <div class="view-dates-row">
 <div class="view-date-item"><div class="view-date-label">Дата создания</div><div class="view-date-value">${escapeHtml(createdDate)}</div></div>
@@ -18246,48 +22582,58 @@ ${combinedDirText !== '—' ? `<div class="view-meta-card"><div class="view-meta
 <div><span class="view-details-label">Сумма доставки:</span> <b>${escapeHtml(formatMoney(deliveryAmount))}</b></div>
 <div class="calc-total"><span class="view-details-label calc-total-label">ИТОГО:</span> ${escapeHtml(formatMoney(totalAmount))}</div>
 </div>`;
-	const names = item[actualFields.detailName] || [];
-	const purposes = item[actualFields.detailPurpose] || [];
-	const prices = item[actualFields.detailPrice] || [];
-	const qtys = item[actualFields.detailQty] || [];
-	const links = item[actualFields.detailLink] || [];
-	const suppliers = item[actualFields.detailSupplier] || [];
-	const arrArtRaw = actualFields.detailArticle ? (item[actualFields.detailArticle] || []) : [];
-	const arrNoteRaw = actualFields.detailNote ? (item[actualFields.detailNote] || []) : [];
-	const hasDetails = names.some(n => n && n.trim() !== '');
-	if (hasDetails) {
-		html += `<div class="view-details-divider"><div class="view-details-label">Детализация:</div><div class="detail-table-wrapper"><table class="detail-table"><thead><tr>` +
-		`<th class="col-view-name">Наименование</th>` +
-		`<th class="col-view-purpose">Цель</th>` +
-		`<th class="col-view-price">Цена за 1 шт. без учета доставки</th>` +
-		`<th class="col-view-qty">Кол-во</th>` +
-		`<th class="col-view-total">Всего</th>` +
-		`<th class="col-view-supplier">Поставщик</th>` +
-		`<th class="col-view-article">Артикул</th>` +
-		`<th class="col-view-note">Примечание</th>` +
-		`<th class="col-view-link">Ссылка</th>` +
-		`</tr></thead><tbody>`;
-		const arrN = Array.isArray(names) ? names : [names];
-		const arrP = Array.isArray(purposes) ? purposes : [purposes];
-		const arrPr = Array.isArray(prices) ? prices : [prices];
-		const arrQ = Array.isArray(qtys) ? qtys : [qtys];
-		const arrL = Array.isArray(links) ? links : [links];
-		const arrS = Array.isArray(suppliers) ? suppliers : [suppliers];
-		const arrArt = Array.isArray(arrArtRaw) ? arrArtRaw : [arrArtRaw];
-		const arrNote = Array.isArray(arrNoteRaw) ? arrNoteRaw : [arrNoteRaw];
-		const maxLen = Math.max(arrN.length, arrP.length, arrQ.length, arrL.length, arrPr.length, arrS.length, arrArt.length, arrNote.length);
-		for (let i = 0; i < maxLen; i++) {
-			const rowPrice = parseAmount(arrPr[i]) || 0;
-			const rowQty = parseAmount(arrQ[i]) || 0;
-			const rowTotal = rowPrice * rowQty;
-			const safeName = escapeHtml(arrN[i] || '');
-			const safePurpose = escapeHtml(arrP[i] || '');
-			const safeSupplier = escapeHtml(arrS[i] || '');
-			const safeArticle = escapeHtml(arrArt[i] || '');
-			const safeNote = escapeHtml(arrNote[i] || '');
-			const rawLink = arrL[i] || '';
-			const safeLink = rawLink && isSafeHttpUrl(rawLink) ? escapeHtml(rawLink) : '';
-			html += `<tr>
+  const names = item[actualFields.detailName] || [];
+  const purposes = item[actualFields.detailPurpose] || [];
+  const prices = item[actualFields.detailPrice] || [];
+  const qtys = item[actualFields.detailQty] || [];
+  const links = item[actualFields.detailLink] || [];
+  const suppliers = item[actualFields.detailSupplier] || [];
+  const arrArtRaw = actualFields.detailArticle ? item[actualFields.detailArticle] || [] : [];
+  const arrNoteRaw = actualFields.detailNote ? item[actualFields.detailNote] || [] : [];
+  const hasDetails = names.some((n) => n && n.trim() !== '');
+  if (hasDetails) {
+    html +=
+      `<div class="view-details-divider"><div class="view-details-label">Детализация:</div><div class="detail-table-wrapper"><table class="detail-table"><thead><tr>` +
+      `<th class="col-view-name">Наименование</th>` +
+      `<th class="col-view-purpose">Цель</th>` +
+      `<th class="col-view-price">Цена за 1 шт. без учета доставки</th>` +
+      `<th class="col-view-qty">Кол-во</th>` +
+      `<th class="col-view-total">Всего</th>` +
+      `<th class="col-view-supplier">Поставщик</th>` +
+      `<th class="col-view-article">Артикул</th>` +
+      `<th class="col-view-note">Примечание</th>` +
+      `<th class="col-view-link">Ссылка</th>` +
+      `</tr></thead><tbody>`;
+    const arrN = Array.isArray(names) ? names : [names];
+    const arrP = Array.isArray(purposes) ? purposes : [purposes];
+    const arrPr = Array.isArray(prices) ? prices : [prices];
+    const arrQ = Array.isArray(qtys) ? qtys : [qtys];
+    const arrL = Array.isArray(links) ? links : [links];
+    const arrS = Array.isArray(suppliers) ? suppliers : [suppliers];
+    const arrArt = Array.isArray(arrArtRaw) ? arrArtRaw : [arrArtRaw];
+    const arrNote = Array.isArray(arrNoteRaw) ? arrNoteRaw : [arrNoteRaw];
+    const maxLen = Math.max(
+      arrN.length,
+      arrP.length,
+      arrQ.length,
+      arrL.length,
+      arrPr.length,
+      arrS.length,
+      arrArt.length,
+      arrNote.length,
+    );
+    for (let i = 0; i < maxLen; i++) {
+      const rowPrice = parseAmount(arrPr[i]) || 0;
+      const rowQty = parseAmount(arrQ[i]) || 0;
+      const rowTotal = rowPrice * rowQty;
+      const safeName = escapeHtml(arrN[i] || '');
+      const safePurpose = escapeHtml(arrP[i] || '');
+      const safeSupplier = escapeHtml(arrS[i] || '');
+      const safeArticle = escapeHtml(arrArt[i] || '');
+      const safeNote = escapeHtml(arrNote[i] || '');
+      const rawLink = arrL[i] || '';
+      const safeLink = rawLink && isSafeHttpUrl(rawLink) ? escapeHtml(rawLink) : '';
+      html += `<tr>
 <td class="cell-name">${safeName}</td>
 <td>${safePurpose}</td>
 <td>${rowPrice > 0 ? rowPrice.toFixed(2) : ''}</td>
@@ -18298,29 +22644,29 @@ ${combinedDirText !== '—' ? `<div class="view-meta-card"><div class="view-meta
 <td class="cell-note">${safeNote}</td>
 <td>${safeLink ? `<a class="file-link" href="${safeLink}" target="_blank" rel="noopener noreferrer">Открыть</a>` : ''}</td>
 </tr>`;
-		}
-		html += `</tbody></table></div></div>`;
-	} else {
-		html += `<div class="view-details-divider"><p class="text-italic-muted">Детализация не заполнена.</p></div>`;
-	}
-	html += `</div>`;
-	const fileInfo = getFileInfo(item, actualFields.fileInvoice);
-	if (fileInfo && fileInfo.url && isSafeHttpUrl(fileInfo.url) && canSeeInvoice) {
-		html += `<h3 class="modal-h3">Файлы:</h3><a class="file-attachment" href="${escapeHtml(fileInfo.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(fileInfo.name)}</a>`;
-	}
-	if (econComment) {
-		html += `<div class="note-comment-box mt-20"><b>Комментарий (${commentAuthorName}):</b> ${econComment}</div>`;
-	}
-	const histField = actualFields.delegateHistory;
-	const hist = (histField && item[histField]) ? String(item[histField]) : '';
-	if (hist) {
-		html += `<div class="note-comment-box comment-box-highlight mt-20"><b>История делегирований:</b><div class="text-pre-wrap">${escapeHtml(hist)}</div></div>`;
-	}
-	document.getElementById('view-body').innerHTML = html;
-	const stage = spStages[item.stageId];
-	const stageColor = stage ? stage.color : '#64748b';
-	document.getElementById('view-modal-content').style.borderTop = `6px solid ${stageColor}`;
-	document.getElementById('modal-view').style.display = 'flex';
+    }
+    html += `</tbody></table></div></div>`;
+  } else {
+    html += `<div class="view-details-divider"><p class="text-italic-muted">Детализация не заполнена.</p></div>`;
+  }
+  html += `</div>`;
+  const fileInfo = getFileInfo(item, actualFields.fileInvoice);
+  if (fileInfo && fileInfo.url && isSafeHttpUrl(fileInfo.url) && canSeeInvoice) {
+    html += `<h3 class="modal-h3">Файлы:</h3><a class="file-attachment" href="${escapeHtml(fileInfo.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(fileInfo.name)}</a>`;
+  }
+  if (econComment) {
+    html += `<div class="note-comment-box mt-20"><b>Комментарий (${commentAuthorName}):</b> ${econComment}</div>`;
+  }
+  const histField = actualFields.delegateHistory;
+  const hist = histField && item[histField] ? String(item[histField]) : '';
+  if (hist) {
+    html += `<div class="note-comment-box comment-box-highlight mt-20"><b>История делегирований:</b><div class="text-pre-wrap">${escapeHtml(hist)}</div></div>`;
+  }
+  document.getElementById('view-body').innerHTML = html;
+  const stage = spStages[item.stageId];
+  const stageColor = stage ? stage.color : '#64748b';
+  document.getElementById('view-modal-content').style.borderTop = `6px solid ${stageColor}`;
+  document.getElementById('modal-view').style.display = 'flex';
 }
 
 window.openViewModal = openViewModal;
@@ -18328,13 +22674,13 @@ window.openViewModal = openViewModal;
 
 ## src/js/ui/parsers/ai-parser.js
 
-**Размер:** 33297 байт · **Строк:** 837 · **SHA-256:** `cf7bfe908fe33a6e2a3dfb43b82f0426cbee81cc61cfb8b920389d8dcc4f9e09`
+**Размер:** 31682 байт · **Строк:** 767 · **SHA-256:** `7d0154bc6eb6cc3e93e65a40952f9e15ee34ddcf658dfea5b6c9541da523c626`
 
 ```js
 // js/ui/parsers/ai-parser.js — Автоматическое заполнение полей позиции товара.
 
 (function () {
-  "use strict";
+  'use strict';
   var AI_TIMEOUT_MS = 45000;
   var PARSE_TIMEOUT_MS = 7000;
   var AI_MAX_DIM = 800;
@@ -18346,7 +22692,7 @@ window.openViewModal = openViewModal;
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>';
   var ICON_UPLOAD =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
-  var _lastMode = localStorage.getItem("ai_parse_mode_last") || "standard";
+  var _lastMode = localStorage.getItem('ai_parse_mode_last') || 'standard';
 
   // Обсерверы и paste-обработчик живут в течение жизни страницы (page-lifetime):
   // они уже guard'ят видимость модалки внутри себя, поэтому не создают утечек,
@@ -18356,22 +22702,19 @@ window.openViewModal = openViewModal;
   var _pasteHandlerFn = null;
 
   function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
       }[c];
     });
   }
 
   function workerUrl() {
-    return (
-      window.LINK_PARSER_WORKER_URL ||
-      "https://zakupki-proxy.artemgvardin1.workers.dev"
-    );
+    return window.LINK_PARSER_WORKER_URL || 'https://zakupki-proxy.artemgvardin1.workers.dev';
   }
 
   function compressImageToBase64(file) {
@@ -18384,47 +22727,32 @@ window.openViewModal = openViewModal;
             h = img.naturalHeight;
           if (!w || !h) {
             URL.revokeObjectURL(objUrl);
-            return reject(new Error("Не удалось прочитать изображение"));
+            return reject(new Error('Не удалось прочитать изображение'));
           }
-          var canvas = document.createElement("canvas");
-          var ctx = canvas.getContext("2d");
+          var canvas = document.createElement('canvas');
+          var ctx = canvas.getContext('2d');
           function encode(dim, quality) {
             var scale = Math.min(1, dim / Math.max(w, h));
             var cw = Math.max(1, Math.round(w * scale)),
               ch = Math.max(1, Math.round(h * scale));
             canvas.width = cw;
             canvas.height = ch;
-            ctx.fillStyle = "#ffffff";
+            ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, cw, ch);
             ctx.drawImage(img, 0, 0, cw, ch);
-            return (
-              String(canvas.toDataURL("image/jpeg", quality)).split(",")[1] ||
-              ""
-            );
+            return String(canvas.toDataURL('image/jpeg', quality)).split(',')[1] || '';
           }
           var qualities = [AI_JPEG_QUALITY, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2];
           var dims = [AI_MAX_DIM, 640, 480, 400];
           var b64 = encode(dims[0], qualities[0]);
           var finalSize = b64.length / 1024;
           if (finalSize > AI_MAX_PAYLOAD_KB) {
-            for (
-              var q = 1;
-              q < qualities.length && finalSize > AI_MAX_PAYLOAD_KB;
-              q++
-            ) {
+            for (var q = 1; q < qualities.length && finalSize > AI_MAX_PAYLOAD_KB; q++) {
               b64 = encode(dims[0], qualities[q]);
               finalSize = b64.length / 1024;
             }
-            for (
-              var d = 1;
-              d < dims.length && finalSize > AI_MAX_PAYLOAD_KB;
-              d++
-            ) {
-              for (
-                var q2 = 0;
-                q2 < qualities.length && finalSize > AI_MAX_PAYLOAD_KB;
-                q2++
-              ) {
+            for (var d = 1; d < dims.length && finalSize > AI_MAX_PAYLOAD_KB; d++) {
+              for (var q2 = 0; q2 < qualities.length && finalSize > AI_MAX_PAYLOAD_KB; q2++) {
                 b64 = encode(dims[d], qualities[q2]);
                 finalSize = b64.length / 1024;
               }
@@ -18435,9 +22763,9 @@ window.openViewModal = openViewModal;
             URL.revokeObjectURL(objUrl);
             return reject(
               new Error(
-                "Не удалось сжать изображение до " +
+                'Не удалось сжать изображение до ' +
                   AI_MAX_PAYLOAD_KB +
-                  " КБ. Попробуйте сделать скриншот меньше.",
+                  ' КБ. Попробуйте сделать скриншот меньше.',
               ),
             );
           }
@@ -18450,7 +22778,7 @@ window.openViewModal = openViewModal;
       };
       img.onerror = function () {
         URL.revokeObjectURL(objUrl);
-        reject(new Error("Файл не является изображением или повреждён"));
+        reject(new Error('Файл не является изображением или повреждён'));
       };
       img.src = objUrl;
     });
@@ -18461,20 +22789,20 @@ window.openViewModal = openViewModal;
 
   function ensureModal() {
     if (_modalBuilt) return;
-    if (document.getElementById("modal-ai-parse")) {
+    if (document.getElementById('modal-ai-parse')) {
       _modalBuilt = true;
       return;
     }
-    var wrap = document.createElement("div");
+    var wrap = document.createElement('div');
     wrap.innerHTML =
       '<div id="modal-ai-parse" class="modal-overlay modal-ai" style="display:none;">' +
       '<div class="modal">' +
       '<div class="modal-header">' +
-      "<h2>" +
+      '<h2>' +
       ICON_AI +
-      " Автоматическое заполнение</h2>" +
+      ' Автоматическое заполнение</h2>' +
       '<button type="button" class="btn-close" onclick="closeModal(\'modal-ai-parse\')">&times;</button>' +
-      "</div>" +
+      '</div>' +
       '<div class="modal-body">' +
       '<p class="ai-hint">💡 <b>Совет:</b> Снимайте только область с товаром и ценой (не весь экран). <b>Цену со скидкой определяет только режим «Анализ с помощью ИИ»</b> по скриншоту; режим «по ссылке» читает цену из мета-тегов и скидку не видит.</p>' +
       '<div class="ai-field">' +
@@ -18484,31 +22812,31 @@ window.openViewModal = openViewModal;
       '<span id="ai-drop-text">Перетащите, выберите или вставьте из буфера (Ctrl+V)</span>' +
       '<div class="ai-file-name" id="ai-file-name"></div>' +
       '<input type="file" id="ai-file-input" accept="image/png,image/jpeg,image/webp">' +
-      "</div>" +
+      '</div>' +
       '<div class="ai-preview" id="ai-preview"><img id="ai-preview-img" alt="превью"></div>' +
-      "</div>" +
+      '</div>' +
       '<div class="ai-field">' +
       '<label class="ai-label" for="ai-url-input">2. Ссылка на товар (опционально)</label>' +
       '<input type="url" id="ai-url-input" class="ai-input" placeholder="https://...">' +
-      "</div>" +
+      '</div>' +
       '<div class="ai-field">' +
       '<label class="ai-label">Способ получения данных</label>' +
       '<div class="ai-radio-group">' +
       '<label class="ai-radio"><input type="radio" name="ai-parse-mode" value="ai"> <span>Анализ с помощью ИИ</span></label>' +
       '<label class="ai-radio selected"><input type="radio" name="ai-parse-mode" value="standard" checked> <span>Автоматическое определение по ссылке</span></label>' +
-      "</div>" +
-      "</div>" +
+      '</div>' +
+      '</div>' +
       '<div class="ai-status" id="ai-parse-status"></div>' +
-      "</div>" +
+      '</div>' +
       '<div class="modal-footer">' +
       '<button type="button" class="btn" onclick="closeModal(\'modal-ai-parse\')">Отмена</button>' +
       '<button type="button" class="btn btn-link-save" onclick="saveAiLinkOnly()">Сохранить ссылку</button>' +
       '<button type="button" class="btn btn-ai-run" id="btn-run-ai-parse" onclick="runAiParse()">' +
       '<span id="ai-parse-btn-text">Просканировать</span>' +
-      "</button>" +
-      "</div>" +
-      "</div>" +
-      "</div>";
+      '</button>' +
+      '</div>' +
+      '</div>' +
+      '</div>';
     document.body.appendChild(wrap.firstElementChild);
     bindModalEvents();
     bindPasteHandler();
@@ -18516,170 +22844,164 @@ window.openViewModal = openViewModal;
   }
 
   function bindModalEvents() {
-    var drop = document.getElementById("ai-drop-zone");
-    var input = document.getElementById("ai-file-input");
+    var drop = document.getElementById('ai-drop-zone');
+    var input = document.getElementById('ai-file-input');
     if (!drop || !input) return;
-    ["dragenter", "dragover"].forEach(function (ev) {
+    ['dragenter', 'dragover'].forEach(function (ev) {
       drop.addEventListener(ev, function (e) {
         e.preventDefault();
         e.stopPropagation();
-        drop.classList.add("dragover");
+        drop.classList.add('dragover');
       });
     });
-    ["dragleave", "drop"].forEach(function (ev) {
+    ['dragleave', 'drop'].forEach(function (ev) {
       drop.addEventListener(ev, function (e) {
         e.preventDefault();
         e.stopPropagation();
-        drop.classList.remove("dragover");
+        drop.classList.remove('dragover');
       });
     });
-    drop.addEventListener("drop", function (e) {
+    drop.addEventListener('drop', function (e) {
       var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-      if (f && f.type.indexOf("image/") === 0) setAiFile(f);
+      if (f && f.type.indexOf('image/') === 0) setAiFile(f);
     });
-    input.addEventListener("change", function () {
+    input.addEventListener('change', function () {
       if (input.files && input.files[0]) setAiFile(input.files[0]);
     });
-    document
-      .querySelectorAll('.ai-radio input[name="ai-parse-mode"]')
-      .forEach(function (r) {
-        r.addEventListener("change", function () {
-          _lastMode = r.value;
-          localStorage.setItem("ai_parse_mode_last", _lastMode);
-          document.querySelectorAll(".ai-radio").forEach(function (l) {
-            l.classList.remove("selected");
-          });
-          if (r.closest(".ai-radio"))
-            r.closest(".ai-radio").classList.add("selected");
+    document.querySelectorAll('.ai-radio input[name="ai-parse-mode"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        _lastMode = r.value;
+        localStorage.setItem('ai_parse_mode_last', _lastMode);
+        document.querySelectorAll('.ai-radio').forEach(function (l) {
+          l.classList.remove('selected');
         });
+        if (r.closest('.ai-radio')) r.closest('.ai-radio').classList.add('selected');
       });
+    });
   }
 
   // Paste-обработчик — page-lifetime (guard'ит видимость модалки внутри).
   function bindPasteHandler() {
     if (_pasteHandlerFn) return;
     _pasteHandlerFn = function (e) {
-      if (!document.getElementById("modal-ai-parse")) return;
-      if (document.getElementById("modal-ai-parse").style.display === "none")
-        return;
+      if (!document.getElementById('modal-ai-parse')) return;
+      if (document.getElementById('modal-ai-parse').style.display === 'none') return;
       var items = e.clipboardData && e.clipboardData.items;
       if (!items) return;
       for (var i = 0; i < items.length; i++) {
-        if (items[i].type.indexOf("image/") === 0) {
+        if (items[i].type.indexOf('image/') === 0) {
           var file = items[i].getAsFile();
           if (file) {
             setAiFile(file);
-            setStatus("✅ Изображение вставлено из буфера: " + file.name, "ok");
+            setStatus('✅ Изображение вставлено из буфера: ' + file.name, 'ok');
           }
           break;
         }
       }
     };
-    document.addEventListener("paste", _pasteHandlerFn);
+    document.addEventListener('paste', _pasteHandlerFn);
   }
 
   function removePasteHandler() {
     if (_pasteHandlerFn) {
-      document.removeEventListener("paste", _pasteHandlerFn);
+      document.removeEventListener('paste', _pasteHandlerFn);
       _pasteHandlerFn = null;
     }
   }
 
   function setAiFile(file) {
     _aiFile = file;
-    var drop = document.getElementById("ai-drop-zone");
-    var nameEl = document.getElementById("ai-file-name");
-    var textEl = document.getElementById("ai-drop-text");
-    var preview = document.getElementById("ai-preview");
-    var previewImg = document.getElementById("ai-preview-img");
+    var drop = document.getElementById('ai-drop-zone');
+    var nameEl = document.getElementById('ai-file-name');
+    var textEl = document.getElementById('ai-drop-text');
+    var preview = document.getElementById('ai-preview');
+    var previewImg = document.getElementById('ai-preview-img');
     if (nameEl) nameEl.textContent = file.name;
-    if (textEl) textEl.style.display = "none";
-    if (drop) drop.classList.add("has-file");
+    if (textEl) textEl.style.display = 'none';
+    if (drop) drop.classList.add('has-file');
     if (preview && previewImg) {
       var objUrl = URL.createObjectURL(file);
       previewImg.onload = function () {
         URL.revokeObjectURL(objUrl);
       };
       previewImg.src = objUrl;
-      preview.classList.add("show");
+      preview.classList.add('show');
     }
   }
 
   function clearAiFile() {
     _aiFile = null;
-    var drop = document.getElementById("ai-drop-zone");
-    var nameEl = document.getElementById("ai-file-name");
-    var textEl = document.getElementById("ai-drop-text");
-    var preview = document.getElementById("ai-preview");
-    var input = document.getElementById("ai-file-input");
-    if (input) input.value = "";
-    if (nameEl) nameEl.textContent = "";
-    if (textEl) textEl.style.display = "";
-    if (drop) drop.classList.remove("has-file");
-    if (preview) preview.classList.remove("show");
+    var drop = document.getElementById('ai-drop-zone');
+    var nameEl = document.getElementById('ai-file-name');
+    var textEl = document.getElementById('ai-drop-text');
+    var preview = document.getElementById('ai-preview');
+    var input = document.getElementById('ai-file-input');
+    if (input) input.value = '';
+    if (nameEl) nameEl.textContent = '';
+    if (textEl) textEl.style.display = '';
+    if (drop) drop.classList.remove('has-file');
+    if (preview) preview.classList.remove('show');
   }
 
   function decorate(root) {
-    if (!root || root.dataset.aiDecorated === "1") return;
-    var isCard = !!root.querySelector(".link-input-wrapper");
-    var isTable = root.tagName === "TR";
+    if (!root || root.dataset.aiDecorated === '1') return;
+    var isCard = !!root.querySelector('.link-input-wrapper');
+    var isTable = root.tagName === 'TR';
     if (!isCard && !isTable) return;
-    root.dataset.aiDecorated = "1";
+    root.dataset.aiDecorated = '1';
     if (isCard) {
-      var wrapper = root.querySelector(".link-input-wrapper");
-      var input = root.querySelector(".det-link");
-      var v = input ? input.value : "";
-      var label = root.querySelector(".pg-link label");
-      if (label) label.style.display = "none";
+      var wrapper = root.querySelector('.link-input-wrapper');
+      var input = root.querySelector('.det-link');
+      var v = input ? input.value : '';
+      var label = root.querySelector('.pg-link label');
+      if (label) label.style.display = 'none';
       wrapper.innerHTML =
         '<input type="url" class="det-link link-hidden" value="' +
         esc(v) +
         '">' +
         '<button type="button" class="btn-link-action ' +
-        (v ? "has-link" : "") +
+        (v ? 'has-link' : '') +
         '" onclick="openAiParseModal(this)">' +
         '<span class="bl-txt">' +
-        (v ? "Изменить ссылку" : "Добавить ссылку") +
-        "</span></button>" +
+        (v ? 'Изменить ссылку' : 'Добавить ссылку') +
+        '</span></button>' +
         '<button type="button" class="btn-icon-link" title="Открыть ссылку" data-url="' +
         esc(v) +
         '" ' +
         'onclick="openLink(this)" ' +
-        (v ? "" : "disabled") +
-        ">" +
+        (v ? '' : 'disabled') +
+        '>' +
         ICON_LINK +
-        "</button>";
+        '</button>';
     } else {
-      var tinput = root.querySelector(".data-det-link");
-      var td = tinput ? tinput.closest("td") : null;
+      var tinput = root.querySelector('.data-det-link');
+      var td = tinput ? tinput.closest('td') : null;
       if (!td) return;
-      var tv = tinput.value || "";
+      var tv = tinput.value || '';
       td.innerHTML =
         '<input type="url" class="data-det-link link-hidden" value="' +
         esc(tv) +
         '">' +
         '<button type="button" class="btn-link-action ' +
-        (tv ? "has-link" : "") +
+        (tv ? 'has-link' : '') +
         '" onclick="openAiParseModal(this)">' +
         '<span class="bl-txt">' +
-        (tv ? "Изменить ссылку" : "Добавить ссылку") +
-        "</span></button>" +
+        (tv ? 'Изменить ссылку' : 'Добавить ссылку') +
+        '</span></button>' +
         '<button type="button" class="btn-icon-link" title="Открыть ссылку" data-url="' +
         esc(tv) +
         '" ' +
         'onclick="openLink(this)" ' +
-        (tv ? "" : "disabled") +
-        ">" +
+        (tv ? '' : 'disabled') +
+        '>' +
         ICON_LINK +
-        "</button>";
+        '</button>';
     }
   }
 
   function decorateAll() {
-    document
-      .querySelectorAll("#purchase-items-container .pos-card")
-      .forEach(decorate);
-    document.querySelectorAll("#data-detail-tbody tr").forEach(decorate);
+    document.querySelectorAll('#purchase-items-container .pos-card').forEach(decorate);
+    document.querySelectorAll('#data-detail-tbody tr').forEach(decorate);
   }
 
   var _obsStarted = false;
@@ -18690,8 +23012,8 @@ window.openViewModal = openViewModal;
     var cb = function () {
       decorateAll();
     };
-    var container = document.getElementById("purchase-items-container");
-    var tbody = document.getElementById("data-detail-tbody");
+    var container = document.getElementById('purchase-items-container');
+    var tbody = document.getElementById('data-detail-tbody');
     // Обсерверы контейнеров — page-lifetime. Нужны, чтобы декорировать
     // новые позиции сразу после их добавления. Отключаем только на beforeunload.
     if (container) {
@@ -18704,12 +23026,9 @@ window.openViewModal = openViewModal;
       obs2.observe(tbody, { childList: true, subtree: true });
       _observers.push(obs2);
     }
-    document
-      .querySelectorAll("#data-detail-table thead th")
-      .forEach(function (th) {
-        if (th.textContent.trim().toLowerCase() === "ссылка")
-          th.textContent = "Действия";
-      });
+    document.querySelectorAll('#data-detail-table thead th').forEach(function (th) {
+      if (th.textContent.trim().toLowerCase() === 'ссылка') th.textContent = 'Действия';
+    });
     decorateAll();
   }
 
@@ -18724,90 +23043,82 @@ window.openViewModal = openViewModal;
   window.saveAiLinkOnly = function () {
     var target = window._aiParseTarget;
     if (!target || !target.input) return;
-    var url = document.getElementById("ai-url-input").value.trim();
+    var url = document.getElementById('ai-url-input').value.trim();
     if (url) {
       try {
         var parsed = new URL(url);
-        if (["http:", "https:"].indexOf(parsed.protocol) === -1) {
-          setStatus("Ссылка должна быть http/https", "err");
+        if (['http:', 'https:'].indexOf(parsed.protocol) === -1) {
+          setStatus('Ссылка должна быть http/https', 'err');
           return;
         }
       } catch (e) {
-        setStatus("Введите корректную ссылку", "err");
+        setStatus('Введите корректную ссылку', 'err');
         return;
       }
     }
     target.input.value = url;
-    var openBtn = target.root.querySelector(".btn-icon-link");
+    var openBtn = target.root.querySelector('.btn-icon-link');
     if (openBtn) {
       openBtn.dataset.url = url;
       openBtn.disabled = !url;
     }
-    if (typeof window.updateLinkBtnState === "function")
-      window.updateLinkBtnState(target.root);
-    window.closeModal("modal-ai-parse");
-    if (typeof window.showToast === "function")
-      window.showToast(url ? "Ссылка сохранена" : "Ссылка очищена", "success");
+    if (typeof window.updateLinkBtnState === 'function') window.updateLinkBtnState(target.root);
+    window.closeModal('modal-ai-parse');
+    if (typeof window.showToast === 'function')
+      window.showToast(url ? 'Ссылка сохранена' : 'Ссылка очищена', 'success');
   };
 
   window.openAiParseModal = function (btn) {
     ensureModal();
-    var root = btn.closest(".pos-card") || btn.closest("tr");
+    var root = btn.closest('.pos-card') || btn.closest('tr');
     if (!root) return;
-    var input =
-      root.querySelector(".det-link") || root.querySelector(".data-det-link");
-    var url = input ? input.value.trim() : "";
+    var input = root.querySelector('.det-link') || root.querySelector('.data-det-link');
+    var url = input ? input.value.trim() : '';
     window._aiParseTarget = { root: root, input: input };
-    document.getElementById("ai-url-input").value = url;
+    document.getElementById('ai-url-input').value = url;
     clearAiFile();
-    setStatus("", "none");
-    document.getElementById("ai-parse-btn-text").innerText = "Просканировать";
-    document.getElementById("btn-run-ai-parse").disabled = false;
+    setStatus('', 'none');
+    document.getElementById('ai-parse-btn-text').innerText = 'Просканировать';
+    document.getElementById('btn-run-ai-parse').disabled = false;
     try {
-      var radio = document.querySelector(
-        'input[name="ai-parse-mode"][value="' + _lastMode + '"]',
-      );
-      if (!radio)
-        radio = document.querySelector(
-          'input[name="ai-parse-mode"][value="standard"]',
-        );
+      var radio = document.querySelector('input[name="ai-parse-mode"][value="' + _lastMode + '"]');
+      if (!radio) radio = document.querySelector('input[name="ai-parse-mode"][value="standard"]');
       if (radio) radio.checked = true;
-      document.querySelectorAll(".ai-radio").forEach(function (l) {
-        l.classList.remove("selected");
+      document.querySelectorAll('.ai-radio').forEach(function (l) {
+        l.classList.remove('selected');
       });
-      if (radio && radio.closest(".ai-radio"))
-        radio.closest(".ai-radio").classList.add("selected");
+      if (radio && radio.closest('.ai-radio')) radio.closest('.ai-radio').classList.add('selected');
     } catch (e) {}
-    document.getElementById("modal-ai-parse").style.display = "flex";
+    document.getElementById('modal-ai-parse').style.display = 'flex';
   };
 
   function setStatus(text, kind) {
-    var el = document.getElementById("ai-parse-status");
+    var el = document.getElementById('ai-parse-status');
     if (!el) return;
-    if (kind === "none") {
-      el.className = "ai-status";
-      el.textContent = "";
+    if (kind === 'none') {
+      el.className = 'ai-status';
+      el.textContent = '';
       return;
     }
-    el.className = "ai-status show " + (kind || "info");
+    el.className = 'ai-status show ' + (kind || 'info');
     el.textContent = text;
   }
 
   function applyParsed(root, data) {
-    var isTable = root.tagName === "TR";
+    var isTable = root.tagName === 'TR';
     var sel = {
-      name: isTable ? ".data-det-name" : ".det-name",
-      price: isTable ? ".data-det-price" : ".det-price",
-      supplier: isTable ? ".data-det-supplier" : ".det-supplier",
-      note: isTable ? null : ".det-note",
+      name: isTable ? '.data-det-name' : '.det-name',
+      price: isTable ? '.data-det-price' : '.det-price',
+      supplier: isTable ? '.data-det-supplier' : '.det-supplier',
+      note: isTable ? null : '.det-note',
     };
     function setIf(s, val) {
       if (!s) return;
-      if (val == null || String(val).trim() === "") return;
+      if (val == null || String(val).trim() === '') return;
       var el = root.querySelector(s);
-      if (el && !String(el.value || "").trim()) {
+      if (el && !String(el.value || '').trim()) {
         el.value = String(val).trim();
-        el.dispatchEvent(new Event("input", { bubbles: true }));
+        el.dispatchEvent(new Event('input', { bubbles: true }));
       }
     }
     setIf(sel.name, data.name || data.title);
@@ -18816,10 +23127,10 @@ window.openViewModal = openViewModal;
     if (sel.note) {
       var noteEl = root.querySelector(sel.note);
       if (noteEl) {
-        var existing = String(noteEl.value || "").trim();
-        var noteText = "";
+        var existing = String(noteEl.value || '').trim();
+        var noteText = '';
         if (data.discountNote && String(data.discountNote).trim()) {
-          noteText = "Выгода: " + String(data.discountNote).trim();
+          noteText = 'Выгода: ' + String(data.discountNote).trim();
         } else if (data.priceDiscounted != null) {
           var discPrice = parseFloat(data.priceDiscounted);
           var regularPrice = parseFloat(data.price);
@@ -18828,24 +23139,24 @@ window.openViewModal = openViewModal;
             discPrice > 0 &&
             (isNaN(regularPrice) || discPrice !== regularPrice)
           ) {
-            noteText = "Цена со скидкой: " + discPrice + " ₽";
+            noteText = 'Цена со скидкой: ' + discPrice + ' ₽';
           }
         }
         if (
           noteText &&
-          existing.indexOf("Выгода:") === -1 &&
-          existing.indexOf("Цена со скидкой") === -1
+          existing.indexOf('Выгода:') === -1 &&
+          existing.indexOf('Цена со скидкой') === -1
         ) {
-          noteEl.value = existing ? existing + "; " + noteText : noteText;
-          noteEl.dispatchEvent(new Event("input", { bubbles: true }));
+          noteEl.value = existing ? existing + '; ' + noteText : noteText;
+          noteEl.dispatchEvent(new Event('input', { bubbles: true }));
         }
       }
     }
-    if (isTable && typeof window.calculateDataRowTotal === "function") {
-      var p1 = root.querySelector(".data-det-price");
+    if (isTable && typeof window.calculateDataRowTotal === 'function') {
+      var p1 = root.querySelector('.data-det-price');
       if (p1) window.calculateDataRowTotal(p1);
-    } else if (!isTable && typeof window.calculateRowTotal === "function") {
-      var p2 = root.querySelector(".det-price");
+    } else if (!isTable && typeof window.calculateRowTotal === 'function') {
+      var p2 = root.querySelector('.det-price');
       if (p2) window.calculateRowTotal(p2);
     }
   }
@@ -18859,7 +23170,7 @@ window.openViewModal = openViewModal;
       url,
       Object.assign({}, options, {
         signal: ctrl.signal,
-        cache: "no-store",
+        cache: 'no-store',
       }),
     )
       .then(function (r) {
@@ -18868,26 +23179,23 @@ window.openViewModal = openViewModal;
       })
       .catch(function (e) {
         clearTimeout(timer);
-        if (e && e.name === "AbortError") throw new Error("timeout");
-        throw new Error("network:" + (e.message || "failed"));
+        if (e && e.name === 'AbortError') throw new Error('timeout');
+        throw new Error('network:' + (e.message || 'failed'));
       });
   }
 
   function sendToAi(params, timeoutMs) {
     return fetchWithTimeout(
-      workerUrl() + "/ai",
+      workerUrl() + '/ai',
       {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: params.toString(),
       },
       timeoutMs,
     ).then(function (res) {
       return res.json().then(function (data) {
-        if (!res.ok)
-          throw new Error(
-            (data && data.error) || "Сервер вернул HTTP " + res.status,
-          );
+        if (!res.ok) throw new Error((data && data.error) || 'Сервер вернул HTTP ' + res.status);
         if (data && data.error) throw new Error(data.error);
         return data;
       });
@@ -18897,247 +23205,216 @@ window.openViewModal = openViewModal;
   window.runAiParse = function () {
     var target = window._aiParseTarget;
     if (!target) return;
-    var url = document.getElementById("ai-url-input").value.trim();
-    var mode = "standard";
+    var url = document.getElementById('ai-url-input').value.trim();
+    var mode = 'standard';
     try {
-      var checkedRadio = document.querySelector(
-        'input[name="ai-parse-mode"]:checked',
-      );
+      var checkedRadio = document.querySelector('input[name="ai-parse-mode"]:checked');
       if (checkedRadio) mode = checkedRadio.value;
     } catch (e) {}
-    var btn = document.getElementById("btn-run-ai-parse");
-    var btnText = document.getElementById("ai-parse-btn-text");
-    if (mode === "standard" && !url) {
-      setStatus("Укажите ссылку на товар.", "err");
+    var btn = document.getElementById('btn-run-ai-parse');
+    var btnText = document.getElementById('ai-parse-btn-text');
+    if (mode === 'standard' && !url) {
+      setStatus('Укажите ссылку на товар.', 'err');
       return;
     }
-    if (mode === "ai" && !_aiFile && !url) {
-      setStatus("Загрузите изображение или укажите ссылку.", "err");
+    if (mode === 'ai' && !_aiFile && !url) {
+      setStatus('Загрузите изображение или укажите ссылку.', 'err');
       return;
     }
     btn.disabled = true;
-    btnText.innerText = "Обработка...";
+    btnText.innerText = 'Обработка...';
 
-    if (mode === "standard") {
+    if (mode === 'standard') {
       setStatus(
-        "⏳ Пробую получить данные по ссылке (таймаут " +
-          PARSE_TIMEOUT_MS / 1000 +
-          " с)...",
-        "info",
+        '⏳ Пробую получить данные по ссылке (таймаут ' + PARSE_TIMEOUT_MS / 1000 + ' с)...',
+        'info',
       );
       var parsePromise = fetchWithTimeout(
-        workerUrl() + "/parse",
+        workerUrl() + '/parse',
         {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ url: url }),
         },
         PARSE_TIMEOUT_MS,
       ).then(function (res) {
         return res.json().then(function (data) {
-          if (!res.ok)
-            throw new Error((data && data.error) || "HTTP " + res.status);
-          if (!data || !data.success || !data.product)
-            throw new Error("Пустой ответ");
-          return { source: "parse", data: data.product };
+          if (!res.ok) throw new Error((data && data.error) || 'HTTP ' + res.status);
+          if (!data || !data.success || !data.product) throw new Error('Пустой ответ');
+          return { source: 'parse', data: data.product };
         });
       });
 
       parsePromise
         .then(function (result) {
-          setStatus(
-            "✅ Данные получены по ссылке (скидку этот режим не определяет)",
-            "ok",
-          );
+          setStatus('✅ Данные получены по ссылке (скидку этот режим не определяет)', 'ok');
           if (url && target.input) {
             target.input.value = url;
-            var openBtn = target.root.querySelector(".btn-icon-link");
+            var openBtn = target.root.querySelector('.btn-icon-link');
             if (openBtn) {
               openBtn.dataset.url = url;
               openBtn.disabled = false;
             }
-            if (typeof window.updateLinkBtnState === "function")
+            if (typeof window.updateLinkBtnState === 'function')
               window.updateLinkBtnState(target.root);
           }
           applyParsed(target.root, result.data);
-          if (typeof window.showToast === "function")
-            window.showToast("Данные заполнены по ссылке", "success");
-          window.closeModal("modal-ai-parse");
+          if (typeof window.showToast === 'function')
+            window.showToast('Данные заполнены по ссылке', 'success');
+          window.closeModal('modal-ai-parse');
         })
         .catch(function (err) {
           if (!url) {
-            setStatus("❌ Не удалось получить данные: " + err.message, "err");
+            setStatus('❌ Не удалось получить данные: ' + err.message, 'err');
             btn.disabled = false;
-            btnText.innerText = "Повторить";
+            btnText.innerText = 'Повторить';
             return;
           }
-          setStatus(
-            "⏳ Не удалось получить данные по ссылке. Пробую анализ через ИИ...",
-            "info",
-          );
+          setStatus('⏳ Не удалось получить данные по ссылке. Пробую анализ через ИИ...', 'info');
           var params = new URLSearchParams();
-          params.append("url", url);
+          params.append('url', url);
 
           sendToAi(params, AI_TIMEOUT_MS)
             .then(function (data) {
               if (url && target.input) {
                 target.input.value = url;
-                var openBtn = target.root.querySelector(".btn-icon-link");
+                var openBtn = target.root.querySelector('.btn-icon-link');
                 if (openBtn) {
                   openBtn.dataset.url = url;
                   openBtn.disabled = false;
                 }
-                if (typeof window.updateLinkBtnState === "function")
+                if (typeof window.updateLinkBtnState === 'function')
                   window.updateLinkBtnState(target.root);
               }
               applyParsed(target.root, data || {});
 
               if (data && (data.name || data.price || data.supplier)) {
                 var missingFields = [];
-                if (!data.price) missingFields.push("цена");
-                if (!data.name) missingFields.push("название");
+                if (!data.price) missingFields.push('цена');
+                if (!data.name) missingFields.push('название');
 
                 if (missingFields.length > 0) {
                   setStatus(
-                    "⚠️ Не удалось определить: " +
-                      missingFields.join(", ") +
-                      ". Загрузите скриншот для точного заполнения.",
-                    "err",
+                    '⚠️ Не удалось определить: ' +
+                      missingFields.join(', ') +
+                      '. Загрузите скриншот для точного заполнения.',
+                    'err',
                   );
                   btn.disabled = false;
-                  btnText.innerText = "Повторить";
+                  btnText.innerText = 'Повторить';
                 } else {
-                  if (typeof window.showToast === "function")
-                    window.showToast("Данные заполнены через ИИ", "success");
-                  window.closeModal("modal-ai-parse");
+                  if (typeof window.showToast === 'function')
+                    window.showToast('Данные заполнены через ИИ', 'success');
+                  window.closeModal('modal-ai-parse');
                 }
               } else {
                 setStatus(
-                  "⚠️ Не удалось получить данные по ссылке. Загрузите скриншот товара.",
-                  "err",
+                  '⚠️ Не удалось получить данные по ссылке. Загрузите скриншот товара.',
+                  'err',
                 );
                 btn.disabled = false;
-                btnText.innerText = "Повторить";
+                btnText.innerText = 'Повторить';
               }
             })
             .catch(function (aiErr) {
-              var errMsg = aiErr.message || "";
-              if (
-                errMsg.indexOf("503") !== -1 ||
-                errMsg.indexOf("high demand") !== -1
-              ) {
+              var errMsg = aiErr.message || '';
+              if (errMsg.indexOf('503') !== -1 || errMsg.indexOf('high demand') !== -1) {
                 setStatus(
-                  "❌ Сервис временно перегружен. Подождите 10 секунд и повторите, или загрузите изображение.",
-                  "err",
+                  '❌ Сервис временно перегружен. Подождите 10 секунд и повторите, или загрузите изображение.',
+                  'err',
                 );
               } else {
-                setStatus("❌ Не удалось получить данные: " + errMsg, "err");
+                setStatus('❌ Не удалось получить данные: ' + errMsg, 'err');
               }
               btn.disabled = false;
-              btnText.innerText = "Повторить";
+              btnText.innerText = 'Повторить';
             });
         });
       return;
     }
 
     if (!_aiFile && !url) {
-      setStatus("Загрузите изображение или укажите ссылку.", "err");
+      setStatus('Загрузите изображение или укажите ссылку.', 'err');
       btn.disabled = false;
-      btnText.innerText = "Просканировать";
+      btnText.innerText = 'Просканировать';
       return;
     }
 
-    var prep = _aiFile ? compressImageToBase64(_aiFile) : Promise.resolve("");
-    setStatus(
-      _aiFile ? "⏳ Сжимаю изображение..." : "⏳ Отправляю ссылку на анализ...",
-      "info",
-    );
+    var prep = _aiFile ? compressImageToBase64(_aiFile) : Promise.resolve('');
+    setStatus(_aiFile ? '⏳ Сжимаю изображение...' : '⏳ Отправляю ссылку на анализ...', 'info');
 
     prep
       .then(function (imageBase64) {
         var params = new URLSearchParams();
-        if (url) params.append("url", url);
-        if (imageBase64) params.append("imageBase64", imageBase64);
+        if (url) params.append('url', url);
+        if (imageBase64) params.append('imageBase64', imageBase64);
 
         var payloadSizeKB = (params.toString().length / 1024).toFixed(2);
-        console.log(
-          "[AI-PARSER] Отправка, размер payload:",
-          payloadSizeKB,
-          "KB",
-        );
-        setStatus(
-          "⏳ Отправляю на анализ (размер " + payloadSizeKB + " КБ)...",
-          "info",
-        );
+        console.log('[AI-PARSER] Отправка, размер payload:', payloadSizeKB, 'KB');
+        setStatus('⏳ Отправляю на анализ (размер ' + payloadSizeKB + ' КБ)...', 'info');
         return sendToAi(params, AI_TIMEOUT_MS);
       })
       .then(function (data) {
         if (url && target.input) {
           target.input.value = url;
-          var openBtn = target.root.querySelector(".btn-icon-link");
+          var openBtn = target.root.querySelector('.btn-icon-link');
           if (openBtn) {
             openBtn.dataset.url = url;
             openBtn.disabled = false;
           }
-          if (typeof window.updateLinkBtnState === "function")
+          if (typeof window.updateLinkBtnState === 'function')
             window.updateLinkBtnState(target.root);
         }
         applyParsed(target.root, data || {});
 
         if (data && (data.name || data.price || data.supplier)) {
           var missingFields = [];
-          if (!data.price) missingFields.push("цена");
-          if (!data.name) missingFields.push("название");
+          if (!data.price) missingFields.push('цена');
+          if (!data.name) missingFields.push('название');
 
           if (missingFields.length > 0) {
             setStatus(
-              "⚠️ Не удалось определить: " +
-                missingFields.join(", ") +
-                ". Снимите область с ценой крупнее и повторите.",
-              "err",
+              '⚠️ Не удалось определить: ' +
+                missingFields.join(', ') +
+                '. Снимите область с ценой крупнее и повторите.',
+              'err',
             );
             btn.disabled = false;
-            btnText.innerText = "Повторить";
+            btnText.innerText = 'Повторить';
           } else {
-            if (typeof window.showToast === "function")
-              window.showToast("Данные заполнены через ИИ", "success");
-            window.closeModal("modal-ai-parse");
+            if (typeof window.showToast === 'function')
+              window.showToast('Данные заполнены через ИИ', 'success');
+            window.closeModal('modal-ai-parse');
           }
         } else {
-          setStatus(
-            "⚠️ Не удалось получить данные. Уточните изображение или ссылку.",
-            "err",
-          );
+          setStatus('⚠️ Не удалось получить данные. Уточните изображение или ссылку.', 'err');
           btn.disabled = false;
-          btnText.innerText = "Повторить";
+          btnText.innerText = 'Повторить';
         }
       })
       .catch(function (err) {
-        var errMsg = err.message || "";
-        if (
-          errMsg.indexOf("503") !== -1 ||
-          errMsg.indexOf("high demand") !== -1
-        ) {
+        var errMsg = err.message || '';
+        if (errMsg.indexOf('503') !== -1 || errMsg.indexOf('high demand') !== -1) {
           setStatus(
-            "❌ Сервис временно перегружен. Подождите 10 секунд и повторите, или загрузите изображение.",
-            "err",
+            '❌ Сервис временно перегружен. Подождите 10 секунд и повторите, или загрузите изображение.',
+            'err',
           );
         } else {
-          setStatus("❌ " + errMsg, "err");
+          setStatus('❌ ' + errMsg, 'err');
         }
         btn.disabled = false;
-        btnText.innerText = "Повторить";
+        btnText.innerText = 'Повторить';
       });
   };
 
   function boot() {
     ensureModal();
     startObserver();
-    ["modal-data", "modal-create"].forEach(function (id) {
+    ['modal-data', 'modal-create'].forEach(function (id) {
       var m = document.getElementById(id);
       if (m) {
         var obs = new MutationObserver(decorateAll);
-        obs.observe(m, { attributes: true, attributeFilter: ["style"] });
+        obs.observe(m, { attributes: true, attributeFilter: ['style'] });
         _observers.push(obs);
       }
     });
@@ -19148,12 +23425,12 @@ window.openViewModal = openViewModal;
     // версию — цепочка сохранится, но это хрупкий паттерн.
     var origClose = window.closeModal;
     window.closeModal = function (modalId) {
-      if (modalId === "modal-ai-parse") cleanupAiParser();
+      if (modalId === 'modal-ai-parse') cleanupAiParser();
       if (origClose) origClose(modalId);
     };
 
     // Финальная очистка при уходе со страницы
-    window.addEventListener("beforeunload", function () {
+    window.addEventListener('beforeunload', function () {
       _observers.forEach(function (obs) {
         try {
           obs.disconnect();
@@ -19164,384 +23441,483 @@ window.openViewModal = openViewModal;
     });
   }
 
-  if (document.readyState === "loading")
-    document.addEventListener("DOMContentLoaded", boot);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
 ```
 
 ## src/js/ui/parsers/link-parser.js
 
-**Размер:** 9918 байт · **Строк:** 211 · **SHA-256:** `b2386be3771f9618dd3c50b8cf078b8867ededfd4922dbea9ee6cf9aa738cd4b`
+**Размер:** 9451 байт · **Строк:** 248 · **SHA-256:** `35498d119088eb86bfa3843657b42749a01039141c193ec3b9c8d2e549660d4d`
 
 ```js
-(function(){
-    'use strict';
+(function () {
+  'use strict';
 
-    const WORKER_URL = 'https://zakupki-proxy.artemgvardin1.workers.dev';
+  const WORKER_URL = 'https://zakupki-proxy.artemgvardin1.workers.dev';
 
-    // ============================================================
-    // ЭВРИСТИКА УДАЛЕНА (по требованию).
-    // Больше нет SUPPLIER_DOMAIN_MAP / getSupplierFromHostname /
-    // cleanSlug / getSlugFromUrl / slugToRussianTitle / fillFallbackName.
-    // Если Worker вернул блокировку/недоступность — поля НЕ заполняются
-    // из ссылки, а возвращается ошибка. Обычный парсинг (/parse) оставлен.
-    // ============================================================
+  // ============================================================
+  // ЭВРИСТИКА УДАЛЕНА (по требованию).
+  // Больше нет SUPPLIER_DOMAIN_MAP / getSupplierFromHostname /
+  // cleanSlug / getSlugFromUrl / slugToRussianTitle / fillFallbackName.
+  // Если Worker вернул блокировку/недоступность — поля НЕ заполняются
+  // из ссылки, а возвращается ошибка. Обычный парсинг (/parse) оставлен.
+  // ============================================================
 
-    // ============================================================
-    // 1. НОРМАЛИЗАЦИЯ НАЗВАНИЯ (не эвристика блокировки — оставляем)
-    // ============================================================
-    async function normalizeName(value) {
-        if (!value) return '';
-        if (window.ProductNameNormalizer && typeof window.ProductNameNormalizer.normalize === 'function') {
-            return await window.ProductNameNormalizer.normalize(value);
-        }
-        return String(value).trim();
+  // ============================================================
+  // 1. НОРМАЛИЗАЦИЯ НАЗВАНИЯ (не эвристика блокировки — оставляем)
+  // ============================================================
+  async function normalizeName(value) {
+    if (!value) return '';
+    if (
+      window.ProductNameNormalizer &&
+      typeof window.ProductNameNormalizer.normalize === 'function'
+    ) {
+      return await window.ProductNameNormalizer.normalize(value);
+    }
+    return String(value).trim();
+  }
+
+  // ============================================================
+  // 2. ЗАПОЛНЕНИЕ ПОЛЕЙ (только из реальных данных Worker'а)
+  // ============================================================
+  function fillIfEmpty(card, selector, value) {
+    if (!card || value === undefined || value === null) return false;
+    const normalizedValue = String(value).trim();
+    if (!normalizedValue) return false;
+    const field = card.querySelector(selector);
+    if (!field) return false;
+    if (String(field.value || '').trim()) return false;
+    field.value = normalizedValue;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  }
+
+  function getFirstValue(object, keys) {
+    if (!object || typeof object !== 'object') return '';
+    for (const key of keys) {
+      const value = object[key];
+      if (value !== undefined && value !== null && String(value).trim() !== '') {
+        return value;
+      }
+    }
+    return '';
+  }
+
+  // ============================================================
+  // 3. УВЕДОМЛЕНИЯ И ПЕРЕСЧЁТ
+  // ============================================================
+  function notify(message, type) {
+    if (typeof window.showToast === 'function') {
+      try {
+        window.showToast(message, type || 'info');
+        return;
+      } catch (error) {
+        console.warn('[LinkParser] Ошибка уведомления:', error);
+      }
+    }
+    console.info('[LinkParser]', message);
+  }
+
+  function recalculateCard(card) {
+    if (typeof window.calculateRowTotal === 'function') {
+      try {
+        window.calculateRowTotal(card);
+      } catch (error) {
+        console.warn('[LinkParser] Ошибка пересчёта:', error);
+      }
+    }
+  }
+
+  // ============================================================
+  // 4. ЗАПРОС К CLOUDFLARE WORKER
+  // ============================================================
+  async function requestJson(url, options) {
+    const response = await fetch(url, options);
+    let data;
+    try {
+      data = await response.json();
+    } catch (error) {
+      const parseError = new Error(`Сервер вернул некорректный JSON. HTTP ${response.status}`);
+      parseError.status = response.status;
+      throw parseError;
+    }
+    if (!response.ok) {
+      const requestError = new Error(
+        data && data.error ? data.error : `Ошибка HTTP ${response.status}`,
+      );
+      requestError.status = response.status;
+      requestError.data = data;
+      throw requestError;
+    }
+    return data;
+  }
+
+  // ============================================================
+  // 5. ЧИСТЫЙ ЗАПРОС ТОВАРА БЕЗ ЭВРИСТИКИ
+  // Возвращает объект product либо бросает ошибку (блокировка/недоступен).
+  // Никаких догадок из URL — это и есть «обычный парсинг без эвристики».
+  // ============================================================
+  async function fetchParsedProduct(url) {
+    if (!url) throw new Error('Ссылка не указана');
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(url);
+    } catch (e) {
+      throw new Error('Некорректная ссылка на товар');
+    }
+    if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+      throw new Error('Поддерживаются только HTTP и HTTPS ссылки');
     }
 
-    // ============================================================
-    // 2. ЗАПОЛНЕНИЕ ПОЛЕЙ (только из реальных данных Worker'а)
-    // ============================================================
-    function fillIfEmpty(card, selector, value) {
-        if (!card || value === undefined || value === null) return false;
-        const normalizedValue = String(value).trim();
-        if (!normalizedValue) return false;
-        const field = card.querySelector(selector);
-        if (!field) return false;
-        if (String(field.value || '').trim()) return false;
-        field.value = normalizedValue;
-        field.dispatchEvent(new Event('input', { bubbles: true }));
-        field.dispatchEvent(new Event('change', { bubbles: true }));
-        return true;
+    const response = await requestJson(WORKER_URL + '/parse', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: parsedUrl.href }),
+    });
+
+    const product =
+      response && response.product && typeof response.product === 'object'
+        ? response.product
+        : null;
+    if (!response.success || !product) {
+      // Блокировка / недоступен / не распознано — НЕ угадываем из ссылки.
+      const reason =
+        response && response.error ? response.error : 'Страница недоступна для парсинга';
+      const err = new Error(reason);
+      err.blocked = true;
+      throw err;
     }
+    return product;
+  }
 
-    function getFirstValue(object, keys) {
-        if (!object || typeof object !== 'object') return '';
-        for (const key of keys) {
-            const value = object[key];
-            if (value !== undefined && value !== null && String(value).trim() !== '') {
-                return value;
-            }
-        }
-        return '';
-    }
+  // ============================================================
+  // 6. ЗАПОЛНЕНИЕ КАРТОЧКИ ПОЗИЦИИ ИЗ ДАННЫХ
+  // ============================================================
+  async function applyProductToCard(product, card) {
+    const name = getFirstValue(product, ['name', 'title', 'productName', 'product_name']);
+    const price = getFirstValue(product, ['price', 'currentPrice', 'current_price', 'amount']);
+    const article = getFirstValue(product, [
+      'article',
+      'sku',
+      'mpn',
+      'vendorCode',
+      'vendor_code',
+      'partNumber',
+      'part_number',
+    ]);
+    const supplier = getFirstValue(product, [
+      'supplier',
+      'brand',
+      'manufacturer',
+      'vendor',
+      'seller',
+      'company',
+    ]);
 
-    // ============================================================
-    // 3. УВЕДОМЛЕНИЯ И ПЕРЕСЧЁТ
-    // ============================================================
-    function notify(message, type) {
-        if (typeof window.showToast === 'function') {
-            try {
-                window.showToast(message, type || 'info');
-                return;
-            } catch (error) {
-                console.warn('[LinkParser] Ошибка уведомления:', error);
-            }
-        }
-        console.info('[LinkParser]', message);
-    }
+    const normalizedName = name ? await normalizeName(name) : '';
 
-    function recalculateCard(card) {
-        if (typeof window.calculateRowTotal === 'function') {
-            try { window.calculateRowTotal(card); } catch (error) {
-                console.warn('[LinkParser] Ошибка пересчёта:', error);
-            }
-        }
-    }
-
-    // ============================================================
-    // 4. ЗАПРОС К CLOUDFLARE WORKER
-    // ============================================================
-    async function requestJson(url, options) {
-        const response = await fetch(url, options);
-        let data;
-        try {
-            data = await response.json();
-        } catch (error) {
-            const parseError = new Error(`Сервер вернул некорректный JSON. HTTP ${response.status}`);
-            parseError.status = response.status;
-            throw parseError;
-        }
-        if (!response.ok) {
-            const requestError = new Error(data && data.error ? data.error : `Ошибка HTTP ${response.status}`);
-            requestError.status = response.status;
-            requestError.data = data;
-            throw requestError;
-        }
-        return data;
-    }
-
-    // ============================================================
-    // 5. ЧИСТЫЙ ЗАПРОС ТОВАРА БЕЗ ЭВРИСТИКИ
-    // Возвращает объект product либо бросает ошибку (блокировка/недоступен).
-    // Никаких догадок из URL — это и есть «обычный парсинг без эвристики».
-    // ============================================================
-    async function fetchParsedProduct(url) {
-        if (!url) throw new Error('Ссылка не указана');
-        let parsedUrl;
-        try { parsedUrl = new URL(url); }
-        catch (e) { throw new Error('Некорректная ссылка на товар'); }
-        if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
-            throw new Error('Поддерживаются только HTTP и HTTPS ссылки');
-        }
-
-        const response = await requestJson(WORKER_URL + '/parse', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ url: parsedUrl.href })
-        });
-
-        const product = response && response.product && typeof response.product === 'object' ? response.product : null;
-        if (!response.success || !product) {
-            // Блокировка / недоступен / не распознано — НЕ угадываем из ссылки.
-            const reason = response && response.error ? response.error : 'Страница недоступна для парсинга';
-            const err = new Error(reason);
-            err.blocked = true;
-            throw err;
-        }
-        return product;
-    }
-
-    // ============================================================
-    // 6. ЗАПОЛНЕНИЕ КАРТОЧКИ ПОЗИЦИИ ИЗ ДАННЫХ
-    // ============================================================
-    async function applyProductToCard(product, card) {
-        const name = getFirstValue(product, ['name', 'title', 'productName', 'product_name']);
-        const price = getFirstValue(product, ['price', 'currentPrice', 'current_price', 'amount']);
-        const article = getFirstValue(product, ['article', 'sku', 'mpn', 'vendorCode', 'vendor_code', 'partNumber', 'part_number']);
-        const supplier = getFirstValue(product, ['supplier', 'brand', 'manufacturer', 'vendor', 'seller', 'company']);
-
-        const normalizedName = name ? await normalizeName(name) : '';
-
-        const result = {
-            nameFilled: fillIfEmpty(card, '.det-name', normalizedName),
-            priceFilled: fillIfEmpty(card, '.det-price', price),
-            articleFilled: fillIfEmpty(card, '.det-article', article),
-            supplierFilled: fillIfEmpty(card, '.det-supplier', supplier)
-        };
-
-        recalculateCard(card);
-        return result;
-    }
-
-    // ============================================================
-    // 7. ОСНОВНАЯ ФУНКЦИЯ (обёртка для карточки позиции)
-    // ============================================================
-    async function parseLinkData(url, card) {
-        if (!url || !card) {
-            notify('Не указана ссылка или не найдена карточка товара.', 'error');
-            return false;
-        }
-
-        if (card._parsedProductUrl === url && card._parsedProductData) {
-            notify('Данные по этой ссылке уже были обработаны.', 'info');
-            return true;
-        }
-
-        let product;
-        try {
-            product = await fetchParsedProduct(url);
-        } catch (error) {
-            // Эвристики больше нет: при блокировке/недоступности ничего из URL не заполняем.
-            card._parsedProductUrl = url;
-            card._parsedProductError = error.message || String(error);
-            notify('Не удалось получить данные: ' + (error.message || 'страница недоступна') + '. Заполните поля вручную или используйте ИИ‑анализ.', 'error');
-            return false;
-        }
-
-        card._parsedProductData = product;
-        card._parsedProductUrl = url;
-
-        const fields = await applyProductToCard(product, card);
-        const anyFieldFilled = fields.nameFilled || fields.priceFilled || fields.articleFilled || fields.supplierFilled;
-
-        if (anyFieldFilled) {
-            notify('Данные товара успешно получены.', 'success');
-            return true;
-        }
-
-        const hasExistingData = ['.det-name', '.det-price', '.det-article', '.det-supplier'].some(selector => {
-            const field = card.querySelector(selector);
-            return field && String(field.value || '').trim();
-        });
-
-        if (hasExistingData) {
-            notify('Данные получены. Заполненные вручную поля сохранены.', 'info');
-            return true;
-        }
-
-        notify('Не удалось получить данные товара. Заполните поля вручную.', 'error');
-        return false;
-    }
-
-    // ============================================================
-    // 8. ПУБЛИЧНЫЙ ИНТЕРФЕЙС
-    // ============================================================
-    window.LINK_PARSER_WORKER_URL = WORKER_URL;
-    window.fetchParsedProduct = fetchParsedProduct;
-    window.parseLinkData = parseLinkData;
-    window.LinkParser = {
-        parseLinkData,
-        fetchParsedProduct,
-        normalizeName
+    const result = {
+      nameFilled: fillIfEmpty(card, '.det-name', normalizedName),
+      priceFilled: fillIfEmpty(card, '.det-price', price),
+      articleFilled: fillIfEmpty(card, '.det-article', article),
+      supplierFilled: fillIfEmpty(card, '.det-supplier', supplier),
     };
+
+    recalculateCard(card);
+    return result;
+  }
+
+  // ============================================================
+  // 7. ОСНОВНАЯ ФУНКЦИЯ (обёртка для карточки позиции)
+  // ============================================================
+  async function parseLinkData(url, card) {
+    if (!url || !card) {
+      notify('Не указана ссылка или не найдена карточка товара.', 'error');
+      return false;
+    }
+
+    if (card._parsedProductUrl === url && card._parsedProductData) {
+      notify('Данные по этой ссылке уже были обработаны.', 'info');
+      return true;
+    }
+
+    let product;
+    try {
+      product = await fetchParsedProduct(url);
+    } catch (error) {
+      // Эвристики больше нет: при блокировке/недоступности ничего из URL не заполняем.
+      card._parsedProductUrl = url;
+      card._parsedProductError = error.message || String(error);
+      notify(
+        'Не удалось получить данные: ' +
+          (error.message || 'страница недоступна') +
+          '. Заполните поля вручную или используйте ИИ‑анализ.',
+        'error',
+      );
+      return false;
+    }
+
+    card._parsedProductData = product;
+    card._parsedProductUrl = url;
+
+    const fields = await applyProductToCard(product, card);
+    const anyFieldFilled =
+      fields.nameFilled || fields.priceFilled || fields.articleFilled || fields.supplierFilled;
+
+    if (anyFieldFilled) {
+      notify('Данные товара успешно получены.', 'success');
+      return true;
+    }
+
+    const hasExistingData = ['.det-name', '.det-price', '.det-article', '.det-supplier'].some(
+      (selector) => {
+        const field = card.querySelector(selector);
+        return field && String(field.value || '').trim();
+      },
+    );
+
+    if (hasExistingData) {
+      notify('Данные получены. Заполненные вручную поля сохранены.', 'info');
+      return true;
+    }
+
+    notify('Не удалось получить данные товара. Заполните поля вручную.', 'error');
+    return false;
+  }
+
+  // ============================================================
+  // 8. ПУБЛИЧНЫЙ ИНТЕРФЕЙС
+  // ============================================================
+  window.LINK_PARSER_WORKER_URL = WORKER_URL;
+  window.fetchParsedProduct = fetchParsedProduct;
+  window.parseLinkData = parseLinkData;
+  window.LinkParser = {
+    parseLinkData,
+    fetchParsedProduct,
+    normalizeName,
+  };
 })();
 ```
 
 ## src/js/ui/render.js
 
-**Размер:** 35129 байт · **Строк:** 426 · **SHA-256:** `d15b19b0009768fd549b8a6a395c5ba9bd562c58d222a2415652e2c1991ba340`
+**Размер:** 36451 байт · **Строк:** 549 · **SHA-256:** `5bbf724abaf1d0713eea262fee28b6c16fc6ce15e4631176933fff781c61efd5`
 
 ```js
 // js/ui/render.js — Рендер карточек и таблицы
 
 function getManagedDeptIds() {
-	let d = (currentUser && currentUser.UF_DEPARTMENT) || [];
-	if (!Array.isArray(d)) d = d ? [d] : [];
-	let ids = d.map(String);
-	if (currentRole === 'head' && simulatedHeadDeptId) ids = [simulatedHeadDeptId];
-	return ids;
+  let d = (currentUser && currentUser.UF_DEPARTMENT) || [];
+  if (!Array.isArray(d)) d = d ? [d] : [];
+  let ids = d.map(String);
+  if (currentRole === 'head' && simulatedHeadDeptId) ids = [simulatedHeadDeptId];
+  return ids;
 }
 
 function getUserDeptIds() {
-	let d = (currentUser && currentUser.UF_DEPARTMENT) || [];
-	if (!Array.isArray(d)) d = d ? [d] : [];
-	let ids = d.map(String);
-	if (ids.length === 0) {
-		Object.keys(settings.deptHeads || {}).forEach(k => { if (String(settings.deptHeads[k]) === String(currentUser.ID)) ids.push(String(k)); });
-		Object.keys(settings.deptManagers || {}).forEach(k => { if (String(settings.deptManagers[k]) === String(currentUser.ID)) ids.push(String(k)); });
-	}
-	if (ids.length === 0 && (currentRole === 'admin' || currentRole === 'econ') && settings.visibleDepts && settings.visibleDepts.length) ids = settings.visibleDepts.map(String);
-	return ids;
+  let d = (currentUser && currentUser.UF_DEPARTMENT) || [];
+  if (!Array.isArray(d)) d = d ? [d] : [];
+  let ids = d.map(String);
+  if (ids.length === 0) {
+    Object.keys(settings.deptHeads || {}).forEach((k) => {
+      if (String(settings.deptHeads[k]) === String(currentUser.ID)) ids.push(String(k));
+    });
+    Object.keys(settings.deptManagers || {}).forEach((k) => {
+      if (String(settings.deptManagers[k]) === String(currentUser.ID)) ids.push(String(k));
+    });
+  }
+  if (
+    ids.length === 0 &&
+    (currentRole === 'admin' || currentRole === 'econ') &&
+    settings.visibleDepts &&
+    settings.visibleDepts.length
+  )
+    ids = settings.visibleDepts.map(String);
+  return ids;
 }
 
 function isDeptHeadForItem(item) {
-	if (currentRole === 'admin') return true;
-	const deptVal = item[actualFields.dept];
-	const deptId = Array.isArray(deptVal) ? deptVal[0] : deptVal;
-	if (!deptId) return false;
-	if (currentRole === 'head' && getManagedDeptIds().includes(String(deptId))) return true;
-	if (settings.deptHeads[deptId] === String(currentUser.ID)) return true;
-	const deptObj = departments.find(d => String(d.ID) === String(deptId));
-	if (deptObj && String(deptObj.UF_HEAD) === String(currentUser.ID)) return true;
-	return false;
+  if (currentRole === 'admin') return true;
+  const deptVal = item[actualFields.dept];
+  const deptId = Array.isArray(deptVal) ? deptVal[0] : deptVal;
+  if (!deptId) return false;
+  if (currentRole === 'head' && getManagedDeptIds().includes(String(deptId))) return true;
+  if (settings.deptHeads[deptId] === String(currentUser.ID)) return true;
+  const deptObj = departments.find((d) => String(d.ID) === String(deptId));
+  if (deptObj && String(deptObj.UF_HEAD) === String(currentUser.ID)) return true;
+  return false;
 }
 
 function isDataAlreadySent(item, stName) {
-	return stName.includes('загрузка') || stName.includes('обработка') || stName.includes('ожидание') || stName.includes('получение') || stName.includes('исполн') || stName.includes('успех');
+  return (
+    stName.includes('загрузка') ||
+    stName.includes('обработка') ||
+    stName.includes('ожидание') ||
+    stName.includes('получение') ||
+    stName.includes('исполн') ||
+    stName.includes('успех')
+  );
 }
 
 function switchTab(tab) {
-	activeTab = tab;
-	document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-	const activeBtn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
-	if (activeBtn) activeBtn.classList.add('active');
-	render();
+  activeTab = tab;
+  document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+  const activeBtn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
+  if (activeBtn) activeBtn.classList.add('active');
+  render();
 }
 
 let _searchDebounceTimer = null;
 function onSearchChange(val) {
-	clearTimeout(_searchDebounceTimer);
-	_searchDebounceTimer = setTimeout(() => {
-		searchQuery = String(val || '').toLowerCase().trim();
-		render();
-	}, 300);
+  clearTimeout(_searchDebounceTimer);
+  _searchDebounceTimer = setTimeout(() => {
+    searchQuery = String(val || '')
+      .toLowerCase()
+      .trim();
+    render();
+  }, 300);
 }
 
-function changeSort(val) { currentSort = val; render(); }
+function changeSort(val) {
+  currentSort = val;
+  render();
+}
 
 function switchView(view) {
-	currentView = view;
-	const gridBtn = document.getElementById('view-btn-grid');
-	const tableBtn = document.getElementById('view-btn-table');
-	if (gridBtn) gridBtn.classList.toggle('active', view === 'grid');
-	if (tableBtn) tableBtn.classList.toggle('active', view === 'table');
-	render();
+  currentView = view;
+  const gridBtn = document.getElementById('view-btn-grid');
+  const tableBtn = document.getElementById('view-btn-table');
+  if (gridBtn) gridBtn.classList.toggle('active', view === 'grid');
+  if (tableBtn) tableBtn.classList.toggle('active', view === 'table');
+  render();
 }
 
 function render() {
-	const container = document.getElementById('app-container');
-	if (!container) return;
-	container.innerHTML = '';
-	if (activeTab === 'settings') return;
-	if (!currentUser || !currentUser.ID) return;
-	const isAdminUI = currentRole === 'admin';
-	const isEconUI = isAdminUI || currentRole === 'econ';
-	const isMgrUI = isAdminUI || currentRole === 'manager';
-	const isHeadUI = isAdminUI || currentRole === 'head';
-	let funnelItems = items.filter(i => String(i.categoryId) === String(currentCategoryId));
-	if (isTestMode) {
-		funnelItems = funnelItems.filter(i => String(i.createdBy) === String(currentUser.ID) && i.xmlId && String(i.xmlId).startsWith('TEST_APP_'));
-	}
-	let filtered = [];
-	if (activeTab === 'my_requests') {
-		filtered = funnelItems.filter(i => String(i.createdBy) === String(currentUser.ID));
-	} else if (activeTab === 'inbox') {
-		filtered = funnelItems.filter(i => {
-			const st = spStages[i.stageId];
-			if (!st) return false;
-			const stName = String(st.name || '').toLowerCase().replace(/ё/g, 'е');
-			if (stName.includes('создание')) return false;
-			if (isAdminUI) return true;
-			if (isEconUI && (stName.includes('согласование') || stName.includes('обработка') || stName.includes('ожидание'))) return true;
-			const deptId = String(Array.isArray(i[actualFields.dept]) ? i[actualFields.dept][0] : (i[actualFields.dept] || ''));
-			if (isHeadUI && getManagedDeptIds().includes(deptId) && (stName.includes('согласование') || stName.includes('корректировк') || stName.includes('сбор данных') || stName.includes('загрузка') || stName.includes('обработка') || stName.includes('ожидание') || stName.includes('получение'))) return true;
-			if (isMgrUI && (stName.includes('сбор данных') || stName.includes('загрузка') || stName.includes('согласование') || stName.includes('корректировк'))) {
-				const mgrVal = i[actualFields.manager];
-				const mgrIds = Array.isArray(mgrVal) ? mgrVal : (mgrVal ? [mgrVal] : []);
-				if (mgrIds.some(id => String(id) === String(currentUser.ID))) return true;
-				if (settings.deptManagers[deptId] === String(currentUser.ID)) return true;
-				if (settings.deptHeads[deptId] === String(currentUser.ID)) return true;
-				const deptObj = departments.find(d => String(d.ID) === String(deptId));
-				if (deptObj && String(deptObj.UF_HEAD) === String(currentUser.ID)) return true;
-				return false;
-			}
-			return false;
-		});
-	} else if (activeTab === 'all') {
-		if (isAdminUI || isEconUI) {
-			filtered = funnelItems;
-		} else {
-			const userDeptIds = getUserDeptIds();
-			filtered = funnelItems.filter(i => {
-				const deptVal = i[actualFields.dept];
-				const deptId = Array.isArray(deptVal) ? deptVal[0] : deptVal;
-				return deptId && userDeptIds.includes(String(deptId));
-			});
-		}
-	}
-	if (searchQuery) {
-		filtered = filtered.filter(i => {
-			const shortTitle = String(i[actualFields.shortDesc] || i.title || '').toLowerCase();
-			const creator = String(userNames[i.createdBy] || '').toLowerCase();
-			const deptName = String(getDisplayValue(i, actualFields.dept, 'dept') || '').toLowerCase();
-			return shortTitle.includes(searchQuery) || creator.includes(searchQuery) || deptName.includes(searchQuery);
-		});
-	}
-	if (currentSort !== 'default') {
-		filtered.sort((a, b) => {
-			if (currentSort === 'deadline_asc') {
-				const dateA = a[actualFields.deadlineZakup] ? new Date(a[actualFields.deadlineZakup]).getTime() : Infinity;
-				const dateB = b[actualFields.deadlineZakup] ? new Date(b[actualFields.deadlineZakup]).getTime() : Infinity;
-				return (isNaN(dateA) ? Infinity : dateA) - (isNaN(dateB) ? Infinity : dateB);
-			}
-			if (currentSort === 'date_desc') return (new Date(b.createdTime).getTime() || 0) - (new Date(a.createdTime).getTime() || 0);
-			if (currentSort === 'amount_desc') return calculateTotalAmount(b) - calculateTotalAmount(a);
-			if (currentSort === 'amount_asc') return calculateTotalAmount(a) - calculateTotalAmount(b);
-			return 0;
-		});
-	} else {
-		filtered.sort((a, b) => {
-			const idxA = customOrder.indexOf(a.id);
-			const idxB = customOrder.indexOf(b.id);
-			if (idxA !== -1 && idxB !== -1) return idxA - idxB;
-			if (idxA !== -1) return -1;
-			if (idxB !== -1) return 1;
-			return b.id - a.id;
-		});
-	}
-	if (filtered.length === 0) {
-		container.innerHTML = `
+  const container = document.getElementById('app-container');
+  if (!container) return;
+  container.innerHTML = '';
+  if (activeTab === 'settings') return;
+  if (!currentUser || !currentUser.ID) return;
+  const isAdminUI = currentRole === 'admin';
+  const isEconUI = isAdminUI || currentRole === 'econ';
+  const isMgrUI = isAdminUI || currentRole === 'manager';
+  const isHeadUI = isAdminUI || currentRole === 'head';
+  let funnelItems = items.filter((i) => String(i.categoryId) === String(currentCategoryId));
+  if (isTestMode) {
+    funnelItems = funnelItems.filter(
+      (i) =>
+        String(i.createdBy) === String(currentUser.ID) &&
+        i.xmlId &&
+        String(i.xmlId).startsWith('TEST_APP_'),
+    );
+  }
+  let filtered = [];
+  if (activeTab === 'my_requests') {
+    filtered = funnelItems.filter((i) => String(i.createdBy) === String(currentUser.ID));
+  } else if (activeTab === 'inbox') {
+    filtered = funnelItems.filter((i) => {
+      const st = spStages[i.stageId];
+      if (!st) return false;
+      const stName = String(st.name || '')
+        .toLowerCase()
+        .replace(/ё/g, 'е');
+      if (stName.includes('создание')) return false;
+      if (isAdminUI) return true;
+      if (
+        isEconUI &&
+        (stName.includes('согласование') ||
+          stName.includes('обработка') ||
+          stName.includes('ожидание'))
+      )
+        return true;
+      const deptId = String(
+        Array.isArray(i[actualFields.dept]) ? i[actualFields.dept][0] : i[actualFields.dept] || '',
+      );
+      if (
+        isHeadUI &&
+        getManagedDeptIds().includes(deptId) &&
+        (stName.includes('согласование') ||
+          stName.includes('корректировк') ||
+          stName.includes('сбор данных') ||
+          stName.includes('загрузка') ||
+          stName.includes('обработка') ||
+          stName.includes('ожидание') ||
+          stName.includes('получение'))
+      )
+        return true;
+      if (
+        isMgrUI &&
+        (stName.includes('сбор данных') ||
+          stName.includes('загрузка') ||
+          stName.includes('согласование') ||
+          stName.includes('корректировк'))
+      ) {
+        const mgrVal = i[actualFields.manager];
+        const mgrIds = Array.isArray(mgrVal) ? mgrVal : mgrVal ? [mgrVal] : [];
+        if (mgrIds.some((id) => String(id) === String(currentUser.ID))) return true;
+        if (settings.deptManagers[deptId] === String(currentUser.ID)) return true;
+        if (settings.deptHeads[deptId] === String(currentUser.ID)) return true;
+        const deptObj = departments.find((d) => String(d.ID) === String(deptId));
+        if (deptObj && String(deptObj.UF_HEAD) === String(currentUser.ID)) return true;
+        return false;
+      }
+      return false;
+    });
+  } else if (activeTab === 'all') {
+    if (isAdminUI || isEconUI) {
+      filtered = funnelItems;
+    } else {
+      const userDeptIds = getUserDeptIds();
+      filtered = funnelItems.filter((i) => {
+        const deptVal = i[actualFields.dept];
+        const deptId = Array.isArray(deptVal) ? deptVal[0] : deptVal;
+        return deptId && userDeptIds.includes(String(deptId));
+      });
+    }
+  }
+  if (searchQuery) {
+    filtered = filtered.filter((i) => {
+      const shortTitle = String(i[actualFields.shortDesc] || i.title || '').toLowerCase();
+      const creator = String(userNames[i.createdBy] || '').toLowerCase();
+      const deptName = String(getDisplayValue(i, actualFields.dept, 'dept') || '').toLowerCase();
+      return (
+        shortTitle.includes(searchQuery) ||
+        creator.includes(searchQuery) ||
+        deptName.includes(searchQuery)
+      );
+    });
+  }
+  if (currentSort !== 'default') {
+    filtered.sort((a, b) => {
+      if (currentSort === 'deadline_asc') {
+        const dateA = a[actualFields.deadlineZakup]
+          ? new Date(a[actualFields.deadlineZakup]).getTime()
+          : Infinity;
+        const dateB = b[actualFields.deadlineZakup]
+          ? new Date(b[actualFields.deadlineZakup]).getTime()
+          : Infinity;
+        return (isNaN(dateA) ? Infinity : dateA) - (isNaN(dateB) ? Infinity : dateB);
+      }
+      if (currentSort === 'date_desc')
+        return (new Date(b.createdTime).getTime() || 0) - (new Date(a.createdTime).getTime() || 0);
+      if (currentSort === 'amount_desc') return calculateTotalAmount(b) - calculateTotalAmount(a);
+      if (currentSort === 'amount_asc') return calculateTotalAmount(a) - calculateTotalAmount(b);
+      return 0;
+    });
+  } else {
+    filtered.sort((a, b) => {
+      const idxA = customOrder.indexOf(a.id);
+      const idxB = customOrder.indexOf(b.id);
+      if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+      if (idxA !== -1) return -1;
+      if (idxB !== -1) return 1;
+      return b.id - a.id;
+    });
+  }
+  if (filtered.length === 0) {
+    container.innerHTML = `
 			<div class="empty-state">
 				<div class="empty-state-icon" aria-hidden="true">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -19559,154 +23935,203 @@ function render() {
 					Создать запрос
 				</button>
 			</div>`;
-		return;
-	}
-	if (currentView === 'grid') {
-		container.className = 'notes-grid';
-		renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI);
-	} else {
-		container.className = 'table-view';
-		renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI);
-	}
+    return;
+  }
+  if (currentView === 'grid') {
+    container.className = 'notes-grid';
+    renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI);
+  } else {
+    container.className = 'table-view';
+    renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI);
+  }
 }
 
 function isTerminalStage(stName) {
-	return stName.includes('успех') || stName.includes('провал') || stName.includes('отмен') || stName.includes('исполн') || stName.includes('заверш');
+  return (
+    stName.includes('успех') ||
+    stName.includes('провал') ||
+    stName.includes('отмен') ||
+    stName.includes('исполн') ||
+    stName.includes('заверш')
+  );
 }
 
 function hasBeenSentToWork(item, stName) {
-	const taskId = item[actualFields.taskVyborSotr];
-	const hasTask = taskId && String(taskId).match(/^\d+$/);
-	const mgrVal = item[actualFields.manager];
-	const hasManager = Array.isArray(mgrVal) ? mgrVal.length > 0 : !!mgrVal;
-	return !!(hasTask || hasManager);
+  const taskId = item[actualFields.taskVyborSotr];
+  const hasTask = taskId && String(taskId).match(/^\d+$/);
+  const mgrVal = item[actualFields.manager];
+  const hasManager = Array.isArray(mgrVal) ? mgrVal.length > 0 : !!mgrVal;
+  return !!(hasTask || hasManager);
 }
 
 function approvalButtonsIcon(item) {
-	const safeId = parseInt(item.id, 10);
-	return `<button class="action-icon-btn approve" title="Согласовать" onclick="event.stopPropagation(); openActionModal(${safeId}, 'approve_terms')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>` +
-	`<button class="action-icon-btn rework" title="На доработку" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_rework')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6a3 3 0 0 0-4.2 4.2L4 16.7V20h3.3l6.5-6.5a3 3 0 0 0 0-4.2z"/><path d="M18 8l2-2"/></svg></button>` +
-	`<button class="action-icon-btn reject" title="Отклонить" onclick="event.stopPropagation(); openActionModal(${safeId}, 'reject_terms')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
+  const safeId = parseInt(item.id, 10);
+  return (
+    `<button class="action-icon-btn approve" title="Согласовать" onclick="event.stopPropagation(); openActionModal(${safeId}, 'approve_terms')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>` +
+    `<button class="action-icon-btn rework" title="На доработку" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_rework')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6a3 3 0 0 0-4.2 4.2L4 16.7V20h3.3l6.5-6.5a3 3 0 0 0 0-4.2z"/><path d="M18 8l2-2"/></svg></button>` +
+    `<button class="action-icon-btn reject" title="Отклонить" onclick="event.stopPropagation(); openActionModal(${safeId}, 'reject_terms')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`
+  );
 }
 
 const CLOCK_ICON = `<svg class="icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" title="Отложено"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
 const ALERT_TRIANGLE_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
 
 function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
-	const isHeadUI = isAdminUI || currentRole === 'head';
-	const fragment = document.createDocumentFragment();
-	const nowMs = Date.now();
-	filtered.forEach((item, index) => {
-		try {
-			const safeId = parseInt(item.id, 10);
-			const stage = spStages[item.stageId] || { name: 'Неизвестно', color: '#64748b' };
-			const stName = String(stage.name || '').toLowerCase().replace(/ё/g, 'е');
-			const isCreator = String(item.createdBy) === String(currentUser.ID);
-			const stageColor = /^#[0-9a-fA-F]{3,8}$/.test(String(stage.color || '')) ? stage.color : '#64748b';
-			const postponeDate = item[actualFields.postponeDate];
-			const postponeMs = postponeDate ? new Date(postponeDate).getTime() : NaN;
-			const isPostponed = !isNaN(postponeMs) && postponeMs > nowMs;
-			const currentTotalAmount = Number(calculateTotalAmount(item)) || 0;
-			const savedAmountRaw = approvedAmounts[item.id];
-			const savedAmount = savedAmountRaw !== undefined ? Number(savedAmountRaw) : undefined;
-			const isAmountChanged = savedAmount !== undefined && !isNaN(savedAmount) && Math.abs(savedAmount - currentTotalAmount) > 0.009;
-			const dataSent = isDataAlreadySent(item, stName);
-			const canDelegate = !isAdminUI && isDeptHeadForItem(item);
-			let buttonsHtml = '';
-			if (isCreator && stName.includes('создание') && !hasBeenSentToWork(item, stName)) {
-				buttonsHtml += `<button class="btn btn-primary btn-full" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_work')" title="Отправить в работу">В работу</button>`;
-				buttonsHtml += `<button class="action-icon-btn" title="Редактировать" onclick="event.stopPropagation(); openEditModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
-				buttonsHtml += `<button class="action-icon-btn delete" title="Удалить" onclick="event.stopPropagation(); deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
-			} else if (isCreator && stName.includes('создание') && hasBeenSentToWork(item, stName)) {
-				buttonsHtml += `<button class="btn btn-full btn-disabled-state" disabled title="Запрос отправлен в работу"><svg class="btn-icon-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Отправлено в работу</button>`;
-			}
-			if (isCreator && (stName.includes('ожидание получение') || stName.includes('получение заказа'))) {
-				buttonsHtml += `<button class="btn btn-primary btn-full" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')" title="Подтвердить получение">Получено</button>`;
-			}
-			if (activeTab === 'inbox') {
-				if (isMgrUI && stName.includes('сбор данных') && !dataSent) {
-					buttonsHtml += `<button class="btn btn-full btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})"><svg class="btn-icon-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Заполнить</button>`;
-				}
-				if ((isMgrUI || isHeadUI) && stName.includes('корректировк') && !dataSent) {
-					buttonsHtml += `<button class="btn btn-full btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})"><svg class="btn-icon-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Исправить данные</button>`;
-				}
-				if (isMgrUI && stName.includes('согласование') && !stName.includes('обработка')) {
-					buttonsHtml += `<button class="btn btn-primary btn-full" onclick="event.stopPropagation(); openDataModal(${safeId})">Изменить данные</button>`;
-				}
-				if (isMgrUI && stName.includes('загрузка')) {
-					buttonsHtml += `<button class="btn btn-full btn-dark" onclick="event.stopPropagation(); openUploadModal(${safeId})"><svg class="btn-icon-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Загрузить счет</button>`;
-				}
-				if (isEconUI && stName.includes('согласование условий')) {
-					buttonsHtml += approvalButtonsIcon(item);
-				}
-				if (isEconUI && stName.includes('обработка входящего счета')) {
-					if (!approvedInvoices[item.id]) {
-						buttonsHtml += `<button class="action-icon-btn approve" title="Утвердить счет" onclick="event.stopPropagation(); openActionModal(${safeId}, 'approve_invoice')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>`;
-					} else {
-						buttonsHtml += `<button class="action-icon-btn approve" title="Подтвердить оплату" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_payment')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></button>`;
-					}
-					buttonsHtml += `<button class="action-icon-btn reject" title="Отклонить счет" onclick="event.stopPropagation(); openActionModal(${safeId}, 'reject_invoice')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
-				}
-			}
-			const mgrVal2 = item[actualFields.manager];
-			const hasMgr = Array.isArray(mgrVal2) ? mgrVal2.length > 0 : !!mgrVal2;
-			if (canDelegate && hasMgr && !isTerminalStage(stName)) {
-				buttonsHtml += `<button class="action-icon-btn" title="Делегировать" onclick="event.stopPropagation(); openDelegateModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>`;
-			}
-			let adminActionsHtml = '';
-			if (isAdminUI) {
-				adminActionsHtml += `<button class="action-icon-btn" title="Редактировать" onclick="event.stopPropagation(); openEditModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
-				if (isPostponed) adminActionsHtml += `<button class="action-icon-btn" title="Снять отложку" onclick="event.stopPropagation(); openActionModal(${safeId}, 'remove_postpone')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/><line x1="4" y1="4" x2="20" y2="20"/></svg></button>`;
-				if (!stName.includes('создание')) adminActionsHtml += `<button class="action-icon-btn" title="Откатить" onclick="event.stopPropagation(); rollbackItem(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg></button>`;
-				if (hasMgr && !isTerminalStage(stName)) adminActionsHtml += `<button class="action-icon-btn" title="Делегировать" onclick="event.stopPropagation(); openDelegateModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>`;
-				adminActionsHtml += `<button class="action-icon-btn delete" title="Удалить" onclick="deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
-			}
-			const deptName = escapeHtml(getDisplayValue(item, actualFields.dept, 'dept'));
-			const deadlineDisplay = getDeadlineDisplay(item[actualFields.deadlineZakup]);
-			const amount = escapeHtml(formatMoney(currentTotalAmount));
-			const mainTitle = escapeHtml(cleanText(item.title) || 'Без названия');
-			const shortDesc = escapeHtml(getShortDesc(item));
-			const fileInfo = getFileInfo(item, actualFields.fileInvoice);
-			const econComment = escapeHtml(cleanText(item[actualFields.comment]));
-			const creatorDept = escapeHtml(userDepts[item.createdBy] || '—');
-			const isInvoiceStageOrLater = stName.includes('загрузка') || stName.includes('обработка') || stName.includes('ожидание') || stName.includes('получение') || stName.includes('исполнено') || stName.includes('успех');
-			const canSeeInvoice = !(activeTab === 'all' && currentRole !== 'admin' && currentRole !== 'econ');
-			const showInvoice = !!(fileInfo && isSafeHttpUrl(fileInfo.url) && isInvoiceStageOrLater && canSeeInvoice);
-			const combinedDirText = escapeHtml(resolveCombinedDir(item) || '—');
-			let mgrUnavailableBadge = '';
-			const mgrIds2 = Array.isArray(item[actualFields.manager]) ? item[actualFields.manager] : (item[actualFields.manager] ? [item[actualFields.manager]] : []);
-			if (mgrIds2.length && isUserUnavailable(mgrIds2[0])) {
-				mgrUnavailableBadge = `<span class="badge-unavailable">${ALERT_TRIANGLE_ICON} недоступен</span>`;
-			}
-			const card = document.createElement('div');
-			card.className = 'note-card' + (isAdminUI ? ' admin-mode' : '');
-			card.setAttribute('data-stage-color', 'true');
-			card.setAttribute('data-id', safeId);
-			card.setAttribute('draggable', 'true');
-			card.style.setProperty('--stage-color', stageColor);
-			card.style.setProperty('--i', index);
-			card.onclick = () => openViewModal(safeId);
-			const isFullView = (activeTab === 'inbox');
-			const safeFileName = showInvoice ? escapeHtml(fileInfo.name.length > 15 ? fileInfo.name.substring(0, 12) + '...' : fileInfo.name) : '—';
-			const safeFileUrl = showInvoice ? escapeHtml(fileInfo.url) : '';
-			const safeStageName = escapeHtml(stage.name || 'Неизвестно');
-			const infoHtml = `
+  const isHeadUI = isAdminUI || currentRole === 'head';
+  const fragment = document.createDocumentFragment();
+  const nowMs = Date.now();
+  filtered.forEach((item, index) => {
+    try {
+      const safeId = parseInt(item.id, 10);
+      const stage = spStages[item.stageId] || { name: 'Неизвестно', color: '#64748b' };
+      const stName = String(stage.name || '')
+        .toLowerCase()
+        .replace(/ё/g, 'е');
+      const isCreator = String(item.createdBy) === String(currentUser.ID);
+      const stageColor = /^#[0-9a-fA-F]{3,8}$/.test(String(stage.color || ''))
+        ? stage.color
+        : '#64748b';
+      const postponeDate = item[actualFields.postponeDate];
+      const postponeMs = postponeDate ? new Date(postponeDate).getTime() : NaN;
+      const isPostponed = !isNaN(postponeMs) && postponeMs > nowMs;
+      const currentTotalAmount = Number(calculateTotalAmount(item)) || 0;
+      const savedAmountRaw = approvedAmounts[item.id];
+      const savedAmount = savedAmountRaw !== undefined ? Number(savedAmountRaw) : undefined;
+      const isAmountChanged =
+        savedAmount !== undefined &&
+        !isNaN(savedAmount) &&
+        Math.abs(savedAmount - currentTotalAmount) > 0.009;
+      const dataSent = isDataAlreadySent(item, stName);
+      const canDelegate = !isAdminUI && isDeptHeadForItem(item);
+      let buttonsHtml = '';
+      if (isCreator && stName.includes('создание') && !hasBeenSentToWork(item, stName)) {
+        buttonsHtml += `<button class="btn btn-primary btn-full" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_work')" title="Отправить в работу">В работу</button>`;
+        buttonsHtml += `<button class="action-icon-btn" title="Редактировать" onclick="event.stopPropagation(); openEditModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
+        buttonsHtml += `<button class="action-icon-btn delete" title="Удалить" onclick="event.stopPropagation(); deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
+      } else if (isCreator && stName.includes('создание') && hasBeenSentToWork(item, stName)) {
+        buttonsHtml += `<button class="btn btn-full btn-disabled-state" disabled title="Запрос отправлен в работу"><svg class="btn-icon-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Отправлено в работу</button>`;
+      }
+      if (
+        isCreator &&
+        (stName.includes('ожидание получение') || stName.includes('получение заказа'))
+      ) {
+        buttonsHtml += `<button class="btn btn-primary btn-full" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')" title="Подтвердить получение">Получено</button>`;
+      }
+      if (activeTab === 'inbox') {
+        if (isMgrUI && stName.includes('сбор данных') && !dataSent) {
+          buttonsHtml += `<button class="btn btn-full btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})"><svg class="btn-icon-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Заполнить</button>`;
+        }
+        if ((isMgrUI || isHeadUI) && stName.includes('корректировк') && !dataSent) {
+          buttonsHtml += `<button class="btn btn-full btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})"><svg class="btn-icon-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Исправить данные</button>`;
+        }
+        if (isMgrUI && stName.includes('согласование') && !stName.includes('обработка')) {
+          buttonsHtml += `<button class="btn btn-primary btn-full" onclick="event.stopPropagation(); openDataModal(${safeId})">Изменить данные</button>`;
+        }
+        if (isMgrUI && stName.includes('загрузка')) {
+          buttonsHtml += `<button class="btn btn-full btn-dark" onclick="event.stopPropagation(); openUploadModal(${safeId})"><svg class="btn-icon-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Загрузить счет</button>`;
+        }
+        if (isEconUI && stName.includes('согласование условий')) {
+          buttonsHtml += approvalButtonsIcon(item);
+        }
+        if (isEconUI && stName.includes('обработка входящего счета')) {
+          if (!approvedInvoices[item.id]) {
+            buttonsHtml += `<button class="action-icon-btn approve" title="Утвердить счет" onclick="event.stopPropagation(); openActionModal(${safeId}, 'approve_invoice')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>`;
+          } else {
+            buttonsHtml += `<button class="action-icon-btn approve" title="Подтвердить оплату" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_payment')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></button>`;
+          }
+          buttonsHtml += `<button class="action-icon-btn reject" title="Отклонить счет" onclick="event.stopPropagation(); openActionModal(${safeId}, 'reject_invoice')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
+        }
+      }
+      const mgrVal2 = item[actualFields.manager];
+      const hasMgr = Array.isArray(mgrVal2) ? mgrVal2.length > 0 : !!mgrVal2;
+      if (canDelegate && hasMgr && !isTerminalStage(stName)) {
+        buttonsHtml += `<button class="action-icon-btn" title="Делегировать" onclick="event.stopPropagation(); openDelegateModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>`;
+      }
+      let adminActionsHtml = '';
+      if (isAdminUI) {
+        adminActionsHtml += `<button class="action-icon-btn" title="Редактировать" onclick="event.stopPropagation(); openEditModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
+        if (isPostponed)
+          adminActionsHtml += `<button class="action-icon-btn" title="Снять отложку" onclick="event.stopPropagation(); openActionModal(${safeId}, 'remove_postpone')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/><line x1="4" y1="4" x2="20" y2="20"/></svg></button>`;
+        if (!stName.includes('создание'))
+          adminActionsHtml += `<button class="action-icon-btn" title="Откатить" onclick="event.stopPropagation(); rollbackItem(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg></button>`;
+        if (hasMgr && !isTerminalStage(stName))
+          adminActionsHtml += `<button class="action-icon-btn" title="Делегировать" onclick="event.stopPropagation(); openDelegateModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>`;
+        adminActionsHtml += `<button class="action-icon-btn delete" title="Удалить" onclick="deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
+      }
+      const deptName = escapeHtml(getDisplayValue(item, actualFields.dept, 'dept'));
+      const deadlineDisplay = getDeadlineDisplay(item[actualFields.deadlineZakup]);
+      const amount = escapeHtml(formatMoney(currentTotalAmount));
+      const mainTitle = escapeHtml(cleanText(item.title) || 'Без названия');
+      const shortDesc = escapeHtml(getShortDesc(item));
+      const fileInfo = getFileInfo(item, actualFields.fileInvoice);
+      const econComment = escapeHtml(cleanText(item[actualFields.comment]));
+      const creatorDept = escapeHtml(userDepts[item.createdBy] || '—');
+      const isInvoiceStageOrLater =
+        stName.includes('загрузка') ||
+        stName.includes('обработка') ||
+        stName.includes('ожидание') ||
+        stName.includes('получение') ||
+        stName.includes('исполнено') ||
+        stName.includes('успех');
+      const canSeeInvoice = !(
+        activeTab === 'all' &&
+        currentRole !== 'admin' &&
+        currentRole !== 'econ'
+      );
+      const showInvoice = !!(
+        fileInfo &&
+        isSafeHttpUrl(fileInfo.url) &&
+        isInvoiceStageOrLater &&
+        canSeeInvoice
+      );
+      const combinedDirText = escapeHtml(resolveCombinedDir(item) || '—');
+      let mgrUnavailableBadge = '';
+      const mgrIds2 = Array.isArray(item[actualFields.manager])
+        ? item[actualFields.manager]
+        : item[actualFields.manager]
+          ? [item[actualFields.manager]]
+          : [];
+      if (mgrIds2.length && isUserUnavailable(mgrIds2[0])) {
+        mgrUnavailableBadge = `<span class="badge-unavailable">${ALERT_TRIANGLE_ICON} недоступен</span>`;
+      }
+      const card = document.createElement('div');
+      card.className = 'note-card' + (isAdminUI ? ' admin-mode' : '');
+      card.setAttribute('data-stage-color', 'true');
+      card.setAttribute('data-id', safeId);
+      card.setAttribute('draggable', 'true');
+      card.style.setProperty('--stage-color', stageColor);
+      card.style.setProperty('--i', index);
+      card.onclick = () => openViewModal(safeId);
+      const isFullView = activeTab === 'inbox';
+      const safeFileName = showInvoice
+        ? escapeHtml(
+            fileInfo.name.length > 15 ? fileInfo.name.substring(0, 12) + '...' : fileInfo.name,
+          )
+        : '—';
+      const safeFileUrl = showInvoice ? escapeHtml(fileInfo.url) : '';
+      const safeStageName = escapeHtml(stage.name || 'Неизвестно');
+      const infoHtml = `
 <div class="note-info-grid">
 <div class="note-info-item"><span class="note-info-label">Срок</span><span class="note-info-value">${deadlineDisplay}</span></div>
 <div class="note-info-item"><span class="note-info-label">Заказчик (Отдел)</span><span class="note-info-value">${creatorDept}</span></div>
 ${currentRole !== 'manager' ? `<div class="note-info-item"><span class="note-info-label">Исполнитель</span><span class="note-info-value">${deptName}</span></div>` : ''}
-${isFullView ? `
+${
+  isFullView
+    ? `
 <div class="note-info-item"><span class="note-info-label">Сумма</span><span class="note-info-value amount-highlight">${amount}</span></div>
 <div class="note-info-item"><span class="note-info-label">Раздел/Напр</span><span class="note-info-value">${combinedDirText}</span></div>${isInvoiceStageOrLater && canSeeInvoice ? `<div class="note-info-item"><span class="note-info-label">Счет</span><span class="note-info-value">${showInvoice ? `<a class="file-link" href="${safeFileUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${safeFileName}</a>` : '—'}</span></div>` : ''}
-` : `<div class="note-info-item"><span class="note-info-label">Сумма (примерно)</span><span class="note-info-value amount-highlight">${amount}</span></div>`}
+`
+    : `<div class="note-info-item"><span class="note-info-label">Сумма (примерно)</span><span class="note-info-value amount-highlight">${amount}</span></div>`
+}
 </div>
 ${isFullView && econComment ? `<div class="note-comment-box"><b>Комментарий:</b> ${econComment}</div>` : ''}
 ${isFullView && isAmountChanged ? `<div class="note-warning-box">${ALERT_TRIANGLE_ICON} Сумма изменена! Было согласовано: ${escapeHtml(formatMoney(savedAmount))}, сейчас: ${escapeHtml(formatMoney(currentTotalAmount))}</div>` : ''}
 `;
-			// Бейдж-статус — ВНЕ inner, лежит в вырезанном углу
-			let badgeHtml = `<span class="note-badge" style="background:${stageColor}">${safeStageName}</span>`;
-			if (isPostponed) badgeHtml = `<span class="note-badge" style="background:${stageColor}">${safeStageName}</span>${CLOCK_ICON}`;
-			card.innerHTML = `
+      // Бейдж-статус — ВНЕ inner, лежит в вырезанном углу
+      let badgeHtml = `<span class="note-badge" style="background:${stageColor}">${safeStageName}</span>`;
+      if (isPostponed)
+        badgeHtml = `<span class="note-badge" style="background:${stageColor}">${safeStageName}</span>${CLOCK_ICON}`;
+      card.innerHTML = `
 <div class="note-card-inner">
 <div class="note-header"><h3 class="note-title">${mainTitle}${mgrUnavailableBadge}</h3>${badgeHtml}</div>
 <div class="note-desc">${shortDesc}</div>
@@ -19714,97 +24139,108 @@ ${infoHtml}
 <div class="note-footer">${buttonsHtml ? `<div class="note-actions">${buttonsHtml}</div>` : ''}${adminActionsHtml ? `<div class="note-admin-actions">${adminActionsHtml}</div>` : ''}</div>
 </div>
 `;
-			card.addEventListener('dragstart', handleDragStart);
-			card.addEventListener('dragover', handleDragOver);
-			card.addEventListener('drop', handleDrop);
-			card.addEventListener('dragend', handleDragEnd);
-			fragment.appendChild(card);
-		} catch (err) {
-			console.error('Ошибка рендера:', err, item);
-			logAction(`Ошибка рендера ID ${item && item.id}: ${err.message}`, 'error');
-		}
-	});
-	container.appendChild(fragment);
+      card.addEventListener('dragstart', handleDragStart);
+      card.addEventListener('dragover', handleDragOver);
+      card.addEventListener('drop', handleDrop);
+      card.addEventListener('dragend', handleDragEnd);
+      fragment.appendChild(card);
+    } catch (err) {
+      console.error('Ошибка рендера:', err, item);
+      logAction(`Ошибка рендера ID ${item && item.id}: ${err.message}`, 'error');
+    }
+  });
+  container.appendChild(fragment);
 }
 
 function renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI) {
-	const isHeadUI = isAdminUI || currentRole === 'head';
-	const nowMs = Date.now();
-	let html = `<table class="data-table">
+  const isHeadUI = isAdminUI || currentRole === 'head';
+  const nowMs = Date.now();
+  let html = `<table class="data-table">
 <thead><tr><th>Название</th><th>Статус</th><th class="col-sec">Заказчик / Отдел</th><th class="col-sec">Исполнитель</th><th>Сумма</th><th>Срок</th><th class="col-sec">Раздел/Напр</th><th class="actions-cell">Действия</th>${isAdminUI ? `<th class="actions-cell">Админ</th>` : ''}</tr></thead><tbody>`;
-	filtered.forEach((item, index) => {
-		const safeId = parseInt(item.id, 10);
-		const stage = spStages[item.stageId] || { name: 'Неизвестно', color: '#64748b' };
-		const stName = String(stage.name || '').toLowerCase().replace(/ё/g, 'е');
-		const isCreator = String(item.createdBy) === String(currentUser.ID);
-		const stageColor = /^#[0-9a-fA-F]{3,8}$/.test(String(stage.color || '')) ? stage.color : '#64748b';
-		const currentTotalAmount = Number(calculateTotalAmount(item)) || 0;
-		const deptName = escapeHtml(getDisplayValue(item, actualFields.dept, 'dept'));
-		const deadlineDisplay = getDeadlineDisplay(item[actualFields.deadlineZakup]);
-		const mainTitle = escapeHtml(cleanText(item.title) || 'Без названия');
-		const creatorName = escapeHtml(userNames[item.createdBy] || '—');
-		const creatorDept = escapeHtml(userDepts[item.createdBy] || '—');
-		const econCommentRaw = cleanText(item[actualFields.comment]);
-		const econComment = escapeHtml(econCommentRaw);
-		const dataSent = isDataAlreadySent(item, stName);
-		const combinedDirText = escapeHtml(resolveCombinedDir(item) || '—');
-		const canDelegate = !isAdminUI && isDeptHeadForItem(item);
-		const postponeDate = item[actualFields.postponeDate];
-		const postponeMs = postponeDate ? new Date(postponeDate).getTime() : NaN;
-		const isPostponed = !isNaN(postponeMs) && postponeMs > nowMs;
-		let buttonsHtml = '';
-		if (isCreator && stName.includes('создание') && !hasBeenSentToWork(item, stName)) {
-			buttonsHtml += `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_work')">В работу</button>`;
-			buttonsHtml += `<button class="action-icon-btn" title="Редактировать" onclick="event.stopPropagation(); openEditModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
-			buttonsHtml += `<button class="action-icon-btn delete" title="Удалить" onclick="event.stopPropagation(); deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
-		} else if (isCreator && stName.includes('создание') && hasBeenSentToWork(item, stName)) {
-			buttonsHtml += `<button class="btn btn-sm btn-disabled-state" disabled>✓ Отправлено</button>`;
-		}
-		if (isCreator && (stName.includes('ожидание получение') || stName.includes('получение заказа'))) {
-			buttonsHtml += `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')">Получено</button>`;
-		}
-		if (activeTab === 'inbox') {
-			if (isMgrUI && stName.includes('сбор данных') && !dataSent) {
-				buttonsHtml += `<button class="btn btn-sm btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})">Заполнить</button>`;
-			}
-			if ((isMgrUI || isHeadUI) && stName.includes('корректировк') && !dataSent) {
-				buttonsHtml += `<button class="btn btn-sm btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})">Исправить данные</button>`;
-			}
-			if (isMgrUI && stName.includes('согласование') && !stName.includes('обработка')) {
-				buttonsHtml += `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openDataModal(${safeId})">Изменить данные</button>`;
-			}
-			if (isMgrUI && stName.includes('загрузка')) {
-				buttonsHtml += `<button class="btn btn-sm btn-dark" onclick="event.stopPropagation(); openUploadModal(${safeId})">Загрузить счет</button>`;
-			}
-			if (isEconUI && stName.includes('согласование условий')) {
-				buttonsHtml += approvalButtonsIcon(item);
-			}
-			if (isEconUI && stName.includes('обработка входящего счета')) {
-				if (!approvedInvoices[item.id]) {
-					buttonsHtml += `<button class="action-icon-btn approve" title="Утвердить счет" onclick="event.stopPropagation(); openActionModal(${safeId}, 'approve_invoice')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>`;
-				} else {
-					buttonsHtml += `<button class="action-icon-btn approve" title="Подтвердить оплату" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_payment')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></button>`;
-				}
-				buttonsHtml += `<button class="action-icon-btn reject" title="Отклонить счет" onclick="event.stopPropagation(); openActionModal(${safeId}, 'reject_invoice')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
-			}
-		}
-		const mgrValT = item[actualFields.manager];
-		const hasMgrT = Array.isArray(mgrValT) ? mgrValT.length > 0 : !!mgrValT;
-		if (canDelegate && hasMgrT && !isTerminalStage(stName)) {
-			buttonsHtml += `<button class="action-icon-btn" title="Делегировать" onclick="event.stopPropagation(); openDelegateModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>`;
-		}
-		let adminHtml = '';
-		if (isAdminUI) {
-			adminHtml += `<button class="action-icon-btn" title="Редактировать" onclick="event.stopPropagation(); openEditModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
-			if (!stName.includes('создание')) adminHtml += `<button class="action-icon-btn" title="Откатить" onclick="event.stopPropagation(); rollbackItem(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg></button>`;
-			if (hasMgrT && !isTerminalStage(stName)) adminHtml += `<button class="action-icon-btn" title="Делегировать" onclick="event.stopPropagation(); openDelegateModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>`;
-			adminHtml += `<button class="action-icon-btn delete" title="Удалить" onclick="deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
-		}
-		const commentIcon = econCommentRaw ? `<span class="comment-icon" title="${econComment}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>` : '';
-		const clockIcon = isPostponed ? CLOCK_ICON : '';
-		const safeStageName = escapeHtml(stage.name || 'Неизвестно');
-		const safeShortDesc = escapeHtml(getShortDesc(item));
-		html += `<tr style="--i:${index}">
+  filtered.forEach((item, index) => {
+    const safeId = parseInt(item.id, 10);
+    const stage = spStages[item.stageId] || { name: 'Неизвестно', color: '#64748b' };
+    const stName = String(stage.name || '')
+      .toLowerCase()
+      .replace(/ё/g, 'е');
+    const isCreator = String(item.createdBy) === String(currentUser.ID);
+    const stageColor = /^#[0-9a-fA-F]{3,8}$/.test(String(stage.color || ''))
+      ? stage.color
+      : '#64748b';
+    const currentTotalAmount = Number(calculateTotalAmount(item)) || 0;
+    const deptName = escapeHtml(getDisplayValue(item, actualFields.dept, 'dept'));
+    const deadlineDisplay = getDeadlineDisplay(item[actualFields.deadlineZakup]);
+    const mainTitle = escapeHtml(cleanText(item.title) || 'Без названия');
+    const creatorName = escapeHtml(userNames[item.createdBy] || '—');
+    const creatorDept = escapeHtml(userDepts[item.createdBy] || '—');
+    const econCommentRaw = cleanText(item[actualFields.comment]);
+    const econComment = escapeHtml(econCommentRaw);
+    const dataSent = isDataAlreadySent(item, stName);
+    const combinedDirText = escapeHtml(resolveCombinedDir(item) || '—');
+    const canDelegate = !isAdminUI && isDeptHeadForItem(item);
+    const postponeDate = item[actualFields.postponeDate];
+    const postponeMs = postponeDate ? new Date(postponeDate).getTime() : NaN;
+    const isPostponed = !isNaN(postponeMs) && postponeMs > nowMs;
+    let buttonsHtml = '';
+    if (isCreator && stName.includes('создание') && !hasBeenSentToWork(item, stName)) {
+      buttonsHtml += `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_work')">В работу</button>`;
+      buttonsHtml += `<button class="action-icon-btn" title="Редактировать" onclick="event.stopPropagation(); openEditModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
+      buttonsHtml += `<button class="action-icon-btn delete" title="Удалить" onclick="event.stopPropagation(); deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
+    } else if (isCreator && stName.includes('создание') && hasBeenSentToWork(item, stName)) {
+      buttonsHtml += `<button class="btn btn-sm btn-disabled-state" disabled>✓ Отправлено</button>`;
+    }
+    if (
+      isCreator &&
+      (stName.includes('ожидание получение') || stName.includes('получение заказа'))
+    ) {
+      buttonsHtml += `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')">Получено</button>`;
+    }
+    if (activeTab === 'inbox') {
+      if (isMgrUI && stName.includes('сбор данных') && !dataSent) {
+        buttonsHtml += `<button class="btn btn-sm btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})">Заполнить</button>`;
+      }
+      if ((isMgrUI || isHeadUI) && stName.includes('корректировк') && !dataSent) {
+        buttonsHtml += `<button class="btn btn-sm btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})">Исправить данные</button>`;
+      }
+      if (isMgrUI && stName.includes('согласование') && !stName.includes('обработка')) {
+        buttonsHtml += `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openDataModal(${safeId})">Изменить данные</button>`;
+      }
+      if (isMgrUI && stName.includes('загрузка')) {
+        buttonsHtml += `<button class="btn btn-sm btn-dark" onclick="event.stopPropagation(); openUploadModal(${safeId})">Загрузить счет</button>`;
+      }
+      if (isEconUI && stName.includes('согласование условий')) {
+        buttonsHtml += approvalButtonsIcon(item);
+      }
+      if (isEconUI && stName.includes('обработка входящего счета')) {
+        if (!approvedInvoices[item.id]) {
+          buttonsHtml += `<button class="action-icon-btn approve" title="Утвердить счет" onclick="event.stopPropagation(); openActionModal(${safeId}, 'approve_invoice')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>`;
+        } else {
+          buttonsHtml += `<button class="action-icon-btn approve" title="Подтвердить оплату" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_payment')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></button>`;
+        }
+        buttonsHtml += `<button class="action-icon-btn reject" title="Отклонить счет" onclick="event.stopPropagation(); openActionModal(${safeId}, 'reject_invoice')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
+      }
+    }
+    const mgrValT = item[actualFields.manager];
+    const hasMgrT = Array.isArray(mgrValT) ? mgrValT.length > 0 : !!mgrValT;
+    if (canDelegate && hasMgrT && !isTerminalStage(stName)) {
+      buttonsHtml += `<button class="action-icon-btn" title="Делегировать" onclick="event.stopPropagation(); openDelegateModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>`;
+    }
+    let adminHtml = '';
+    if (isAdminUI) {
+      adminHtml += `<button class="action-icon-btn" title="Редактировать" onclick="event.stopPropagation(); openEditModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
+      if (!stName.includes('создание'))
+        adminHtml += `<button class="action-icon-btn" title="Откатить" onclick="event.stopPropagation(); rollbackItem(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg></button>`;
+      if (hasMgrT && !isTerminalStage(stName))
+        adminHtml += `<button class="action-icon-btn" title="Делегировать" onclick="event.stopPropagation(); openDelegateModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>`;
+      adminHtml += `<button class="action-icon-btn delete" title="Удалить" onclick="deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
+    }
+    const commentIcon = econCommentRaw
+      ? `<span class="comment-icon" title="${econComment}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>`
+      : '';
+    const clockIcon = isPostponed ? CLOCK_ICON : '';
+    const safeStageName = escapeHtml(stage.name || 'Неизвестно');
+    const safeShortDesc = escapeHtml(getShortDesc(item));
+    html += `<tr style="--i:${index}">
 <td><div class="clickable-title" onclick="openViewModal(${safeId})">${mainTitle} ${commentIcon} ${clockIcon}</div><div class="td-secondary">${creatorDept} · ${deptName} · ${combinedDirText}</div><div class="text-muted-small">${safeShortDesc}</div></td>
 <td><span class="note-badge" style="background:${stageColor}">${safeStageName}</span></td>
 <td class="col-sec"><div class="text-bold">${creatorName}</div><div class="text-muted-small">${creatorDept}</div></td>
@@ -19815,342 +24251,8 @@ ${currentRole !== 'manager' ? `<td class="col-sec">${deptName}</td>` : ''}
 <td class="actions-cell"><div class="btn-group">${buttonsHtml}</div></td>
 ${isAdminUI ? `<td class="actions-cell"><div class="btn-group">${adminHtml}</div></td>` : ''}
 </tr>`;
-	});
-	html += `</tbody></table>`;
-	container.innerHTML = html;
+  });
+  html += `</tbody></table>`;
+  container.innerHTML = html;
 }
-```
-
-## test.html
-
-**Размер:** 8695 байт · **Строк:** 327 · **SHA-256:** `2dd65fcedb7f67e05c72d0e109a23ea398b74de2002ba6e4f8f516fa2645b1bf`
-
-```html
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Карточка закупки</title>
-<link rel="preconnect" href="https://googleapis.com">
-<link rel="preconnect" href="https://gstatic.com" crossorigin>
-<link href="https://googleapis.com/css2?family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
-<style>
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
-  body {
-    font-family: 'Unbounded', sans-serif;
-    font-weight: 500;
-    background: #ffffff;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    padding: 20px;
-  }
-
-  .card-wrapper {
-    /* Меняйте цвет карточки здесь — цвет суммы обновится сам */
-    --card-bg: #97e9ff;
-    --page-bg: #ffffff;
-    --cut-w: 162px;
-    --cut-h: 106px;
-    --r: 24px;
-
-    position: relative;
-    width: 390px;
-    padding-bottom: 24px;
-  }
-
-  .card {
-    position: relative;
-    width: 100%;
-    background: var(--card-bg);
-    border-radius: var(--r);
-    padding: 26px 22px 44px;
-    color: #050505;
-  }
-
-  /* Вырез справа сверху */
-  .card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: var(--cut-w);
-    height: var(--cut-h);
-    background: var(--page-bg);
-    border-bottom-left-radius: var(--r);
-  }
-
-  /* Внешние скругления на стыках выреза */
-  .card::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: calc(var(--cut-w) + var(--r));
-    height: calc(var(--cut-h) + var(--r));
-    pointer-events: none;
-    background:
-      radial-gradient(circle at 0 100%, transparent var(--r), var(--page-bg) calc(var(--r) + 0.5px)) top left / var(--r) var(--r) no-repeat,
-      radial-gradient(circle at 0 100%, transparent var(--r), var(--page-bg) calc(var(--r) + 0.5px)) bottom right / var(--r) var(--r) no-repeat;
-  }
-
-  /* Плашка суммы в вырезе */
-  .sum-badge {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 150px;
-    height: 94px;
-    background: #050505;
-    color: #ffffff;
-    border-radius: 20px;
-    padding: 14px 16px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    z-index: 2;
-  }
-
-  .sum-badge__label {
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: 0.05em;
-    opacity: 0.85;
-    margin-bottom: 6px;
-  }
-
-  .sum-badge__value {
-    font-size: 19px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    color: var(--card-bg); /* Автоматически берет цвет карточки */
-  }
-
-  /* Заголовок */
-  .card__header {
-    max-width: 185px;
-  }
-
-  .card__title {
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1.35;
-    text-transform: uppercase;
-    margin-bottom: 12px;
-  }
-
-  .status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: #ffffff;
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 10px;
-    font-weight: 500;
-  }
-
-  .status-pill::before {
-    content: "";
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: #050505;
-  }
-
-  /* Черный блок с разделом и направлением */
-  .info-box {
-    margin-top: 22px;
-    background: #050505;
-    color: #ffffff;
-    border-radius: 16px;
-    padding: 16px 18px;
-    display: grid;
-    grid-template-columns: 98px 1fr;
-    gap: 14px;
-    align-items: center;
-  }
-
-  .info-box__col--right {
-    border-left: 1px solid rgba(255, 255, 255, 0.35);
-    padding-left: 14px;
-  }
-
-  .info-box__label {
-    font-size: 8px;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    opacity: 0.75;
-    margin-bottom: 6px;
-    text-transform: uppercase;
-  }
-
-  .info-box__text {
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1.3;
-    text-transform: uppercase;
-  }
-
-  /* Срок */
-  .deadline {
-    margin-top: 20px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .deadline__icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: #050505;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .deadline__label {
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: 0.05em;
-    margin-bottom: 3px;
-  }
-
-  .deadline__date {
-    font-size: 14px;
-    font-weight: 600;
-  }
-
-  /* Белый блок исполнителя */
-  .executor-box {
-    margin-top: 20px;
-    background: #ffffff;
-    border-radius: 16px;
-    padding: 14px 18px;
-    max-width: 270px;
-  }
-
-  .executor-box__label {
-    font-size: 8px;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    margin-bottom: 5px;
-    text-transform: uppercase;
-  }
-
-  .executor-box__name {
-    font-size: 12px;
-    font-weight: 500;
-  }
-
-  /* Нижние кнопки */
-  .actions {
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 18px;
-    z-index: 2;
-  }
-
-  .action-btn {
-    width: 46px;
-    height: 46px;
-    border-radius: 14px;
-    background: #050505;
-    border: none;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.15s ease;
-  }
-
-  .action-btn:hover {
-    transform: translateY(-2px);
-  }
-</style>
-</head>
-<body>
-
-<!-- Для карточки другого цвета достаточно задать style="--card-bg: #ffd166;" -->
-<div class="card-wrapper">
-  <div class="sum-badge">
-    <span class="sum-badge__label">СУММА</span>
-    <span class="sum-badge__value">12 123 ₽</span>
-  </div>
-
-  <div class="card">
-    <div class="card__header">
-      <div class="card__title">
-        Закупка №2045<br>
-        отделом ОИТ от<br>
-        30.11.2026
-      </div>
-      <div class="status-pill">Согласование условий</div>
-    </div>
-
-    <div class="info-box">
-      <div>
-        <div class="info-box__label">Раздел</div>
-        <div class="info-box__text">Ремонт</div>
-      </div>
-      <div class="info-box__col--right">
-        <div class="info-box__label">Направление</div>
-        <div class="info-box__text">Станки для профилирования</div>
-      </div>
-    </div>
-
-    <div class="deadline">
-      <div class="deadline__icon">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>
-        </svg>
-      </div>
-      <div>
-        <div class="deadline__label">СРОК</div>
-        <div class="deadline__date">03.12.2026</div>
-      </div>
-    </div>
-
-    <div class="executor-box">
-      <div class="executor-box__label">Исполнитель/заказчик</div>
-      <div class="executor-box__name">ITD / IT департамент</div>
-    </div>
-  </div>
-
-  <div class="actions">
-    <button class="action-btn" aria-label="Принять">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="20 6 9 17 4 12"/>
-      </svg>
-    </button>
-    <button class="action-btn" aria-label="Вопрос">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-        <path d="M9.5 9.5a2.5 2.5 0 0 1 4.8.8c0 1.7-2.3 2.2-2.3 2.2"/>
-        <circle cx="12" cy="16" r="0.5" fill="#f59e0b"/>
-      </svg>
-    </button>
-    <button class="action-btn" aria-label="Отклонить">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="18" y1="6" x2="6" y2="18"/>
-        <line x1="6" y1="6" x2="18" y2="18"/>
-      </svg>
-    </button>
-  </div>
-</div>
-
-</body>
-</html>
 ```

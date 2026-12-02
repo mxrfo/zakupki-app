@@ -13,13 +13,22 @@ function renderPastItems() {
   if (!list) return;
   const q = (document.getElementById('past-search').value || '').trim().toLowerCase();
   const all = buildItemSuggestions();
-  const filtered = q ? all.filter(function (r) { return r.name.toLowerCase().indexOf(q) !== -1 || (r.supplier || '').toLowerCase().indexOf(q) !== -1; }) : all;
+  const filtered = q
+    ? all.filter(function (r) {
+        return (
+          r.name.toLowerCase().indexOf(q) !== -1 ||
+          (r.supplier || '').toLowerCase().indexOf(q) !== -1
+        );
+      })
+    : all;
   if (!filtered.length) {
-    list.innerHTML = '<div class="past-empty">Ничего не найдено. Добавьте первую позицию вручную — она появится в истории после сохранения.</div>';
+    list.innerHTML =
+      '<div class="past-empty">Ничего не найдено. Добавьте первую позицию вручную — она появится в истории после сохранения.</div>';
     return;
   }
-  list.innerHTML = filtered.map(function (r, idx) {
-    return `<label class="past-row">
+  list.innerHTML = filtered
+    .map(function (r, idx) {
+      return `<label class="past-row">
       <input type="checkbox" class="past-check" data-idx="${idx}">
       <div class="past-info">
         <div class="past-name">${escapeHtml(r.name)}</div>
@@ -27,7 +36,8 @@ function renderPastItems() {
       </div>
       <span class="past-count">${r.count}×</span>
     </label>`;
-  }).join('');
+    })
+    .join('');
   list._filtered = filtered;
 }
 
@@ -38,8 +48,12 @@ function addSelectedPastItems() {
   checks.forEach(function (ch) {
     const rec = list._filtered[+ch.dataset.idx];
     addDetailRow({
-      name: rec.name, link: rec.link || '', qty: rec.qty || '', price: rec.price || '',
-      supplier: rec.supplier || '', purpose: rec.purpose || ''
+      name: rec.name,
+      link: rec.link || '',
+      qty: rec.qty || '',
+      price: rec.price || '',
+      supplier: rec.supplier || '',
+      purpose: rec.purpose || '',
     });
   });
   closeModal('modal-past');

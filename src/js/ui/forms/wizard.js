@@ -14,7 +14,9 @@ function getTodayISO() {
 function attachDatePicker(el) {
   if (!el) return;
   el.setAttribute('min', getTodayISO());
-  el.oninput = function () { this.classList.remove('field-error'); };
+  el.oninput = function () {
+    this.classList.remove('field-error');
+  };
 }
 
 function populateCreateSection() {
@@ -23,7 +25,10 @@ function populateCreateSection() {
   secSelect.innerHTML = '<option value="">-- Выберите раздел --</option>';
   dirSelect.innerHTML = '<option value="">-- Сначала выберите раздел --</option>';
   const secDef = fieldDefs[actualFields.section];
-  if (secDef && secDef.items) secDef.items.forEach(i => { secSelect.innerHTML += `<option value="${i.ID}">${i.VALUE}</option>`; });
+  if (secDef && secDef.items)
+    secDef.items.forEach((i) => {
+      secSelect.innerHTML += `<option value="${i.ID}">${i.VALUE}</option>`;
+    });
 }
 
 function updateDirectionsCreate(selectedDirId = null) {
@@ -31,11 +36,14 @@ function updateDirectionsCreate(selectedDirId = null) {
   const secId = secSelect.value;
   const dirSelect = document.getElementById('create-direction');
   dirSelect.innerHTML = '<option value="">-- Выберите направление --</option>';
-  if (!secId) { dirSelect.innerHTML += '<option value="">-- Сначала выберите раздел --</option>'; return; }
+  if (!secId) {
+    dirSelect.innerHTML += '<option value="">-- Сначала выберите раздел --</option>';
+    return;
+  }
   const dirDef = fieldDefs[actualFields.direction];
   if (!dirDef || !dirDef.items) return;
   const allowedDirs = settings.listDependencies[secId] || [];
-  dirDef.items.forEach(item => {
+  dirDef.items.forEach((item) => {
     const isSel = String(selectedDirId) === String(item.ID) ? 'selected' : '';
     if (allowedDirs.length > 0 && allowedDirs.includes(String(item.ID))) {
       dirSelect.innerHTML += `<option value="${item.ID}" ${isSel}>${item.VALUE}</option>`;
@@ -63,7 +71,7 @@ function goCreateStep(n, dir) {
     s.classList.toggle('done', sn < n);
   });
   const fill = document.getElementById('cs-fill');
-  if (fill) fill.style.width = ((n - 1) / 2 * 66.66) + '%';
+  if (fill) fill.style.width = ((n - 1) / 2) * 66.66 + '%';
   const back = document.getElementById('btn-create-back');
   const next = document.getElementById('btn-create-next');
   const save = document.getElementById('btn-save-create');
@@ -101,7 +109,10 @@ function validateCreateStep(n) {
     const sd = document.getElementById('create-short-desc');
     const badDesc = !sd.value.trim();
     sd.classList.toggle('field-error', badDesc);
-    if (badDesc) { showToast('Укажите краткое описание', 'error'); return false; }
+    if (badDesc) {
+      showToast('Укажите краткое описание', 'error');
+      return false;
+    }
     return true;
   }
   return true;
@@ -118,9 +129,15 @@ function prevCreateStep() {
 
 function tryGoCreateStep(n) {
   if (n === createStep) return;
-  if (n < createStep) { goCreateStep(n, 'back'); return; }
+  if (n < createStep) {
+    goCreateStep(n, 'back');
+    return;
+  }
   for (let s = createStep; s < n; s++) {
-    if (!validateCreateStep(s)) { goCreateStep(s, 'back'); return; }
+    if (!validateCreateStep(s)) {
+      goCreateStep(s, 'back');
+      return;
+    }
   }
   goCreateStep(n, 'forward');
 }
@@ -139,7 +156,8 @@ function renderCreateSummary() {
   const shortDesc = document.getElementById('create-short-desc').value.trim() || '—';
   const posCount = document.querySelectorAll('.pos-card').length;
   const sum = parseFloat(document.getElementById('create-amount-product').value) || 0;
-  const sumText = sum.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
+  const sumText =
+    sum.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
   c.innerHTML = `
     <div class="review-grid">
       <div class="review-item"><div class="review-label">Ответственный отдел</div><div class="review-value">${escapeHtml(deptText)}</div></div>
@@ -157,10 +175,13 @@ function openCreateModal() {
   let availableDepts = 0;
 
   if (!Array.isArray(departments) || departments.length === 0) {
-    return showToast('Справочник отделов ещё не загружен. Подождите завершения инициализации или обновите страницу.', 'error');
+    return showToast(
+      'Справочник отделов ещё не загружен. Подождите завершения инициализации или обновите страницу.',
+      'error',
+    );
   }
 
-  departments.forEach(d => {
+  departments.forEach((d) => {
     if (settings.visibleDepts.includes(String(d.ID)) && settings.deptShortNames[d.ID]) {
       deptSelect.innerHTML += `<option value="${d.ID}">${d.NAME} (${settings.deptShortNames[d.ID]})</option>`;
       availableDepts++;
@@ -168,7 +189,10 @@ function openCreateModal() {
   });
 
   if (availableDepts === 0) {
-    return showToast('Нет доступных отделов. Проверьте настройки видимости отделов и кратких названий в панели администратора.', 'error');
+    return showToast(
+      'Нет доступных отделов. Проверьте настройки видимости отделов и кратких названий в панели администратора.',
+      'error',
+    );
   }
 
   document.getElementById('create-modal-title').innerText = 'Создать запрос на закупку';
@@ -182,7 +206,9 @@ function openCreateModal() {
   document.getElementById('btn-save-create').disabled = false;
   document.getElementById('btn-save-create').innerText = 'Сохранить';
   document.getElementById('create-modal-content').style.borderTop = '';
-  document.querySelectorAll('#modal-create .field-error').forEach(el => el.classList.remove('field-error'));
+  document
+    .querySelectorAll('#modal-create .field-error')
+    .forEach((el) => el.classList.remove('field-error'));
 
   const sd = document.getElementById('create-short-desc');
   if (sd) delete sd.dataset.autofilled;
@@ -197,7 +223,7 @@ function openCreateModal() {
 }
 
 function openEditModal(id) {
-  const item = items.find(i => i.id === id);
+  const item = items.find((i) => i.id === id);
   if (!item) return;
 
   document.getElementById('create-modal-title').innerText = 'Редактировать закупку';
@@ -205,23 +231,36 @@ function openEditModal(id) {
 
   const deptSelect = document.getElementById('create-dept');
   deptSelect.innerHTML = '';
-  departments.forEach(d => {
+  departments.forEach((d) => {
     const sn = settings.deptShortNames[d.ID];
     if ((settings.visibleDepts.includes(String(d.ID)) && sn) || item[actualFields.dept] == d.ID) {
       deptSelect.innerHTML += `<option value="${d.ID}" ${item[actualFields.dept] == d.ID ? 'selected' : ''}>${d.NAME} (${sn || '—'})</option>`;
     }
   });
 
-  document.getElementById('create-deadline').value = item[actualFields.deadlineZakup] ? item[actualFields.deadlineZakup].split('T')[0] : '';
+  document.getElementById('create-deadline').value = item[actualFields.deadlineZakup]
+    ? item[actualFields.deadlineZakup].split('T')[0]
+    : '';
   document.getElementById('create-short-desc').value = getShortDesc(item);
-  document.getElementById('create-amount-product').value = parseAmount(item[actualFields.amountProduct]) || '';
-  document.querySelectorAll('#modal-create .field-error').forEach(el => el.classList.remove('field-error'));
+  document.getElementById('create-amount-product').value =
+    parseAmount(item[actualFields.amountProduct]) || '';
+  document
+    .querySelectorAll('#modal-create .field-error')
+    .forEach((el) => el.classList.remove('field-error'));
 
   attachDatePicker(document.getElementById('create-deadline'));
 
   populateCreateSection();
-  const curSec = String(Array.isArray(item[actualFields.section]) ? item[actualFields.section][0] : (item[actualFields.section] || ''));
-  const curDir = String(Array.isArray(item[actualFields.direction]) ? item[actualFields.direction][0] : (item[actualFields.direction] || ''));
+  const curSec = String(
+    Array.isArray(item[actualFields.section])
+      ? item[actualFields.section][0]
+      : item[actualFields.section] || '',
+  );
+  const curDir = String(
+    Array.isArray(item[actualFields.direction])
+      ? item[actualFields.direction][0]
+      : item[actualFields.direction] || '',
+  );
   if (curSec) {
     document.getElementById('create-section').value = curSec;
     updateDirectionsCreate(curDir);
@@ -236,8 +275,20 @@ function openEditModal(id) {
   const qtys = item[actualFields.detailQty] || [];
   const links = item[actualFields.detailLink] || [];
   const suppliers = item[actualFields.detailSupplier] || [];
-  const arrArt = actualFields.detailArticle ? (Array.isArray(item[actualFields.detailArticle]) ? item[actualFields.detailArticle] : (item[actualFields.detailArticle] ? [item[actualFields.detailArticle]] : [])) : [];
-  const arrNote = actualFields.detailNote ? (Array.isArray(item[actualFields.detailNote]) ? item[actualFields.detailNote] : (item[actualFields.detailNote] ? [item[actualFields.detailNote]] : [])) : [];
+  const arrArt = actualFields.detailArticle
+    ? Array.isArray(item[actualFields.detailArticle])
+      ? item[actualFields.detailArticle]
+      : item[actualFields.detailArticle]
+        ? [item[actualFields.detailArticle]]
+        : []
+    : [];
+  const arrNote = actualFields.detailNote
+    ? Array.isArray(item[actualFields.detailNote])
+      ? item[actualFields.detailNote]
+      : item[actualFields.detailNote]
+        ? [item[actualFields.detailNote]]
+        : []
+    : [];
 
   for (let i = 0; i < names.length; i++) {
     addDetailRow({
@@ -248,7 +299,7 @@ function openEditModal(id) {
       supplier: suppliers[i] || '',
       article: arrArt[i] || '',
       purpose: purposes[i] || '',
-      note: arrNote[i] || ''
+      note: arrNote[i] || '',
     });
   }
 
@@ -256,7 +307,8 @@ function openEditModal(id) {
   calculateAllTotals();
 
   const stage = spStages[item.stageId];
-  document.getElementById('create-modal-content').style.borderTop = `6px solid ${stage ? stage.color : '#64748b'}`;
+  document.getElementById('create-modal-content').style.borderTop =
+    `6px solid ${stage ? stage.color : '#64748b'}`;
   goCreateStep(1, 'forward');
   document.getElementById('modal-create').style.display = 'flex';
 }

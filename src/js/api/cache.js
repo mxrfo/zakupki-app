@@ -9,7 +9,7 @@ function applyCache() {
     if (!cached) return;
 
     const data = JSON.parse(cached);
-    if (!data || (data.timestamp && (Date.now() - data.timestamp) > CACHE_TTL_MS)) {
+    if (!data || (data.timestamp && Date.now() - data.timestamp > CACHE_TTL_MS)) {
       return;
     }
 
@@ -25,7 +25,9 @@ function applyCache() {
     actualFields = {};
     for (let key in settings.mapping) {
       const fieldCode = settings.mapping[key];
-      const foundKey = Object.keys(fieldDefs).find(k => k.toLowerCase() === String(fieldCode).toLowerCase());
+      const foundKey = Object.keys(fieldDefs).find(
+        (k) => k.toLowerCase() === String(fieldCode).toLowerCase(),
+      );
       actualFields[key] = foundKey || fieldCode;
     }
     for (let key in fieldDefs) {
@@ -55,16 +57,19 @@ function applyCache() {
 // Сохранение метаданных в кэш
 function saveToCache() {
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({
-      timestamp: Date.now(),
-      fieldDefs,
-      spStages,
-      spStagesSorted,
-      departments,
-      allUsers,
-      userNames,
-      userDepts
-    }));
+    localStorage.setItem(
+      CACHE_KEY,
+      JSON.stringify({
+        timestamp: Date.now(),
+        fieldDefs,
+        spStages,
+        spStagesSorted,
+        departments,
+        allUsers,
+        userNames,
+        userDepts,
+      }),
+    );
   } catch (e) {
     console.warn('Ошибка сохранения кэша', e);
   }

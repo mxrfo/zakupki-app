@@ -18,7 +18,7 @@ const htmlClassRegex = /\bclass\s*=\s*["']([^"'`${}]+)["']/gi;
 let match;
 while ((match = htmlClassRegex.exec(content)) !== null) {
   const raw = match[1];
-  raw.split(/\s+/).forEach(cls => {
+  raw.split(/\s+/).forEach((cls) => {
     if (cls && /^[a-zA-Z_-][a-zA-Z0-9_-]*$/.test(cls)) {
       classes.add(cls);
     }
@@ -30,7 +30,7 @@ const classListRegex = /\.classList\.(?:add|remove|toggle|contains)\(([^)]+)\)/g
 while ((match = classListRegex.exec(content)) !== null) {
   const args = match[1].match(/["']([a-zA-Z_-][a-zA-Z0-9_-]*)["']/g);
   if (args) {
-    args.forEach(arg => classes.add(arg.replace(/["']/g, '')));
+    args.forEach((arg) => classes.add(arg.replace(/["']/g, '')));
   }
 }
 
@@ -38,7 +38,7 @@ while ((match = classListRegex.exec(content)) !== null) {
 const classNameRegex = /\.className\s*=\s*["']([^"'`${}]+)["']/g;
 while ((match = classNameRegex.exec(content)) !== null) {
   const raw = match[1];
-  raw.split(/\s+/).forEach(cls => {
+  raw.split(/\s+/).forEach((cls) => {
     if (cls && /^[a-zA-Z_-][a-zA-Z0-9_-]*$/.test(cls)) {
       classes.add(cls);
     }
@@ -49,7 +49,7 @@ while ((match = classNameRegex.exec(content)) !== null) {
 const cssClasses = new Set();
 const styleBlocks = content.match(/<style[^>]*>[\s\S]*?<\/style>/gi) || [];
 const cssSelectorRegex = /\.([a-zA-Z_-][a-zA-Z0-9_-]*)(?=[\s,{:.#\[>+~)])/g;
-styleBlocks.forEach(block => {
+styleBlocks.forEach((block) => {
   let m;
   while ((m = cssSelectorRegex.exec(block)) !== null) {
     cssClasses.add(m[1]);
@@ -57,7 +57,9 @@ styleBlocks.forEach(block => {
 });
 
 const sortedUsed = Array.from(classes).sort();
-const unusedInCss = Array.from(cssClasses).filter(c => !classes.has(c)).sort();
+const unusedInCss = Array.from(cssClasses)
+  .filter((c) => !classes.has(c))
+  .sort();
 
 const report = [
   `=== НАЙДЕНО КЛАССОВ В HTML И JS (${sortedUsed.length}) ===`,
@@ -65,10 +67,12 @@ const report = [
   '',
   `=== КЛАССЫ В CSS, КОТОРЫЕ НЕ НАЙДЕНЫ В СТАТИЧЕСКОМ HTML/JS (${unusedInCss.length}) ===`,
   '(Внимание: часть из них может собираться динамически через шаблонные строки)',
-  unusedInCss.join('\n')
+  unusedInCss.join('\n'),
 ].join('\n');
 
 fs.writeFileSync(OUTPUT_FILE, report, 'utf8');
 console.log(`✅ Готово! Прочитан: ${INPUT_HTML}`);
-console.log(`📊 Найдено ${sortedUsed.length} классов в разметке/JS и ${unusedInCss.length} потенциально неиспользуемых в CSS.`);
+console.log(
+  `📊 Найдено ${sortedUsed.length} классов в разметке/JS и ${unusedInCss.length} потенциально неиспользуемых в CSS.`,
+);
 console.log(`📄 Результат сохранён в: ${OUTPUT_FILE}`);

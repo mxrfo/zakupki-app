@@ -1,8 +1,7 @@
 // js/ui/forms/positions.js — Карточки позиций закупки
 
-const ICON_LINK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
-const ICON_AI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>';
-
+const ICON_LINK =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
 function renderEmptyState() {
   const container = document.getElementById('purchase-items-container');
   if (!container) return;
@@ -14,7 +13,8 @@ function renderEmptyState() {
   if (container.querySelector('.pos-empty')) return;
   const div = document.createElement('div');
   div.className = 'pos-empty';
-  div.innerHTML = '<b>Детализация необязательна</b>Можно сохранить запрос без позиций, либо добавить их вручную или «Выбрать из прошлых».';
+  div.innerHTML =
+    '<b>Детализация необязательна</b>Можно сохранить запрос без позиций, либо добавить их вручную или «Выбрать из прошлых».';
   container.appendChild(div);
 }
 
@@ -64,19 +64,29 @@ function addDetailRow(data) {
   const purposeVal = data.purpose || '';
   const noteVal = data.note || '';
 
-  const totalVal = (parseFloat(priceVal) * parseFloat(qtyVal)) || 0;
+  const totalVal = parseFloat(priceVal) * parseFloat(qtyVal) || 0;
   const totalTxt = totalVal > 0 ? totalVal.toFixed(2) + ' ₽' : '0.00 ₽';
 
   const hasExtra = !!(supplierVal || articleVal || noteVal);
 
   const purposeChips = _topPurposes.length
     ? '<div class="chip-row"><span class="chip-hint">Частые варианты</span>' +
-    _topPurposes.map(function (p) { return `<span class="chip" data-val="${escapeHtml(p)}" onclick="applyChip(this)">${escapeHtml(p)}</span>`; }).join('') + '</div>'
+      _topPurposes
+        .map(function (p) {
+          return `<span class="chip" data-val="${escapeHtml(p)}" onclick="applyChip(this)">${escapeHtml(p)}</span>`;
+        })
+        .join('') +
+      '</div>'
     : '';
 
   const supplierChips = _topSuppliers.length
     ? '<div class="chip-row"><span class="chip-hint">Частые поставщики</span>' +
-    _topSuppliers.map(function (p) { return `<span class="chip" data-val="${escapeHtml(p)}" onclick="applyChip(this)">${escapeHtml(p)}</span>`; }).join('') + '</div>'
+      _topSuppliers
+        .map(function (p) {
+          return `<span class="chip" data-val="${escapeHtml(p)}" onclick="applyChip(this)">${escapeHtml(p)}</span>`;
+        })
+        .join('') +
+      '</div>'
     : '';
 
   details.innerHTML = `
@@ -182,13 +192,15 @@ function updateHeaderSum() {
   const el = document.getElementById('create-header-sum');
   if (!el) return;
   const sum = parseFloat(document.getElementById('create-amount-product').value) || 0;
-  el.innerText = sum.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
+  el.innerText =
+    sum.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
   el.classList.toggle('hidden', sum <= 0);
 }
 
 function addDataDetailRow() {
   const tr = document.createElement('tr');
-  tr.innerHTML = `<td><input type="text" class="data-det-name"></td>` +
+  tr.innerHTML =
+    `<td><input type="text" class="data-det-name"></td>` +
     `<td><input type="text" class="data-det-purpose"></td>` +
     `<td><input type="number" class="data-det-price" step="0.01" oninput="calculateDataRowTotal(this)"></td>` +
     `<td><input type="number" class="data-det-qty" step="1" oninput="calculateDataRowTotal(this)"></td>` +
@@ -203,7 +215,7 @@ function calculateDataRowTotal(input) {
   const tr = input.closest('tr');
   const price = parseFloat(tr.querySelector('.data-det-price').value) || 0;
   const qty = parseFloat(tr.querySelector('.data-det-qty').value) || 0;
-  tr.querySelector('.data-det-total').value = (price * qty) > 0 ? (price * qty).toFixed(2) : '';
+  tr.querySelector('.data-det-total').value = price * qty > 0 ? (price * qty).toFixed(2) : '';
 }
 
 function updateFileName(input) {
@@ -237,10 +249,14 @@ function initResizableTable(tableId) {
     handle.className = 'resize-handle';
     th.appendChild(handle);
     handle.addEventListener('mousedown', function (e) {
-      e.preventDefault(); e.stopPropagation();
+      e.preventDefault();
+      e.stopPropagation();
       handle.classList.add('active');
-      const startX = e.pageX, startWidth = th.offsetWidth;
-      function onMove(ev) { th.style.width = Math.max(60, startWidth + (ev.pageX - startX)) + 'px'; }
+      const startX = e.pageX,
+        startWidth = th.offsetWidth;
+      function onMove(ev) {
+        th.style.width = Math.max(60, startWidth + (ev.pageX - startX)) + 'px';
+      }
       function onUp() {
         handle.classList.remove('active');
         document.removeEventListener('mousemove', onMove);

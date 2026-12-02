@@ -9,13 +9,14 @@ const ROOT = path.resolve(__dirname, '..');
 const DEFAULT_SOURCE = path.join(ROOT, 'docs', 'PROJECT_CONTEXT.md');
 const DEFAULT_OUTPUT_DIR = path.join(ROOT, 'docs', 'context-chunks');
 const DEFAULT_MAX_BYTES = 24000;
-const FILE_HEADING = /^## ([^\r\n]+)\r?\n\r?\n\*\*Размер:\*\* (\d+) байт · \*\*Строк:\*\* (\d+) · \*\*SHA-256:\*\* `([a-f0-9]{64})`\r?\n\r?\n(`{3,})([a-zA-Z0-9_-]*)\r?\n/gm;
+const FILE_HEADING =
+  /^## ([^\r\n]+)\r?\n\r?\n\*\*Размер:\*\* (\d+) байт · \*\*Строк:\*\* (\d+) · \*\*SHA-256:\*\* `([a-f0-9]{64})`\r?\n\r?\n(`{3,})([a-zA-Z0-9_-]*)\r?\n/gm;
 
 function parseArgs(argv) {
   const options = {
     source: DEFAULT_SOURCE,
     outputDir: DEFAULT_OUTPUT_DIR,
-    maxBytes: DEFAULT_MAX_BYTES
+    maxBytes: DEFAULT_MAX_BYTES,
   };
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -39,7 +40,7 @@ function usage() {
     '  node scripts/split-project-context.js [--source <файл>] [--out-dir <папка>] [--max-bytes <байты>]',
     '',
     `По умолчанию делит docs/PROJECT_CONTEXT.md на части не более ${DEFAULT_MAX_BYTES} UTF-8 байт.`,
-    'Большой исходный файл разбивается по строкам; все части содержат путь, SHA-256 и номера строк.'
+    'Большой исходный файл разбивается по строкам; все части содержат путь, SHA-256 и номера строк.',
   ].join('\n');
 }
 
@@ -56,13 +57,9 @@ function splitSourceSections(document) {
   return matches.map((match, index) => {
     const sectionStart = match.index;
     const bodyStart = sectionStart + match[0].length;
-    const nextStart = index + 1 < matches.length
-      ? matches[index + 1].index
-      : document.length;
+    const nextStart = index + 1 < matches.length ? matches[index + 1].index : document.length;
     const section = document.slice(sectionStart, nextStart).trimEnd();
-    const closingFencePattern = new RegExp(
-      '\\r?\\n(`{' + match[5].length + ',})\\r?\\n?$'
-    );
+    const closingFencePattern = new RegExp('\\r?\\n(`{' + match[5].length + ',})\\r?\\n?$');
     const closingFence = closingFencePattern.exec(section);
 
     if (!closingFence) {
@@ -77,17 +74,18 @@ function splitSourceSections(document) {
       `${rawBody}\n`,
       `${rawBody}\r\n`,
       rawBody.replace(/\r?\n$/, ''),
-      rawBody.replace(/\r?\n$/, '\r\n')
+      rawBody.replace(/\r?\n$/, '\r\n'),
     ];
-    const content = candidates.find((candidate) =>
-      Buffer.byteLength(candidate, 'utf8') === expectedBytes &&
-      sha256(candidate) === expectedHash
+    const content = candidates.find(
+      (candidate) =>
+        Buffer.byteLength(candidate, 'utf8') === expectedBytes &&
+        sha256(candidate) === expectedHash,
     );
 
     if (content === undefined) {
       throw new Error(
         `Не удалось восстановить исходный текст ${match[1]} по размеру и SHA-256. ` +
-        'Сначала обновите контекст.'
+          'Сначала обновите контекст.',
       );
     }
 
@@ -97,7 +95,7 @@ function splitSourceSections(document) {
       lines: Number(match[3]),
       sha256: expectedHash,
       language: match[6],
-      content
+      content,
     };
   });
 }
@@ -123,9 +121,11 @@ function renderFileBlock(file, part) {
   const fence = makeCodeFence(content);
   const separator = content.endsWith('\n') ? '' : '\n';
 
-  return `${title}\n\n` +
+  return (
+    `${title}\n\n` +
     `**Полный размер файла:** ${file.bytes} байт · **SHA-256:** \`${file.sha256}\`${lineDescription}\n\n` +
-    `${fence}${file.language}\n${content}${separator}${fence}\n`;
+    `${fence}${file.language}\n${content}${separator}${fence}\n`
+  );
 }
 
 function makeChunks(files, preamble, maxBytes) {
@@ -148,9 +148,7 @@ function makeChunks(files, preamble, maxBytes) {
   }
 
   function addBlock(block, filePath) {
-    const nextManifest = manifest.includes(filePath)
-      ? manifest
-      : [...manifest, filePath];
+    const nextManifest = manifest.includes(filePath) ? manifest : [...manifest, filePath];
     const candidate = shell(chunks.length + 1, nextManifest, [...blocks, block]);
 
     if (Buffer.byteLength(candidate, 'utf8') <= maxBytes) {
@@ -164,7 +162,7 @@ function makeChunks(files, preamble, maxBytes) {
     if (Buffer.byteLength(single, 'utf8') > maxBytes) {
       throw new Error(
         `Одна часть ${filePath} превышает --max-bytes. ` +
-        'Попробуйте увеличить лимит или уменьшить размер вводного контекста.'
+          'Попробуйте увеличить лимит или уменьшить размер вводного контекста.',
       );
     }
     blocks.push(block);
@@ -177,7 +175,7 @@ function makeChunks(files, preamble, maxBytes) {
   if (maxPartContentBytes < 256) {
     throw new Error(
       `Вводная часть занимает ${preambleBytes} байт, лимит слишком мал. ` +
-      'Увеличьте --max-bytes.'
+        'Увеличьте --max-bytes.',
     );
   }
 
@@ -185,7 +183,7 @@ function makeChunks(files, preamble, maxBytes) {
     const completeBlock = renderFileBlock(file, {
       index: 1,
       total: 1,
-      content: file.content
+      content: file.content,
     });
     const trial = shell(chunks.length + 1, [file.filePath], [completeBlock]);
 
@@ -206,7 +204,7 @@ function makeChunks(files, preamble, maxBytes) {
       if (lineBytes > maxPartContentBytes) {
         throw new Error(
           `Строка ${lineIndex + 1} файла ${file.filePath} (${lineBytes} байт) ` +
-          'не помещается в одну часть. Увеличьте --max-bytes.'
+            'не помещается в одну часть. Увеличьте --max-bytes.',
         );
       }
 
@@ -214,7 +212,7 @@ function makeChunks(files, preamble, maxBytes) {
         fragments.push({
           content: fragmentLines.join(''),
           firstLine,
-          lastLine: lineIndex
+          lastLine: lineIndex,
         });
         fragmentLines = [];
         fragmentBytes = 0;
@@ -228,7 +226,7 @@ function makeChunks(files, preamble, maxBytes) {
       fragments.push({
         content: fragmentLines.join(''),
         firstLine,
-        lastLine: lines.length
+        lastLine: lines.length,
       });
     }
 
@@ -236,7 +234,7 @@ function makeChunks(files, preamble, maxBytes) {
       const block = renderFileBlock(file, {
         ...fragment,
         index: index + 1,
-        total: fragments.length
+        total: fragments.length,
       });
       addBlock(block, file.filePath);
     });
@@ -272,7 +270,7 @@ function writeChunks(outputDir, chunks) {
     fs.writeFileSync(fullPath, content, 'utf8');
     written.push({
       path: fullPath,
-      bytes: Buffer.byteLength(content, 'utf8')
+      bytes: Buffer.byteLength(content, 'utf8'),
     });
   });
   return written;
@@ -286,19 +284,24 @@ function main() {
   }
 
   if (!fs.existsSync(options.source)) {
-    throw new Error(`Не найден файл контекста: ${options.source}. Сначала выполните npm run context:update.`);
+    throw new Error(
+      `Не найден файл контекста: ${options.source}. Сначала выполните npm run context:update.`,
+    );
   }
 
   const document = fs.readFileSync(options.source, 'utf8');
   const registryMarker = '## Реестр включённых файлов и целостность';
   const registryIndex = document.indexOf(registryMarker);
   if (registryIndex < 0) {
-    throw new Error('В файле контекста не найдена вводная часть/реестр. Обновите контекст генератором.');
+    throw new Error(
+      'В файле контекста не найдена вводная часть/реестр. Обновите контекст генератором.',
+    );
   }
 
   const projectTitle = document.match(/^# Контекст проекта:[^\r\n]*/);
   const snapshot = document.match(/^> \*\*Снимок:\*\*[^\r\n]*/m);
-  const preamble = `${projectTitle ? projectTitle[0] : '# Контекст проекта'}\n\n` +
+  const preamble =
+    `${projectTitle ? projectTitle[0] : '# Контекст проекта'}\n\n` +
     `${snapshot ? snapshot[0] : ''}\n\n` +
     'Это локальное приложение Битрикс24 на HTML/CSS/Vanilla JS. Основные закупки хранятся в CRM Smart Process, задачи и уведомления используют REST API портала; собственной базы/backend нет. Код Cloudflare Worker, к которому обращаются парсеры, в проекте отсутствует.\n\n' +
     'Карта исходников: src/index.html — UI и порядок скриптов; src/js/core — конфигурация/состояние/инициализация; src/js/api — REST и интеграции; src/js/logic — бизнес-правила; src/js/ui — рендер/формы/модалки/парсеры; src/css — стили; scripts — сборка и проверки.\n\n' +

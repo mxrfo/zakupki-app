@@ -37,8 +37,7 @@ for (let i = 0; i < totalParts; i++) {
   const partStr = String(i + 1).padStart(padWidth, '0');
   const totalStr = String(totalParts).padStart(padWidth, '0');
 
-  const header =
-    `/* === ЧАСТЬ ${i + 1} из ${totalParts} | Файл: ${path.basename(resolvedInput)} | Строки: ${startIdx + 1}-${endIdx} из ${totalLines} === */\n`;
+  const header = `/* === ЧАСТЬ ${i + 1} из ${totalParts} | Файл: ${path.basename(resolvedInput)} | Строки: ${startIdx + 1}-${endIdx} из ${totalLines} === */\n`;
   const content = header + lines.slice(startIdx, endIdx).join('\n') + '\n';
   const outName = `${baseName}.part${partStr}of${totalStr}.txt`;
 

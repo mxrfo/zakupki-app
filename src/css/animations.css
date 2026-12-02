@@ -1,36 +1,68 @@
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.96) translateY(10px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes sheetUp {
-  from { transform: translateY(100%); }
-  to { transform: none; }
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
 }
 
 @keyframes spinOnce {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes shimmer {
-  0% { background-position: -400px 0; }
-  100% { background-position: 400px 0; }
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
 }
 
 @keyframes fabPop {
-  0% { transform: scale(0); }
-  70% { transform: scale(1.06); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 /* Контент/списки: стаггер-вход (render.js ставит style="--i:N") */
@@ -46,8 +78,9 @@
 
 /* Переключение вида */
 .view-toggle .view-btn {
-  transition: background var(--dur-1) var(--ease-default),
-              color var(--dur-1) var(--ease-default);
+  transition:
+    background var(--dur-1) var(--ease-default),
+    color var(--dur-1) var(--ease-default);
 }
 
 .notes-grid,
@@ -104,8 +137,9 @@
 
 /* Тост: spring-вход */
 .toast {
-  transition: opacity var(--dur-2) var(--ease-default),
-              transform var(--dur-2) var(--ease-spring);
+  transition:
+    opacity var(--dur-2) var(--ease-default),
+    transform var(--dur-2) var(--ease-spring);
 }
 
 /* Скелетон загрузки */

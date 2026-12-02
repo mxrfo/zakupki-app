@@ -1,20 +1,20 @@
 /* ============================================================
    ТОЧКА ВХОДА — Альтернатива · Закупки v7
    ============================================================ */
-@import 'tokens.css';
-@import 'reset.css';
-@import 'typography.css';
-@import 'layout.css';
-@import 'buttons.css';
-@import 'badges.css';
-@import 'cards.css';
-@import 'table.css';
-@import 'forms.css';
-@import 'modals.css';
-@import 'ai.css';
-@import 'suggest.css';
-@import 'admin.css';
-@import 'toasts.css';
-@import 'utilities.css';
-@import 'animations.css';
-@import 'mobile.css'; /* всегда последним */
+@import "tokens.css";
+@import "reset.css";
+@import "typography.css";
+@import "layout.css";
+@import "buttons.css";
+@import "badges.css";
+@import "cards.css";
+@import "table.css";
+@import "forms.css";
+@import "modals.css";
+@import "ai.css";
+@import "suggest.css";
+@import "admin.css";
+@import "toasts.css";
+@import "utilities.css";
+@import "animations.css";
+@import "mobile.css"; /* всегда последним */

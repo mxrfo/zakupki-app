@@ -1,3 +1,12 @@
+# Keep active source and project configuration line endings stable across platforms.
+/src/** text eol=lf
+/scripts/** text eol=lf
+/examples/** text eol=lf
+/*.json text eol=lf
+/*.mjs text eol=lf
+/*.md text eol=lf
+/.prettierignore text eol=lf
+
 # The generated context embeds verbatim source, including intentional/tracked
 # trailing whitespace and original line endings inside code blocks.
 docs/PROJECT_CONTEXT.md -text whitespace=-blank-at-eol,-blank-at-eof

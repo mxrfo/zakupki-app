@@ -63,7 +63,15 @@ const REMOVED = {
   '.pos-head:focus-visible': 'P9',
 };
 
-const EXCLUDE_SELECTORS = new Set([':root', '*', 'body', 'html', 'body *', '*::before', '*::after']);
+const EXCLUDE_SELECTORS = new Set([
+  ':root',
+  '*',
+  'body',
+  'html',
+  'body *',
+  '*::before',
+  '*::after',
+]);
 const TOKEN_ALLOW = new Set(['--stage-color', '--i']);
 
 const KNOWN_DUP = [
@@ -100,10 +108,18 @@ const KNOWN_DUP = [
   ['h6', 'typography: групповое + размер'],
 ];
 
-const IMPORTANT_OK = [/\[hidden\]/, /link-hidden/, /prefers-reduced-motion/, /\.cs-fill/, /\.hidden/];
+const IMPORTANT_OK = [
+  /\[hidden\]/,
+  /link-hidden/,
+  /prefers-reduced-motion/,
+  /\.cs-fill/,
+  /\.hidden/,
+];
 
 const ALLOWED_BREAKPOINTS = [1200, 1000, 999, 767, 480];
-const ALLOWED_ZINDEX = [1, 2, 900, 1000, 1010, 1020, 1030, 1040, 1050, 1060, 1100, 1200, 1300, 1400];
+const ALLOWED_ZINDEX = [
+  1, 2, 900, 1000, 1010, 1020, 1030, 1040, 1050, 1060, 1100, 1200, 1300, 1400,
+];
 
 const FORBIDDEN = [
   { re: /steps\(/g, msg: 'steps()-анимации (P7)' },
@@ -119,7 +135,10 @@ const FORBIDDEN = [
   { re: /z-index:\s*(9999|10000|100000|10001)\b/g, msg: 'z-index вне шкалы' },
   { re: /min-width:\s*1200px/g, msg: 'min-width 1200 таблицы' },
   { re: /%23111111|%23111\b/gi, msg: 'чёрный в data-URI' },
-  { re: /--shadow-(?:sm|md|lg):\s*[^;]*\b\d+px\s+\d+px\s+0\b/g, msg: 'hard-offset в определении тени' },
+  {
+    re: /--shadow-(?:sm|md|lg):\s*[^;]*\b\d+px\s+\d+px\s+0\b/g,
+    msg: 'hard-offset в определении тени',
+  },
 ];
 
 /* ── УТИЛИТЫ ── */
@@ -127,27 +146,46 @@ const FORBIDDEN = [
 function makeLineMap(css) {
   const map = new Int32Array(css.length);
   let l = 1;
-  for (let k = 0; k < css.length; k++) { map[k] = l; if (css[k] === '\n') l++; }
+  for (let k = 0; k < css.length; k++) {
+    map[k] = l;
+    if (css[k] === '\n') l++;
+  }
   return map;
 }
 
 function normSel(s) {
-  return s.replace(/\s+/g, ' ').replace(/\s*([>+~,])\s*/g, '$1').trim();
+  return s
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([>+~,])\s*/g, '$1')
+    .trim();
 }
 
 function splitSelectors(sel) {
-  const out = []; let depth = 0; let buf = '';
+  const out = [];
+  let depth = 0;
+  let buf = '';
   for (const ch of sel) {
     if (ch === '(') depth++;
     if (ch === ')') depth--;
-    if (ch === ',' && depth === 0) { out.push(buf); buf = ''; } else buf += ch;
+    if (ch === ',' && depth === 0) {
+      out.push(buf);
+      buf = '';
+    } else buf += ch;
   }
   if (buf.trim()) out.push(buf);
   return out.map(normSel).filter(Boolean);
 }
 
 function emptyRes() {
-  return { rules: [], keyframes: [], imports: [], varsDefined: [], varUse: [], zHard: [], breaks: [] };
+  return {
+    rules: [],
+    keyframes: [],
+    imports: [],
+    varsDefined: [],
+    varUse: [],
+    zHard: [],
+    breaks: [],
+  };
 }
 
 function mergeInto(a, b) {
@@ -160,26 +198,44 @@ function mergeInto(a, b) {
 /* ── ПАРСЕР CSS ── */
 
 function walk(css, file, ctx, map, res) {
-  let i = 0; const L = css.length;
+  let i = 0;
+  const L = css.length;
   while (i < L) {
     const c = css[i];
-    if (c === '/' && css[i + 1] === '*') { const e = css.indexOf('*/', i + 2); i = e === -1 ? L : e + 2; continue; }
-    if (/\s/.test(c)) { i++; continue; }
+    if (c === '/' && css[i + 1] === '*') {
+      const e = css.indexOf('*/', i + 2);
+      i = e === -1 ? L : e + 2;
+      continue;
+    }
+    if (/\s/.test(c)) {
+      i++;
+      continue;
+    }
     let j = i;
     while (j < L && css[j] !== '{' && css[j] !== ';') j++;
     if (j >= L) break;
     const sel = css.slice(i, j).trim();
     if (css[j] === ';') {
       if (sel.startsWith('@import')) res.imports.push({ sel, file, line: map[i] });
-      i = j + 1; continue;
+      i = j + 1;
+      continue;
     }
-    let d = 1, k = j + 1;
-    while (k < L && d > 0) { if (css[k] === '{') d++; else if (css[k] === '}') d--; k++; }
+    let d = 1,
+      k = j + 1;
+    while (k < L && d > 0) {
+      if (css[k] === '{') d++;
+      else if (css[k] === '}') d--;
+      k++;
+    }
     const body = css.slice(j + 1, k - 1);
     const line = map[i];
     if (sel.startsWith('@keyframes')) {
       res.keyframes.push({ name: sel.replace(/@keyframes\s+/, '').trim(), file, line });
-    } else if (sel.startsWith('@media') || sel.startsWith('@supports') || sel.startsWith('@layer')) {
+    } else if (
+      sel.startsWith('@media') ||
+      sel.startsWith('@supports') ||
+      sel.startsWith('@layer')
+    ) {
       const m = sel.match(/\(\s*max-width:\s*(\d+)px\s*\)/);
       if (m) res.breaks.push({ bp: +m[1], file, line });
       walk(body, file, ctx ? ctx + ' → ' + sel : sel, map, res);
@@ -187,11 +243,11 @@ function walk(css, file, ctx, map, res) {
       /* ignore */
     } else {
       res.rules.push({ sel, body, file, line, ctx });
-      for (const v of (body.match(/(--[\w-]+)\s*:/g) || []))
+      for (const v of body.match(/(--[\w-]+)\s*:/g) || [])
         res.varsDefined.push({ name: v.slice(0, -1).trim(), file, line });
-      for (const v of (body.match(/var\(\s*(--[\w-]+)/g) || []))
+      for (const v of body.match(/var\(\s*(--[\w-]+)/g) || [])
         res.varUse.push({ name: v.replace(/var\(\s*/, ''), file, line });
-      for (const z of (body.match(/z-index:\s*([^;]+)/g) || [])) {
+      for (const z of body.match(/z-index:\s*([^;]+)/g) || []) {
         const val = z.replace(/z-index:\s*/, '').trim();
         if (/^\d+$/.test(val)) res.zHard.push({ val, file, line });
       }
@@ -205,7 +261,8 @@ function parseFile(file) {
   const css = fs.readFileSync(file, 'utf8');
   const map = makeLineMap(css);
   const res = walk(css, path.basename(file), '', map, emptyRes());
-  res.raw = css; res.map = map;
+  res.raw = css;
+  res.map = map;
   return res;
 }
 
@@ -213,7 +270,7 @@ function parseFile(file) {
 
 function scanForbidden(css, file, map) {
   const hits = [];
-  const patterns = FORBIDDEN.map(f => ({ ...f, re: new RegExp(f.re.source, 'g') }));
+  const patterns = FORBIDDEN.map((f) => ({ ...f, re: new RegExp(f.re.source, 'g') }));
   patterns.push({ re: /!important/g, msg: '!important' });
   for (const p of patterns) {
     let m;
@@ -221,9 +278,14 @@ function scanForbidden(css, file, map) {
       const line = map[m.index];
       if (p.msg === '!important') {
         const back = css.slice(Math.max(0, m.index - 400), m.index);
-        if (IMPORTANT_OK.some(re => re.test(back))) continue;
+        if (IMPORTANT_OK.some((re) => re.test(back))) continue;
       }
-      hits.push({ file, line, msg: p.msg, snippet: css.slice(m.index, m.index + 60).replace(/\n/g, ' ') });
+      hits.push({
+        file,
+        line,
+        msg: p.msg,
+        snippet: css.slice(m.index, m.index + 60).replace(/\n/g, ' '),
+      });
     }
   }
   return hits;
@@ -238,8 +300,24 @@ function collectAnimations(parsed) {
     if (!a) continue;
     for (const part of a[2].split(',')) {
       for (const tok of part.trim().split(/\s+/)) {
-        if (/^[a-zA-Z][\w-]*$/.test(tok) &&
-            !['none', 'infinite', 'both', 'forwards', 'backwards', 'alternate', 'linear', 'ease', 'ease-in', 'ease-out', 'ease-in-out', 'steps', 'cubic-bezier'].includes(tok))
+        if (
+          /^[a-zA-Z][\w-]*$/.test(tok) &&
+          ![
+            'none',
+            'infinite',
+            'both',
+            'forwards',
+            'backwards',
+            'alternate',
+            'linear',
+            'ease',
+            'ease-in',
+            'ease-out',
+            'ease-in-out',
+            'steps',
+            'cubic-bezier',
+          ].includes(tok)
+        )
           used.add(tok);
       }
     }
@@ -254,7 +332,13 @@ function analyzeHTML(html) {
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/<style[\s\S]*?<\/style>/gi, '');
 
-  const results = { classes: new Map(), ids: [], inlineStyles: [], bx24Classes: [], scriptRefs: [] };
+  const results = {
+    classes: new Map(),
+    ids: [],
+    inlineStyles: [],
+    bx24Classes: [],
+    scriptRefs: [],
+  };
   let m;
   const classRegex = /class="([^"]+)"/g;
   while ((m = classRegex.exec(clean)) !== null) {
@@ -300,11 +384,14 @@ function collectJsClasses() {
   for (const file of walkDir(JS_DIR, '.js')) {
     const src = fs.readFileSync(file, 'utf8');
     for (const m of src.matchAll(/class="([^"{}$]+)"/g))
-      for (const c of m[1].split(/\s+/)) if (/^[a-z][\w-]*$/i.test(c) && !c.startsWith('data-')) set.add(c);
+      for (const c of m[1].split(/\s+/))
+        if (/^[a-z][\w-]*$/i.test(c) && !c.startsWith('data-')) set.add(c);
     for (const m of src.matchAll(/classList\.(?:add|toggle|remove)\(([^)]+)\)/g))
-      for (const q of m[1].matchAll(/['"]([\w-]+)['"]/g)) if (/^[a-z][\w-]*$/i.test(q[1]) && !q[1].startsWith('data-')) set.add(q[1]);
+      for (const q of m[1].matchAll(/['"]([\w-]+)['"]/g))
+        if (/^[a-z][\w-]*$/i.test(q[1]) && !q[1].startsWith('data-')) set.add(q[1]);
     for (const m of src.matchAll(/className\s*=\s*['"]([^"'{}$]+)['"]/g))
-      for (const c of m[1].split(/\s+/)) if (/^[a-z][\w-]*$/i.test(c) && !c.startsWith('data-')) set.add(c);
+      for (const c of m[1].split(/\s+/))
+        if (/^[a-z][\w-]*$/i.test(c) && !c.startsWith('data-')) set.add(c);
   }
   return set;
 }
@@ -322,11 +409,15 @@ function buildClassIndex(selSet) {
 /* ── MAIN ── */
 
 function main() {
-  if (!fs.existsSync(OLD_FILE)) { console.error('Не найден ' + OLD_FILE); process.exit(2); }
+  if (!fs.existsSync(OLD_FILE)) {
+    console.error('Не найден ' + OLD_FILE);
+    process.exit(2);
+  }
   const oldParsed = parseFile(OLD_FILE);
-  const moduleFiles = fs.readdirSync(SRC_DIR)
-    .filter(f => f.endsWith('.css') && f !== 'styles.css')
-    .filter(f => fs.statSync(path.join(SRC_DIR, f)).isFile());
+  const moduleFiles = fs
+    .readdirSync(SRC_DIR)
+    .filter((f) => f.endsWith('.css') && f !== 'styles.css')
+    .filter((f) => fs.statSync(path.join(SRC_DIR, f)).isFile());
   const newParsed = emptyRes();
   const perFile = {};
   const forbiddenAll = [];
@@ -336,7 +427,9 @@ function main() {
       perFile[f] = p;
       mergeInto(newParsed, p);
       forbiddenAll.push(...scanForbidden(p.raw, f, p.map));
-    } catch (e) { console.warn(`⚠ ${f}: ${e.message}`); }
+    } catch (e) {
+      console.warn(`⚠ ${f}: ${e.message}`);
+    }
   }
   const entry = parseFile(ENTRY);
 
@@ -352,14 +445,22 @@ function main() {
   const newSelSet = new Set();
   for (const r of newParsed.rules) for (const s of splitSelectors(r.sel)) newSelSet.add(s);
 
-  const missing = [], renamed = [], removedOk = [];
+  const missing = [],
+    renamed = [],
+    removedOk = [];
   for (const [s, loc] of oldSels) {
     if (newSelSet.has(s)) continue;
-    if (RENAME_MAP[s] && newSelSet.has(RENAME_MAP[s])) { renamed.push([s, RENAME_MAP[s], loc]); continue; }
-    if (REMOVED[s]) { removedOk.push([s, REMOVED[s], loc]); continue; }
+    if (RENAME_MAP[s] && newSelSet.has(RENAME_MAP[s])) {
+      renamed.push([s, RENAME_MAP[s], loc]);
+      continue;
+    }
+    if (REMOVED[s]) {
+      removedOk.push([s, REMOVED[s], loc]);
+      continue;
+    }
     missing.push([s, loc]);
   }
-  const newOnly = [...newSelSet].filter(s => !oldSels.has(s));
+  const newOnly = [...newSelSet].filter((s) => !oldSels.has(s));
 
   /* 2. ТОКЕНЫ */
   const defined = new Set();
@@ -371,44 +472,52 @@ function main() {
       undefinedVars.get(u.name).push(`${u.file}:${u.line}`);
     }
   }
-  const definedOutside = newParsed.varsDefined.filter(v => v.file !== 'tokens.css')
-    .map(v => `${v.name} — ${v.file}:${v.line}`);
-  const unused = [...defined].filter(d => !newParsed.varUse.some(u => u.name === d));
+  const definedOutside = newParsed.varsDefined
+    .filter((v) => v.file !== 'tokens.css')
+    .map((v) => `${v.name} — ${v.file}:${v.line}`);
+  const unused = [...defined].filter((d) => !newParsed.varUse.some((u) => u.name === d));
 
   /* 3. ДУБЛИ */
-  const dupWithin = [], dupCross = [];
+  const dupWithin = [],
+    dupCross = [];
   const byCtxSel = new Map();
-  for (const r of newParsed.rules) for (const s of splitSelectors(r.sel)) {
-    const key = s + '|' + r.ctx;
-    if (!byCtxSel.has(key)) byCtxSel.set(key, []);
-    byCtxSel.get(key).push(`${r.file}:${r.line}`);
-  }
+  for (const r of newParsed.rules)
+    for (const s of splitSelectors(r.sel)) {
+      const key = s + '|' + r.ctx;
+      if (!byCtxSel.has(key)) byCtxSel.set(key, []);
+      byCtxSel.get(key).push(`${r.file}:${r.line}`);
+    }
   for (const [key, locs] of byCtxSel) {
     if (locs.length < 2) continue;
     const s = key.split('|')[0];
-    const files = new Set(locs.map(l => l.split(':')[0]));
-    const known = KNOWN_DUP.find(([d]) => d === s || s.startsWith(d + ':') || s.startsWith(d + ' '));
-    if (files.size === 1) dupWithin.push(`${s} (${key.split('|')[1] || 'base'}) → ${locs.join(', ')}`);
+    const files = new Set(locs.map((l) => l.split(':')[0]));
+    const known = KNOWN_DUP.find(
+      ([d]) => d === s || s.startsWith(d + ':') || s.startsWith(d + ' '),
+    );
+    if (files.size === 1)
+      dupWithin.push(`${s} (${key.split('|')[1] || 'base'}) → ${locs.join(', ')}`);
     else if (known) dupCross.push(`${s} — допущен: ${known[1]}`);
     else dupCross.push(`${s} → ${locs.join(', ')}`);
   }
 
   /* 4. KEYFRAMES */
-  const definedKf = new Set(newParsed.keyframes.map(k => k.name));
+  const definedKf = new Set(newParsed.keyframes.map((k) => k.name));
   const usedKf = collectAnimations(newParsed);
-  const kfMissing = [...usedKf].filter(n => !definedKf.has(n));
-  const kfUnused = [...definedKf].filter(n => !usedKf.has(n));
+  const kfMissing = [...usedKf].filter((n) => !definedKf.has(n));
+  const kfUnused = [...definedKf].filter((n) => !usedKf.has(n));
 
   /* 5. BREAKPOINTS / Z / ИМПОРТЫ */
-  const badBp = newParsed.breaks.filter(b => !ALLOWED_BREAKPOINTS.includes(b.bp));
-  const badZ = newParsed.zHard.filter(z => !ALLOWED_ZINDEX.includes(+z.val));
-  const imported = entry.imports.map(i => i.sel.replace(/@import\s+['"]?([^'";]+)['"]?/, '$1'));
-  const notImported = moduleFiles.filter(f => !imported.includes(f));
+  const badBp = newParsed.breaks.filter((b) => !ALLOWED_BREAKPOINTS.includes(b.bp));
+  const badZ = newParsed.zHard.filter((z) => !ALLOWED_ZINDEX.includes(+z.val));
+  const imported = entry.imports.map((i) => i.sel.replace(/@import\s+['"]?([^'";]+)['"]?/, '$1'));
+  const notImported = moduleFiles.filter((f) => !imported.includes(f));
   const mobileIdx = imported.indexOf('mobile.css');
   const animIdx = imported.indexOf('animations.css');
   const orderIssues = [];
-  if (mobileIdx !== -1 && mobileIdx !== imported.length - 1) orderIssues.push('mobile.css не последний');
-  if (animIdx !== -1 && mobileIdx !== -1 && animIdx > mobileIdx) orderIssues.push('animations.css после mobile.css');
+  if (mobileIdx !== -1 && mobileIdx !== imported.length - 1)
+    orderIssues.push('mobile.css не последний');
+  if (animIdx !== -1 && mobileIdx !== -1 && animIdx > mobileIdx)
+    orderIssues.push('animations.css после mobile.css');
 
   /* 6. HTML + JS КЛАССЫ */
   const htmlAnalysis = { classes: [], ids: [], inlineStyles: [], bx24: [], scripts: [] };
@@ -432,7 +541,7 @@ function main() {
     for (const [id, lines] of idCount) if (lines.length > 1) htmlAnalysis.ids.push({ id, lines });
     for (const { style, line } of htmlRes.inlineStyles)
       if (/display:\s*none/.test(style)) htmlAnalysis.inlineStyles.push({ style, line });
-    htmlAnalysis.bx24 = [...new Set(htmlRes.bx24Classes.map(b => b.cls))].sort();
+    htmlAnalysis.bx24 = [...new Set(htmlRes.bx24Classes.map((b) => b.cls))].sort();
     htmlAnalysis.scripts = htmlRes.scriptRefs;
   } else console.warn('⚠ dist/index.html не найден');
 
@@ -441,8 +550,11 @@ function main() {
   const push = (...l) => md.push(...l);
   push('# CSS Audit v3 — backup → src/css + dist/index.html + src/js', '');
   push(`Дата: ${new Date().toISOString()}`, '');
-  push('## Сводка', '',
-    '| Метрика | Значение |', '|---|---|',
+  push(
+    '## Сводка',
+    '',
+    '| Метрика | Значение |',
+    '|---|---|',
     `| Селекторов в монолите | ${oldSels.size} |`,
     `| Селекторов в модулях | ${newSelSet.size} |`,
     `| ❌ Потерянных | ${missing.length} |`,
@@ -462,11 +574,15 @@ function main() {
     `| 🟡 HTML/JS-классов без CSS | ${htmlAnalysis.classes.length} |`,
     `| 🔴 Дубликатов ID | ${htmlAnalysis.ids.length} |`,
     `| ⚠ Inline display:none | ${htmlAnalysis.inlineStyles.length} |`,
-    '');
+    '',
+  );
 
-  const section = (t, items, fmt = x => x) => {
+  const section = (t, items, fmt = (x) => x) => {
     push(`## ${t}`, '');
-    if (!items.length) { push('_нет_', ''); return; }
+    if (!items.length) {
+      push('_нет_', '');
+      return;
+    }
     for (const it of items) push('- ' + fmt(it));
     push('');
   };
@@ -474,27 +590,47 @@ function main() {
   section('❌ Потерянные селекторы', missing, ([s, loc]) => `\`${s}\` — был в ${loc}`);
   section('↻ Переименованные', renamed, ([o, n, loc]) => `\`${o}\` → \`${n}\` (был в ${loc})`);
   section('🗑 Удалённые намеренно', removedOk, ([s, why, loc]) => `\`${s}\` — ${why}`);
-  section('➕ Новые селекторы', newOnly, s => `\`${s}\``);
+  section('➕ Новые селекторы', newOnly, (s) => `\`${s}\``);
   section('⚠ Дубли внутри файла', dupWithin);
   section('ℹ Дубли между файлами', dupCross);
-  section('🔴 var() без определения', [...undefinedVars].map(([n, locs]) => `\`${n}\` — ${locs.join(', ')}`));
-  section('⬜ Определения вне tokens.css', definedOutside, s => `\`${s}\``);
-  section('🔵 Неиспользуемые токены', unused, s => `\`${s}\``);
-  section('🚫 Запрещённые паттерны', forbiddenAll, h => `\`${h.file}:${h.line}\` — ${h.msg} — \`${h.snippet}\``);
-  section('🎬 keyframes: нет определения', kfMissing, s => `\`${s}\``);
-  section('📐 Breakpoints вне списка', badBp, b => `${b.bp}px — ${b.file}:${b.line}`);
-  section('🧱 z-index вне шкалы', badZ, z => `${z.val} — ${z.file}:${z.line}`);
-  section('📦 Не импортировано', notImported, f => `\`${f}\``);
+  section(
+    '🔴 var() без определения',
+    [...undefinedVars].map(([n, locs]) => `\`${n}\` — ${locs.join(', ')}`),
+  );
+  section('⬜ Определения вне tokens.css', definedOutside, (s) => `\`${s}\``);
+  section('🔵 Неиспользуемые токены', unused, (s) => `\`${s}\``);
+  section(
+    '🚫 Запрещённые паттерны',
+    forbiddenAll,
+    (h) => `\`${h.file}:${h.line}\` — ${h.msg} — \`${h.snippet}\``,
+  );
+  section('🎬 keyframes: нет определения', kfMissing, (s) => `\`${s}\``);
+  section('📐 Breakpoints вне списка', badBp, (b) => `${b.bp}px — ${b.file}:${b.line}`);
+  section('🧱 z-index вне шкалы', badZ, (z) => `${z.val} — ${z.file}:${z.line}`);
+  section('📦 Не импортировано', notImported, (f) => `\`${f}\``);
   section('📦 Порядок @import', orderIssues);
-  section('🟡 HTML/JS-классы без CSS-покрытия', htmlAnalysis.classes, c =>
-    `.${c.cls} — ${c.lines.slice(0, 3).join(', ')}`);
-  section('🔴 Дубликаты ID', htmlAnalysis.ids, i => `#${i.id} — ${i.lines.join(', ')}`);
-  section('⚠ Inline display:none', htmlAnalysis.inlineStyles, s => `строка ${s.line}: \`${s.style.slice(0, 60)}\``);
+  section(
+    '🟡 HTML/JS-классы без CSS-покрытия',
+    htmlAnalysis.classes,
+    (c) => `.${c.cls} — ${c.lines.slice(0, 3).join(', ')}`,
+  );
+  section('🔴 Дубликаты ID', htmlAnalysis.ids, (i) => `#${i.id} — ${i.lines.join(', ')}`);
+  section(
+    '⚠ Inline display:none',
+    htmlAnalysis.inlineStyles,
+    (s) => `строка ${s.line}: \`${s.style.slice(0, 60)}\``,
+  );
 
-  const clean = missing.length === 0 && forbiddenAll.length === 0 &&
-    dupWithin.length === 0 && undefinedVars.size === 0 && kfMissing.length === 0 &&
-    notImported.length === 0 && orderIssues.length === 0 &&
-    htmlAnalysis.classes.length === 0 && htmlAnalysis.ids.length === 0;
+  const clean =
+    missing.length === 0 &&
+    forbiddenAll.length === 0 &&
+    dupWithin.length === 0 &&
+    undefinedVars.size === 0 &&
+    kfMissing.length === 0 &&
+    notImported.length === 0 &&
+    orderIssues.length === 0 &&
+    htmlAnalysis.classes.length === 0 &&
+    htmlAnalysis.ids.length === 0;
 
   push('## Итог', '', clean ? '✅ **Чисто**' : '❌ **Есть находки**', '');
   fs.writeFileSync(OUT_MD, md.join('\n'), 'utf8');
