@@ -199,9 +199,12 @@ const projectGlobals = {
   toggleTheme: "readonly",
 };
 
+
 export default defineConfig([
+  // Основное приложение — браузерная среда
   {
     files: ["**/*.{js,mjs,cjs}"],
+    ignores: ["scripts/**"],
     plugins: { js },
     extends: ["js/recommended"],
     languageOptions: {
@@ -211,11 +214,24 @@ export default defineConfig([
       },
     },
     rules: {
-      // В vanilla JS функции часто экспортируются через window.func = func
-      // ESLint не видит такого использования — отключаем
       "no-unused-vars": "off",
-      // Пустые catch-блоки — частый паттерн в REST-обёртках
-      "no-empty": ["error", { "allowEmptyCatch": true }],
+      "no-empty": ["error", { allowEmptyCatch: true }],
+    },
+  },
+
+  // Служебные скрипты — Node.js
+  {
+    files: ["scripts/**/*.{js,mjs,cjs}"],
+    plugins: { js },
+    extends: ["js/recommended"],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+    rules: {
+      "no-unused-vars": "off",
+      "no-empty": ["error", { allowEmptyCatch: true }],
     },
   },
 ]);
