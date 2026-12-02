@@ -433,6 +433,7 @@ ol {
 }
 /* Скрытые элементы */
 [hidden] {
+	/* stylelint-disable-next-line declaration-no-important */
 	display: none !important;
 }
 /* ✅ FIX: prefers-reduced-motion удалён отсюда — дублируется в animations.css */
@@ -624,7 +625,6 @@ body {
 		),
 		var(--canvas);
 	margin: 0;
-	min-height: 100vh;
 	min-height: 100dvh;
 }
 
@@ -651,7 +651,6 @@ body.modal-open {
    ============================================================ */
 .app-layout {
 	display: flex;
-	min-height: 100vh;
 	min-height: 100dvh;
 	width: 100%;
 	overflow: hidden;
@@ -939,6 +938,7 @@ body.modal-open {
 	gap: 4px;
 }
 .user-menu-dropdown[hidden] {
+	/* stylelint-disable-next-line declaration-no-important */
 	display: none !important;
 }
 .user-menu-header {
@@ -1083,7 +1083,10 @@ body.modal-open {
 [data-theme="dark"] .icon-moon { display: block; }
 
 /* ── УТИЛИТЫ ── */
-.hidden { display: none !important; }
+.hidden {
+	/* stylelint-disable-next-line declaration-no-important */
+	display: none !important;
+}
 
 /* ============================================================
    ОСНОВНОЙ КОНТЕНТ
@@ -1714,6 +1717,7 @@ body.modal-open {
 .fab-btn,
 .btn-icon-ghost,
 .tab-btn {
+	/* stylelint-disable-next-line declaration-no-important */
 	box-shadow: none !important;
 }
 
@@ -1731,7 +1735,9 @@ body.modal-open {
 .fab-btn::after,
 .btn-icon-ghost::after,
 .tab-btn::after {
+	/* stylelint-disable-next-line declaration-no-important */
 	display: none !important;
+	/* stylelint-disable-next-line declaration-no-important */
 	content: none !important;
 }
 
@@ -3049,6 +3055,7 @@ body.modal-open {
 .progress-bar { width: 300px; height: 8px; background: var(--bg-hover); border-radius: 4px; margin: 0 auto; overflow: hidden; }
 .progress-bar-fill { height: 100%; background: var(--brand); border-radius: 4px; transition: width .3s var(--ease); }
 .date-colored { font-weight: 700; }
+/* stylelint-disable-next-line declaration-no-important */
 .link-hidden { display: none !important; }
 /* Ширины колонок таблиц модалок */
 .col-view-name { width: 18%; } .col-view-purpose { width: 13%; } .col-view-price { width: 13%; }
@@ -3189,7 +3196,9 @@ body.modal-open {
   *,
   *::before,
   *::after {
+    /* stylelint-disable-next-line declaration-no-important */
     animation: none !important;
+    /* stylelint-disable-next-line declaration-no-important */
     transition-duration: 0.01ms !important;
   }
 }
@@ -3234,7 +3243,14 @@ body.modal-open {
 	.create-stepper { padding: 12px 16px; }
 	.cs-steps { flex-direction: column; gap: 10px; }
 	.cs-steps::before { left: 14px; right: auto; top: 14px; bottom: 14px; width: 2px; height: auto; }
-	.cs-fill { left: 14px; top: 14px; width: 2px !important; height: 0; }
+	.cs-fill {
+		/* stylelint-disable-next-line declaration-no-important */
+		left: 14px;
+		/* stylelint-disable-next-line declaration-no-important */
+		top: 14px;
+		width: 2px !important;
+		height: 0;
+	}
 	.cs-step { flex-direction: row; align-items: center; gap: 10px; }
 
 	/* формы одноколоночные */
@@ -3926,7 +3942,7 @@ body.modal-open {
 
 // js/core/config.js — Константы, ID сущностей, маппинги полей
 
-let APP_BUILD_ID = '3afd936';
+let APP_BUILD_ID = '71cd436';
 
 let ENTITY_TYPE_ID = 1072;
 let currentCategoryId = 65;
@@ -4276,6 +4292,19 @@ function updateThemeIcons() {
 	}
 })();
 
+// Очистка панели логов (вызывается из index.html по клику кнопки "Очистить")
+function clearLogPanel() {
+	const logContainer = document.getElementById('logs-container');
+	const countEl = document.getElementById('logs-count');
+	if (logContainer) {
+		logContainer.innerHTML = '';
+	}
+	if (countEl) {
+		countEl.textContent = '0 записей';
+	}
+	logAction('Лог очищен', 'info');
+}
+
 // Экспорт в глобальную область
 window.getApiErrorMessage = getApiErrorMessage;
 window.escapeHtml = escapeHtml;
@@ -4292,6 +4321,7 @@ window.getFileInfo = getFileInfo;
 window.parseAmount = parseAmount;
 window.buildBody = buildBody;
 window.toggleTheme = toggleTheme;
+window.clearLogPanel = clearLogPanel;
 
 // ============================================================
 // МОДУЛЬ: bot.js
@@ -5209,7 +5239,8 @@ function notifyInvoiceEvent(item, kind) {
 	if (!item) return;
 	const mgrArr = Array.isArray(item[actualFields.manager]) ? item[actualFields.manager] : (item[actualFields.manager] ? [item[actualFields.manager]] : []);
 	const mgrId = mgrArr.length ? parseInt(mgrArr[0]) : null;
-	const headId = parseInt(item.createdBy) || null;
+	// Используем resolveDeptHeadId для получения руководителя отдела (fallback на createdBy)
+	const headId = resolveDeptHeadId(item, true) || parseInt(item.createdBy) || null;
 	const map = {
 		approved: { kind: 'Счёт на оплату утверждён', to: [mgrId], links: [
 			{ text: '💳 Подтвердить оплату', url: buildAppLink('confirm_payment', item.id, 'inbox') },
@@ -9523,7 +9554,9 @@ function submitEditAmount(e) {
   e.preventDefault();
   const id = document.getElementById('edit-amount-id').value;
   const amount = document.getElementById('edit-amount-value').value;
-  const fields = { [actualFields.amountProduct]: amount ? parseFloat(amount) : 0 };
+  const parsed = parseAmount(amount);
+  const numeric = parsed === '' ? 0 : parseFloat(parsed);
+  const fields = { [actualFields.amountProduct]: numeric };
   logAction('Обновление суммы...', 'info');
   BX24.callMethod('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: id, fields: fields }, (res) => {
     if (res.error()) { logAction('Ошибка: ' + getApiErrorMessage(res), 'error'); showToast('Ошибка: ' + getApiErrorMessage(res), 'error'); }
@@ -10292,8 +10325,8 @@ function getStageIdByName(keyword) {
 		'ожидание':       ['ожидание', 'ожидан', 'pending', 'ожидает'],
 		'получение':      ['получение', 'получен', 'received'],
 		'отмен':          ['отмен', 'провал', 'cancel', 'rejected', 'отклонен'],
-		'успех':          ['успех', 'исполн', 'заверш', 'success', 'done', 'completed', 'оплачен'],
-		'исполн':         ['исполн', 'успех', 'заверш', 'success', 'done']
+		'успех':          ['успех', 'заверш', 'success', 'done', 'completed', 'оплачен'],
+		'исполн':         ['исполн', 'исполнен', 'executed', 'finished']
 	};
 	var stage = spStagesSorted.find(function (s) {
 		var n = s.name.toLowerCase().replace(/ё/g, 'е');
@@ -10553,7 +10586,7 @@ ${shortDescText}`,
 	} else if (type === 'approve_invoice') {
 		approvedInvoices[id] = true;
 		saveApprovedInvoices();
-		targetStageId = item.stageId;
+		targetStageId = getStageIdByName('обработка') || item.stageId;
 	} else if (type === 'reject_invoice') {
 		targetStageId = getStageIdByName('отмен') || getStageIdByName('провал');
 	} else if (type === 'confirm_payment') {
