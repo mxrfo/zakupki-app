@@ -69,6 +69,17 @@
   font-family: var(--font-display);
   font-synthesis: none;
   animation: pc-card-in 560ms var(--pc-ease-out) both;
+  border: none;
+  box-shadow: none;
+  filter: none;
+}
+
+/* Прямоугольный контейнер не рисует контур поверх выреза: обводка/тень —
+   только у фигурной подложки, через filter: drop-shadow при необходимости. */
+.purchase-card::before,
+.purchase-card::after {
+  border: none;
+  box-shadow: none;
 }
 
 .purchase-card *,
@@ -109,10 +120,12 @@
 /* ── Поверхность с вырезом ── */
 .purchase-card__surface {
   position: absolute;
-  z-index: 0;
+  z-index: 1;
   inset: 0;
   overflow: visible;
   border-radius: var(--pc-radius);
+  border: none;
+  box-shadow: none;
   clip-path: inset(0 round var(--pc-radius));
   background: var(--pc-stage-color);
   transition: background-color 320ms ease;
@@ -251,14 +264,21 @@
   left: 24px;
   display: grid;
   width: 355px;
-  height: 88px;
-  padding: 16px 13px;
+  min-height: 88px;
+  padding: 16px;
   border-radius: 14px;
   background: var(--pc-panel-bg);
   color: var(--pc-panel-text);
-  grid-template-columns: 93px 1px minmax(0, 1fr);
+  /* Колонки и разделитель подстраиваются под длину текста. */
+  grid-template-columns: max-content 1px minmax(0, 1fr);
   align-items: stretch;
-  gap: 0;
+  column-gap: 22px;
+}
+
+.purchase-card__detail-column {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
 }
 
 .purchase-card__detail-label {
@@ -274,6 +294,7 @@
 
 .purchase-card__detail-value {
   display: block;
+  overflow-wrap: anywhere;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -283,13 +304,14 @@
 
 .purchase-card__detail-divider {
   width: 1px;
-  height: 56px;
+  height: auto;
+  align-self: stretch;
   background: var(--pc-panel-text);
   opacity: 0.72;
 }
 
 .purchase-card__detail-column:last-child {
-  padding-left: 23px;
+  padding-left: 0;
 }
 
 /* ── Срок ── */
@@ -555,10 +577,17 @@
   border-radius: var(--pc-radius) 0 0 var(--pc-radius);
 }
 
-/* ── Рейл админ-кнопок (у всех статусов) ── */
+.purchase-card__rail-hit:focus-visible {
+  outline: 2px solid var(--c-ink);
+  outline-offset: 2px;
+}
+
+/* ── Рейл админ-кнопок (у всех статусов) ──
+   Панель прячется под карточкой (z-index ниже .purchase-card__surface),
+   ширина 67px, высота равна карточке — не выходит за её контуры сверху/снизу. */
 .purchase-card__side-panel {
   position: absolute;
-  z-index: 3;
+  z-index: 0;
   top: 0;
   bottom: 0;
   left: -43px;
@@ -566,13 +595,14 @@
   width: 67px;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 18px;
-  padding: 116px 24px 0 0;
+  padding: 0 24px 0 0;
   border-radius: var(--pc-radius) 0 0 var(--pc-radius);
   background: var(--c-ink);
   opacity: 0;
   pointer-events: none;
-  transform: translateX(31px);
+  transform: translateX(67px);
   transition:
     transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.2s ease,
@@ -581,11 +611,13 @@
 }
 
 /* Открытие панели: наведение только по левому краю карточки
-   (.purchase-card__rail-hit) или сама панель, когда уже открыта. */
-.purchase-card__rail-hit:hover .purchase-card__side-panel,
-.purchase-card__side-panel:hover,
-.purchase-card__side-panel:focus-within,
-.purchase-card:focus-within {
+   (.purchase-card__rail-hit) или сама панель, когда уже открыта.
+   Панель и хит-зона — соседи, поэтому используем :has(). */
+.purchase-card:has(.purchase-card__rail-hit:hover) .purchase-card__side-panel,
+.purchase-card:has(.purchase-card__rail-hit:focus-visible) .purchase-card__side-panel,
+.purchase-card:has(.purchase-card__side-panel:hover) .purchase-card__side-panel,
+.purchase-card:has(.purchase-card__side-panel:focus-within) .purchase-card__side-panel,
+.purchase-card.is-rail-open .purchase-card__side-panel {
   opacity: 1;
   pointer-events: auto;
   transform: translateX(0);
@@ -598,32 +630,20 @@
 
 /* Иконки рейла поднимаются по очереди:
    срабатывают при наведении на левый край карточки или на открытую панель */
-.purchase-card__rail-hit:hover .purchase-card__side-action,
-.purchase-card__side-panel:hover .purchase-card__side-action,
-.purchase-card__side-panel:focus-within .purchase-card__side-action,
-.purchase-card:focus-within .purchase-card__side-action {
+.purchase-card:has(.purchase-card__rail-hit:hover) .purchase-card__side-action,
+.purchase-card:has(.purchase-card__rail-hit:focus-visible) .purchase-card__side-action,
+.purchase-card:has(.purchase-card__side-panel:hover) .purchase-card__side-action,
+.purchase-card:has(.purchase-card__side-panel:focus-within) .purchase-card__side-action,
+.purchase-card.is-rail-open .purchase-card__side-action {
   animation: pc-rail-item-in 320ms var(--pc-ease-out) backwards;
 }
 
-.purchase-card__rail-hit:hover .purchase-card__side-action:nth-child(2),
-.purchase-card__side-panel:hover .purchase-card__side-action:nth-child(2),
-.purchase-card__side-panel:focus-within .purchase-card__side-action:nth-child(2),
-.purchase-card:focus-within .purchase-card__side-action:nth-child(2) {
+.purchase-card__side-action:nth-child(2) {
   animation-delay: 35ms;
 }
 
-.purchase-card__rail-hit:hover .purchase-card__side-action:nth-child(3),
-.purchase-card__side-panel:hover .purchase-card__side-action:nth-child(3),
-.purchase-card__side-panel:focus-within .purchase-card__side-action:nth-child(3),
-.purchase-card:focus-within .purchase-card__side-action:nth-child(3) {
+.purchase-card__side-action:nth-child(3) {
   animation-delay: 70ms;
-}
-
-.purchase-card__rail-hit:hover .purchase-card__side-action:nth-child(4),
-.purchase-card__side-panel:hover .purchase-card__side-action:nth-child(4),
-.purchase-card__side-panel:focus-within .purchase-card__side-action:nth-child(4),
-.purchase-card:focus-within .purchase-card__side-action:nth-child(4) {
-  animation-delay: 105ms;
 }
 
 .purchase-card__side-action {
@@ -656,7 +676,7 @@
 
 .purchase-card__side-action--delete:hover,
 .purchase-card__side-action--delete:focus-visible {
-  color: #ff303d;
+  color: var(--st-cancelled);
 }
 
 /* ── Фокус ── */
