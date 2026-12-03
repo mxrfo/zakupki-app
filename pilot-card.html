@@ -76,6 +76,87 @@
         color: #6b6d7c;
         font: 400 11px/1.5 var(--font-display);
       }
+
+      .pilot__deck {
+        display: flex;
+        width: 100%;
+        max-width: 1400px;
+        gap: 48px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding: 40px 8px 56px;
+      }
+
+      .pilot__deck::-webkit-scrollbar {
+        display: none;
+      }
+
+      .pilot__deck__track {
+        display: flex;
+        flex-shrink: 0;
+      }
+
+      .purchase-card--in-deck {
+        animation: none;
+        scroll-snap-align: center;
+      }
+
+      .pilot__deck__title {
+        margin: 0;
+        color: #2b2c3f;
+        font: 600 13px/1.4 var(--font-display);
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+
+      .pilot__deck__nav {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        margin-top: 24px;
+      }
+
+      .pilot__deck__nav-btn {
+        width: 40px;
+        height: 40px;
+        border: 1px solid #d7d9e0;
+        border-radius: 50%;
+        background: #fff;
+        color: #2b2c3f;
+        font: 600 18px/1 var(--font-display);
+        cursor: pointer;
+        transition:
+          border-color 0.18s ease,
+          background-color 0.18s ease,
+          color 0.18s ease;
+      }
+
+      .pilot__deck__nav-btn:hover {
+        border-color: #2b2c3f;
+        background: #2b2c3f;
+        color: #fff;
+      }
+
+      .pilot__deck__dots {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .pilot__deck__dot {
+        width: 8px;
+        height: 8px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: #c8c8c8;
+        cursor: pointer;
+      }
+
+      .pilot__deck__dot[aria-selected='true'] {
+        background: #2b2c3f;
+      }
     </style>
   </head>
   <body>
@@ -357,6 +438,22 @@
           <button class="purchase-card__pill" type="button">Подтвердить</button>
         </div>
       </article>
+
+      <section class="pilot__deck" aria-label="Пролистывание карточек статусов">
+        <h2 class="pilot__deck__title">Карточки статусов</h2>
+        <div class="pilot__deck" tabindex="0" aria-label="Лента карточек закупок">
+          <div class="pilot__deck__track"></div>
+        </div>
+        <div class="pilot__deck__nav">
+          <button class="pilot__deck__nav-btn" type="button" aria-label="Предыдущая карточка">
+            ‹
+          </button>
+          <div class="pilot__deck__dots" role="group" aria-label="Позиция карточки"></div>
+          <button class="pilot__deck__nav-btn" type="button" aria-label="Следующая карточка">
+            ›
+          </button>
+        </div>
+      </section>
     </main>
 
     <script>
@@ -394,6 +491,94 @@
           switchTimer = setTimeout(() => card.classList.remove('is-switching'), 650);
         });
       });
+
+      const deck = document.querySelector('.pilot__deck');
+      const deckTrack = document.querySelector('.pilot__deck__track');
+      const deckDots = document.querySelector('.pilot__deck__dots');
+      const deckNavButtons = Array.from(document.querySelectorAll('.pilot__deck__nav-btn'));
+      const DECK_STATUSES = [
+        'approval',
+        'invoice-in',
+        'invoice-proc',
+        'collect',
+        'correction',
+        'delivery',
+      ];
+
+      function buildDeckCard(status) {
+        const clone = card.cloneNode(true);
+        clone.classList.add('purchase-card--in-deck');
+        clone.dataset.status = status;
+        clone.querySelector('.purchase-card__status').textContent = TITLES[status];
+        return clone;
+      }
+
+      DECK_STATUSES.forEach((status) => {
+        deckTrack.append(buildDeckCard(status));
+      });
+
+      function setDeckDot(index) {
+        deckDots.querySelectorAll('.pilot__deck__dot').forEach((dot, i) => {
+          dot.setAttribute('aria-selected', String(i === index));
+        });
+      }
+
+      function refreshDeckDot() {
+        const trackRect = deckTrack.getBoundingClientRect();
+        const center = trackRect.left + trackRect.width / 2;
+        const cards = Array.from(deckTrack.querySelectorAll('.purchase-card--in-deck'));
+        let index = 0;
+
+        cards.forEach((item, i) => {
+          const r = item.getBoundingClientRect();
+          if (r.left + r.width / 2 > center) index = i;
+        });
+
+        setDeckDot(index);
+        deckIndex = index;
+      }
+
+      let deckIndex = 0;
+
+      function scrollDeckTo(index) {
+        const cardEl = deckTrack.children[index];
+
+        if (cardEl) cardEl.scrollIntoView({ inline: 'center', behavior: 'smooth' });
+      }
+
+      function scrollDeckBy(delta) {
+        const cardEl = deckTrack.querySelector('.purchase-card--in-deck');
+        const width = cardEl ? cardEl.getBoundingClientRect().width + 48 : 403;
+
+        deckTrack.scrollBy({ left: delta * width, behavior: 'smooth' });
+      }
+
+      deckNavButtons[0].addEventListener('click', () => scrollDeckBy(-1));
+      deckNavButtons[1].addEventListener('click', () => scrollDeckBy(1));
+
+      deck.addEventListener('scroll', refreshDeckDot, { passive: true });
+
+      deckDots.addEventListener('click', (event) => {
+        const target = event.target.closest('.pilot__deck__dot');
+
+        if (target) scrollDeckTo(Number(target.getAttribute('data-index')));
+      });
+
+      deck.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight') scrollDeckBy(1);
+        if (event.key === 'ArrowLeft') scrollDeckBy(-1);
+      });
+
+      DECK_STATUSES.forEach((status, index) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'pilot__deck__dot';
+        dot.setAttribute('data-index', String(index));
+        dot.setAttribute('aria-label', `Карточка ${index + 1}: ${TITLES[status]}`);
+        deckDots.append(dot);
+      });
+
+      refreshDeckDot();
     </script>
   </body>
 </html>
