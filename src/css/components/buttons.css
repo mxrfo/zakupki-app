@@ -395,3 +395,31 @@
     height: 52px;
   }
 }
+
+/* Motion */
+.btn {
+  transition: all var(--dur-1) var(--ease-default);
+}
+.action-icon-btn {
+  transition: all var(--dur-1) var(--ease-default);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.action-icon-btn:active {
+  transform: scale(0.97);
+}
+.btn:hover {
+  transform: translateY(-1px);
+}
+.action-icon-btn:hover {
+  transform: translateY(-1px);
+}
+/* FAB: pop при появлении */
+.fab-btn {
+  animation: fabPop var(--dur-3) var(--ease-spring);
+}
+/* Иконка «Обновить»: spin по классу JS (.spinning) */
+.btn-icon-ghost.spinning svg {
+  animation: spinOnce 0.6s var(--ease-default);
+}

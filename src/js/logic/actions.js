@@ -64,10 +64,18 @@ function getNextStageId(currentStageId) {
 function submitAction(e) {
   if (e && typeof e.preventDefault === 'function') e.preventDefault();
 
-  const id = parseInt(document.getElementById('action-id').value, 10);
-  const type = document.getElementById('action-type').value;
-  const comment = document.getElementById('action-comment').value;
-  const postponeDate = document.getElementById('action-postpone-date').value;
+  const form = e && e.currentTarget;
+  const actionModal = form && form.closest('.modal-overlay');
+  if (!form || !actionModal) {
+    showToast('Не удалось определить форму действия', 'error');
+    return;
+  }
+
+  const actionModalId = actionModal.id;
+  const id = parseInt(form.querySelector('[data-action-id]').value, 10);
+  const type = form.querySelector('[data-action-type]').value;
+  const comment = form.querySelector('[data-action-comment]').value;
+  const postponeDate = form.querySelector('[data-postpone-date]').value;
 
   if (!id) {
     showToast('Некорректный ID закупки', 'error');
@@ -105,7 +113,7 @@ function submitAction(e) {
           showToast('Ошибка снятия отложки: ' + err, 'error');
         } else {
           showToast('Отложка снята');
-          closeModal('modal-action');
+          closeModal(actionModalId);
           loadAllData();
         }
       },
@@ -125,11 +133,11 @@ function submitAction(e) {
     const existingTaskId = item[actualFields.taskVyborSotr];
     if (existingTaskId && String(existingTaskId).match(/^\d+$/)) {
       showToast(`Задача уже создана (ID: ${existingTaskId})`, 'info');
-      closeModal('modal-action');
+      closeModal(actionModalId);
       return;
     }
 
-    const submitBtn = document.querySelector('#action-footer-buttons button[type="submit"]');
+    const submitBtn = form.querySelector('button[type="submit"]');
     if (submitBtn) {
       submitBtn.disabled = true;
       submitBtn.dataset.originalText = submitBtn.innerText;
@@ -223,7 +231,7 @@ ${shortDescText}`,
         const finish = () => {
           sendToWorkInProgress[id] = false;
           showToast('Задача создана', 'success');
-          closeModal('modal-action');
+          closeModal(actionModalId);
           loadAllData();
         };
 
@@ -317,7 +325,7 @@ ${shortDescText}`,
             if (comment) item[actualFields.comment] = comment;
             groupStatusNotify(item, 'rework');
           } catch (err) {}
-          closeModal('modal-action');
+          closeModal(actionModalId);
           loadAllData();
         }
       },
@@ -412,7 +420,7 @@ ${shortDescText}`,
           } catch (err) {}
         }
 
-        closeModal('modal-action');
+        closeModal(actionModalId);
         loadAllData();
       }
     },

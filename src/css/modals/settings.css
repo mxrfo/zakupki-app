@@ -37,16 +37,6 @@
 .admin-panel.active {
   display: block;
 }
-@keyframes panelIn {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 .admin-section {
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
@@ -361,4 +351,13 @@
 }
 .log-info {
   color: var(--st-info-text);
+}
+
+/* Motion */
+/* ✅ FIX: удалён блок .tab-btn / .tab-btn::after / .tab-btn.active::after.
+   Горизонтальный индикатор-полоска не нужен вертикальному рельсу-точкам.
+   Именно этот ::after рисовал подчёркивание на боковых кнопках (проблема 2). */
+/* transition для компонентов (переопределение базовых) */
+.admin-tab {
+  transition: all var(--dur-1) var(--ease-default);
 }

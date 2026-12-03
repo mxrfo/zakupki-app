@@ -759,3 +759,20 @@ body.modal-open {
     display: none;
   }
 }
+
+/* Motion */
+/* Переключение вида */
+.view-toggle .view-btn {
+  transition:
+    background var(--dur-1) var(--ease-default),
+    color var(--dur-1) var(--ease-default);
+}
+.notes-grid {
+  animation: fadeUp var(--dur-2) var(--ease-enter);
+}
+.table-view {
+  animation: fadeUp var(--dur-2) var(--ease-enter);
+}
+.view-btn {
+  transition: all var(--dur-1) var(--ease-default);
+}

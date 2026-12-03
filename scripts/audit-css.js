@@ -260,7 +260,9 @@ function walk(css, file, ctx, map, res) {
 function parseFile(file) {
   const css = fs.readFileSync(file, 'utf8');
   const map = makeLineMap(css);
-  const res = walk(css, path.basename(file), '', map, emptyRes());
+  const relative = path.relative(SRC_DIR, file).replace(/\\/g, '/');
+  const displayName = relative.startsWith('..') ? path.basename(file) : relative;
+  const res = walk(css, displayName, '', map, emptyRes());
   res.raw = css;
   res.map = map;
   return res;
@@ -414,10 +416,10 @@ function main() {
     process.exit(2);
   }
   const oldParsed = parseFile(OLD_FILE);
-  const moduleFiles = fs
-    .readdirSync(SRC_DIR)
-    .filter((f) => f.endsWith('.css') && f !== 'styles.css')
-    .filter((f) => fs.statSync(path.join(SRC_DIR, f)).isFile());
+  const moduleFiles = walkDir(SRC_DIR, '.css')
+    .filter((file) => path.resolve(file) !== path.resolve(ENTRY))
+    .map((file) => path.relative(SRC_DIR, file).replace(/\\/g, '/'))
+    .sort();
   const newParsed = emptyRes();
   const perFile = {};
   const forbiddenAll = [];
@@ -464,7 +466,8 @@ function main() {
 
   /* 2. ТОКЕНЫ */
   const defined = new Set();
-  if (perFile['tokens.css']) for (const v of perFile['tokens.css'].varsDefined) defined.add(v.name);
+  if (perFile['base/tokens.css'])
+    for (const v of perFile['base/tokens.css'].varsDefined) defined.add(v.name);
   const undefinedVars = new Map();
   for (const u of newParsed.varUse) {
     if (!defined.has(u.name) && !TOKEN_ALLOW.has(u.name)) {
@@ -473,7 +476,7 @@ function main() {
     }
   }
   const definedOutside = newParsed.varsDefined
-    .filter((v) => v.file !== 'tokens.css')
+    .filter((v) => v.file !== 'base/tokens.css')
     .map((v) => `${v.name} — ${v.file}:${v.line}`);
   const unused = [...defined].filter((d) => !newParsed.varUse.some((u) => u.name === d));
 
@@ -511,13 +514,13 @@ function main() {
   const badZ = newParsed.zHard.filter((z) => !ALLOWED_ZINDEX.includes(+z.val));
   const imported = entry.imports.map((i) => i.sel.replace(/@import\s+['"]?([^'";]+)['"]?/, '$1'));
   const notImported = moduleFiles.filter((f) => !imported.includes(f));
-  const mobileIdx = imported.indexOf('mobile.css');
-  const animIdx = imported.indexOf('animations.css');
+  const mobileIdx = imported.indexOf('responsive/mobile.css');
+  const animIdx = imported.indexOf('animations/keyframes.css');
   const orderIssues = [];
   if (mobileIdx !== -1 && mobileIdx !== imported.length - 1)
-    orderIssues.push('mobile.css не последний');
+    orderIssues.push('responsive/mobile.css не последний');
   if (animIdx !== -1 && mobileIdx !== -1 && animIdx > mobileIdx)
-    orderIssues.push('animations.css после mobile.css');
+    orderIssues.push('animations/keyframes.css после responsive/mobile.css');
 
   /* 6. HTML + JS КЛАССЫ */
   const htmlAnalysis = { classes: [], ids: [], inlineStyles: [], bx24: [], scripts: [] };

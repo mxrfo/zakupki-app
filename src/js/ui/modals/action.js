@@ -1,69 +1,164 @@
-// js/ui/modals/action.js — Модалка действий (согласование, отклонение и т.д.)
+// js/ui/modals/action.js — Модалки действий
 
-function openActionModal(id, type) {
-  document.getElementById('form-action').reset();
-  document.getElementById('action-id').value = id;
-  document.getElementById('action-type').value = type;
+const actionModalConfigs = {
+  send_to_work: {
+    title: 'Отправить в работу',
+    label: 'Комментарий (покажется в чате руководителю)',
+    submitLabel: 'Отправить',
+    submitClass: 'btn-primary',
+  },
+  approve_terms: {
+    title: 'Согласовать условия',
+    label: 'Комментарий (увидят менеджеры)',
+    submitLabel: 'Согласовать',
+    submitClass: 'btn-success',
+    postpone: true,
+    family: 'terms-approval',
+  },
+  send_to_rework: {
+    title: 'Отправить на доработку',
+    label: 'Комментарий — что исправить (обязательно)',
+    submitLabel: 'Отправить на доработку',
+    submitClass: 'btn-warning',
+    family: 'rework',
+  },
+  reject_terms: {
+    title: 'Отклонить условия',
+    label: 'Причина отказа',
+    submitLabel: 'Отклонить',
+    submitClass: 'btn-danger',
+  },
+  approve_invoice: {
+    title: 'Утвердить счет',
+    label: 'Комментарий',
+    submitLabel: 'Утвердить',
+    submitClass: 'btn-success',
+    family: 'financial-approval',
+  },
+  reject_invoice: {
+    title: 'Отклонить счет',
+    label: 'Причина отказа',
+    submitLabel: 'Отклонить',
+    submitClass: 'btn-danger',
+    family: 'financial-rejection',
+  },
+  confirm_payment: {
+    title: 'Подтвердить оплату',
+    label: 'Комментарий',
+    submitLabel: 'Оплачено',
+    submitClass: 'btn-success',
+    family: 'financial-approval',
+  },
+  confirm_receipt: {
+    title: 'Подтвердить получение',
+    label: 'Комментарий',
+    submitLabel: 'Подтвердить',
+    submitClass: 'btn-primary',
+  },
+  remove_postpone: {
+    title: 'Снять отложенную дату',
+    label: 'Комментарий (необязательно)',
+    submitLabel: 'Снять',
+    submitClass: 'btn-primary',
+  },
+};
 
-  const title = document.getElementById('action-title');
-  const label = document.getElementById('action-comment-label');
-  const footer = document.getElementById('action-footer-buttons');
-  const postponeGroup = document.getElementById('action-postpone-group');
-  postponeGroup.style.display = 'none';
-
-  let btnHtml = `<button type="button" class="btn" onclick="closeModal('modal-action')">Отмена</button>`;
-
-  if (type === 'send_to_work') {
-    const item = items.find((i) => i.id == id);
-    const existingTaskId = item ? item[actualFields.taskVyborSotr] : null;
-    if (existingTaskId && String(existingTaskId).match(/^\d+$/)) {
-      title.innerText = 'Задача уже создана';
-      label.innerText = 'Задача на утверждение исполнителя уже существует';
-      btnHtml += `<button type="button" class="btn btn-primary" disabled>Задача ID ${existingTaskId}</button>`;
-      footer.innerHTML = btnHtml;
-      document.getElementById('modal-action').style.display = 'flex';
-      return;
-    }
-    title.innerText = 'Отправить в работу';
-    label.innerText = 'Комментарий (покажется в чате руководителю)';
-    btnHtml += `<button type="submit" class="btn btn-primary">Отправить</button>`;
-  } else if (type === 'approve_terms') {
-    title.innerText = 'Согласовать условия';
-    label.innerText = 'Комментарий (увидят менеджеры)';
-    postponeGroup.style.display = 'block';
-    btnHtml += `<button type="submit" class="btn btn-success">Согласовать</button>`;
-  } else if (type === 'send_to_rework') {
-    title.innerText = 'Отправить на доработку';
-    label.innerText = 'Комментарий — что исправить (обязательно)';
-    btnHtml += `<button type="submit" class="btn btn-warning">Отправить на доработку</button>`;
-  } else if (type === 'reject_terms') {
-    title.innerText = 'Отклонить условия';
-    label.innerText = 'Причина отказа';
-    btnHtml += `<button type="submit" class="btn btn-danger">Отклонить</button>`;
-  } else if (type === 'approve_invoice') {
-    title.innerText = 'Утвердить счет';
-    label.innerText = 'Комментарий';
-    btnHtml += `<button type="submit" class="btn btn-success">Утвердить</button>`;
-  } else if (type === 'reject_invoice') {
-    title.innerText = 'Отклонить счет';
-    label.innerText = 'Причина отказа';
-    btnHtml += `<button type="submit" class="btn btn-danger">Отклонить</button>`;
-  } else if (type === 'confirm_payment') {
-    title.innerText = 'Подтвердить оплату';
-    label.innerText = 'Комментарий';
-    btnHtml += `<button type="submit" class="btn btn-success">Оплачено</button>`;
-  } else if (type === 'confirm_receipt') {
-    title.innerText = 'Подтвердить получение';
-    label.innerText = 'Комментарий';
-    btnHtml += `<button type="submit" class="btn btn-primary">Подтвердить</button>`;
-  } else if (type === 'remove_postpone') {
-    title.innerText = 'Снять отложенную дату';
-    label.innerText = 'Комментарий (необязательно)';
-    btnHtml += `<button type="submit" class="btn btn-primary">Снять</button>`;
+function createActionModal(type) {
+  const template = document.getElementById('action-modal-template');
+  if (!template) {
+    throw new Error('Не найден шаблон модального окна действий');
   }
 
-  footer.innerHTML = btnHtml;
-  document.getElementById('modal-action').style.display = 'flex';
+  const modal = template.content.firstElementChild.cloneNode(true);
+  const modalId = `modal-action-${type.replace(/_/g, '-')}`;
+  modal.id = modalId;
+  modal.dataset.actionType = type;
+  if (actionModalConfigs[type].family) {
+    modal.dataset.actionFamily = actionModalConfigs[type].family;
+  }
+
+  const title = modal.querySelector('[data-action-title]');
+  const form = modal.querySelector('[data-action-form]');
+  const actionId = modal.querySelector('[data-action-id]');
+  const actionType = modal.querySelector('[data-action-type]');
+  const comment = modal.querySelector('[data-action-comment]');
+  const commentLabel = modal.querySelector('[data-comment-label]');
+  const postponeGroup = modal.querySelector('[data-postpone-group]');
+  const postponeDate = modal.querySelector('[data-postpone-date]');
+  const postponeLabel = modal.querySelector('[data-postpone-label]');
+  const titleId = `${modalId}-title`;
+
+  title.id = titleId;
+  title.textContent = actionModalConfigs[type].title;
+  modal.setAttribute('aria-labelledby', titleId);
+  form.id = `${modalId}-form`;
+  actionId.id = `${modalId}-item-id`;
+  actionType.id = `${modalId}-action-type`;
+  comment.id = `${modalId}-comment`;
+  commentLabel.htmlFor = comment.id;
+  postponeDate.id = `${modalId}-postpone-date`;
+  postponeLabel.htmlFor = postponeDate.id;
+  postponeGroup.hidden = !actionModalConfigs[type].postpone;
+
+  modal.querySelector('[data-action-close]').addEventListener('click', () => closeModal(modalId));
+  document.body.appendChild(modal);
+  return modal;
+}
+
+Object.keys(actionModalConfigs).forEach(createActionModal);
+
+function openActionModal(id, type) {
+  const config = actionModalConfigs[type];
+  if (!config) {
+    logAction(`Неизвестный тип действия: ${type}`, 'error');
+    showToast('Неизвестный тип действия', 'error');
+    return;
+  }
+
+  const modalId = `modal-action-${type.replace(/_/g, '-')}`;
+  const modal = document.getElementById(modalId);
+  const form = modal.querySelector('[data-action-form]');
+  form.reset();
+  form.querySelector('[data-action-id]').value = id;
+  form.querySelector('[data-action-type]').value = type;
+  form.querySelector('[data-action-title]').textContent = config.title;
+  form.querySelector('[data-comment-label]').textContent = config.label;
+
+  const footer = form.querySelector('[data-action-footer]');
+  footer.replaceChildren();
+
+  const cancelButton = document.createElement('button');
+  cancelButton.type = 'button';
+  cancelButton.className = 'btn';
+  cancelButton.textContent = 'Отмена';
+  cancelButton.addEventListener('click', () => closeModal(modalId));
+  footer.appendChild(cancelButton);
+
+  if (type === 'send_to_work') {
+    const item = items.find((entry) => entry.id == id);
+    const existingTaskId = item ? item[actualFields.taskVyborSotr] : null;
+    if (existingTaskId && String(existingTaskId).match(/^\d+$/)) {
+      form.querySelector('[data-action-title]').textContent = 'Задача уже создана';
+      form.querySelector('[data-comment-label]').textContent =
+        'Задача на утверждение исполнителя уже существует';
+      const taskButton = document.createElement('button');
+      taskButton.type = 'button';
+      taskButton.className = 'btn btn-primary';
+      taskButton.disabled = true;
+      taskButton.textContent = `Задача ID ${existingTaskId}`;
+      footer.appendChild(taskButton);
+      openModal(modalId);
+      return;
+    }
+  }
+
+  const submitButton = document.createElement('button');
+  submitButton.type = 'submit';
+  submitButton.className = `btn ${config.submitClass}`;
+  submitButton.textContent = config.submitLabel;
+  footer.appendChild(submitButton);
+
+  openModal(modalId);
 }
 
 window.openActionModal = openActionModal;

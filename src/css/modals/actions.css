@@ -1,0 +1,28 @@
+/* Action modal family */
+.action-modal .modal {
+  max-width: 500px;
+}
+
+.action-modal .modal-body {
+  padding-bottom: 8px;
+}
+
+.action-modal .modal-footer {
+  flex-wrap: wrap;
+}
+
+.action-modal[data-action-family="financial-approval"] .modal-header {
+  background: var(--bg-subtle);
+}
+
+.action-modal[data-action-family="financial-approval"] .modal-header h2 {
+  color: var(--st-success-text);
+}
+
+.action-modal[data-action-family="financial-rejection"] .modal-header h2 {
+  color: var(--st-danger-text);
+}
+
+.action-modal[data-action-family="rework"] .modal-header h2 {
+  color: var(--st-warning-text);
+}

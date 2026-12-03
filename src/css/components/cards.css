@@ -260,3 +260,10 @@
     right: 14px;
   }
 }
+
+/* Motion */
+/* Контент/списки: стаггер-вход (render.js ставит style="--i:N") */
+.notes-grid > .note-card {
+  animation: fadeUp var(--dur-2) var(--ease-enter) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
