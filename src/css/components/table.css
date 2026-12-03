@@ -114,3 +114,9 @@
   width: 16px;
   height: 16px;
 }
+
+/* Motion */
+.table-view tbody tr {
+  animation: fadeIn var(--dur-2) var(--ease-enter) both;
+  animation-delay: calc(var(--i, 0) * 20ms);
+}

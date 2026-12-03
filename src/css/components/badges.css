@@ -208,3 +208,11 @@
   font-weight: var(--font-bold);
 }
 /* ✅ FIX: удалён @media (max-width: 767px) с .toast и .fab-btn — они перенесены в toasts.css и buttons.css */
+
+/* Motion */
+.dep-chip {
+  transition: all var(--dur-1) var(--ease-default);
+}
+.chip {
+  transition: all var(--dur-1) var(--ease-default);
+}

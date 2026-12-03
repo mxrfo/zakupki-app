@@ -916,50 +916,47 @@
         </form>
       </div>
     </div>
-    <div id="modal-action" class="modal-overlay" role="dialog" aria-modal="true">
-      <div class="modal">
-        <div class="modal-header">
-          <h2 id="action-title">Действие</h2>
-          <button
-            class="btn-close"
-            onclick="closeModal('modal-action')"
-            type="button"
-            aria-label="Закрыть"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
-        </div>
-        <form id="form-action" onsubmit="submitAction(event)">
-          <div class="modal-body">
-            <input type="hidden" id="action-id" />
-            <input type="hidden" id="action-type" />
-            <div class="form-group" id="action-postpone-group" style="display: none">
-              <label for="action-postpone-date">Отложить до даты</label>
-              <input type="date" id="action-postpone-date" value="" />
-              <div class="field-hint">
-                Если указана дата, закупка не будет передана дальше до её наступления.
+    <template id="action-modal-template">
+      <div class="modal-overlay action-modal" role="dialog" aria-modal="true">
+        <div class="modal modal-sm">
+          <div class="modal-header">
+            <h2 data-action-title></h2>
+            <button class="btn-close" type="button" aria-label="Закрыть" data-action-close>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+          <form data-action-form onsubmit="submitAction(event)">
+            <div class="modal-body">
+              <input type="hidden" data-action-id />
+              <input type="hidden" data-action-type />
+              <div class="form-group" data-postpone-group hidden>
+                <label data-postpone-label>Отложить до даты</label>
+                <input type="date" data-postpone-date value="" />
+                <div class="field-hint">
+                  Если указана дата, закупка не будет передана дальше до её наступления.
+                </div>
+              </div>
+              <div class="form-group">
+                <label data-comment-label>Комментарий</label>
+                <textarea data-action-comment rows="3"></textarea>
               </div>
             </div>
-            <div class="form-group">
-              <label id="action-comment-label" for="action-comment">Комментарий</label>
-              <textarea id="action-comment" rows="3"></textarea>
-            </div>
-          </div>
-          <div class="modal-footer" id="action-footer-buttons"></div>
-        </form>
+            <div class="modal-footer" data-action-footer></div>
+          </form>
+        </div>
       </div>
-    </div>
+    </template>
     <div id="modal-delegate" class="modal-overlay" role="dialog" aria-modal="true">
       <div class="modal modal-md">
         <div class="modal-header">

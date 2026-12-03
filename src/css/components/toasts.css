@@ -47,3 +47,11 @@
     max-width: none;
   }
 }
+
+/* Motion */
+/* Тост: spring-вход */
+.toast {
+  transition:
+    opacity var(--dur-2) var(--ease-default),
+    transform var(--dur-2) var(--ease-spring);
+}

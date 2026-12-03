@@ -1,0 +1,126 @@
+/* Purchase details modal */
+.view-meta-block {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.view-dates-row {
+  display: flex;
+  gap: 24px;
+}
+.view-date-item {
+  flex: 1;
+}
+.view-date-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.view-date-value {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text-main);
+}
+.view-meta-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--bg-card);
+  padding: 12px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--border);
+}
+.view-meta-card {
+  flex: 1;
+  min-width: 140px;
+}
+.view-meta-card-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 4px;
+  letter-spacing: 0.04em;
+}
+.view-meta-card-value {
+  font-weight: 600;
+  color: var(--text-main);
+  font-size: 14px;
+}
+.view-content-block {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  background: var(--bg-card);
+}
+.view-short-desc-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.view-short-desc-value {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text-main);
+  margin-bottom: 16px;
+}
+.view-details-divider {
+  border-top: 1px solid var(--border);
+  margin: 16px 0;
+  padding-top: 16px;
+}
+.view-details-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.file-attachment {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--brand-soft);
+  padding: 8px 14px;
+  border-radius: var(--radius-btn);
+  text-decoration: none;
+  color: var(--brand);
+  font-weight: 600;
+  transition: all var(--dur) var(--ease);
+}
+.file-attachment:hover {
+  background: var(--bg-hover);
+  color: var(--brand-hover);
+  text-decoration: none;
+}
+.file-attachment svg {
+  width: 16px;
+  height: 16px;
+}
+.comment-box-highlight {
+  margin-top: 20px;
+  background: var(--st-warning-bg);
+  color: var(--st-warning-text);
+  border-radius: var(--radius-btn);
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.modal-h3 {
+  font-size: 14px;
+  margin-top: 20px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+/* ---------- «Выбрать из прошлых» ---------- */

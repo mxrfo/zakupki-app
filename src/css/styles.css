@@ -1,20 +1,47 @@
 /* ============================================================
    ТОЧКА ВХОДА — Альтернатива · Закупки v7
    ============================================================ */
-@import "tokens.css";
-@import "reset.css";
-@import "typography.css";
-@import "layout.css";
-@import "buttons.css";
-@import "badges.css";
-@import "cards.css";
-@import "table.css";
-@import "forms.css";
-@import "modals.css";
-@import "ai.css";
-@import "suggest.css";
-@import "admin.css";
-@import "toasts.css";
-@import "utilities.css";
-@import "animations.css";
-@import "mobile.css"; /* всегда последним */
+/* Base */
+@import "base/tokens.css";
+@import "base/reset.css";
+@import "base/typography.css";
+
+/* Layout */
+@import "layout/layout.css";
+
+/* Components */
+@import "components/buttons.css";
+@import "components/badges.css";
+@import "components/cards.css";
+@import "components/table.css";
+@import "components/loading.css";
+@import "components/detail-table.css";
+@import "components/calculation.css";
+
+/* Forms */
+@import "forms/shared.css";
+@import "forms/create.css";
+
+/* Modals */
+@import "modals/base.css";
+@import "modals/view.css";
+@import "modals/past-items.css";
+@import "modals/actions.css";
+@import "modals/data-collection.css";
+@import "modals/invoice-upload.css";
+@import "modals/responsive.css";
+
+/* Form add-ons */
+@import "forms/ai-parser.css";
+@import "forms/suggestions.css";
+
+/* Administration */
+@import "modals/settings.css";
+
+/* Feedback and motion */
+@import "components/toasts.css";
+@import "base/utilities.css";
+@import "animations/keyframes.css";
+
+/* Responsive */
+@import "responsive/mobile.css";

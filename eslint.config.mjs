@@ -172,6 +172,7 @@ const projectGlobals = {
 
   // ui/modals/*
   closeModal: 'readonly',
+  openModal: 'readonly',
   deleteItem: 'readonly',
   deletePurchaseWithCleanup: 'readonly',
   openViewModal: 'readonly',
