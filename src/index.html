@@ -3,8 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#003594" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#2B2C3F" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self' https://api.bitrix24.com https://*.bitrix24.ru; script-src 'self' 'unsafe-inline' https://api.bitrix24.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://*.bitrix24.ru https://zakupki-proxy.artemgvardin1.workers.dev; font-src 'self' data:;"
@@ -16,83 +15,106 @@
   <body>
     <div class="app-layout">
       <aside class="sidebar" id="sidebar">
-        <div class="brand">
+        <div class="sidebar__logo">
           <span
-            class="brand-logo"
+            class="sidebar__logo-mark"
             style="
               --logo-url: url('data:image/png;base64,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');
             "
             aria-hidden="true"
           ></span>
-          <span class="brand-wordmark">АЛЬТЕРНАТИВА</span>
+          <span class="sidebar__logo-name">АЛЬТЕРНАТИВА</span>
         </div>
-        <nav class="nav-tabs" id="tabs-container" aria-label="Вкладки закупок">
-          <button
-            class="tab-btn active"
-            data-tab="my_requests"
-            onclick="switchTab('my_requests')"
-            type="button"
-          >
-            <svg
-              class="tab-icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
+        <nav class="sidebar__nav" id="tabs-container" aria-label="Вкладки закупок">
+          <div class="sidebar__item">
+            <button
+              class="sidebar__btn tab-btn active"
+              data-tab="my_requests"
+              aria-label="Мои запросы"
+              title="Мои запросы"
+              onclick="switchTab('my_requests')"
+              type="button"
             >
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-              <polyline points="14 2 14 8 20 8" />
-              <line x1="16" y1="13" x2="8" y2="13" />
-              <line x1="16" y1="17" x2="8" y2="17" />
-              <polyline points="10 9 9 9 8 9" />
-            </svg>
-            <span class="tab-label">Мои запросы</span>
-          </button>
-          <button class="tab-btn" data-tab="inbox" onclick="switchTab('inbox')" type="button">
-            <svg
-              class="tab-icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
+              <svg
+                class="tab-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+                <polyline points="10 9 9 9 8 9" />
+              </svg>
+            </button>
+            <span class="sidebar__label">Мои запросы</span>
+          </div>
+          <div class="sidebar__item">
+            <button
+              class="sidebar__btn tab-btn"
+              data-tab="inbox"
+              aria-label="Входящие (Действия)"
+              title="Входящие (Действия)"
+              onclick="switchTab('inbox')"
+              type="button"
             >
-              <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
-              <path
-                d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
-              />
-            </svg>
-            <span class="tab-label">Входящие (Действия)</span>
-          </button>
-          <button class="tab-btn" data-tab="all" onclick="switchTab('all')" type="button">
-            <svg
-              class="tab-icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
+              <svg
+                class="tab-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+                <path
+                  d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
+                />
+              </svg>
+            </button>
+            <span class="sidebar__label">Входящие (Действия)</span>
+          </div>
+          <div class="sidebar__item">
+            <button
+              class="sidebar__btn tab-btn"
+              data-tab="all"
+              aria-label="Все закупки"
+              title="Все закупки"
+              onclick="switchTab('all')"
+              type="button"
             >
-              <line x1="8" y1="6" x2="21" y2="6" />
-              <line x1="8" y1="12" x2="21" y2="12" />
-              <line x1="8" y1="18" x2="21" y2="18" />
-              <line x1="3" y1="6" x2="3.01" y2="6" />
-              <line x1="3" y1="12" x2="3.01" y2="12" />
-              <line x1="3" y1="18" x2="3.01" y2="18" />
-            </svg>
-            <span class="tab-label">Все закупки</span>
-          </button>
+              <svg
+                class="tab-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="8" y1="6" x2="21" y2="6" />
+                <line x1="8" y1="12" x2="21" y2="12" />
+                <line x1="8" y1="18" x2="21" y2="18" />
+                <line x1="3" y1="6" x2="3.01" y2="6" />
+                <line x1="3" y1="12" x2="3.01" y2="12" />
+                <line x1="3" y1="18" x2="3.01" y2="18" />
+              </svg>
+            </button>
+            <span class="sidebar__label">Все закупки</span>
+          </div>
         </nav>
       </aside>
       <div class="main-wrapper">
         <header class="topbar">
+          <h1 class="topbar-title" id="app-screen-title">Мои запросы — Карточки</h1>
           <div class="topbar-left">
             <div class="search-bar">
               <svg
@@ -140,47 +162,6 @@
             </button>
           </div>
           <div class="topbar-right">
-            <button
-              class="btn-icon-ghost"
-              onclick="toggleTheme()"
-              id="btn-theme"
-              title="Переключить тему"
-              type="button"
-              aria-label="Переключить тему"
-            >
-              <svg
-                class="icon-sun"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="5" />
-                <line x1="12" y1="1" x2="12" y2="3" />
-                <line x1="12" y1="21" x2="12" y2="23" />
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                <line x1="1" y1="12" x2="3" y2="12" />
-                <line x1="21" y1="12" x2="23" y2="12" />
-                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-              </svg>
-              <svg
-                class="icon-moon hidden"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-              </svg>
-            </button>
             <button
               class="btn-icon-ghost"
               onclick="loadAllData()"
@@ -306,7 +287,7 @@
               <div class="toolbar-group">
                 <span class="toolbar-label">Сортировка:</span>
                 <select id="sort-select" class="sort-select" onchange="changeSort(this.value)">
-                  <option value="default">По умолчанию (Ручная)</option>
+                  <option value="default">По умолчанию</option>
                   <option value="deadline_asc">По сроку (ближайшие)</option>
                   <option value="amount_desc">По сумме (большие)</option>
                   <option value="amount_asc">По сумме (меньшие)</option>
@@ -454,37 +435,37 @@
     </nav>
     <div
       id="modal-view"
-      class="modal-overlay"
+      class="modal-overlay purchase-modal"
       role="dialog"
       aria-modal="true"
       aria-labelledby="view-title"
     >
-      <div class="modal modal-xl" id="view-modal-content">
-        <div class="modal-header">
-          <h2 id="view-title">Детали закупки</h2>
+      <div class="modal modal-xl purchase-modal__dialog" id="view-modal-content">
+        <div class="modal-header purchase-modal__header">
+          <div class="purchase-modal__heading">
+            <h2 id="view-title">Детали закупки</h2>
+            <span class="purchase-modal__status" id="view-status"></span>
+          </div>
           <button
-            class="btn-close"
+            class="btn-close purchase-modal__close"
             onclick="closeModal('modal-view')"
             type="button"
             aria-label="Закрыть"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            ×
           </button>
         </div>
         <div class="modal-body" id="view-body"></div>
-        <div class="modal-footer">
-          <button class="btn" onclick="closeModal('modal-view')" type="button">Закрыть</button>
+        <div class="modal-footer purchase-modal__footer">
+          <div class="purchase-modal__files" id="view-files"></div>
+          <div class="purchase-modal__totals" id="view-totals" aria-label="Итоги закупки"></div>
+          <button
+            class="btn purchase-modal__close-bottom"
+            onclick="closeModal('modal-view')"
+            type="button"
+          >
+            Закрыть
+          </button>
         </div>
       </div>
     </div>
@@ -576,25 +557,36 @@
                   placeholder="Например: оборудование для лаборатории"
                 />
               </div>
-              <div class="flex-between">
+              <div class="flex-between position-list-header">
                 <h5 class="subsection-title">Позиции закупки</h5>
-                <button type="button" class="btn btn-sm" onclick="openPastItemsModal()">
-                  <svg
-                    class="btn-icon-left"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
+                <div class="position-list-actions">
+                  <button type="button" class="btn btn-sm" onclick="openPastItemsModal()">
+                    <svg
+                      class="btn-icon-left"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 3v5h5" />
+                      <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" />
+                      <path d="M12 7v5l4 2" />
+                    </svg>
+                    Выбрать из прошлых
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    id="btn-toggle-all-positions"
+                    onclick="toggleAllPositions()"
+                    hidden
                   >
-                    <path d="M3 3v5h5" />
-                    <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" />
-                    <path d="M12 7v5l4 2" />
-                  </svg>
-                  Выбрать из прошлых
-                </button>
+                    Свернуть все
+                  </button>
+                </div>
               </div>
               <div id="purchase-items-container"></div>
               <button type="button" class="btn btn-sm mt-4" onclick="addDetailRow()">
@@ -1067,36 +1059,25 @@
     </div>
     <div
       id="modal-settings"
-      class="modal-overlay"
+      class="modal-overlay settings-modal"
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-title"
     >
-      <div class="modal modal-xl">
+      <div class="modal modal-xl settings-modal__dialog">
         <div class="modal-header">
           <h2 id="settings-title">Настройки приложения</h2>
           <button
-            class="btn-close"
+            class="btn-close settings-modal__close"
             onclick="closeModal('modal-settings')"
             type="button"
             aria-label="Закрыть"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            ×
           </button>
         </div>
-        <div class="modal-body">
-          <div class="admin-tabs" role="tablist">
+        <div class="modal-body settings-modal__body">
+          <div class="admin-tabs settings-modal__tabs" role="tablist">
             <button
               type="button"
               class="admin-tab active"
@@ -1198,10 +1179,22 @@
                 <div class="form-group form-col">
                   <label for="set-deadline-red">Дней до дедлайна для КРАСНОГО</label>
                   <input type="number" id="set-deadline-red" value="3" min="0" />
+                  <span
+                    class="settings-deadline-preview settings-deadline-preview--red"
+                    id="set-deadline-red-preview"
+                    aria-live="polite"
+                    >3 дн.</span
+                  >
                 </div>
                 <div class="form-group form-col">
                   <label for="set-deadline-yellow">Дней до дедлайна для ЖЁЛТОГО</label>
-                  <input type="number" id="set-deadline-yellow" value="14" min="0" />
+                  <input type="number" id="set-deadline-yellow" value="7" min="0" />
+                  <span
+                    class="settings-deadline-preview settings-deadline-preview--yellow"
+                    id="set-deadline-yellow-preview"
+                    aria-live="polite"
+                    >7 дн.</span
+                  >
                 </div>
               </div>
             </div>
@@ -1336,8 +1329,10 @@
             <div class="logs-container" id="logs-container"></div>
           </div>
         </div>
-        <div class="modal-footer">
-          <button class="btn btn-primary" onclick="saveSettings()">Сохранить</button>
+        <div class="modal-footer settings-modal__footer">
+          <button class="btn btn-primary settings-modal__save" onclick="saveSettings()">
+            Сохранить
+          </button>
         </div>
       </div>
     </div>

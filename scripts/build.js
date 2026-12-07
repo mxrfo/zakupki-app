@@ -94,6 +94,19 @@ function inlineCssImports(filePath, importStack = new Set()) {
     let content = fs.readFileSync(resolved, 'utf8');
     const dir = path.dirname(resolved);
 
+    content = content.replace(
+      /url\(\s*(["']?)([^"')]+\.woff2)\1\s*\)/gi,
+      (match, quote, assetPath) => {
+        if (/^(https?:)?\/\//i.test(assetPath) || assetPath.startsWith('data:')) return match;
+        const fontPath = path.resolve(dir, assetPath);
+        if (!fs.existsSync(fontPath)) {
+          throw new Error(`Font asset not found: ${path.relative(ROOT, fontPath)}`);
+        }
+        const base64 = fs.readFileSync(fontPath).toString('base64');
+        return `url("data:font/woff2;base64,${base64}")`;
+      },
+    );
+
     const importRe = /@import\s+(?:url\()?\s*(['"])([^'"]+)\1\s*\)?\s*;/g;
 
     content = content.replace(importRe, (match, quote, importPath) => {

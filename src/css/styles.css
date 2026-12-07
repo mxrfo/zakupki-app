@@ -45,3 +45,9 @@
 
 /* Responsive */
 @import "responsive/mobile.css";
+
+/* Pilot card experience: production card surface and carousel */
+@import "fonts.css";
+@import "design-v2.css";
+@import "components/carousel.css";
+@import "components/shell-v2.css";

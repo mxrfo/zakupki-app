@@ -162,7 +162,38 @@
   border-radius: 4px;
   transition: width 0.3s var(--ease);
 }
-.date-colored {
+.deadline-badge {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.deadline-badge--soon {
+  border-color: #f59e0b;
+  background: #fef3c7;
+  color: #2b2c3f;
+}
+.deadline-badge--overdue {
+  border-color: var(--st-cancelled, #ff5869);
+  background: #fee2e2;
+  color: #991b1b;
+}
+.deadline-badge__icon {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px;
+}
+.deadline-badge__tag {
+  font-size: 10px;
   font-weight: 700;
 }
 .link-hidden {

@@ -29,6 +29,7 @@ function openAdminPanel() {
       settings.absenceValues || 'отпуск,больничный,командировка';
     document.getElementById('set-deadline-red').value = settings.deadlineRedDays;
     document.getElementById('set-deadline-yellow').value = settings.deadlineYellowDays;
+    bindDeadlinePreviews();
     renderSettingsTable();
     renderListDependencies();
     renderMappingSettings();
@@ -41,6 +42,38 @@ function openAdminPanel() {
     console.error('Ошибка открытия настроек:', e);
     showToast('Ошибка: ' + e.message, 'error');
   }
+}
+
+function bindDeadlinePreviews() {
+  const fields = [
+    ['set-deadline-red', 'set-deadline-red-preview'],
+    ['set-deadline-yellow', 'set-deadline-yellow-preview'],
+  ];
+
+  fields.forEach(function (field) {
+    const input = document.getElementById(field[0]);
+    if (!input) return;
+    if (input.dataset.deadlinePreviewBound !== 'true') {
+      input.addEventListener('input', updateDeadlinePreviews);
+      input.dataset.deadlinePreviewBound = 'true';
+    }
+  });
+
+  updateDeadlinePreviews();
+}
+
+function updateDeadlinePreviews() {
+  [
+    ['set-deadline-red', 'set-deadline-red-preview', 3],
+    ['set-deadline-yellow', 'set-deadline-yellow-preview', 7],
+  ].forEach(function (field) {
+    const input = document.getElementById(field[0]);
+    const preview = document.getElementById(field[1]);
+    if (!input || !preview) return;
+    const days = Math.max(0, safeInt(input.value, field[2]));
+    preview.textContent = days + ' дн.';
+    preview.setAttribute('aria-label', 'Пример отображения порога: ' + days + ' дней');
+  });
 }
 
 // ✅ Безопасный парсинг числа с дефолтом

@@ -17,7 +17,7 @@ h6 {
 
 h1 {
   font-size: var(--text-3xl);
-  font-weight: var(--font-extrabold);
+  font-weight: var(--font-bold);
 }
 
 h2 {

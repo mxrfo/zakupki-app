@@ -145,6 +145,10 @@ function autoMapInitFields() {
   const fd = window.fieldDefs || {};
   const mapping = settings.mapping || {};
   let changed = false;
+  if (!Object.prototype.hasOwnProperty.call(mapping, 'paymentDate')) {
+    mapping.paymentDate = '';
+    changed = true;
+  }
   const searchTerms = {
     comment: ['комментарий', 'comment'],
     detailPrice: ['цена за 1', 'цена за единицу', 'price'],
@@ -157,6 +161,7 @@ function autoMapInitFields() {
     delegateHistory: ['делегирован', 'delegate', 'история делегирований'],
     postponeDate: ['дата отложения', 'отложен'],
     creator: ['кто создал', 'создал запрос', 'автор запроса'],
+    paymentDate: ['дата оплаты'],
   };
 
   const codeExists = (code) =>
@@ -583,6 +588,10 @@ function applyActualFieldsFromMapping() {
   if (!codeExists(actualFields.postponeDate)) {
     const f = findByTitle(['дата отложения', 'отложен']);
     if (f) actualFields.postponeDate = f;
+  }
+  if (!codeExists(actualFields.paymentDate)) {
+    const f = findByTitle(['дата оплаты']);
+    if (f) actualFields.paymentDate = f;
   }
   if (!codeExists(actualFields.creator)) {
     const f = findByTitle(['кто создал', 'создал запрос', 'автор запроса']);

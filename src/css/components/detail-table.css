@@ -1,6 +1,8 @@
 /* Shared item detail table */
 .detail-table-wrapper {
   overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
   margin-bottom: 12px;
   border: 1px solid var(--border-light);
   border-radius: var(--radius-card);
@@ -10,8 +12,20 @@
 .detail-table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 800px;
+  min-width: 1040px;
   table-layout: fixed;
+}
+.detail-table th:nth-child(6),
+.detail-table td:nth-child(6) {
+  width: 160px;
+}
+.detail-table th:nth-child(7),
+.detail-table td:nth-child(7) {
+  width: 200px;
+}
+.detail-table th:last-child,
+.detail-table td:last-child {
+  width: 64px;
 }
 .detail-table th,
 .detail-table td {
@@ -25,11 +39,11 @@
 }
 .detail-table th {
   background: var(--bg-subtle);
-  font-size: 11px;
+  font-size: 10px;
   color: var(--text-muted);
   text-align: left;
   position: relative;
-  font-weight: 600;
+  font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -63,6 +77,7 @@
 .detail-table td input {
   border: 1px solid var(--border-strong);
   padding: 6px 8px;
+  font-family: var(--font-display);
   font-size: 13px;
   font-weight: 500;
   width: 100%;
@@ -70,6 +85,17 @@
   background: var(--bg-card);
   color: var(--text-main);
   transition: all var(--dur) var(--ease);
+  min-width: 0;
+  box-sizing: border-box;
+}
+.detail-table .btn-link-action {
+  border-radius: 9999px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  max-width: 100%;
+  justify-content: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .detail-table td input:focus {
   border-color: var(--brand);

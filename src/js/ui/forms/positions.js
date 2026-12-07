@@ -5,6 +5,7 @@ const ICON_LINK =
 function renderEmptyState() {
   const container = document.getElementById('purchase-items-container');
   if (!container) return;
+  updateToggleAllBtnState();
   if (container.querySelector('.pos-card')) {
     const es = container.querySelector('.pos-empty');
     if (es) es.remove();
@@ -22,9 +23,37 @@ function removeDetailRow(btn) {
   const card = btn.closest('.pos-card');
   if (card) card.remove();
   updatePositionNumbers();
+  updateToggleAllBtnState();
   calculateAllTotals();
   renderEmptyState();
   maybeAutoFillShortDesc();
+}
+
+function updateToggleAllBtnState() {
+  const btn = document.getElementById('btn-toggle-all-positions');
+  const container = document.getElementById('purchase-items-container');
+  if (!btn || !container) return;
+
+  const cards = Array.from(container.querySelectorAll('.pos-card'));
+  btn.hidden = cards.length <= 1;
+  btn.textContent = cards.some((card) => card.open) ? 'Свернуть все' : 'Развернуть все';
+}
+
+function toggleAllPositions() {
+  const container = document.getElementById('purchase-items-container');
+  if (!container) return;
+
+  const cards = Array.from(container.querySelectorAll('.pos-card'));
+  if (cards.length === 0) {
+    updateToggleAllBtnState();
+    return;
+  }
+
+  const shouldOpen = !cards.some((card) => card.open);
+  cards.forEach((card) => {
+    card.open = shouldOpen;
+  });
+  updateToggleAllBtnState();
 }
 
 function updatePositionNumbers() {
@@ -54,6 +83,7 @@ function addDetailRow(data) {
   const details = document.createElement('details');
   details.className = 'pos-card';
   details.open = true;
+  details.addEventListener('toggle', updateToggleAllBtnState);
 
   const nameVal = data.name || '';
   const linkVal = data.link || '';
@@ -105,7 +135,7 @@ function addDetailRow(data) {
             oninput="onDetNameInput(this)" onblur="smartParseItemLine(this); hideSuggestions();" onpaste="handleItemsPaste(event)">
         </div>
         <div class="form-group pg-purpose">
-          <label>Цель использования</label>
+          <label>Цель</label>
           <input type="text" class="det-purpose" value="${escapeHtml(purposeVal)}" placeholder="">
           ${purposeChips}
         </div>
@@ -125,20 +155,19 @@ function addDetailRow(data) {
         </div>
         <div class="pg-actions">
           <button type="button" class="btn-link-action ${linkVal ? 'has-link' : ''}" 
-            onclick="openAiParseModal(this)"
-            style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--border-light,rgba(0,0,0,0.06));border-radius:var(--radius-btn,12px);background:var(--bg-card,#fff);color:var(--brand,#003594);font-size:var(--text-sm,14px);font-weight:600;cursor:pointer;transition:all 0.15s ease;">
+            onclick="openAiParseModal(this)">
             <span class="bl-txt">${linkVal ? 'Изменить ссылку' : 'Добавить ссылку'}</span>
           </button>
           <button type="button" class="btn-icon-link" title="Открыть ссылку" data-url="${escapeHtml(linkVal)}" 
             onclick="openLink(this)" ${linkVal ? '' : 'disabled'}
-            style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--border-light,rgba(0,0,0,0.06));background:var(--bg-subtle,#f8fafc);color:var(--text-muted,#64748b);cursor:pointer;transition:all 0.15s ease;${linkVal ? '' : 'opacity:0.4;cursor:not-allowed;'}">
+            >
             ${ICON_LINK}
           </button>
         </div>
         <input type="url" class="det-link link-hidden" value="${escapeHtml(linkVal)}">
       </div>
       <details class="pos-extra"${hasExtra ? ' open' : ''}>
-        <summary>Дополнительно: поставщик, артикул, примечание</summary>
+        <summary>Поставщик, артикул, примечание</summary>
         <div class="pos-grid">
           <div class="form-group pg-supplier">
             <label>Поставщик</label>
@@ -159,6 +188,7 @@ function addDetailRow(data) {
 
   container.appendChild(details);
   updatePositionNumbers();
+  updateToggleAllBtnState();
   renderEmptyState();
 }
 
@@ -271,6 +301,8 @@ function initResizableTable(tableId) {
 window.renderEmptyState = renderEmptyState;
 window.removeDetailRow = removeDetailRow;
 window.updatePositionNumbers = updatePositionNumbers;
+window.updateToggleAllBtnState = updateToggleAllBtnState;
+window.toggleAllPositions = toggleAllPositions;
 window.updateLinkBtnState = updateLinkBtnState;
 window.addDetailRow = addDetailRow;
 window.calculateRowTotal = calculateRowTotal;

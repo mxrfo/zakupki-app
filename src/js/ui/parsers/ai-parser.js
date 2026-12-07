@@ -125,7 +125,6 @@
       '<button type="button" class="btn-close" onclick="closeModal(\'modal-ai-parse\')">&times;</button>' +
       '</div>' +
       '<div class="modal-body">' +
-      '<p class="ai-hint">💡 <b>Совет:</b> Снимайте только область с товаром и ценой (не весь экран). <b>Цену со скидкой определяет только режим «Анализ с помощью ИИ»</b> по скриншоту; режим «по ссылке» читает цену из мета-тегов и скидку не видит.</p>' +
       '<div class="ai-field">' +
       '<label class="ai-label">1. Изображение товара (опционально)</label>' +
       '<div class="ai-drop" id="ai-drop-zone">' +
@@ -135,6 +134,7 @@
       '<input type="file" id="ai-file-input" accept="image/png,image/jpeg,image/webp">' +
       '</div>' +
       '<div class="ai-preview" id="ai-preview"><img id="ai-preview-img" alt="превью"></div>' +
+      '<p class="ai-hint">Вставьте скриншот (Ctrl+V) для точного расчёта скидки или вставьте ссылку ниже</p>' +
       '</div>' +
       '<div class="ai-field">' +
       '<label class="ai-label" for="ai-url-input">2. Ссылка на товар (опционально)</label>' +
@@ -199,6 +199,19 @@
         if (r.closest('.ai-radio')) r.closest('.ai-radio').classList.add('selected');
       });
     });
+    var urlInput = document.getElementById('ai-url-input');
+    if (urlInput) {
+      urlInput.addEventListener('input', function () {
+        if (!_aiFile && urlInput.value.trim()) selectParseMode('standard');
+      });
+    }
+  }
+
+  function selectParseMode(mode) {
+    var radio = document.querySelector('input[name="ai-parse-mode"][value="' + mode + '"]');
+    if (!radio) return;
+    radio.checked = true;
+    radio.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
   // Paste-обработчик — page-lifetime (guard'ит видимость модалки внутри).
@@ -232,6 +245,7 @@
 
   function setAiFile(file) {
     _aiFile = file;
+    selectParseMode('ai');
     var drop = document.getElementById('ai-drop-zone');
     var nameEl = document.getElementById('ai-file-name');
     var textEl = document.getElementById('ai-drop-text');

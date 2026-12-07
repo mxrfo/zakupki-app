@@ -128,22 +128,31 @@ function getDisplayValue(item, fieldCode, type) {
   return String(val);
 }
 
-// Отображение дедлайна с цветовой индикацией (возвращает безопасный HTML)
-function getDeadlineDisplay(dateStr) {
+// Сроки выводятся капсулой только вблизи дедлайна или после его наступления.
+function getDeadlineDisplay(dateStr, withStatus = true) {
   if (!dateStr) return '—';
-  const d = new Date(dateStr);
+  const rawDate = String(dateStr);
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(rawDate);
+  const d = dateOnly
+    ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))
+    : new Date(dateStr);
   if (isNaN(d.getTime())) return '—';
-  const dateText = d.toLocaleDateString('ru-RU');
+
+  const dateText = escapeHtml(d.toLocaleDateString('ru-RU'));
+  if (!withStatus) return dateText;
   const now = new Date();
-  const diffDays = Math.ceil((d.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-  let color = '';
-  if (diffDays < 0) color = 'var(--st-danger-text)';
-  else if (diffDays <= (settings.deadlineRedDays || 3)) color = 'var(--st-danger-text)';
-  else if (diffDays <= (settings.deadlineYellowDays || 7)) color = 'var(--st-warning-text)';
-  if (color) {
-    return `<span class="date-colored" style="color:${color};">${escapeHtml(dateText)}</span>`;
+  const dueDay = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const daysLeft = Math.round((dueDay - today) / 86400000);
+
+  if (daysLeft < 0) {
+    return `<span class="deadline-badge deadline-badge--overdue" aria-label="Просрочено: ${dateText}"><span class="deadline-badge__date">${dateText}</span><span class="deadline-badge__tag">Просрочено</span></span>`;
   }
-  return escapeHtml(dateText);
+  if (daysLeft <= 3) {
+    const tag = daysLeft === 0 ? 'Сегодня' : daysLeft === 1 ? 'Завтра' : `${daysLeft} дн.`;
+    return `<span class="deadline-badge deadline-badge--soon" aria-label="Срок ${dateText}: ${tag}"><svg class="deadline-badge__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg><span class="deadline-badge__date">${dateText}</span><span class="deadline-badge__tag">${tag}</span></span>`;
+  }
+  return dateText;
 }
 
 // Извлечение информации о файле
@@ -225,36 +234,6 @@ function buildBody(item, opts) {
   return lines.join('\n');
 }
 
-// Переключение темы
-function toggleTheme() {
-  const current = document.documentElement.getAttribute('data-theme');
-  const next = current === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  localStorage.setItem('purchase_theme', next);
-  updateThemeIcons();
-}
-
-function updateThemeIcons() {
-  const theme = document.documentElement.getAttribute('data-theme');
-  const sun = document.querySelector('.icon-sun');
-  const moon = document.querySelector('.icon-moon');
-  if (sun && moon) {
-    sun.classList.toggle('hidden', theme === 'dark');
-    moon.classList.toggle('hidden', theme === 'light');
-  }
-}
-
-// Восстановление темы при загрузке
-(function () {
-  const savedTheme = localStorage.getItem('purchase_theme') || 'light';
-  document.documentElement.setAttribute('data-theme', savedTheme);
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', updateThemeIcons);
-  } else {
-    updateThemeIcons();
-  }
-})();
-
 // Очистка панели логов (вызывается из index.html по клику кнопки "Очистить")
 function clearLogPanel() {
   const logContainer = document.getElementById('logs-container');
@@ -282,5 +261,4 @@ window.getDeadlineDisplay = getDeadlineDisplay;
 window.getFileInfo = getFileInfo;
 window.parseAmount = parseAmount;
 window.buildBody = buildBody;
-window.toggleTheme = toggleTheme;
 window.clearLogPanel = clearLogPanel;

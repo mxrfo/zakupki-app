@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   /* ✅ МОНОХРОМ: brand = ЧЁРНЫЙ во всём UI (кнопки, табы, ссылки, суммы).
 	   Синий бренд остался ТОЛЬКО у лого/аватара через --brand-logo. */
@@ -109,14 +109,13 @@
   --st-gray-border: var(--status-gray-border);
 
   /* ✅ ШРИФТ: системный гротеск-стек (внешние шрифты запрещены CSP font-src 'self' data:) */
-  --font-family:
-    "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI",
-    Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "Consolas", "Monaco", "Courier New", monospace;
-  --text-xs: 11px;
+  --font-family: "Unbounded", system-ui, sans-serif;
+  --font-display: "Unbounded", system-ui, sans-serif;
+  --font-mono: "Unbounded", system-ui, sans-serif;
+  --text-xs: 10px;
   --text-sm: 12px;
-  --text-base: 14px;
-  --text-lg: 15px;
+  --text-base: 13px;
+  --text-lg: 14px;
   --text-xl: 16px;
   --text-2xl: 18px;
   --text-3xl: 20px;
@@ -194,109 +193,4 @@
 
   --rail-w: 64px;
   --dot: 40px;
-}
-
-/* ============================================================
-ТЁМНАЯ ТЕМА (монохромная, контрастная)
-============================================================ */
-[data-theme="dark"] {
-  /* ✅ МОНОХРОМ: brand = БЕЛЫЙ */
-  --brand: #ffffff;
-  --brand-hover: #e5e5e5;
-  --brand-active: #cccccc;
-  --brand-light: #1f1f1f;
-  --brand-soft: #2a2a2a;
-
-  /* 🆕 Синий логотип/аватар в тёмной теме (светлее для контраста) */
-  --brand-logo: #4c7fd9;
-
-  --accent-ai: #ffffff;
-  --accent-ai-hover: #e5e5e5;
-  --accent-ai-soft: #1f1f1f;
-  --accent-ai-text: #ffffff;
-
-  --gray: #404040;
-  --gray-light: #1a1a1a;
-  --gray-soft: #0f0f0f;
-
-  --bg-body: #0a0a0a;
-  --bg-card: #1a1a1a;
-  --bg-elevated: #242424;
-  --bg-input: #1a1a1a;
-  --bg-input-disabled: #0f0f0f;
-  --bg-subtle: #141414;
-  --bg-hover: #2a2a2a;
-
-  --text-main: #ffffff;
-  --text-muted: #a3a3a3;
-  --text-disabled: #5a5a5a;
-  --text-inverse: #0a0a0a;
-
-  --border: #2a2a2a;
-  --border-strong: #404040;
-  --border-light: rgba(255, 255, 255, 0.08);
-  --border-focus: var(--brand);
-
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.6);
-  --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.7);
-  --shadow-overlay: 0 16px 32px rgba(0, 0, 0, 0.8);
-  --shadow: var(--shadow-sm);
-
-  --scrim: rgba(0, 0, 0, 0.8);
-
-  --glass-bg: rgba(20, 20, 20, 0.72);
-  --glass-bg-strong: rgba(20, 20, 20, 0.88);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-
-  --status-neutral-bg: #1a1a1a;
-  --status-neutral-text: #b0b0b0;
-  --status-neutral-border: #2a2a2a;
-  --status-info-bg: #0c4a6e;
-  --status-info-text: #7dd3fc;
-  --status-info-border: #075985;
-  --status-success-bg: #064e3b;
-  --status-success-text: #6ee7b7;
-  --status-success-border: #065f46;
-  --status-warning-bg: #78350f;
-  --status-warning-text: #fcd34d;
-  --status-warning-border: #92400e;
-  --status-danger-bg: #7f1d1d;
-  --status-danger-text: #fca5a5;
-  --status-danger-border: #991b1b;
-  --status-brand-bg: var(--brand-light);
-  --status-brand-text: var(--brand);
-  --status-brand-border: var(--brand-soft);
-  --status-violet-bg: var(--accent-ai-soft);
-  --status-violet-text: var(--accent-ai-text);
-  --status-violet-border: var(--brand-soft);
-  --status-gray-bg: #0f0f0f;
-  --status-gray-text: #a3a3a3;
-  --status-gray-border: #1a1a1a;
-
-  --st-neutral-bg: var(--status-neutral-bg);
-  --st-neutral-text: var(--status-neutral-text);
-  --st-info-bg: var(--status-info-bg);
-  --st-info-text: var(--status-info-text);
-  --st-success-bg: var(--status-success-bg);
-  --st-success-text: var(--status-success-text);
-  --st-warning-bg: var(--status-warning-bg);
-  --st-warning-text: var(--status-warning-text);
-  --st-danger-bg: var(--status-danger-bg);
-  --st-danger-text: var(--status-danger-text);
-  --st-brand-bg: var(--status-brand-bg);
-  --st-brand-text: var(--status-brand-text);
-  --st-violet-bg: var(--status-violet-bg);
-  --st-violet-text: var(--status-violet-text);
-  --st-gray-bg: var(--status-gray-bg);
-  --st-gray-text: var(--status-gray-text);
-  --st-gray-border: var(--status-gray-border);
-
-  --canvas: #0a0a0a;
-  --canvas-grid: rgba(255, 255, 255, 0.03);
-  --canvas-glow: rgba(255, 255, 255, 0.04);
-  --canvas-glow-size: 640px 420px;
-  --canvas-glow-position: 6% 96%;
 }

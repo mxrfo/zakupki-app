@@ -65,7 +65,23 @@ function switchTab(tab) {
   document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
   const activeBtn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
   if (activeBtn) activeBtn.classList.add('active');
+  document.querySelectorAll('.mobile-nav-btn').forEach((b) => {
+    b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+  });
+  updateScreenTitle();
   render();
+}
+
+function updateScreenTitle() {
+  const title = document.getElementById('app-screen-title');
+  if (!title) return;
+  const tabTitles = {
+    my_requests: 'Мои запросы',
+    inbox: 'Входящие',
+    all: 'Все закупки',
+  };
+  const label = tabTitles[activeTab] || 'Закупки';
+  title.textContent = `${label} — ${currentView === 'table' ? 'Таблица' : 'Карточки'}`;
 }
 
 let _searchDebounceTimer = null;
@@ -90,6 +106,7 @@ function switchView(view) {
   const tableBtn = document.getElementById('view-btn-table');
   if (gridBtn) gridBtn.classList.toggle('active', view === 'grid');
   if (tableBtn) tableBtn.classList.toggle('active', view === 'table');
+  updateScreenTitle();
   render();
 }
 
@@ -227,18 +244,40 @@ function render() {
 						<polyline points="10 9 9 9 8 9"/>
 					</svg>
 				</div>
-				<h3 class="empty-state-title">Пока нет закупок</h3>
-				<p class="empty-state-desc">Создайте первый запрос на закупку — он появится здесь.</p>
-				<button class="btn btn-primary" type="button" onclick="openCreateModal()">
+				<h3 class="empty-state-title">${searchQuery ? 'По запросу ничего не найдено' : 'Пока нет закупок'}</h3>
+				<p class="empty-state-desc">${searchQuery ? 'Попробуйте изменить поисковый запрос.' : 'Создайте первый запрос на закупку — он появится здесь.'}</p>
+				${
+          searchQuery
+            ? ''
+            : `<button class="btn btn-primary" type="button" onclick="openCreateModal()">
 					<svg class="btn-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
 					Создать запрос
-				</button>
+				</button>`
+        }
 			</div>`;
     return;
   }
   if (currentView === 'grid') {
-    container.className = 'notes-grid';
-    renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI);
+    container.className = 'purchase-carousel';
+    container.innerHTML = `
+      <div class="carousel">
+        <button class="carousel-arrow carousel-arrow--prev" type="button" aria-label="Предыдущая закупка">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="carousel__viewport" role="region" aria-label="Список закупок" tabindex="0">
+          <div class="carousel__track"></div>
+        </div>
+        <div class="carousel__dots" role="tablist" aria-label="Выбор закупки">
+          <div class="carousel__dots-track"></div>
+        </div>
+        <button class="carousel-arrow carousel-arrow--next" type="button" aria-label="Следующая закупка">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+      <p class="carousel__empty" hidden>По вашему запросу ничего не найдено</p>`;
+    const track = container.querySelector('.carousel__track');
+    renderGrid(track, filtered, isAdminUI, isEconUI, isMgrUI);
+    initializePurchaseCarousel(container);
   } else {
     container.className = 'table-view';
     renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI);
@@ -246,11 +285,218 @@ function render() {
   if (purchaseListHasMore) {
     const more = document.createElement('button');
     more.type = 'button';
-    more.className = 'btn btn-secondary';
+    more.className =
+      currentView === 'grid' ? 'btn btn-secondary btn-load-more' : 'btn btn-secondary';
     more.textContent = 'Показать ещё';
     more.addEventListener('click', loadMorePurchases);
     container.appendChild(more);
   }
+}
+
+function isInvoiceProcessingStage(stName) {
+  return (
+    stName.includes('обработка входящего счета') || stName.includes('обработка входного счета')
+  );
+}
+
+function getPurchaseCardStatus(stName) {
+  if (stName.includes('создание')) return 'created';
+  if (isInvoiceProcessingStage(stName)) return 'invoice-proc';
+  if (stName.includes('загрузка')) return 'invoice-in';
+  if (stName.includes('сбор данных')) return 'collect';
+  if (stName.includes('корректировк')) return 'correction';
+  if (isReceiptStage(stName)) return 'delivery';
+  if (stName.includes('согласование')) return 'approval';
+  if (stName.includes('успех') || stName.includes('исполн') || stName.includes('выполн'))
+    return 'done';
+  if (stName.includes('провал') || stName.includes('отмен')) return 'cancelled';
+  return 'other';
+}
+
+function isReceiptStage(stName) {
+  return (
+    stName.includes('достав') ||
+    (stName.includes('ожидани') && stName.includes('получ')) ||
+    (stName.includes('получени') && stName.includes('заказ'))
+  );
+}
+
+function initializePurchaseCarousel(container) {
+  const viewport = container.querySelector('.carousel__viewport');
+  const track = container.querySelector('.carousel__track');
+  const dots = container.querySelector('.carousel__dots');
+  const dotsTrack = container.querySelector('.carousel__dots-track');
+  const previous = container.querySelector('.carousel-arrow--prev');
+  const next = container.querySelector('.carousel-arrow--next');
+  const empty = container.querySelector('.carousel__empty');
+  const slides = Array.from(track.children);
+
+  empty.hidden = slides.length > 0;
+  viewport.hidden = slides.length === 0;
+  dots.hidden = slides.length < 2;
+  previous.hidden = slides.length < 2;
+  next.hidden = slides.length < 2;
+  if (!slides.length) {
+    previous.disabled = true;
+    next.disabled = true;
+    return;
+  }
+
+  const dotNodes = slides.map((slide, index) => {
+    const dot = document.createElement('button');
+    dot.className = 'carousel-dot';
+    dot.type = 'button';
+    dot.setAttribute('role', 'tab');
+    dot.setAttribute('aria-label', `Закупка ${index + 1} из ${slides.length}`);
+    dot.addEventListener('click', () => goTo(index));
+    dotsTrack.appendChild(dot);
+    return dot;
+  });
+  let activeIndex = Math.max(
+    0,
+    slides.findIndex((slide) => Number(slide.dataset.id) === Number(activePurchaseId)),
+  );
+  let programmaticUntil = 0;
+  let scrollFrame = 0;
+  let lastWheelAt = 0;
+
+  function syncDots() {
+    const total = dotNodes.length;
+    const windowSize = Math.min(7, total);
+    const start = Math.max(0, Math.min(activeIndex - 3, total - windowSize));
+    const end = start + windowSize;
+    const windowWidth = dots.clientWidth;
+    const first = dotNodes[start];
+    const last = dotNodes[end - 1];
+    const minOffset = first.offsetLeft + first.offsetWidth / 2 - windowWidth / 2;
+    const maxOffset = last.offsetLeft + last.offsetWidth / 2 - windowWidth / 2;
+    const active = dotNodes[activeIndex];
+    const centered = active.offsetLeft + active.offsetWidth / 2 - windowWidth / 2;
+    const offset = Math.max(minOffset, Math.min(centered, maxOffset));
+    dotsTrack.style.transform = `translateX(${-offset}px)`;
+
+    dotNodes.forEach((dot, index) => {
+      dot.style.setProperty('--dist', String(Math.abs(index - activeIndex)));
+      dot.tabIndex = index === activeIndex ? 0 : -1;
+      dot.setAttribute('aria-hidden', String(index < start || index >= end));
+      if (index === activeIndex) dot.setAttribute('aria-current', 'true');
+      else dot.removeAttribute('aria-current');
+    });
+  }
+
+  function setActive(index) {
+    activeIndex = Math.max(0, Math.min(index, slides.length - 1));
+    activePurchaseId = Number(slides[activeIndex].dataset.id);
+    slides.forEach((slide, slideIndex) => {
+      const isActive = slideIndex === activeIndex;
+      slide.classList.toggle('is-active', isActive);
+      slide.inert = !isActive;
+      slide.setAttribute('aria-hidden', String(!isActive));
+    });
+    syncDots();
+    previous.disabled = activeIndex === 0;
+    next.disabled = activeIndex === slides.length - 1;
+  }
+
+  function goTo(index, behavior) {
+    const targetIndex = Math.max(0, Math.min(index, slides.length - 1));
+    const slide = slides[targetIndex];
+    const scrollBehavior =
+      behavior ||
+      (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+    programmaticUntil = performance.now() + (scrollBehavior === 'smooth' ? 700 : 60);
+    const left = slide.offsetLeft + slide.offsetWidth / 2 - viewport.clientWidth / 2;
+    viewport.scrollTo({ left, behavior: scrollBehavior });
+    setActive(targetIndex);
+  }
+
+  slides.forEach((slide) => {
+    const card = slide.querySelector('.purchase-card');
+    const surface = card.querySelector('.purchase-card__surface');
+    surface.addEventListener('click', (event) => {
+      if (!slide.classList.contains('is-active')) return;
+      const selection = window.getSelection();
+      if (selection && selection.toString().trim()) return;
+      event.stopPropagation();
+      openViewModal(Number(card.dataset.id));
+    });
+    card.addEventListener('keydown', (event) => {
+      if (event.target !== card || (event.key !== 'Enter' && event.key !== ' ')) return;
+      event.preventDefault();
+      openViewModal(Number(card.dataset.id));
+    });
+
+    const railHit = card.querySelector('.purchase-card__rail-hit');
+    if (railHit) {
+      railHit.addEventListener('click', (event) => {
+        event.stopPropagation();
+        card.classList.toggle('is-rail-open');
+      });
+      railHit.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        card.classList.toggle('is-rail-open');
+      });
+    }
+  });
+
+  previous.addEventListener('click', () => goTo(activeIndex - 1));
+  next.addEventListener('click', () => goTo(activeIndex + 1));
+  viewport.addEventListener('scroll', () => {
+    if (performance.now() < programmaticUntil || scrollFrame) return;
+    scrollFrame = window.requestAnimationFrame(() => {
+      scrollFrame = 0;
+      const center = viewport.scrollLeft + viewport.clientWidth / 2;
+      let closestIndex = 0;
+      let closestDistance = Infinity;
+      slides.forEach((slide, index) => {
+        const distance = Math.abs(slide.offsetLeft + slide.offsetWidth / 2 - center);
+        if (distance < closestDistance) {
+          closestIndex = index;
+          closestDistance = distance;
+        }
+      });
+      if (closestIndex !== activeIndex) setActive(closestIndex);
+    });
+  });
+  viewport.addEventListener(
+    'wheel',
+    (event) => {
+      const delta = event.deltaY || event.deltaX;
+      if (Math.abs(delta) < 1) return;
+      event.preventDefault();
+      const now = Date.now();
+      if (now - lastWheelAt < 350) return;
+      lastWheelAt = now;
+      goTo(activeIndex + (delta > 0 ? 1 : -1));
+    },
+    { passive: false },
+  );
+  container.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      container.querySelectorAll('.purchase-card.is-rail-open').forEach((card) => {
+        card.classList.remove('is-rail-open');
+      });
+      return;
+    }
+    if (event.target.matches('input, select, textarea, [contenteditable="true"]')) return;
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      const targetIndex = Math.max(0, activeIndex - 1);
+      goTo(targetIndex);
+      if (event.target.closest('.carousel-dot')) dotNodes[targetIndex].focus();
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      const targetIndex = Math.min(slides.length - 1, activeIndex + 1);
+      goTo(targetIndex);
+      if (event.target.closest('.carousel-dot')) dotNodes[targetIndex].focus();
+    }
+  });
+  setActive(activeIndex);
+  requestAnimationFrame(() => {
+    goTo(activeIndex, 'auto');
+    requestAnimationFrame(() => dotsTrack.classList.add('is-animated'));
+  });
 }
 
 function isTerminalStage(stName) {
@@ -259,6 +505,7 @@ function isTerminalStage(stName) {
     stName.includes('провал') ||
     stName.includes('отмен') ||
     stName.includes('исполн') ||
+    stName.includes('выполн') ||
     stName.includes('заверш')
   );
 }
@@ -271,12 +518,59 @@ function hasBeenSentToWork(item, stName) {
   return !!(hasTask || hasManager);
 }
 
-function approvalButtonsIcon(item) {
+const PURCHASE_ACTION_ICONS = {
+  approve:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+  question:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/></svg>',
+  reject:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+};
+
+function purchaseCardActionButton(item, type, title, action) {
   const safeId = parseInt(item.id, 10);
+  return `<button type="button" class="purchase-card__action purchase-card__action--${type}" title="${title}" aria-label="${title}" onclick="event.stopPropagation(); openActionModal(${safeId}, '${action}')">${PURCHASE_ACTION_ICONS[type]}</button>`;
+}
+
+function tableActionButton(item, type, title, action) {
+  const safeId = parseInt(item.id, 10);
+  return `<button type="button" class="table-action-icon table-action-icon--${type}" title="${title}" aria-label="${title}" onclick="event.stopPropagation(); openActionModal(${safeId}, '${action}')">${PURCHASE_ACTION_ICONS[type]}</button>`;
+}
+
+function approvalButtonsTable(item) {
   return (
-    `<button class="action-icon-btn approve" title="Согласовать" onclick="event.stopPropagation(); openActionModal(${safeId}, 'approve_terms')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>` +
-    `<button class="action-icon-btn rework" title="На доработку" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_rework')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6a3 3 0 0 0-4.2 4.2L4 16.7V20h3.3l6.5-6.5a3 3 0 0 0 0-4.2z"/><path d="M18 8l2-2"/></svg></button>` +
-    `<button class="action-icon-btn reject" title="Отклонить" onclick="event.stopPropagation(); openActionModal(${safeId}, 'reject_terms')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`
+    tableActionButton(item, 'approve', 'Согласовать', 'approve_terms') +
+    tableActionButton(item, 'question', 'На доработку', 'send_to_rework') +
+    tableActionButton(item, 'reject', 'Отклонить', 'reject_terms')
+  );
+}
+
+function invoiceButtonsTable(item) {
+  const isApproved = isInvoiceApproved(item);
+  const action = isApproved ? 'confirm_payment' : 'approve_invoice';
+  const title = isApproved ? 'Подтвердить оплату' : 'Утвердить счёт';
+  return (
+    tableActionButton(item, 'approve', title, action) +
+    tableActionButton(item, 'reject', 'Отклонить счёт', 'reject_invoice')
+  );
+}
+
+function approvalButtonsCard(item) {
+  return (
+    purchaseCardActionButton(item, 'approve', 'Согласовать', 'approve_terms') +
+    purchaseCardActionButton(item, 'question', 'На доработку', 'send_to_rework') +
+    purchaseCardActionButton(item, 'reject', 'Отклонить', 'reject_terms')
+  );
+}
+
+function invoiceButtonsCard(item) {
+  const isApproved = isInvoiceApproved(item);
+  const action = isApproved ? 'confirm_payment' : 'approve_invoice';
+  const title = isApproved ? 'Подтвердить оплату' : 'Утвердить счёт';
+
+  return (
+    purchaseCardActionButton(item, 'approve', title, action) +
+    purchaseCardActionButton(item, 'reject', 'Отклонить счёт', 'reject_invoice')
   );
 }
 
@@ -314,50 +608,48 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
         Math.abs(savedAmount - currentTotalAmount) > 0.009;
       const dataSent = isDataAlreadySent(item, stName);
       const canDelegate = !isAdminUI && isDeptHeadForItem(item);
+      const mgrVal2 = item[actualFields.manager];
+      const hasMgr = Array.isArray(mgrVal2) ? mgrVal2.length > 0 : !!mgrVal2;
+      const hasCompactCardActions =
+        stName.includes('согласование условий') || isInvoiceProcessingStage(stName);
       let buttonsHtml = '';
       if (isCreator && stName.includes('создание') && !hasBeenSentToWork(item, stName)) {
         buttonsHtml += `<button class="btn btn-primary btn-full" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_work')" title="Отправить в работу">В работу</button>`;
         buttonsHtml += `<button class="action-icon-btn" title="Редактировать" onclick="event.stopPropagation(); openEditModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
         buttonsHtml += `<button class="action-icon-btn delete" title="Удалить" onclick="event.stopPropagation(); deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
       } else if (isCreator && stName.includes('создание') && hasBeenSentToWork(item, stName)) {
-        buttonsHtml += `<button class="btn btn-full btn-disabled-state" disabled title="Запрос отправлен в работу"><svg class="btn-icon-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Отправлено в работу</button>`;
+        buttonsHtml += `<span class="purchase-card__pill purchase-card__pill--disabled" role="status">Отправлено в работу</span>`;
       }
-      if (
-        isCreator &&
-        (stName.includes('ожидание получение') || stName.includes('получение заказа'))
-      ) {
-        buttonsHtml += `<button class="btn btn-primary btn-full" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')" title="Подтвердить получение">Получено</button>`;
+      if (isCreator && isReceiptStage(stName)) {
+        buttonsHtml += `<button class="btn btn-primary btn-full" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')" title="Подтвердить получение">Подтвердить</button>`;
       }
       if (activeTab === 'inbox') {
         if (isMgrUI && stName.includes('сбор данных') && !dataSent) {
-          buttonsHtml += `<button class="btn btn-full btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})"><svg class="btn-icon-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Заполнить</button>`;
+          buttonsHtml += `<button class="btn btn-full btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})">Заполнить</button>`;
         }
         if ((isMgrUI || isHeadUI) && stName.includes('корректировк') && !dataSent) {
-          buttonsHtml += `<button class="btn btn-full btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})"><svg class="btn-icon-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Исправить данные</button>`;
-        }
-        if (isMgrUI && stName.includes('согласование') && !stName.includes('обработка')) {
-          buttonsHtml += `<button class="btn btn-primary btn-full" onclick="event.stopPropagation(); openDataModal(${safeId})">Изменить данные</button>`;
+          buttonsHtml += `<button class="btn btn-full btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})">Исправить данные</button>`;
         }
         if (isMgrUI && stName.includes('загрузка')) {
-          buttonsHtml += `<button class="btn btn-full btn-dark" onclick="event.stopPropagation(); openUploadModal(${safeId})"><svg class="btn-icon-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Загрузить счет</button>`;
+          buttonsHtml += `<button class="btn btn-full btn-dark" onclick="event.stopPropagation(); openUploadModal(${safeId})">Загрузить счет</button>`;
         }
         if (isEconUI && stName.includes('согласование условий')) {
-          buttonsHtml += approvalButtonsIcon(item);
+          buttonsHtml += approvalButtonsCard(item);
         }
-        if (isEconUI && stName.includes('обработка входящего счета')) {
-          if (!isInvoiceApproved(item)) {
-            buttonsHtml += `<button class="action-icon-btn approve" title="Утвердить счет" onclick="event.stopPropagation(); openActionModal(${safeId}, 'approve_invoice')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>`;
-          } else {
-            buttonsHtml += `<button class="action-icon-btn approve" title="Подтвердить оплату" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_payment')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></button>`;
-          }
-          buttonsHtml += `<button class="action-icon-btn reject" title="Отклонить счет" onclick="event.stopPropagation(); openActionModal(${safeId}, 'reject_invoice')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
+        if (isEconUI && isInvoiceProcessingStage(stName)) {
+          buttonsHtml += invoiceButtonsCard(item);
         }
       }
-      const mgrVal2 = item[actualFields.manager];
-      const hasMgr = Array.isArray(mgrVal2) ? mgrVal2.length > 0 : !!mgrVal2;
-      if (canDelegate && hasMgr && !isTerminalStage(stName)) {
-        buttonsHtml += `<button class="action-icon-btn" title="Делегировать" onclick="event.stopPropagation(); openDelegateModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>`;
+      if (canDelegate && hasMgr && !isTerminalStage(stName) && !hasCompactCardActions) {
+        buttonsHtml += `<button class="btn btn-sm" onclick="event.stopPropagation(); openDelegateModal(${safeId})">Делегировать</button>`;
       }
+      const hasApprovalDataEdit =
+        activeTab === 'inbox' &&
+        isMgrUI &&
+        stName.includes('согласование') &&
+        !stName.includes('обработка');
+      const hasApprovalDelegate =
+        canDelegate && hasMgr && !isTerminalStage(stName) && hasCompactCardActions;
       let adminActionsHtml = '';
       if (isAdminUI) {
         adminActionsHtml += `<button class="action-icon-btn" title="Редактировать" onclick="event.stopPropagation(); openEditModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
@@ -369,10 +661,14 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
           adminActionsHtml += `<button class="action-icon-btn" title="Делегировать" onclick="event.stopPropagation(); openDelegateModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>`;
         adminActionsHtml += `<button class="action-icon-btn delete" title="Удалить" onclick="deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
       }
-      const deptName = escapeHtml(getDisplayValue(item, actualFields.dept, 'dept'));
+      if (hasApprovalDataEdit) {
+        adminActionsHtml += `<button class="action-icon-btn" title="Изменить данные" aria-label="Изменить данные" onclick="event.stopPropagation(); openDataModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
+      }
+      if (hasApprovalDelegate) {
+        adminActionsHtml += `<button class="action-icon-btn" title="Делегировать" aria-label="Делегировать" onclick="event.stopPropagation(); openDelegateModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>`;
+      }
       const deadlineDisplay = getDeadlineDisplay(item[actualFields.deadlineZakup]);
       const amount = escapeHtml(formatMoney(currentTotalAmount));
-      const mainTitle = escapeHtml(cleanText(item.title) || 'Без названия');
       const shortDesc = escapeHtml(getShortDesc(item));
       const fileInfo = getFileInfo(item, actualFields.fileInvoice);
       const econComment = escapeHtml(cleanText(item[actualFields.comment]));
@@ -395,24 +691,20 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
         isInvoiceStageOrLater &&
         canSeeInvoice
       );
-      const combinedDirText = escapeHtml(resolveCombinedDir(item) || '—');
-      let mgrUnavailableBadge = '';
-      const mgrIds2 = Array.isArray(item[actualFields.manager])
-        ? item[actualFields.manager]
-        : item[actualFields.manager]
-          ? [item[actualFields.manager]]
-          : [];
-      if (mgrIds2.length && isUserUnavailable(mgrIds2[0])) {
-        mgrUnavailableBadge = `<span class="badge-unavailable">${ALERT_TRIANGLE_ICON} недоступен</span>`;
-      }
-      const card = document.createElement('div');
-      card.className = 'note-card' + (isAdminUI ? ' admin-mode' : '');
-      card.setAttribute('data-stage-color', 'true');
-      card.setAttribute('data-id', safeId);
-      card.setAttribute('draggable', 'true');
-      card.style.setProperty('--stage-color', stageColor);
-      card.style.setProperty('--i', index);
-      card.onclick = () => openViewModal(safeId);
+      const cardStatus = getPurchaseCardStatus(stName);
+      const slide = document.createElement('div');
+      slide.className = 'carousel__item';
+      slide.dataset.id = safeId;
+      slide.setAttribute('role', 'group');
+      slide.setAttribute('aria-roledescription', 'слайд');
+      slide.setAttribute('aria-label', `${index + 1} из ${filtered.length}`);
+      const card = document.createElement('article');
+      card.className = 'purchase-card';
+      card.dataset.id = safeId;
+      card.dataset.status = cardStatus;
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-label', `Закупка №${safeId}: ${stage.name || 'Неизвестно'}`);
+      if (cardStatus === 'other') card.style.setProperty('--pc-stage-color', stageColor);
       const isFullView = activeTab === 'inbox';
       const safeFileName = showInvoice
         ? escapeHtml(
@@ -421,40 +713,58 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
         : '—';
       const safeFileUrl = showInvoice ? escapeHtml(fileInfo.url) : '';
       const safeStageName = escapeHtml(stage.name || 'Неизвестно');
-      const infoHtml = `
-<div class="note-info-grid">
-<div class="note-info-item"><span class="note-info-label">Срок</span><span class="note-info-value">${deadlineDisplay}</span></div>
-<div class="note-info-item"><span class="note-info-label">Заказчик (Отдел)</span><span class="note-info-value">${creatorDept}</span></div>
-${currentRole !== 'manager' ? `<div class="note-info-item"><span class="note-info-label">Исполнитель</span><span class="note-info-value">${deptName}</span></div>` : ''}
-${
-  isFullView
-    ? `
-<div class="note-info-item"><span class="note-info-label">Сумма</span><span class="note-info-value amount-highlight">${amount}</span></div>
-<div class="note-info-item"><span class="note-info-label">Раздел/Напр</span><span class="note-info-value">${combinedDirText}</span></div>${isInvoiceStageOrLater && canSeeInvoice ? `<div class="note-info-item"><span class="note-info-label">Счет</span><span class="note-info-value">${showInvoice ? `<a class="file-link" href="${safeFileUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${safeFileName}</a>` : '—'}</span></div>` : ''}
-`
-    : `<div class="note-info-item"><span class="note-info-label">Сумма (примерно)</span><span class="note-info-value amount-highlight">${amount}</span></div>`
-}
-</div>
-${isFullView && econComment ? `<div class="note-comment-box"><b>Комментарий:</b> ${econComment}</div>` : ''}
-${isFullView && isAmountChanged ? `<div class="note-warning-box">${ALERT_TRIANGLE_ICON} Сумма изменена! Было согласовано: ${escapeHtml(formatMoney(savedAmount))}, сейчас: ${escapeHtml(formatMoney(currentTotalAmount))}</div>` : ''}
-`;
-      // Бейдж-статус — ВНЕ inner, лежит в вырезанном углу
-      let badgeHtml = `<span class="note-badge" style="background:${stageColor}">${safeStageName}</span>`;
-      if (isPostponed)
-        badgeHtml = `<span class="note-badge" style="background:${stageColor}">${safeStageName}</span>${CLOCK_ICON}`;
+      const actionClass =
+        {
+          created: 'created',
+          approval: 'approval',
+          'invoice-in': 'upload',
+          'invoice-proc': 'invoice-proc',
+          collect: 'collect',
+          correction: 'correction',
+          delivery: 'delivery',
+          other: 'other',
+        }[cardStatus] || 'other';
+      const sectionName = escapeHtml(getDisplayValue(item, actualFields.section, 'enum') || '—');
+      const directionName = escapeHtml(
+        getDisplayValue(item, actualFields.direction, 'enum') || '—',
+      );
+      const shortDept = escapeHtml(getDeptShort(item));
+      const createdDate = new Date(item.createdTime);
+      const headingDate = isNaN(createdDate.getTime())
+        ? '—'
+        : escapeHtml(createdDate.toLocaleDateString('ru-RU'));
+      const invoiceHtml =
+        showInvoice && cardStatus === 'invoice-proc'
+          ? `<a class="purchase-card__invoice-link" href="${safeFileUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"><span>Счёт</span><span>${safeFileName}</span></a>`
+          : '';
+      const ownerHtml =
+        isFullView && currentRole !== 'manager'
+          ? `<div class="purchase-card__owner"><span class="purchase-card__owner-label">Заказчик</span><span class="purchase-card__owner-value">${creatorDept}</span></div>`
+          : '';
+      const invoiceMetaHtml =
+        ownerHtml && invoiceHtml
+          ? `<div class="purchase-card__invoice-meta">${ownerHtml}${invoiceHtml}</div>`
+          : `${ownerHtml}${invoiceHtml}`;
       card.innerHTML = `
-<div class="note-card-inner">
-<div class="note-header"><h3 class="note-title">${mainTitle}${mgrUnavailableBadge}</h3>${badgeHtml}</div>
-<div class="note-desc">${shortDesc}</div>
-${infoHtml}
-<div class="note-footer">${buttonsHtml ? `<div class="note-actions">${buttonsHtml}</div>` : ''}${adminActionsHtml ? `<div class="note-admin-actions">${adminActionsHtml}</div>` : ''}</div>
-</div>
-`;
-      card.addEventListener('dragstart', handleDragStart);
-      card.addEventListener('dragover', handleDragOver);
-      card.addEventListener('drop', handleDrop);
-      card.addEventListener('dragend', handleDragEnd);
-      fragment.appendChild(card);
+        ${isAdminUI || hasApprovalDataEdit || hasApprovalDelegate ? `<button class="purchase-card__rail-hit" type="button" aria-label="Показать дополнительные действия"></button><nav class="purchase-card__side-panel" aria-label="Дополнительные действия">${adminActionsHtml}</nav>` : ''}
+        <div class="purchase-card__surface"></div>
+        <div class="purchase-card__amount"><span class="purchase-card__amount-label">Сумма</span><span class="purchase-card__amount-value">${amount}</span></div>
+        <h2 class="purchase-card__heading">ЗАКУПКА №${safeId}<br>${shortDept} ОТ<br>${headingDate}</h2>
+        <div class="purchase-card__status">${safeStageName}${isPostponed ? ` ${CLOCK_ICON}` : ''}</div>
+        <section class="purchase-card__details" aria-label="Раздел и направление">
+          <div class="purchase-card__detail-column"><span class="purchase-card__detail-label">Раздел</span><span class="purchase-card__detail-value">${sectionName}</span></div>
+          <span class="purchase-card__detail-divider" aria-hidden="true"></span>
+          <div class="purchase-card__detail-column"><span class="purchase-card__detail-label">Направление</span><span class="purchase-card__detail-value">${directionName}</span></div>
+        </section>
+        <div class="purchase-card__deadline"><span class="purchase-card__hourglass" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg></span><span><span class="purchase-card__deadline-label">Срок</span><span class="purchase-card__deadline-value">${deadlineDisplay}</span></span></div>
+        ${invoiceMetaHtml}
+        <div class="purchase-card__equipment">${shortDesc}</div>
+        ${buttonsHtml && actionClass ? `<div class="purchase-card__actions purchase-card__actions--${actionClass}${actionClass === 'approval' ? ' purchase-card__approval-actions' : ''}">${buttonsHtml}</div>` : ''}
+        ${isFullView && econComment ? `<div class="purchase-card__comment">${econComment}</div>` : ''}
+        ${isFullView && isAmountChanged ? `<div class="purchase-card__warning">${ALERT_TRIANGLE_ICON} Сумма изменена: ${escapeHtml(formatMoney(savedAmount))} → ${escapeHtml(formatMoney(currentTotalAmount))}</div>` : ''}
+      `;
+      slide.appendChild(card);
+      fragment.appendChild(slide);
     } catch (err) {
       console.error('Ошибка рендера:', err, item);
       logAction(`Ошибка рендера ID ${item && item.id}: ${err.message}`, 'error');
@@ -466,8 +776,72 @@ ${infoHtml}
 function renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI) {
   const isHeadUI = isAdminUI || currentRole === 'head';
   const nowMs = Date.now();
-  let html = `<table class="data-table">
-<thead><tr><th>Название</th><th>Статус</th><th class="col-sec">Заказчик / Отдел</th><th class="col-sec">Исполнитель</th><th>Сумма</th><th>Срок</th><th class="col-sec">Раздел/Напр</th><th class="actions-cell">Действия</th>${isAdminUI ? `<th class="actions-cell">Админ</th>` : ''}</tr></thead><tbody>`;
+  const tableRole =
+    currentRole === 'admin'
+      ? 'admin'
+      : currentRole === 'econ'
+        ? 'economist'
+        : currentRole === 'manager' || currentRole === 'head'
+          ? 'manager'
+          : 'creator';
+  const roleColumns = {
+    admin: [
+      ['name', 'Название'],
+      ['status', 'Статус'],
+      ['creator', 'Заказчик / Отдел'],
+      ['executor', 'Исполнитель'],
+      ['amount', 'Сумма'],
+      ['deadline', 'Срок'],
+      ['direction', 'Раздел / направление'],
+      ['actions', 'Действия'],
+      ['admin', 'Админ'],
+    ],
+    economist: [
+      ['name', 'Название'],
+      ['direction', 'Раздел / направление'],
+      ['description', 'Что нужно закупить'],
+      ['amount', 'Сумма закупки'],
+      ['actions', 'Действие'],
+      ['deadline', 'Срок закупки'],
+      ['status', 'Стадия'],
+      ['invoice', 'Копия счёта'],
+      ['paymentDeadline', 'Срок оплаты'],
+    ],
+    creator: [
+      ['name', 'Название'],
+      ['creator', 'Кем создан'],
+      ['manager', 'Менеджер'],
+      ['actions', 'Действие'],
+      ['status', 'Стадия'],
+      ['description', 'Что нужно закупить'],
+      ['paymentDate', 'Дата оплаты'],
+      ['deadline', 'Срок закупки'],
+    ],
+    manager: [
+      ['name', 'Название'],
+      ['creator', 'Кто создал запрос'],
+      ['manager', 'Менеджер'],
+      ['status', 'Стадия'],
+      ['description', 'Что нужно закупить'],
+      ['paymentDate', 'Дата оплаты'],
+      ['paymentDeadline', 'Крайний срок оплаты'],
+      ['actions', 'Действие'],
+    ],
+  };
+  const columns = roleColumns[tableRole];
+  const headerHtml = columns
+    .map(([key, label]) => {
+      const className =
+        key === 'actions'
+          ? ' class="actions-cell col-actions"'
+          : key === 'admin'
+            ? ' class="actions-cell col-admin"'
+            : ` class="col-${key}"`;
+      return `<th${className}>${label}</th>`;
+    })
+    .join('');
+  container.dataset.role = tableRole;
+  let html = `<table class="data-table data-table--${tableRole}"><thead><tr>${headerHtml}</tr></thead><tbody>`;
   filtered.forEach((item, index) => {
     const safeId = parseInt(item.id, 10);
     const stage = spStages[item.stageId] || { name: 'Неизвестно', color: '#64748b' };
@@ -481,13 +855,34 @@ function renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI) {
     const currentTotalAmount = Number(calculateTotalAmount(item)) || 0;
     const deptName = escapeHtml(getDisplayValue(item, actualFields.dept, 'dept'));
     const deadlineDisplay = getDeadlineDisplay(item[actualFields.deadlineZakup]);
-    const mainTitle = escapeHtml(cleanText(item.title) || 'Без названия');
-    const creatorName = escapeHtml(userNames[item.createdBy] || '—');
-    const creatorDept = escapeHtml(userDepts[item.createdBy] || '—');
+    const createdDateDisplay = getDeadlineDisplay(item.createdTime, false);
+    const creatorInfo = getCreatorInfo(item);
+    const creatorName = escapeHtml(creatorInfo.name || '—');
+    const creatorDept = escapeHtml(creatorInfo.dept || userDepts[item.createdBy] || '—');
+    const managerRaw = item[actualFields.manager];
+    const managerIds = Array.isArray(managerRaw) ? managerRaw : managerRaw ? [managerRaw] : [];
+    const managerName = escapeHtml(managerIds.map((id) => userNames[id] || id).join(', ') || '—');
     const econCommentRaw = cleanText(item[actualFields.comment]);
     const econComment = escapeHtml(econCommentRaw);
     const dataSent = isDataAlreadySent(item, stName);
-    const combinedDirText = escapeHtml(resolveCombinedDir(item) || '—');
+    const combinedDir = cleanText(resolveCombinedDir(item) || '');
+    const combinedDirParts = combinedDir.split(/\s*\/\s*/, 2);
+    const sectionValue = getDisplayValue(item, actualFields.section, 'enum');
+    const directionValue = getDisplayValue(item, actualFields.direction, 'enum');
+    const sectionText =
+      sectionValue && sectionValue !== '—' ? sectionValue : combinedDirParts[0] || '—';
+    const directionText =
+      directionValue && directionValue !== '—' ? directionValue : combinedDirParts[1] || '—';
+    const sectionDirectionText = `<div class="table-direction"><span class="table-direction__section">Раздел · ${escapeHtml(sectionText)}</span><strong class="table-direction__value">${escapeHtml(directionText)}</strong></div>`;
+    const description = escapeHtml(getShortDesc(item) || '—');
+    const paymentDateDisplay = getDeadlineDisplay(item[actualFields.paymentDate], false);
+    const paymentDeadlineDisplay = getDeadlineDisplay(item[actualFields.deadlinePay]);
+    const invoiceInfo = getFileInfo(item, actualFields.fileInvoice);
+    const invoiceCell = invoiceInfo
+      ? invoiceInfo.url && isSafeHttpUrl(invoiceInfo.url)
+        ? `<a class="table-file-link" href="${escapeHtml(invoiceInfo.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(invoiceInfo.name)}</a>`
+        : escapeHtml(invoiceInfo.name)
+      : '—';
     const canDelegate = !isAdminUI && isDeptHeadForItem(item);
     const postponeDate = item[actualFields.postponeDate];
     const postponeMs = postponeDate ? new Date(postponeDate).getTime() : NaN;
@@ -500,11 +895,8 @@ function renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI) {
     } else if (isCreator && stName.includes('создание') && hasBeenSentToWork(item, stName)) {
       buttonsHtml += `<button class="btn btn-sm btn-disabled-state" disabled>✓ Отправлено</button>`;
     }
-    if (
-      isCreator &&
-      (stName.includes('ожидание получение') || stName.includes('получение заказа'))
-    ) {
-      buttonsHtml += `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')">Получено</button>`;
+    if (isCreator && isReceiptStage(stName)) {
+      buttonsHtml += `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')">Подтвердить</button>`;
     }
     if (activeTab === 'inbox') {
       if (isMgrUI && stName.includes('сбор данных') && !dataSent) {
@@ -514,27 +906,25 @@ function renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI) {
         buttonsHtml += `<button class="btn btn-sm btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})">Исправить данные</button>`;
       }
       if (isMgrUI && stName.includes('согласование') && !stName.includes('обработка')) {
-        buttonsHtml += `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openDataModal(${safeId})">Изменить данные</button>`;
+        buttonsHtml += `<button type="button" class="table-action-icon table-action-icon--edit" title="Изменить данные" aria-label="Изменить данные" onclick="event.stopPropagation(); openDataModal(${safeId})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
       }
       if (isMgrUI && stName.includes('загрузка')) {
         buttonsHtml += `<button class="btn btn-sm btn-dark" onclick="event.stopPropagation(); openUploadModal(${safeId})">Загрузить счет</button>`;
       }
       if (isEconUI && stName.includes('согласование условий')) {
-        buttonsHtml += approvalButtonsIcon(item);
+        buttonsHtml += approvalButtonsTable(item);
       }
-      if (isEconUI && stName.includes('обработка входящего счета')) {
-        if (!isInvoiceApproved(item)) {
-          buttonsHtml += `<button class="action-icon-btn approve" title="Утвердить счет" onclick="event.stopPropagation(); openActionModal(${safeId}, 'approve_invoice')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>`;
-        } else {
-          buttonsHtml += `<button class="action-icon-btn approve" title="Подтвердить оплату" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_payment')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></button>`;
+      if (isEconUI && isInvoiceProcessingStage(stName)) {
+        buttonsHtml += invoiceButtonsTable(item);
+        if (invoiceInfo && invoiceInfo.url && isSafeHttpUrl(invoiceInfo.url)) {
+          buttonsHtml += `<a class="table-action-download" href="${escapeHtml(invoiceInfo.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Скачать счёт</a>`;
         }
-        buttonsHtml += `<button class="action-icon-btn reject" title="Отклонить счет" onclick="event.stopPropagation(); openActionModal(${safeId}, 'reject_invoice')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
       }
     }
     const mgrValT = item[actualFields.manager];
     const hasMgrT = Array.isArray(mgrValT) ? mgrValT.length > 0 : !!mgrValT;
     if (canDelegate && hasMgrT && !isTerminalStage(stName)) {
-      buttonsHtml += `<button class="action-icon-btn" title="Делегировать" onclick="event.stopPropagation(); openDelegateModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>`;
+      buttonsHtml += `<button class="btn btn-sm" onclick="event.stopPropagation(); openDelegateModal(${safeId})">Делегировать</button>`;
     }
     let adminHtml = '';
     if (isAdminUI) {
@@ -550,18 +940,26 @@ function renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI) {
       : '';
     const clockIcon = isPostponed ? CLOCK_ICON : '';
     const safeStageName = escapeHtml(stage.name || 'Неизвестно');
-    const safeShortDesc = escapeHtml(getShortDesc(item));
-    html += `<tr style="--i:${index}">
-<td><div class="clickable-title" onclick="openViewModal(${safeId})">${mainTitle} ${commentIcon} ${clockIcon}</div><div class="td-secondary">${creatorDept} · ${deptName} · ${combinedDirText}</div><div class="text-muted-small">${safeShortDesc}</div></td>
-<td><span class="note-badge" style="background:${stageColor}">${safeStageName}</span></td>
-<td class="col-sec"><div class="text-bold">${creatorName}</div><div class="text-muted-small">${creatorDept}</div></td>
-${currentRole !== 'manager' ? `<td class="col-sec">${deptName}</td>` : ''}
-<td class="text-bold text-nowrap">${escapeHtml(formatMoney(currentTotalAmount))}</td>
-<td class="text-nowrap">${deadlineDisplay}</td>
-<td class="col-sec">${combinedDirText}</td>
-<td class="actions-cell"><div class="btn-group">${buttonsHtml}</div></td>
-${isAdminUI ? `<td class="actions-cell"><div class="btn-group">${adminHtml}</div></td>` : ''}
-</tr>`;
+    const stageCell = `<span class="note-badge" style="background:${stageColor}">${safeStageName}</span>`;
+    const cells = {
+      name: `<td class="col-name"><div class="clickable-title table-purchase-name" onclick="openViewModal(${safeId})"><span class="table-purchase-number">Закупка №${safeId}</span><span class="table-purchase-date">от ${createdDateDisplay}</span>${commentIcon || clockIcon ? `<span class="table-purchase-icons">${commentIcon}${clockIcon}</span>` : ''}</div></td>`,
+      status: `<td class="col-status">${stageCell}</td>`,
+      creator: `<td class="col-creator"><div class="text-bold">${creatorName}</div><div class="text-muted-small">${creatorDept}</div></td>`,
+      executor: `<td class="col-executor">${deptName}</td>`,
+      manager: `<td class="col-manager">${managerName}</td>`,
+      amount: `<td class="col-amount"><span class="table-amount-pill">${escapeHtml(formatMoney(currentTotalAmount))}</span></td>`,
+      deadline: `<td class="col-deadline">${deadlineDisplay}</td>`,
+      paymentDate: `<td class="col-payment-date">${paymentDateDisplay}</td>`,
+      paymentDeadline: `<td class="col-payment-deadline">${paymentDeadlineDisplay}</td>`,
+      direction: `<td class="col-direction">${sectionDirectionText}</td>`,
+      description: `<td class="col-description">${description}</td>`,
+      invoice: `<td class="col-invoice">${invoiceCell}</td>`,
+      actions: `<td class="actions-cell col-actions"><div class="btn-group table-action-group">${buttonsHtml || '<span class="text-muted-small">—</span>'}</div></td>`,
+      admin: `<td class="actions-cell col-admin"><div class="btn-group">${adminHtml}</div></td>`,
+    };
+    html += `<tr style="--i:${index}">${columns
+      .map(([key, label]) => cells[key].replace('<td ', `<td data-label="${escapeHtml(label)}" `))
+      .join('')}</tr>`;
   });
   html += `</tbody></table>`;
   container.innerHTML = html;

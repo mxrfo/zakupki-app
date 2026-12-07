@@ -15,6 +15,7 @@ let activeTab = 'my_requests';
 let searchQuery = '';
 let currentView = 'grid';
 let currentSort = 'default';
+let activePurchaseId = null;
 
 // Текущий сценарий тестирования
 let currentScenario = 'none';

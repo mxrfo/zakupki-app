@@ -17,6 +17,50 @@ function attachDatePicker(el) {
   el.oninput = function () {
     this.classList.remove('field-error');
   };
+  el.onclick = function () {
+    if (typeof this.showPicker !== 'function') return;
+    try {
+      this.showPicker();
+    } catch (error) {
+      console.warn('Не удалось открыть календарь даты:', error);
+    }
+  };
+  attachDeadlineShortcuts(el);
+}
+
+function attachDeadlineShortcuts(el) {
+  if (el.id !== 'create-deadline' || !el.parentElement) return;
+  if (el.parentElement.querySelector('.create-deadline-shortcuts')) return;
+
+  const shortcuts = document.createElement('div');
+  shortcuts.className = 'create-deadline-shortcuts';
+  shortcuts.setAttribute('aria-label', 'Быстрый выбор срока закупки');
+
+  [
+    { days: 3, label: '+3 дня' },
+    { days: 7, label: '+7 дней' },
+    { days: 14, label: '+14 дней' },
+  ].forEach(function (shortcut) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'create-deadline-shortcut';
+    button.textContent = shortcut.label;
+    button.addEventListener('click', function () {
+      const date = new Date();
+      date.setDate(date.getDate() + shortcut.days);
+      el.value = [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, '0'),
+        String(date.getDate()).padStart(2, '0'),
+      ].join('-');
+      el.classList.remove('field-error');
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    shortcuts.appendChild(button);
+  });
+
+  el.insertAdjacentElement('afterend', shortcuts);
 }
 
 function populateCreateSection() {

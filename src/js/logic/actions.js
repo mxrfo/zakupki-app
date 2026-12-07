@@ -29,8 +29,8 @@ function getStageIdByName(keyword) {
     ожидание: ['ожидание', 'ожидан', 'pending', 'ожидает'],
     получение: ['получение', 'получен', 'received'],
     отмен: ['отмен', 'провал', 'cancel', 'rejected', 'отклонен'],
-    успех: ['успех', 'заверш', 'success', 'done', 'completed', 'оплачен'],
-    исполн: ['исполн', 'исполнен', 'executed', 'finished'],
+    успех: ['успех', 'заверш', 'выполн', 'success', 'done', 'completed', 'оплачен'],
+    исполн: ['исполн', 'исполнен', 'выполн', 'executed', 'finished'],
   };
   var stage = spStagesSorted.find(function (s) {
     var n = s.name.toLowerCase().replace(/ё/g, 'е');

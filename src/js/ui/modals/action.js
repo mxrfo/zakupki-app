@@ -118,11 +118,12 @@ function openActionModal(id, type) {
   const modalId = `modal-action-${type.replace(/_/g, '-')}`;
   const modal = document.getElementById(modalId);
   const form = modal.querySelector('[data-action-form]');
+  const commentLabel = modal.querySelector('[data-comment-label]');
   form.reset();
   form.querySelector('[data-action-id]').value = id;
   form.querySelector('[data-action-type]').value = type;
-  form.querySelector('[data-action-title]').textContent = config.title;
-  form.querySelector('[data-comment-label]').textContent = config.label;
+  modal.querySelector('[data-action-title]').textContent = config.title;
+  commentLabel.textContent = config.label;
 
   const footer = form.querySelector('[data-action-footer]');
   footer.replaceChildren();
@@ -138,9 +139,8 @@ function openActionModal(id, type) {
     const item = items.find((entry) => entry.id == id);
     const existingTaskId = item ? item[actualFields.taskVyborSotr] : null;
     if (existingTaskId && String(existingTaskId).match(/^\d+$/)) {
-      form.querySelector('[data-action-title]').textContent = 'Задача уже создана';
-      form.querySelector('[data-comment-label]').textContent =
-        'Задача на утверждение исполнителя уже существует';
+      modal.querySelector('[data-action-title]').textContent = 'Задача уже создана';
+      commentLabel.textContent = 'Задача на утверждение исполнителя уже существует';
       const taskButton = document.createElement('button');
       taskButton.type = 'button';
       taskButton.className = 'btn btn-primary';
