@@ -29,19 +29,28 @@ function deletePurchaseWithCleanup(id, done) {
     },
   );
   function finalizeDelete() {
-    BX24.callMethod('crm.item.delete', { entityTypeId: ENTITY_TYPE_ID, id: id }, function (res) {
-      deleteInProgress[id] = false;
-      if (res.error()) {
-        logAction('[ОЧИСТКА] ошибка: ' + getApiErrorMessage(res), 'error');
-        if (done) done(false);
-      } else {
-        items = items.filter(function (i) {
-          return i.id !== id;
-        });
-        render();
-        if (done) done(true);
-      }
-    });
+    bx24CallWithTimeout(
+      'crm.item.delete',
+      { entityTypeId: ENTITY_TYPE_ID, id: id },
+      function (res, timeoutError) {
+        deleteInProgress[id] = false;
+        if (timeoutError || !res) {
+          logAction('[ОЧИСТКА] таймаут удаления закупки ' + id, 'error');
+          if (done) done(false);
+          return;
+        }
+        if (res.error()) {
+          logAction('[ОЧИСТКА] ошибка: ' + getApiErrorMessage(res), 'error');
+          if (done) done(false);
+        } else {
+          items = items.filter(function (i) {
+            return i.id !== id;
+          });
+          render();
+          if (done) done(true);
+        }
+      },
+    );
   }
   if (tasksToDelete.length === 0) {
     finalizeDelete();
@@ -51,7 +60,13 @@ function deletePurchaseWithCleanup(id, done) {
   tasksToDelete.forEach(function (tid, idx) {
     taskBatch['t' + idx] = ['tasks.task.delete', { taskId: tid }];
   });
-  BX24.callBatch(taskBatch, function (res) {
+  bx24BatchWithTimeout(taskBatch, function (res, timeoutError) {
+    if (timeoutError || !res) {
+      deleteInProgress[id] = false;
+      logAction('[ОЧИСТКА] таймаут удаления задач закупки ' + id, 'error');
+      if (done) done(false);
+      return;
+    }
     tasksToDelete.forEach(function (tid, idx) {
       var r = res['t' + idx];
       if (r && r.error && r.error() && !/UNKNOWN/i.test(getApiErrorMessage(r)))
@@ -59,6 +74,12 @@ function deletePurchaseWithCleanup(id, done) {
     });
     finalizeDelete();
   });
+}
+
+function loadMorePurchases() {
+  if (!purchaseListHasMore || !purchaseListNext) return;
+  purchaseLoadLimit += PURCHASE_LOAD_LIMIT;
+  loadAllData(purchaseListNext);
 }
 
 // ✅ FIX: добавлена пагинация (start/next) для загрузки >50 закупок
@@ -70,15 +91,28 @@ function loadAllData(start) {
     return;
   }
   loadAllDataInProgress = true;
-  if (start === 0) items = [];
+  if (start === 0) {
+    items = [];
+    purchaseLoadLimit = PURCHASE_LOAD_LIMIT;
+    purchaseListNext = 0;
+    purchaseListHasMore = false;
+  }
   logAction('Загрузка списка закупок (start=' + start + ')...', 'info');
   if (items.length === 0 && start === 0)
     document.getElementById('app-container').innerHTML =
       '<div class="loading loading-full">Загрузка данных...</div>';
-  BX24.callMethod(
+  bx24CallWithTimeout(
     'crm.item.list',
     { entityTypeId: ENTITY_TYPE_ID, select: ['*', 'UF_*'], start: start },
-    function (res) {
+    function (res, timeoutError) {
+      if (timeoutError || !res) {
+        loadAllDataInProgress = false;
+        if (start === 0)
+          document.getElementById('app-container').innerHTML =
+            '<div class="error-box">Таймаут загрузки данных Битрикс24. Повторите обновление.</div>';
+        else showToast('Таймаут загрузки данных Битрикс24', 'error');
+        return;
+      }
       if (res.error()) {
         loadAllDataInProgress = false;
         if (start === 0)
@@ -89,10 +123,14 @@ function loadAllData(start) {
       const newItems = res.data().items || [];
       items = items.concat(newItems);
       const next = res.data().next;
-      if (next > 0) {
+      if (next > 0 && items.length < purchaseLoadLimit) {
+        purchaseListNext = next;
+        loadAllDataInProgress = false;
         loadAllData(next);
       } else {
         loadAllDataInProgress = false;
+        purchaseListNext = next || 0;
+        purchaseListHasMore = items.length >= PURCHASE_LOAD_LIMIT && next > 0;
         logAction('Данные загружены. Всего: ' + items.length, 'success');
         syncManagersFromTasks(function () {
           render();
@@ -133,146 +171,141 @@ function syncManagersFromTasks(done) {
   };
 
   try {
-    BX24.callBatch(
-      batch,
-      function (res) {
-        try {
-          var found = [];
-          need.forEach(function (i, idx) {
-            try {
-              var r = res['t' + i.id] || (Array.isArray(res) ? res[idx] : null);
-              if (!r) {
-                syncManagersInProgress[i.id] = false;
-                return;
-              }
-              if (r.error && r.error()) {
-                syncManagersInProgress[i.id] = false;
-                return;
-              }
-              var task = (r.data() && r.data().task) || r.data() || {};
-              var accomplices = task.accomplices || [];
-              var isCompleted = String(task.status) === '5';
-              if (accomplices.length > 0) found.push({ item: i, mgrId: String(accomplices[0]) });
-              else if (isCompleted && task.responsibleId)
-                found.push({ item: i, mgrId: String(task.responsibleId) });
-              else syncManagersInProgress[i.id] = false;
-            } catch (e) {
-              syncManagersInProgress[i.id] = false;
-            }
-          });
-          if (found.length === 0) {
-            finishAll();
-            return;
-          }
-          var pending = found.length;
-          var finish = function (itemId) {
-            syncManagersInProgress[itemId] = false;
-            pending--;
-            if (pending === 0) finishAll();
-          };
-          found.forEach(function (f) {
-            try {
-              if (isUserUnavailable(f.mgrId)) {
-                logAction('Исполнитель недоступен: ' + (userNames[f.mgrId] || f.mgrId), 'error');
-                const headId = resolveDeptHeadId(f.item, true);
-                if (headId)
-                  sendBotNotification(
-                    headId,
-                    'Исполнитель недоступен',
-                    greetUser(headId) +
-                      '\nИсполнитель ' +
-                      (userNames[f.mgrId] || f.mgrId) +
-                      ' недоступен. Делегируйте закупку №' +
-                      f.item.id +
-                      '.',
-                    [
-                      {
-                        text: '📋 Открыть закупку №' + f.item.id,
-                        url: buildAppLink('view', f.item.id, 'my_requests'),
-                      },
-                    ].filter((l) => l.url),
-                    null,
-                    'unavail_' + f.item.id,
-                  );
-                finish(f.item.id);
-                return;
-              }
-              var sborStageId = getStageIdByName('сбор данных');
-              var updFields = {};
-              updFields[actualFields.manager] = [f.mgrId];
-              if (sborStageId) updFields.stageId = sborStageId;
-              BX24.callMethod(
-                'crm.item.update',
-                { entityTypeId: ENTITY_TYPE_ID, id: parseInt(f.item.id), fields: updFields },
-                function (r2) {
-                  if (r2.error()) {
-                    finish(f.item.id);
-                    return;
-                  }
-                  f.item[actualFields.manager] = [f.mgrId];
-                  if (sborStageId) f.item.stageId = sborStageId;
-                  groupStatusNotify(f.item, 'assigned');
-                  if (!f.item[actualFields.taskSbor]) {
-                    var shortDescText = getShortDesc(f.item);
-                    var headId = resolveDeptHeadId(f.item, true);
-                    var createdBy = parseInt(systemUserId) || 1;
-                    var taskPayload = {
-                      TITLE: '[🛒] Сбор данных и расчет по закупке',
-                      RESPONSIBLE_ID: parseInt(f.mgrId),
-                      CREATED_BY: createdBy,
-                      DESCRIPTION: 'Необходимо собрать данные по закупке "' + shortDescText + '".',
-                      STATUS: 2,
-                      ADD_IN_REPORT: 'Y',
-                    };
-                    if (headId) taskPayload.OBSERVERS = [headId];
-                    BX24.callMethod('tasks.task.add', { fields: taskPayload }, function (tr) {
-                      if (!tr.error()) {
-                        var newTaskId = tr.data().task.id;
-                        logAction('Задача сбора создана (ID: ' + newTaskId + ')', 'success');
-                        try {
-                          notifyCollectData(parseInt(f.mgrId), f.item);
-                        } catch (e) {
-                          logAction('Ошибка уведомления: ' + e.message, 'error');
-                        }
-                        BX24.callMethod(
-                          'crm.item.update',
-                          {
-                            entityTypeId: ENTITY_TYPE_ID,
-                            id: parseInt(f.item.id),
-                            fields: { [actualFields.taskSbor]: String(newTaskId) },
-                          },
-                          function () {
-                            f.item[actualFields.taskSbor] = String(newTaskId);
-                            finish(f.item.id);
-                          },
-                        );
-                      } else {
-                        logAction(
-                          'Ошибка создания задачи сбора: ' + getApiErrorMessage(tr),
-                          'error',
-                        );
-                        finish(f.item.id);
-                      }
-                    });
-                  } else finish(f.item.id);
-                },
-              );
-            } catch (e) {
-              finish(f.item.id);
-            }
-          });
-        } catch (e) {
-          finishAll();
-        }
-      },
-      function () {
-        // Callback на случай ошибки самого callBatch
+    bx24BatchWithTimeout(batch, function (res, timeoutError) {
+      if (timeoutError || !res) {
         need.forEach(function (i) {
           syncManagersInProgress[i.id] = false;
         });
+        logAction('Таймаут синхронизации исполнителей из Tasks', 'error');
         finishAll();
-      },
-    );
+        return;
+      }
+      try {
+        var found = [];
+        need.forEach(function (i, idx) {
+          try {
+            var r = res['t' + i.id] || (Array.isArray(res) ? res[idx] : null);
+            if (!r) {
+              syncManagersInProgress[i.id] = false;
+              return;
+            }
+            if (r.error && r.error()) {
+              syncManagersInProgress[i.id] = false;
+              return;
+            }
+            var task = (r.data() && r.data().task) || r.data() || {};
+            var accomplices = task.accomplices || [];
+            var isCompleted = String(task.status) === '5';
+            if (accomplices.length > 0) found.push({ item: i, mgrId: String(accomplices[0]) });
+            else if (isCompleted && task.responsibleId)
+              found.push({ item: i, mgrId: String(task.responsibleId) });
+            else syncManagersInProgress[i.id] = false;
+          } catch (e) {
+            syncManagersInProgress[i.id] = false;
+          }
+        });
+        if (found.length === 0) {
+          finishAll();
+          return;
+        }
+        var pending = found.length;
+        var finish = function (itemId) {
+          syncManagersInProgress[itemId] = false;
+          pending--;
+          if (pending === 0) finishAll();
+        };
+        found.forEach(function (f) {
+          try {
+            if (isUserUnavailable(f.mgrId)) {
+              logAction('Исполнитель недоступен: ' + (userNames[f.mgrId] || f.mgrId), 'error');
+              const headId = resolveDeptHeadId(f.item, true);
+              if (headId)
+                sendBotNotification(
+                  headId,
+                  'Исполнитель недоступен',
+                  greetUser(headId) +
+                    '\nИсполнитель ' +
+                    (userNames[f.mgrId] || f.mgrId) +
+                    ' недоступен. Делегируйте закупку №' +
+                    f.item.id +
+                    '.',
+                  [
+                    {
+                      text: '📋 Открыть закупку №' + f.item.id,
+                      url: buildAppLink('view', f.item.id, 'my_requests'),
+                    },
+                  ].filter((l) => l.url),
+                  null,
+                  'unavail_' + f.item.id,
+                );
+              finish(f.item.id);
+              return;
+            }
+            var sborStageId = getStageIdByName('сбор данных');
+            var updFields = {};
+            updFields[actualFields.manager] = [f.mgrId];
+            if (sborStageId) updFields.stageId = sborStageId;
+            BX24.callMethod(
+              'crm.item.update',
+              { entityTypeId: ENTITY_TYPE_ID, id: parseInt(f.item.id), fields: updFields },
+              function (r2) {
+                if (r2.error()) {
+                  finish(f.item.id);
+                  return;
+                }
+                f.item[actualFields.manager] = [f.mgrId];
+                if (sborStageId) f.item.stageId = sborStageId;
+                groupStatusNotify(f.item, 'assigned');
+                if (!f.item[actualFields.taskSbor]) {
+                  var shortDescText = getShortDesc(f.item);
+                  var headId = resolveDeptHeadId(f.item, true);
+                  var createdBy = parseInt(systemUserId) || 1;
+                  var taskPayload = {
+                    TITLE: '[🛒] Сбор данных и расчет по закупке',
+                    RESPONSIBLE_ID: parseInt(f.mgrId),
+                    CREATED_BY: createdBy,
+                    DESCRIPTION: 'Необходимо собрать данные по закупке "' + shortDescText + '".',
+                    STATUS: 2,
+                    ADD_IN_REPORT: 'Y',
+                  };
+                  if (headId) taskPayload.OBSERVERS = [headId];
+                  BX24.callMethod('tasks.task.add', { fields: taskPayload }, function (tr) {
+                    if (!tr.error()) {
+                      var newTaskId = tr.data().task.id;
+                      logAction('Задача сбора создана (ID: ' + newTaskId + ')', 'success');
+                      try {
+                        notifyCollectData(parseInt(f.mgrId), f.item);
+                      } catch (e) {
+                        logAction('Ошибка уведомления: ' + e.message, 'error');
+                      }
+                      BX24.callMethod(
+                        'crm.item.update',
+                        {
+                          entityTypeId: ENTITY_TYPE_ID,
+                          id: parseInt(f.item.id),
+                          fields: { [actualFields.taskSbor]: String(newTaskId) },
+                        },
+                        function () {
+                          f.item[actualFields.taskSbor] = String(newTaskId);
+                          finish(f.item.id);
+                        },
+                      );
+                    } else {
+                      logAction('Ошибка создания задачи сбора: ' + getApiErrorMessage(tr), 'error');
+                      finish(f.item.id);
+                    }
+                  });
+                } else finish(f.item.id);
+              },
+            );
+          } catch (e) {
+            finish(f.item.id);
+          }
+        });
+      } catch (e) {
+        finishAll();
+      }
+    });
   } catch (e) {
     need.forEach(function (i) {
       syncManagersInProgress[i.id] = false;

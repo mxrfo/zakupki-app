@@ -53,6 +53,13 @@ function isDataAlreadySent(item, stName) {
   );
 }
 
+function isInvoiceApproved(item) {
+  if (actualFields.approvedInvoice && item[actualFields.approvedInvoice]) {
+    return ['Y', 'y', 'true', '1', true].includes(item[actualFields.approvedInvoice]);
+  }
+  return Boolean(approvedInvoices[item.id]);
+}
+
 function switchTab(tab) {
   activeTab = tab;
   document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
@@ -236,6 +243,14 @@ function render() {
     container.className = 'table-view';
     renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI);
   }
+  if (purchaseListHasMore) {
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'btn btn-secondary';
+    more.textContent = 'Показать ещё';
+    more.addEventListener('click', loadMorePurchases);
+    container.appendChild(more);
+  }
 }
 
 function isTerminalStage(stName) {
@@ -287,7 +302,11 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
       const postponeMs = postponeDate ? new Date(postponeDate).getTime() : NaN;
       const isPostponed = !isNaN(postponeMs) && postponeMs > nowMs;
       const currentTotalAmount = Number(calculateTotalAmount(item)) || 0;
-      const savedAmountRaw = approvedAmounts[item.id];
+      const crmApprovedAmount = actualFields.approvedAmount && item[actualFields.approvedAmount];
+      const savedAmountRaw =
+        crmApprovedAmount !== undefined && crmApprovedAmount !== null && crmApprovedAmount !== ''
+          ? Number(crmApprovedAmount) / 100
+          : approvedAmounts[item.id];
       const savedAmount = savedAmountRaw !== undefined ? Number(savedAmountRaw) : undefined;
       const isAmountChanged =
         savedAmount !== undefined &&
@@ -326,7 +345,7 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
           buttonsHtml += approvalButtonsIcon(item);
         }
         if (isEconUI && stName.includes('обработка входящего счета')) {
-          if (!approvedInvoices[item.id]) {
+          if (!isInvoiceApproved(item)) {
             buttonsHtml += `<button class="action-icon-btn approve" title="Утвердить счет" onclick="event.stopPropagation(); openActionModal(${safeId}, 'approve_invoice')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>`;
           } else {
             buttonsHtml += `<button class="action-icon-btn approve" title="Подтвердить оплату" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_payment')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></button>`;
@@ -504,7 +523,7 @@ function renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI) {
         buttonsHtml += approvalButtonsIcon(item);
       }
       if (isEconUI && stName.includes('обработка входящего счета')) {
-        if (!approvedInvoices[item.id]) {
+        if (!isInvoiceApproved(item)) {
           buttonsHtml += `<button class="action-icon-btn approve" title="Утвердить счет" onclick="event.stopPropagation(); openActionModal(${safeId}, 'approve_invoice')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>`;
         } else {
           buttonsHtml += `<button class="action-icon-btn approve" title="Подтвердить оплату" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_payment')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></button>`;

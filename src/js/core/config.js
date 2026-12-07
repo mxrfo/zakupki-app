@@ -34,6 +34,8 @@ const DEFAULT_MAPPING = {
   taskSbor: 'ufCrm17_TECH_ZAD_SBOR',
   taskZagruz: 'ufCrm17_TECH_ZAD_ZAGRUZ',
   delegateHistory: 'ufCrm17_TECH_DELEG',
+  approvedAmount: '',
+  approvedInvoice: '',
 };
 
 const CACHE_KEY = 'purchase_app_meta_cache_1088';
@@ -43,7 +45,6 @@ let settings = {
   entityTypeId: 1072,
   systemUserId: 175,
   clientId: '',
-  clientSecret: '',
   chatId: '',
   botId: '',
   botHandler: '',

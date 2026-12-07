@@ -17,7 +17,10 @@ let currentView = 'grid';
 let currentSort = 'default';
 
 // Текущий сценарий тестирования
-let currentScenario = localStorage.getItem('purchase_scenario') || 'none';
+let currentScenario = 'none';
+try {
+  currentScenario = localStorage.getItem('purchase_scenario') || 'none';
+} catch (error) {}
 
 // Роли и пользователи
 let actualRoles = { isAdmin: false, isEcon: false, isManager: false };
@@ -27,12 +30,44 @@ let userDepts = {};
 
 // Режимы и локальные данные
 let isTestMode = false;
-let customOrder = JSON.parse(localStorage.getItem('purchase_custom_order_1088')) || [];
-let approvedAmounts = JSON.parse(localStorage.getItem('approved_amounts_1088')) || {};
-let approvedInvoices = JSON.parse(localStorage.getItem('approved_invoices_1088')) || {};
+let customOrder =
+  typeof ZakupkiPureUtils !== 'undefined'
+    ? ZakupkiPureUtils.readJsonStorage(
+        localStorage,
+        'purchase_custom_order_1088',
+        [],
+        Array.isArray,
+      )
+    : [];
+let approvedAmounts =
+  typeof ZakupkiPureUtils !== 'undefined'
+    ? ZakupkiPureUtils.readJsonStorage(
+        localStorage,
+        'approved_amounts_1088',
+        {},
+        (value) => value && typeof value === 'object' && !Array.isArray(value),
+      )
+    : {};
+let approvedInvoices =
+  typeof ZakupkiPureUtils !== 'undefined'
+    ? ZakupkiPureUtils.readJsonStorage(
+        localStorage,
+        'approved_invoices_1088',
+        {},
+        (value) => value && typeof value === 'object' && !Array.isArray(value),
+      )
+    : {};
 
 // 🆕 История делегирований (быстрый доступ для UI; источник истины — поле delegateHistory в CRM)
-let delegateHistory = JSON.parse(localStorage.getItem('purchase_delegate_history_1088')) || {};
+let delegateHistory =
+  typeof ZakupkiPureUtils !== 'undefined'
+    ? ZakupkiPureUtils.readJsonStorage(
+        localStorage,
+        'purchase_delegate_history_1088',
+        {},
+        (value) => value && typeof value === 'object' && !Array.isArray(value),
+      )
+    : {};
 
 // Флаг, что сценарий уже запущен для этой закупки (чтобы не дублировать)
 let scenarioRunning = {};
@@ -45,3 +80,7 @@ let syncManagersInProgress = {};
 
 // Защита от параллельного loadAllData
 let loadAllDataInProgress = false;
+const PURCHASE_LOAD_LIMIT = 500;
+let purchaseLoadLimit = PURCHASE_LOAD_LIMIT;
+let purchaseListNext = 0;
+let purchaseListHasMore = false;

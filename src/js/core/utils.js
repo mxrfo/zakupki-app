@@ -84,9 +84,17 @@ function calculateTotalAmount(item) {
   if (!item) return 0;
   const productField = actualFields.amountProduct;
   const deliveryField = actualFields.amountDelivery;
-  const product = productField ? parseAmount(item[productField]) || 0 : 0;
-  const delivery = deliveryField ? parseAmount(item[deliveryField]) || 0 : 0;
-  return product + delivery;
+  const productMinor =
+    typeof ZakupkiPureUtils !== 'undefined'
+      ? ZakupkiPureUtils.parseAmountMinor(item[productField])
+      : 0;
+  const deliveryMinor =
+    typeof ZakupkiPureUtils !== 'undefined'
+      ? ZakupkiPureUtils.parseAmountMinor(item[deliveryField])
+      : 0;
+  const product = Number.isFinite(Number(productMinor)) ? Number(productMinor) : 0;
+  const delivery = Number.isFinite(Number(deliveryMinor)) ? Number(deliveryMinor) : 0;
+  return (product + delivery) / 100;
 }
 
 // Форматирование денег
@@ -152,6 +160,10 @@ function getFileInfo(item, fileFieldCode) {
 
 // Парсинг числовых значений (поддержка форматов 12.345,67 и 12,345.67)
 function parseAmount(v) {
+  if (typeof ZakupkiPureUtils !== 'undefined') {
+    const minor = ZakupkiPureUtils.parseAmountMinor(v);
+    return minor === '' ? '' : minor / 100;
+  }
   if (v === undefined || v === null) return '';
   if (Array.isArray(v)) v = v[0];
   if (typeof v === 'number') return isFinite(v) ? v : '';

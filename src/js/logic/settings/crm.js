@@ -151,6 +151,8 @@ function renderMappingSettings() {
     { key: 'taskSbor', label: '[Тех] ID задачи сбора' },
     { key: 'taskZagruz', label: '[Тех] ID задачи загрузки' },
     { key: 'delegateHistory', label: '[Тех] История делегирований' },
+    { key: 'approvedAmount', label: '[Тех] Согласованная сумма' },
+    { key: 'approvedInvoice', label: '[Тех] Согласованный счёт' },
   ];
   // ✅ FIX: DocumentFragment + createElement/textContent вместо innerHTML (XSS)
   const fragment = document.createDocumentFragment();

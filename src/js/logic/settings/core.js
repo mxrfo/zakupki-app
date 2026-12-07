@@ -21,7 +21,6 @@ function openAdminPanel() {
     document.getElementById('set-categoryid').value = settings.categoryId;
     document.getElementById('set-systemuserid').value = settings.systemUserId || 175;
     document.getElementById('set-clientid').value = settings.clientId || '';
-    document.getElementById('set-clientsecret').value = settings.clientSecret || '';
     document.getElementById('set-chatid').value = settings.chatId || '';
     document.getElementById('set-botid').value = settings.botId || '';
     document.getElementById('set-bothandler').value = settings.botHandler || '';
@@ -57,7 +56,6 @@ function saveSettings() {
   settings.categoryId = safeInt(document.getElementById('set-categoryid').value, 65);
   settings.systemUserId = safeInt(document.getElementById('set-systemuserid').value, 175);
   settings.clientId = document.getElementById('set-clientid').value.trim();
-  settings.clientSecret = document.getElementById('set-clientsecret').value.trim();
   settings.chatId = document.getElementById('set-chatid').value.trim();
   settings.botId = document.getElementById('set-botid').value.trim();
   settings.botHandler = document.getElementById('set-bothandler').value.trim();

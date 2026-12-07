@@ -8,7 +8,16 @@ function applyCache() {
     const cached = localStorage.getItem(CACHE_KEY);
     if (!cached) return;
 
-    const data = JSON.parse(cached);
+    const data =
+      typeof ZakupkiPureUtils !== 'undefined'
+        ? ZakupkiPureUtils.readJsonStorage(
+            localStorage,
+            CACHE_KEY,
+            null,
+            (value) =>
+              value && typeof value === 'object' && ZakupkiPureUtils.validateMetadataCache(value),
+          )
+        : null;
     if (!data || (data.timestamp && Date.now() - data.timestamp > CACHE_TTL_MS)) {
       return;
     }

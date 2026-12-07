@@ -6,6 +6,7 @@
   "type": "commonjs",
   "scripts": {
     "build": "node scripts/build.js",
+    "test": "node --test tests/*.test.js",
     "watch": "npx nodemon --watch src/js --watch src/css --ext js,css,html -x \"node scripts/build.js\"",
     "lint:css": "stylelint \"src/css/**/*.css\"",
     "lint:css:fix": "stylelint \"src/css/**/*.css\" --fix",

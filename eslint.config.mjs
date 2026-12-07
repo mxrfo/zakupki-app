@@ -13,6 +13,11 @@ const projectGlobals = {
   CACHE_KEY: 'readonly',
   BOT_NAME: 'readonly',
   GROUP_CHAT_TITLE: 'readonly',
+  ZakupkiPureUtils: 'readonly',
+  module: 'readonly',
+  bx24CallWithTimeout: 'readonly',
+  bx24BatchWithTimeout: 'readonly',
+  BX24_REQUEST_TIMEOUT_MS: 'readonly',
 
   // state.js
   items: 'writable',
@@ -105,6 +110,10 @@ const projectGlobals = {
   // api/sync.js
   b24Ready: 'writable',
   loadAllDataInProgress: 'writable',
+  PURCHASE_LOAD_LIMIT: 'readonly',
+  purchaseLoadLimit: 'writable',
+  purchaseListNext: 'writable',
+  purchaseListHasMore: 'writable',
   syncManagersInProgress: 'writable',
   deleteInProgress: 'writable',
 
@@ -163,6 +172,7 @@ const projectGlobals = {
   handleDragEnd: 'readonly',
 
   // ui/render.js
+  loadMorePurchases: 'readonly',
   renderGrid: 'readonly',
   renderTable: 'readonly',
   switchTab: 'readonly',

@@ -3,7 +3,16 @@
 // ✅ Promise-обёртка над BX24.callMethod для async/await
 function bx24Call(method, params) {
   return new Promise(function (resolve, reject) {
+    let settled = false;
+    const timer = setTimeout(function () {
+      if (settled) return;
+      settled = true;
+      reject(new Error('Таймаут запроса Битрикс24'));
+    }, 30000);
     BX24.callMethod(method, params, function (res) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
       if (res && res.error()) reject(new Error(getApiErrorMessage(res)));
       else resolve(res);
     });
@@ -137,6 +146,14 @@ async function submitExecutor(e) {
   logAction('Утверждение исполнителя ' + toUserId + ' для закупки ' + id, 'info');
 
   try {
+    const fresh = await bx24Call('crm.item.get', { entityTypeId: ENTITY_TYPE_ID, id: id });
+    const freshItem = fresh && fresh.data ? fresh.data().item : null;
+    if (freshItem) {
+      const mgr = freshItem[actualFields.manager];
+      const mgrIds = Array.isArray(mgr) ? mgr : mgr ? [mgr] : [];
+      if (mgrIds.length > 0) throw new Error('Исполнитель уже был назначен другой сессией');
+    }
+
     // 1. Закрываем задачу на выбор исполнителя
     try {
       await bx24Call('tasks.task.update', {
@@ -146,6 +163,7 @@ async function submitExecutor(e) {
       logAction('Задача закрыта, соисполнитель назначен', 'success');
     } catch (err) {
       logAction('Ошибка обновления задачи: ' + err.message, 'error');
+      throw err;
     }
 
     // 2. Записываем менеджера и переводим стадию
@@ -154,7 +172,21 @@ async function submitExecutor(e) {
     updFields[actualFields.manager] = [String(toUserId)];
     if (sborStageId) updFields.stageId = sborStageId;
 
-    await bx24Call('crm.item.update', { entityTypeId: ENTITY_TYPE_ID, id: id, fields: updFields });
+    try {
+      await bx24Call('crm.item.update', {
+        entityTypeId: ENTITY_TYPE_ID,
+        id: id,
+        fields: updFields,
+      });
+    } catch (crmError) {
+      try {
+        await bx24Call('tasks.task.update', {
+          taskId: taskId,
+          fields: { STATUS: 2, ACCOMPLICES: [] },
+        });
+      } catch (rollbackError) {}
+      throw crmError;
+    }
 
     if (item) {
       item[actualFields.manager] = [String(toUserId)];
@@ -189,11 +221,18 @@ async function submitExecutor(e) {
         const tr2 = await bx24Call('tasks.task.add', { fields: taskPayload });
         const newTaskId = tr2.data().task.id;
         notifyCollectData(toUserId, item);
-        await bx24Call('crm.item.update', {
-          entityTypeId: ENTITY_TYPE_ID,
-          id: id,
-          fields: { [actualFields.taskSbor]: String(newTaskId) },
-        });
+        try {
+          await bx24Call('crm.item.update', {
+            entityTypeId: ENTITY_TYPE_ID,
+            id: id,
+            fields: { [actualFields.taskSbor]: String(newTaskId) },
+          });
+        } catch (crmError) {
+          try {
+            await bx24Call('tasks.task.delete', { taskId: newTaskId });
+          } catch (rollbackError) {}
+          throw crmError;
+        }
         loadAllData();
       } else {
         if (item) notifyCollectData(toUserId, item);

@@ -197,7 +197,9 @@ function loadSettingsWithFallback() {
       let loaded = false;
       if (res && !res.error() && res.data() && res.data().settings) {
         try {
-          settings = { ...settings, ...JSON.parse(res.data().settings) };
+          const parsedSettings = JSON.parse(res.data().settings);
+          settings = { ...settings, ...parsedSettings };
+          delete settings.clientSecret;
           loaded = true;
           logAction('Настройки загружены из app.option', 'success');
         } catch (e) {
@@ -208,7 +210,9 @@ function loadSettingsWithFallback() {
         try {
           const backup = localStorage.getItem('purchase_settings_backup');
           if (backup) {
-            settings = { ...settings, ...JSON.parse(backup) };
+            const parsedSettings = JSON.parse(backup);
+            settings = { ...settings, ...parsedSettings };
+            delete settings.clientSecret;
             logAction('Настройки восстановлены из localStorage', 'info');
             BX24.callMethod(
               'app.option.set',
@@ -368,6 +372,8 @@ function init() {
             'taskSbor',
             'taskZagruz',
             'delegateHistory',
+            'approvedAmount',
+            'approvedInvoice',
           ].forEach((k) => {
             if (!settings.mapping[k]) {
               settings.mapping[k] = DEFAULT_MAPPING[k];
@@ -402,6 +408,12 @@ function init() {
         if (cachedMeta) {
           try {
             const parsed = JSON.parse(cachedMeta);
+            if (
+              typeof ZakupkiPureUtils !== 'undefined' &&
+              !ZakupkiPureUtils.validateMetadataCache(parsed)
+            ) {
+              throw new Error('Неверная структура кэша метаданных');
+            }
             if (parsed.timestamp && Date.now() - parsed.timestamp < CACHE_TTL) {
               useCache = true;
               fieldDefs = parsed.fieldDefs || {};

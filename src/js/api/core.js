@@ -5,6 +5,40 @@ var deleteInProgress = {};
 var urlParamsProcessed = false;
 var lastHandledItemId = '';
 
+const BX24_REQUEST_TIMEOUT_MS = 30000;
+
+function bx24CallWithTimeout(method, params, callback, timeoutMs) {
+  let settled = false;
+  const timer = setTimeout(function () {
+    if (settled) return;
+    settled = true;
+    if (typeof callback === 'function') callback(null, 'timeout');
+  }, timeoutMs || BX24_REQUEST_TIMEOUT_MS);
+
+  BX24.callMethod(method, params, function (res) {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    if (typeof callback === 'function') callback(res, null);
+  });
+}
+
+function bx24BatchWithTimeout(params, callback, timeoutMs) {
+  let settled = false;
+  const timer = setTimeout(function () {
+    if (settled) return;
+    settled = true;
+    if (typeof callback === 'function') callback(null, 'timeout');
+  }, timeoutMs || BX24_REQUEST_TIMEOUT_MS);
+
+  BX24.callBatch(params, function (res) {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    if (typeof callback === 'function') callback(res, null);
+  });
+}
+
 function getPortalDomain() {
   if (window.__portalDomain) return window.__portalDomain;
   try {

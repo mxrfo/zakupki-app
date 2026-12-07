@@ -228,9 +228,12 @@ ${shortDescText}`,
           logAction('Ошибка уведомления руководителю: ' + err.message, 'error');
         }
 
-        const finish = () => {
+        const finish = (success) => {
           sendToWorkInProgress[id] = false;
-          showToast('Задача создана', 'success');
+          showToast(
+            success === false ? 'Задача отменена из-за ошибки CRM' : 'Задача создана',
+            success === false ? 'error' : 'success',
+          );
           closeModal(actionModalId);
           loadAllData();
         };
@@ -244,10 +247,17 @@ ${shortDescText}`,
               fields: { [actualFields.taskVyborSotr]: String(taskId) },
             },
             (saveRes) => {
-              if (saveRes.error())
+              if (saveRes.error()) {
                 logAction('Ошибка сохранения ID задачи: ' + getApiErrorMessage(saveRes), 'error');
-              else item[actualFields.taskVyborSotr] = String(taskId);
-              finish();
+                BX24.callMethod('tasks.task.delete', { taskId: taskId }, function (rollbackRes) {
+                  if (rollbackRes.error())
+                    logAction('Не удалось откатить созданную задачу ' + taskId, 'error');
+                  else logAction('Созданная задача ' + taskId + ' откатана', 'success');
+                });
+              } else {
+                item[actualFields.taskVyborSotr] = String(taskId);
+              }
+              finish(saveRes.error() ? false : true);
             },
           );
         } else {
@@ -338,8 +348,9 @@ ${shortDescText}`,
   } else if (type === 'reject_terms') {
     targetStageId = getStageIdByName('отмен') || getStageIdByName('провал');
   } else if (type === 'approve_invoice') {
-    approvedInvoices[id] = true;
-    saveApprovedInvoices();
+    if (actualFields.approvedInvoice && fieldDefs[actualFields.approvedInvoice]) {
+      fields[actualFields.approvedInvoice] = 'Y';
+    }
     targetStageId = getStageIdByName('обработка') || item.stageId;
   } else if (type === 'reject_invoice') {
     targetStageId = getStageIdByName('отмен') || getStageIdByName('провал');
@@ -370,8 +381,11 @@ ${shortDescText}`,
       fields[actualFields.approver] = [String(currentUser.ID)];
     }
     const amt = calculateTotalAmount(item);
-    approvedAmounts[id] = amt;
-    saveApprovedAmounts();
+    if (actualFields.approvedAmount && fieldDefs[actualFields.approvedAmount]) {
+      fields[actualFields.approvedAmount] = String(
+        ZakupkiPureUtils ? ZakupkiPureUtils.parseAmountMinor(amt) : Math.round(amt * 100),
+      );
+    }
   }
 
   BX24.callMethod(
@@ -385,6 +399,20 @@ ${shortDescText}`,
         try {
           item.stageId = targetStageId;
           if (comment) item[actualFields.comment] = comment;
+          if (type === 'approve_invoice') {
+            approvedInvoices[id] = true;
+            saveApprovedInvoices();
+            if (actualFields.approvedInvoice) item[actualFields.approvedInvoice] = 'Y';
+          }
+          if (type === 'approve_terms') {
+            const approvedAmount = calculateTotalAmount(item);
+            approvedAmounts[id] = approvedAmount;
+            saveApprovedAmounts();
+            if (actualFields.approvedAmount)
+              item[actualFields.approvedAmount] = String(
+                ZakupkiPureUtils.parseAmountMinor(approvedAmount),
+              );
+          }
         } catch (err) {}
 
         if (type === 'approve_terms' || type === 'reject_terms') {
