@@ -11,7 +11,8 @@ function openPastItemsModal() {
 function renderPastItems() {
   const list = document.getElementById('past-list');
   if (!list) return;
-  const q = (document.getElementById('past-search').value || '').trim().toLowerCase();
+  const search = document.getElementById('past-search');
+  const q = ((search && search.value) || '').trim().toLowerCase();
   const all = buildItemSuggestions();
   const filtered = q
     ? all.filter(function (r) {
@@ -21,24 +22,62 @@ function renderPastItems() {
         );
       })
     : all;
+
   if (!filtered.length) {
-    list.innerHTML =
-      '<div class="past-empty">Ничего не найдено. Добавьте первую позицию вручную — она появится в истории после сохранения.</div>';
+    list.innerHTML = `<div class="past-empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/>
+      </svg>
+      <b>Ничего не найдено</b>
+      <span>${
+        q
+          ? 'Измените поисковый запрос.'
+          : 'Добавьте первую позицию вручную — она появится в истории после сохранения.'
+      }</span>
+    </div>`;
+    list._filtered = [];
+    updatePastSelected();
     return;
   }
+
   list.innerHTML = filtered
     .map(function (r, idx) {
       return `<label class="past-row">
       <input type="checkbox" class="past-check" data-idx="${idx}">
-      <div class="past-info">
-        <div class="past-name">${escapeHtml(r.name)}</div>
-        <div class="past-meta">${r.price > 0 ? '<span class="p-price">' + r.price.toFixed(2) + ' ₽</span>' : ''}${r.supplier ? ' · ' + escapeHtml(r.supplier) : ''}${r.purpose ? ' · ' + escapeHtml(r.purpose) : ''}</div>
-      </div>
-      <span class="past-count">${r.count}×</span>
+      <span class="past-info">
+        <span class="past-name">${escapeHtml(r.name)}</span>
+        <span class="past-meta">
+          ${r.price > 0 ? `<span class="p-price">${r.price.toFixed(2)} ₽</span>` : ''}
+          ${r.qty ? `<span>${escapeHtml(String(r.qty))} шт.</span>` : ''}
+          ${r.supplier ? `<span>${escapeHtml(r.supplier)}</span>` : ''}
+          ${r.purpose ? `<span>${escapeHtml(r.purpose)}</span>` : ''}
+        </span>
+      </span>
+      <span class="past-count" title="Сколько раз встречалась в истории">${r.count}×</span>
     </label>`;
     })
     .join('');
   list._filtered = filtered;
+  updatePastSelected();
+}
+
+function updatePastSelected() {
+  const list = document.getElementById('past-list');
+  const checks = list ? list.querySelectorAll('.past-check:checked') : [];
+  const selected = document.getElementById('past-selected');
+  if (selected) selected.textContent = checks.length ? checks.length + ' выбрано' : '0 выбрано';
+  const add = document.getElementById('btn-past-add');
+  if (add) add.disabled = checks.length === 0;
+  const total = document.getElementById('past-total');
+  if (total) total.textContent = (list && list._filtered ? list._filtered.length : 0) + ' поз.';
+}
+
+function clearPastSearch() {
+  const search = document.getElementById('past-search');
+  if (!search) return;
+  search.value = '';
+  renderPastItems();
+  search.focus();
 }
 
 function addSelectedPastItems() {
@@ -62,6 +101,13 @@ function addSelectedPastItems() {
   maybeAutoFillShortDesc();
 }
 
+document.addEventListener('change', function (event) {
+  if (event.target && event.target.classList && event.target.classList.contains('past-check')) {
+    updatePastSelected();
+  }
+});
+
 window.openPastItemsModal = openPastItemsModal;
 window.renderPastItems = renderPastItems;
 window.addSelectedPastItems = addSelectedPastItems;
+window.clearPastSearch = clearPastSearch;

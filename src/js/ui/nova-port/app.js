@@ -444,6 +444,9 @@
     if (idx >= cards.length) idx = cards.length - 1;
     if (idx < 0) idx = 0;
     container.dataset.currentPos = String(idx);
+    for (var i = 0; i < cards.length; i += 1) {
+      cards[i].classList.toggle('is-current', i === idx);
+    }
     if (label) label.textContent = cards.length ? idx + 1 + ' / ' + cards.length : '0 / 0';
   }
 
@@ -510,6 +513,9 @@
               if (rel <= offset + 8) idx = i;
             });
             container.dataset.currentPos = String(idx);
+            cards.forEach(function (card, i) {
+              card.classList.toggle('is-current', i === idx);
+            });
             var label = document.getElementById('position-nav-label');
             if (label) label.textContent = idx + 1 + ' / ' + cards.length;
           });

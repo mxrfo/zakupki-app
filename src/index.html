@@ -794,14 +794,17 @@
     </div>
     <div
       id="modal-past"
-      class="modal-overlay"
+      class="modal-overlay past-overlay"
       role="dialog"
       aria-modal="true"
       aria-labelledby="past-modal-title"
     >
-      <div class="modal modal-lg">
-        <div class="modal-header">
-          <h2 id="past-modal-title">Выбрать позиции из прошлых закупок</h2>
+      <div class="modal modal-lg past-modal nova-brackets">
+        <div class="modal-header past-modal__header">
+          <div class="past-modal__heading">
+            <p class="past-modal__eyebrow">История закупок · вставка позиций</p>
+            <h2 id="past-modal-title">Выбрать позиции из прошлых закупок</h2>
+          </div>
           <button
             class="btn-close"
             onclick="closeModal('modal-past')"
@@ -822,9 +825,9 @@
             </svg>
           </button>
         </div>
-        <div class="modal-body">
+        <div class="modal-body past-modal__body">
           <div class="past-toolbar">
-            <div class="search-bar search-full">
+            <div class="search past-search">
               <svg
                 class="search-icon"
                 viewBox="0 0 24 24"
@@ -836,28 +839,42 @@
                 aria-hidden="true"
               >
                 <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="21.65" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
               </svg>
               <input
                 type="text"
                 id="past-search"
-                placeholder="Поиск по наименованию..."
+                placeholder="Поиск по наименованию…"
                 oninput="renderPastItems()"
+                aria-label="Поиск по прошлым позициям"
               />
+              <button
+                type="button"
+                class="past-search__clear"
+                onclick="clearPastSearch()"
+                aria-label="Очистить поиск"
+              >
+                ×
+              </button>
             </div>
+            <span class="past-total" id="past-total"></span>
           </div>
-          <div class="past-list" id="past-list"></div>
+          <div class="past-list thin-scroll" id="past-list"></div>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn" onclick="closeModal('modal-past')">Отмена</button>
-          <button
-            type="button"
-            class="btn btn-primary"
-            id="btn-past-add"
-            onclick="addSelectedPastItems()"
-          >
-            Добавить выбранные
-          </button>
+        <div class="modal-footer past-modal__footer">
+          <span class="past-selected" id="past-selected">0 выбрано</span>
+          <div class="past-modal__actions">
+            <button type="button" class="btn" onclick="closeModal('modal-past')">Отмена</button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              id="btn-past-add"
+              onclick="addSelectedPastItems()"
+              disabled
+            >
+              Добавить выбранные
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -903,17 +920,23 @@
               <div class="form-row-calc">
                 <div class="form-group form-col-no-margin">
                   <label for="data-amount-product">Сумма товаров (без доставки) *</label>
-                  <input
-                    type="number"
-                    id="data-amount-product"
-                    required
-                    step="0.01"
-                    placeholder="0.00"
-                  />
+                  <div class="unit-input">
+                    <input
+                      type="number"
+                      id="data-amount-product"
+                      required
+                      step="0.01"
+                      placeholder="0.00"
+                    />
+                    <span class="unit">₽</span>
+                  </div>
                 </div>
                 <div class="form-group form-col-no-margin">
                   <label for="data-amount-delivery">Сумма доставки</label>
-                  <input type="number" id="data-amount-delivery" step="0.01" placeholder="0.00" />
+                  <div class="unit-input">
+                    <input type="number" id="data-amount-delivery" step="0.01" placeholder="0.00" />
+                    <span class="unit">₽</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -979,7 +1002,10 @@
             <input type="hidden" id="edit-amount-id" />
             <div class="form-group">
               <label for="edit-amount-value">Новая сумма товаров (без доставки) *</label>
-              <input type="number" id="edit-amount-value" step="0.01" required />
+              <div class="unit-input">
+                <input type="number" id="edit-amount-value" step="0.01" required />
+                <span class="unit">₽</span>
+              </div>
             </div>
           </div>
           <div class="modal-footer">
