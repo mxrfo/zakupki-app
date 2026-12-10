@@ -768,12 +768,6 @@
           : /approve|send_to_work|confirm|соглас|в работу/i.test(code)
             ? 'approve'
             : '';
-      var kindClass =
-        kind === 'rework'
-          ? ' action-dock__btn--rework'
-          : kind === 'danger'
-            ? ' action-dock__btn--danger'
-            : ' action-dock__btn--approve';
       var tone =
         kind === 'approve'
           ? 'approve'
@@ -786,6 +780,16 @@
                 : /загруз|счет|счёт|сравн/i.test(label)
                   ? 'stage'
                   : '';
+      var kindClass =
+        tone === 'approve'
+          ? ' action-dock__btn--approve'
+          : tone === 'rework'
+            ? ' action-dock__btn--rework'
+            : tone === 'reject'
+              ? ' action-dock__btn--danger'
+              : tone === 'stage'
+                ? ' action-dock__btn--stage'
+                : ' action-dock__btn--info';
       var iconClass = 'action-dock__icon' + (tone ? ' action-dock__icon--' + tone : '');
       mainButtons.push(
         '<button class="action-dock__btn' +
@@ -829,7 +833,7 @@
     var utilityButtons = [];
     if (invoice || invoiceLink) {
       utilityButtons.push(
-        '<button class="action-dock__btn" type="button" data-dock="invoice">' +
+        '<button class="action-dock__btn action-dock__btn--stage" type="button" data-dock="invoice">' +
           window.NovaIcons.icon('download', 14, 'action-dock__icon action-dock__icon--stage') +
           'Счёт</button>',
       );

@@ -244,25 +244,26 @@
 }
 
 .btn-success {
-  border-color: #2563eb;
-  color: #1e3a8a;
+  border-color: #16a34a;
+  color: #14532d;
 }
 
 .btn-success:hover {
-  background: rgba(37, 99, 235, 0.15);
-  border-color: #2563eb;
-  color: #1e3a8a;
+  background: rgba(22, 163, 74, 0.15);
+  border-color: #16a34a;
+  color: #14532d;
 }
 
 .btn-warning {
-  border-color: #ea580c;
-  color: #9a3412;
+  border-color: var(--stage-color, #ea580c);
+  color: var(--ink);
 }
 
 .btn-warning:hover {
   background: rgba(234, 88, 12, 0.15);
-  border-color: #ea580c;
-  color: #9a3412;
+  background: color-mix(in srgb, var(--stage-color, #ea580c) 15%, transparent);
+  border-color: var(--stage-color, #ea580c);
+  color: var(--ink);
 }
 
 .btn svg {

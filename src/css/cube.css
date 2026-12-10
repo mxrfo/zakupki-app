@@ -197,6 +197,12 @@
 }
 
 .action-dock__btn--approve:hover {
+  border-color: #16a34a;
+  background: rgba(22, 163, 74, 0.15);
+  color: #14532d;
+}
+
+.action-dock__btn--info:hover {
   border-color: #2563eb;
   background: rgba(37, 99, 235, 0.15);
   color: #1e3a8a;
@@ -204,9 +210,17 @@
 
 .action-dock__btn--rework:hover,
 .action-dock__btn[data-dock="question"]:hover {
-  border-color: #ea580c;
+  border-color: var(--stage-color, #ea580c);
   background: rgba(234, 88, 12, 0.15);
-  color: #9a3412;
+  background: color-mix(in srgb, var(--stage-color, #ea580c) 15%, transparent);
+  color: var(--ink);
+}
+
+.action-dock__btn--stage:hover {
+  border-color: var(--stage-color, var(--ink));
+  background: rgba(20, 20, 20, 0.08);
+  background: color-mix(in srgb, var(--stage-color, var(--ink)) 15%, transparent);
+  color: var(--ink);
 }
 
 .action-dock__btn--danger {
