@@ -356,10 +356,12 @@
     var mono = '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
     var sans = '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif';
 
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#060709';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
     ctx.save();
     ctx.scale(scale, scale);
-    ctx.fillStyle = '#060709';
-    ctx.fillRect(0, 0, w, h);
 
     // Верхняя цветная плашка стадии
     ctx.fillStyle = meta.color;
@@ -455,10 +457,17 @@
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       var lines = wrapText(ctx, desc, w - 104, 3);
-      var curY = 238;
+      var lineH = 46;
+      var bandTop = 230;
+      var bandBottom = 440;
+      var startY =
+        lines.length <= 2
+          ? Math.round(bandTop + (bandBottom - bandTop - lines.length * lineH) / 2)
+          : 238;
+      var curY = startY;
       lines.forEach(function (line) {
         ctx.fillText(line, 52, curY);
-        curY += 46;
+        curY += lineH;
       });
       ctx.textBaseline = 'alphabetic';
     }
@@ -1157,9 +1166,10 @@
     );
 
     dock.innerHTML =
-      '<div class="action-dock__main nova-brackets">' +
+      '<div class="action-dock__main">' +
       (mainButtons.join('') || '<span class="action-dock__empty">Нет действий</span>') +
       '</div><div class="action-dock__right">' +
+      '<div class="action-dock__divider" aria-hidden="true"></div>' +
       '<div class="action-dock__utility">' +
       utilityButtons.join('') +
       '</div>' +

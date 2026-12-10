@@ -122,14 +122,14 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 8px;
   max-width: 1040px;
   width: 100%;
   min-height: 56px;
   margin: 0 auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
 }
 
 .action-dock__main {
@@ -137,24 +137,30 @@
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
-  padding: 6px;
-  border: 1px solid var(--ink);
-  background: var(--surface);
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .action-dock__right {
   position: absolute;
-  right: 0;
+  right: 6px;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
+  gap: 6px;
   flex-wrap: nowrap;
-  padding: 3px;
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.action-dock__divider {
+  width: 1px;
+  height: 20px;
+  flex: none;
+  background: var(--line-strong);
 }
 
 .action-dock__admin,
