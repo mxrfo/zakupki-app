@@ -363,11 +363,10 @@
   color: #fff;
 }
 
-.table-action-icon--question:hover,
-.row-actions .action-icon-btn[title*="работ"]:hover {
-  background: transparent;
+.table-action-icon--question:hover {
+  background: var(--stage-color, var(--warning));
   border-color: var(--stage-color, var(--warning));
-  color: var(--stage-color, var(--warning));
+  color: var(--stage-text, #fff);
 }
 
 .table-action-icon--details:hover {

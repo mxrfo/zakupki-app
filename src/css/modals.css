@@ -706,11 +706,14 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-right: 4px;
-  scroll-snap-type: y mandatory;
 }
 
-.pos-card {
-  scroll-snap-align: start;
+.position-list .pos-card {
+  display: none;
+}
+
+.position-list .pos-card.is-current {
+  display: block;
 }
 
 .position-list-footer {
@@ -735,8 +738,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-btn);
   font-size: 16px;
@@ -744,12 +747,14 @@
   color: var(--ink);
   transition:
     border-color var(--dur-base) ease,
-    background-color var(--dur-base) ease;
+    background-color var(--dur-base) ease,
+    color var(--dur-base) ease;
 }
 
 .position-nav__btn:hover {
   border-color: var(--ink);
-  background: rgba(20, 20, 20, 0.05);
+  background: var(--ink);
+  color: var(--bg);
 }
 
 .position-nav__label {
@@ -778,6 +783,65 @@
   gap: 1px;
   background: var(--line-strong);
   border: 1px solid var(--line-strong);
+}
+
+.review-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.review-head__title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.review-head__hint {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-dim);
+}
+
+.review-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--ink);
+  background: var(--surface);
+}
+
+.review-total span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-dim);
+}
+
+.review-total small {
+  font-size: 8px;
+}
+
+.review-total strong {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .review-item {
@@ -873,18 +937,7 @@
   overflow: hidden;
   transition:
     border-color var(--dur-base) ease,
-    background-color var(--dur-base) ease,
-    box-shadow var(--dur-base) ease;
-}
-
-.pos-card.is-current {
-  border-color: var(--ink);
-  background: var(--surface-elevated);
-  box-shadow: inset 3px 0 0 var(--ink);
-}
-
-.pos-card.is-current .pos-head {
-  background: var(--bg);
+    background-color var(--dur-base) ease;
 }
 
 .pos-card input,

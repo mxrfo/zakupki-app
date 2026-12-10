@@ -134,16 +134,25 @@
 }
 
 .action-dock__main,
-.action-dock__extra {
+.action-dock__admin,
+.action-dock__utility {
   display: flex;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
 }
 
-.action-dock__extra {
+.action-dock__admin {
   margin-left: auto;
-  justify-content: flex-end;
+}
+
+.action-dock__utility {
+  margin-left: auto;
+}
+
+.action-dock__btn--compact {
+  min-width: auto;
+  padding: 0 10px;
 }
 
 .action-dock__btn {

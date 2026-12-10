@@ -887,7 +887,7 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
             <div class="nova-card__timeline">${pips}</div>
             <div class="nova-card__people"><span>Заказчик: ${escapeHtml(creatorName)}</span><span>Менеджер: ${escapeHtml(managerName)}</span></div>
           </div>
-          ${actionClass ? `<div class="purchase-card__actions purchase-card__actions--${actionClass}${actionClass === 'approval' ? ' purchase-card__approval-actions' : ''}">${buttonsHtml}<button class="btn purchase-card__details-btn" type="button" onclick="event.stopPropagation(); openViewModal(${safeId})">Детали</button>${adminActionsHtml ? `<span class="purchase-card__admin-actions">${adminActionsHtml}</span>` : ''}</div>` : ''}
+          ${actionClass ? `<div class="purchase-card__actions purchase-card__actions--${actionClass}${actionClass === 'approval' ? ' purchase-card__approval-actions' : ''}"><div class="purchase-card__actions-main">${buttonsHtml}</div><div class="purchase-card__actions-admin">${adminActionsHtml}</div><div class="purchase-card__actions-details"><button class="btn purchase-card__details-btn" type="button" onclick="event.stopPropagation(); openViewModal(${safeId})">Детали</button></div></div>` : ''}
           ${isFullView && econComment ? `<div class="nova-card__comment">${econComment}</div>` : ''}
           ${isFullView && isAmountChanged ? `<div class="purchase-card__warning">${ALERT_TRIANGLE_ICON}<span>Сумма изменена: <b>${escapeHtml(formatMoney(savedAmount))}</b> <span class="purchase-card__warning-arrow">→</span> <b>${escapeHtml(formatMoney(currentTotalAmount))}</b></span></div>` : ''}
         </div>
@@ -1047,7 +1047,7 @@ function renderTable(container, filtered) {
     const selected =
       typeof activePurchaseId !== 'undefined' && String(activePurchaseId) === String(safeId);
 
-    html += `<tr data-id="${safeId}" class="${selected ? 'is-selected' : ''}" style="--stage-color:${stageColor}" tabindex="0" onclick="openViewModal(${safeId})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openViewModal(${safeId})}">
+    html += `<tr data-id="${safeId}" class="${selected ? 'is-selected' : ''}" style="--stage-color:${stageColor};--stage-text:${stageMeta.text}" tabindex="0" onclick="openViewModal(${safeId})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openViewModal(${safeId})}">
       <td class="cell-number" data-label="Закупка">
         <div class="cell-number__row"><span class="cell-stage-square" style="background:${stageColor}"></span><span class="cell-number__id">№${safeId}</span></div>
         <div class="cell-number__date">${createdDateDisplay}</div>

@@ -103,6 +103,7 @@
     hintTimer: 0,
     lastStageCode: null,
     lastActiveId: '',
+    actionHint: '',
     cubeMap: null,
     pedestal: null,
     activeShadow: null,
@@ -239,7 +240,17 @@
     return name.indexOf('отмен') !== -1;
   }
 
-  function drawScreenCanvas(canvas, item) {
+  function fitFont(ctx, text, maxW, size, family, weight, minSize) {
+    var s = size;
+    var floor = minSize || 10;
+    for (;;) {
+      ctx.font = (weight || 500) + ' ' + s + 'px ' + family;
+      if (ctx.measureText(text).width <= maxW || s <= floor) return s;
+      s -= 2;
+    }
+  }
+
+  function drawScreenCanvas(canvas, item, actionHint) {
     var ctx = canvas.getContext('2d');
     if (!ctx) return;
     var scale = canvas.width / LOGICAL_SCREEN;
@@ -248,26 +259,15 @@
     var meta = window.NovaData
       ? window.NovaData.getNovaStageMeta(item)
       : { color: '#B0B2B5', code: 'ST-01', label: 'Стадия', text: '#141414', order: 1 };
+    var mono = '"IBM Plex Mono", monospace';
+    var sans = '"IBM Plex Sans", sans-serif';
+    var display = '"Schibsted Grotesk", "IBM Plex Sans", sans-serif';
+    var maxW = w - 76;
 
     ctx.save();
     ctx.scale(scale, scale);
     ctx.fillStyle = '#111115';
     ctx.fillRect(0, 0, w, h);
-
-    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-    ctx.lineWidth = 1;
-    for (var x = 64; x < w; x += 64) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, h);
-      ctx.stroke();
-    }
-    for (var y = 64; y < h; y += 64) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(w, y);
-      ctx.stroke();
-    }
 
     ctx.strokeStyle = meta.color;
     ctx.lineWidth = 4;
@@ -275,51 +275,51 @@
 
     ctx.textBaseline = 'top';
     ctx.textAlign = 'left';
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    ctx.font = '500 22px "IBM Plex Mono", monospace';
-    ctx.fillText('ЗАКУПКА', 38, 40);
 
+    // Шапка: номер закупки одной строкой
     ctx.fillStyle = '#ffffff';
-    ctx.font = '500 42px "IBM Plex Mono", monospace';
-    ctx.fillText('№' + String(item.id), 38, 68);
+    ctx.font = '500 25px ' + mono;
+    ctx.fillText('ЗАКУПКА №' + String(item.id), 38, 36);
 
+    // Код стадии
     ctx.fillStyle = meta.color;
-    ctx.fillRect(w - 156, 40, 118, 44);
+    ctx.fillRect(w - 150, 36, 112, 40);
     ctx.fillStyle = meta.text;
-    ctx.font = '600 24px "IBM Plex Mono", monospace';
+    ctx.font = '600 22px ' + mono;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(meta.code, w - 97, 62);
+    ctx.fillText(meta.code, w - 94, 56);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
 
     ctx.strokeStyle = 'rgba(255,255,255,0.14)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(38, 134);
-    ctx.lineTo(w - 38, 134);
+    ctx.moveTo(38, 96);
+    ctx.lineTo(w - 38, 96);
     ctx.stroke();
 
+    // Стадия
     ctx.fillStyle = meta.color;
-    ctx.font = '500 21px "IBM Plex Mono", monospace';
-    ctx.fillText(String(meta.label).toUpperCase().slice(0, 26), 38, 154);
+    fitFont(ctx, String(meta.label).toUpperCase(), maxW, 24, mono, 500, 14);
+    ctx.fillText(String(meta.label).toUpperCase().slice(0, 30), 38, 112);
 
+    // Сумма
     var total = typeof calculateTotalAmount === 'function' ? calculateTotalAmount(item) : 0;
+    var totalText = money(total);
     ctx.fillStyle = '#ffffff';
-    ctx.font = '600 54px "Schibsted Grotesk", "IBM Plex Sans", sans-serif';
-    ctx.fillText(truncate(money(total), 16), 38, 206);
+    fitFont(ctx, totalText, maxW, 62, display, 600, 26);
+    ctx.fillText(totalText, 38, 166);
 
+    // Раздел · направление
     var section = displayValue(item, actualFields.section, 'enum');
     var direction = displayValue(item, actualFields.direction, 'enum');
+    var sectionLine = truncate(section + ' · ' + direction, 34);
+    ctx.fillStyle = 'rgba(255,255,255,0.86)';
+    fitFont(ctx, sectionLine, maxW, 22, sans, 500, 12);
+    ctx.fillText(sectionLine, 38, 262);
 
-    ctx.fillStyle = 'rgba(255,255,255,0.48)';
-    ctx.font = '500 18px "IBM Plex Mono", monospace';
-    ctx.fillText('РАЗДЕЛ: ' + String(section).toUpperCase(), 38, 294);
-
-    ctx.fillStyle = 'rgba(255,255,255,0.92)';
-    ctx.font = '500 24px "IBM Plex Sans", sans-serif';
-    ctx.fillText(truncate(direction, 26), 38, 326);
-
+    // Срок
     var rawDeadline = item[actualFields.deadlineZakup];
     var deadlineText =
       typeof getDeadlineDisplay === 'function' ? getDeadlineDisplay(rawDeadline) : '—';
@@ -327,11 +327,21 @@
       window.NovaData && window.NovaData.isPurchaseOverdue
         ? window.NovaData.isPurchaseOverdue(item)
         : rawDeadline && new Date(rawDeadline).getTime() < Date.now();
-    ctx.fillStyle = overdue ? '#ff5a5f' : 'rgba(255,255,255,0.58)';
-    ctx.font = '500 20px "IBM Plex Mono", monospace';
-    ctx.fillText((overdue ? 'ПРОСРОЧЕНО · ' : 'СРОК · ') + deadlineText, 38, 376);
+    ctx.fillStyle = overdue ? '#ff5a5f' : 'rgba(255,255,255,0.6)';
+    ctx.font = '500 21px ' + mono;
+    ctx.fillText((overdue ? 'ПРОСРОЧЕНО · ' : 'СРОК · ') + deadlineText, 38, 308);
 
-    var barY = h - 64;
+    // Реакция на ховер кнопки действия: полоса-акцент, без сдвига текста
+    if (actionHint) {
+      ctx.fillStyle = meta.color;
+      ctx.fillRect(38, 350, 3, 18);
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.font = '500 18px ' + mono;
+      ctx.fillText(truncate(String(actionHint).toUpperCase(), 28), 50, 349);
+    }
+
+    // 8 шагов прогресса
+    var barY = h - 52;
     var barW = w - 76;
     var segments = 8;
     var gap = 8;
@@ -345,7 +355,7 @@
       if (cancelled) ctx.fillStyle = 'rgba(255, 0, 0, 0.72)';
       else if (i < progress) ctx.fillStyle = meta.color;
       else ctx.fillStyle = 'rgba(255,255,255,0.12)';
-      ctx.fillRect(38 + i * (segW + gap), barY, segW, 14);
+      ctx.fillRect(38 + i * (segW + gap), barY, segW, 12);
     }
     ctx.restore();
   }
@@ -674,6 +684,18 @@
     }
   }
 
+  function setScreenHint(label) {
+    if (label === state.actionHint) return;
+    state.actionHint = label;
+    var active = activeSlide();
+    if (!active || !state.cubeMap) return;
+    var cube = state.cubeMap.get(String(active.dataset.id));
+    var item = state.itemMap ? state.itemMap[String(active.dataset.id)] : null;
+    if (!cube || !item) return;
+    drawScreenCanvas(cube.canvas, item, label);
+    cube.screenTex.needsUpdate = true;
+  }
+
   function renderDock() {
     var dock = document.getElementById('nova-dock');
     var active = activeSlide();
@@ -691,10 +713,10 @@
     }
     var card = active.querySelector('.purchase-card') || active;
     var primaryActions = Array.prototype.slice.call(
-      card.querySelectorAll('.purchase-card__actions > button, .purchase-card__actions > a'),
+      card.querySelectorAll('.purchase-card__actions-main button, .purchase-card__actions-main a'),
     );
     var adminActions = Array.prototype.slice.call(
-      card.querySelectorAll('.purchase-card__admin-actions .action-icon-btn'),
+      card.querySelectorAll('.purchase-card__actions-admin .action-icon-btn'),
     );
     var actions = primaryActions.filter(function (b) {
       return !b.disabled;
@@ -753,10 +775,10 @@
       );
     }
 
-    var extraButtons = [];
+    var adminButtons = [];
     adminActions.forEach(function (b, i) {
       var adminLabel = b.getAttribute('aria-label') || b.title || 'Действие';
-      extraButtons.push(
+      adminButtons.push(
         '<button class="action-dock__btn action-dock__btn--icon" type="button" data-admin="' +
           i +
           '" title="' +
@@ -768,20 +790,25 @@
           '</button>',
       );
     });
-    extraButtons.push(
-      '<button class="action-dock__btn action-dock__btn--icon" type="button" data-dock="spin" aria-label="Повернуть куб" title="Повернуть куб">' +
+    var utilityButtons = [];
+    utilityButtons.push(
+      '<button class="action-dock__btn action-dock__btn--compact" type="button" data-dock="spin" aria-label="Повернуть куб на 360 градусов" title="Повернуть куб на 360°">' +
         window.NovaIcons.icon('rotate-cw', 14) +
-        '</button>',
+        '<span>360°</span></button>',
     );
-    extraButtons.push(
+    utilityButtons.push(
       '<button class="action-dock__btn" type="button" data-dock="details">Детали</button>',
     );
 
     dock.innerHTML =
       '<div class="action-dock__main">' +
       (mainButtons.join('') || '<span class="action-dock__empty">Нет действий</span>') +
-      '</div><div class="action-dock__extra">' +
-      extraButtons.join('') +
+      '</div>' +
+      (adminButtons.length
+        ? '<div class="action-dock__admin">' + adminButtons.join('') + '</div>'
+        : '') +
+      '<div class="action-dock__utility">' +
+      utilityButtons.join('') +
       '</div>';
 
     dock.querySelectorAll('[data-dock]').forEach(function (btn) {
@@ -810,6 +837,23 @@
       btn.addEventListener('click', function () {
         var target = adminActions[Number(btn.getAttribute('data-admin'))];
         if (target) target.click();
+      });
+    });
+
+    // Реакция экрана куба на ховер/фокус кнопки действия (без движения куба).
+    dock.querySelectorAll('.action-dock__btn').forEach(function (btn) {
+      var hint = (btn.textContent || '').trim() || btn.getAttribute('aria-label') || 'Действие';
+      btn.addEventListener('pointerenter', function () {
+        setScreenHint(hint);
+      });
+      btn.addEventListener('pointerleave', function () {
+        setScreenHint('');
+      });
+      btn.addEventListener('focus', function () {
+        setScreenHint(hint);
+      });
+      btn.addEventListener('blur', function () {
+        setScreenHint('');
       });
     });
   }

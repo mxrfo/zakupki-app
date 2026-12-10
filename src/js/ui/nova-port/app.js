@@ -461,12 +461,6 @@
     container.dataset.currentPos = String(idx);
     var card = cards[idx];
     if (card.tagName === 'DETAILS') card.open = true;
-    container.dataset.navLock = String(Date.now() + 600);
-    var target =
-      card.getBoundingClientRect().top -
-      container.getBoundingClientRect().top +
-      container.scrollTop;
-    container.scrollTo({ top: Math.max(0, target - 4), behavior: 'auto' });
     updatePositionNav();
   }
 
@@ -485,6 +479,14 @@
         'wheel',
         function (event) {
           if (Math.abs(event.deltaY) < 1) return;
+          var scrollable = container.scrollHeight > container.clientHeight + 1;
+          if (scrollable) {
+            var atTop = container.scrollTop <= 0;
+            var atBottom =
+              container.scrollTop + container.clientHeight >= container.scrollHeight - 1;
+            var goingDown = event.deltaY > 0;
+            if (!(goingDown ? atBottom : atTop)) return;
+          }
           event.preventDefault();
           var now = Date.now();
           if (now - Number(container.dataset.wheelAt || 0) < 320) return;
@@ -492,35 +494,6 @@
           stepPosition(event.deltaY > 0 ? 1 : -1);
         },
         { passive: false },
-      );
-      container.addEventListener(
-        'scroll',
-        function () {
-          if (container._navRaf) return;
-          if (Date.now() < Number(container.dataset.navLock || 0)) {
-            container.dataset.navLock = String(Date.now() + 150);
-            return;
-          }
-          container._navRaf = requestAnimationFrame(function () {
-            container._navRaf = 0;
-            var cards = Array.prototype.slice.call(container.querySelectorAll('.pos-card'));
-            if (!cards.length) return;
-            var top = container.getBoundingClientRect().top;
-            var offset = container.scrollTop;
-            var idx = 0;
-            cards.forEach(function (card, i) {
-              var rel = card.getBoundingClientRect().top - top + offset;
-              if (rel <= offset + 8) idx = i;
-            });
-            container.dataset.currentPos = String(idx);
-            cards.forEach(function (card, i) {
-              card.classList.toggle('is-current', i === idx);
-            });
-            var label = document.getElementById('position-nav-label');
-            if (label) label.textContent = idx + 1 + ' / ' + cards.length;
-          });
-        },
-        { passive: true },
       );
     }
     updatePositionNav();

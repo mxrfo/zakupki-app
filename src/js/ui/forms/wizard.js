@@ -200,13 +200,20 @@ function renderCreateSummary() {
   const sumText =
     sum.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
   c.innerHTML = `
+    <div class="review-head">
+      <span class="review-head__title">Проверьте заявку</span>
+      <span class="review-head__hint">После создания она попадёт в ST-01</span>
+    </div>
     <div class="review-grid">
       <div class="review-item"><div class="review-label">Ответственный отдел</div><div class="review-value">${escapeHtml(deptText)}</div></div>
       <div class="review-item"><div class="review-label">Крайний срок закупки</div><div class="review-value">${dlText}</div></div>
       <div class="review-item"><div class="review-label">Раздел / Направление д/с</div><div class="review-value">${escapeHtml(secText)} / ${escapeHtml(dirText)}</div></div>
       <div class="review-item"><div class="review-label">Позиций закупки</div><div class="review-value">${posCount === 0 ? 'детализация не заполнена' : posCount}</div></div>
       <div class="review-item full"><div class="review-label">Краткое описание</div><div class="review-value">${escapeHtml(shortDesc)}</div></div>
-      <div class="review-item full"><div class="review-label">Сумма позиций (без доставки)</div><div class="review-value amount">${sumText}</div></div>
+    </div>
+    <div class="review-total">
+      <span>Сумма позиций <small>без доставки</small></span>
+      <strong>${sumText}</strong>
     </div>`;
 }
 

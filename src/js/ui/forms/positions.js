@@ -38,7 +38,7 @@ function updateToggleAllBtnState() {
 
   const cards = Array.from(container.querySelectorAll('.pos-card'));
   const collapsed = container.classList.contains('is-collapsed');
-  btn.hidden = cards.length === 0;
+  btn.hidden = cards.length < 2;
   const label = collapsed ? 'Развернуть все' : 'Свернуть все';
   btn.setAttribute('aria-label', label);
   btn.title = label;
@@ -203,10 +203,7 @@ function addDetailRow(data) {
 
   container.appendChild(details);
   container.classList.remove('is-collapsed');
-  cancelAnimationFrame(container._scrollRaf);
-  container._scrollRaf = requestAnimationFrame(function () {
-    container.scrollTop = container.scrollHeight;
-  });
+  container.dataset.currentPos = String(container.querySelectorAll('.pos-card').length - 1);
   updatePositionNumbers();
   updateToggleAllBtnState();
   renderEmptyState();

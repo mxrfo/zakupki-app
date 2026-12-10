@@ -570,6 +570,36 @@
   margin-left: auto;
 }
 
+.purchase-card__actions-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.purchase-card__actions-admin {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.purchase-card__actions-details {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.purchase-card__actions .btn {
+  border-color: var(--line-strong);
+}
+
+.purchase-card__actions .btn:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
 .purchase-card__admin-actions .action-icon-btn {
   width: 28px;
   height: 28px;
