@@ -835,7 +835,7 @@
     );
 
     dock.innerHTML =
-      '<div class="action-dock__main">' +
+      '<div class="action-dock__main nova-brackets">' +
       (mainButtons.join('') || '<span class="action-dock__empty">Нет действий</span>') +
       '</div><div class="action-dock__right">' +
       '<div class="action-dock__utility">' +
