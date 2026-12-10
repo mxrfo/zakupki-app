@@ -1,0 +1,42 @@
+{
+  "Name": "Bitrix24 Direct",
+  "GlobalProxy": "true",
+  "DirectSites": [
+    "domain:bitrix24.ru",
+    "domain:bitrix24.com",
+    "domain:bitrix24.eu",
+    "domain:bitrix24.de",
+    "domain:bitrix24.es",
+    "domain:bitrix24.fr",
+    "domain:bitrix24.it",
+    "domain:bitrix24.pl",
+    "domain:bitrix24.jp",
+    "domain:bitrix24.kz",
+    "domain:bitrix24.ua",
+    "domain:bitrix24.in",
+    "domain:bitrix24.id",
+    "domain:bitrix24.com.tr",
+    "domain:bitrix24.com.br",
+    "domain:bitrix24.ae",
+    "domain:bitrix24.cn",
+    "domain:bitrix24.vn",
+    "domain:bitrix24.net",
+    "domain:bitrix24.tech",
+    "domain:bitrix.info",
+    "domain:1c-bitrix.ru"
+  ],
+  "DirectIp": [
+    "geoip:private",
+    "10.0.0.0/8",
+    "172.16.0.0/12",
+    "192.168.0.0/16",
+    "169.254.0.0/16",
+    "224.0.0.0/4",
+    "255.255.255.255"
+  ],
+  "ProxySites": [],
+  "ProxyIp": [],
+  "BlockSites": [],
+  "BlockIp": [],
+  "DomainStrategy": "IPIfNonMatch"
+}

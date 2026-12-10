@@ -1,0 +1,233 @@
+﻿├── docs
+│   ├── context-chunks
+│   │   ├── project-context-001.md
+│   │   ├── project-context-002.md
+│   │   ├── project-context-003.md
+│   │   ├── project-context-004.md
+│   │   ├── project-context-005.md
+│   │   ├── project-context-006.md
+│   │   ├── project-context-007.md
+│   │   ├── project-context-008.md
+│   │   ├── project-context-009.md
+│   │   ├── project-context-010.md
+│   │   ├── project-context-011.md
+│   │   ├── project-context-012.md
+│   │   ├── project-context-013.md
+│   │   ├── project-context-014.md
+│   │   ├── project-context-015.md
+│   │   ├── project-context-016.md
+│   │   ├── project-context-017.md
+│   │   ├── project-context-018.md
+│   │   ├── project-context-019.md
+│   │   ├── project-context-020.md
+│   │   ├── project-context-021.md
+│   │   ├── project-context-022.md
+│   │   ├── project-context-023.md
+│   │   ├── project-context-024.md
+│   │   ├── project-context-025.md
+│   │   ├── project-context-026.md
+│   │   ├── project-context-027.md
+│   │   ├── project-context-028.md
+│   │   ├── project-context-029.md
+│   │   ├── project-context-030.md
+│   │   ├── project-context-031.md
+│   │   ├── project-context-032.md
+│   │   ├── project-context-033.md
+│   │   ├── project-context-034.md
+│   │   ├── project-context-035.md
+│   │   ├── project-context-036.md
+│   │   ├── project-context-037.md
+│   │   ├── project-context-038.md
+│   │   ├── project-context-039.md
+│   │   ├── project-context-040.md
+│   │   ├── project-context-041.md
+│   │   ├── project-context-042.md
+│   │   ├── project-context-043.md
+│   │   ├── project-context-044.md
+│   │   ├── project-context-045.md
+│   │   ├── project-context-046.md
+│   │   ├── project-context-047.md
+│   │   ├── project-context-048.md
+│   │   ├── project-context-049.md
+│   │   ├── project-context-050.md
+│   │   ├── project-context-051.md
+│   │   ├── project-context-052.md
+│   │   ├── project-context-053.md
+│   │   └── project-context-054.md
+│   ├── superpowers
+│   │   ├── plans
+│   │   │   └── 2026-12-08-supplier-comparison.md
+│   │   └── specs
+│   │       └── 2026-12-08-supplier-comparison-design.md
+│   ├── DESIGN.md
+│   ├── DESIGN_TECH_CONTEXT.md
+│   └── PROJECT_CONTEXT.md
+├── examples
+│   ├── card-experiment.html
+│   ├── purchase-cards.css
+│   └── purchase-cards.html
+├── happ
+│   ├── bitrix24-direct.json
+│   └── bitrix24-direct-link.txt
+├── scripts
+│   ├── audit-css.js
+│   ├── build.js
+│   ├── extract-classes.js
+│   ├── split-file.js
+│   ├── split-project-context.js
+│   └── update-project-context.js
+├── src
+│   ├── css
+│   │   ├── animations
+│   │   │   └── keyframes.css
+│   │   ├── base
+│   │   │   ├── reset.css
+│   │   │   ├── tokens.css
+│   │   │   ├── typography.css
+│   │   │   ├── typography-display.css
+│   │   │   └── utilities.css
+│   │   ├── components
+│   │   │   ├── badges.css
+│   │   │   ├── buttons.css
+│   │   │   ├── calculation.css
+│   │   │   ├── cards.css
+│   │   │   ├── carousel.css
+│   │   │   ├── detail-table.css
+│   │   │   ├── loading.css
+│   │   │   ├── shell-v2.css
+│   │   │   ├── table.css
+│   │   │   └── toasts.css
+│   │   ├── forms
+│   │   │   ├── ai-parser.css
+│   │   │   ├── create.css
+│   │   │   ├── shared.css
+│   │   │   └── suggestions.css
+│   │   ├── layout
+│   │   │   └── layout.css
+│   │   ├── modals
+│   │   │   ├── actions.css
+│   │   │   ├── base.css
+│   │   │   ├── data-collection.css
+│   │   │   ├── invoice-upload.css
+│   │   │   ├── past-items.css
+│   │   │   ├── responsive.css
+│   │   │   ├── settings.css
+│   │   │   ├── supplier-comparison.css
+│   │   │   └── view.css
+│   │   ├── responsive
+│   │   │   └── mobile.css
+│   │   ├── design-tech.css
+│   │   ├── design-v2.css
+│   │   ├── fonts.css
+│   │   ├── fonts-geist.css
+│   │   ├── fonts-plexmono.css
+│   │   ├── fonts-plexsans.css
+│   │   ├── fonts-schibsted.css
+│   │   ├── nova.css
+│   │   ├── nova-port.css
+│   │   ├── nova-port-components.css
+│   │   ├── nova-port-overlays.css
+│   │   ├── nova-v3.css
+│   │   └── styles.css
+│   ├── fonts
+│   │   ├── geist-cyrillic.woff2
+│   │   ├── geist-latin.woff2
+│   │   ├── geistmono-cyrillic.woff2
+│   │   ├── geistmono-latin.woff2
+│   │   ├── OFL.txt
+│   │   ├── OFL-Geist.txt
+│   │   ├── OFL-IBMPlexMono.txt
+│   │   ├── OFL-IBMPlexSans.txt
+│   │   ├── OFL-Schibsted.txt
+│   │   ├── plexmono-400-cyrillic.woff2
+│   │   ├── plexmono-400-latin.woff2
+│   │   ├── plexmono-500-cyrillic.woff2
+│   │   ├── plexmono-500-latin.woff2
+│   │   ├── plexsans-400-cyrillic.woff2
+│   │   ├── plexsans-400-latin.woff2
+│   │   ├── plexsans-500-cyrillic.woff2
+│   │   ├── plexsans-500-latin.woff2
+│   │   ├── plexsans-600-cyrillic.woff2
+│   │   ├── plexsans-600-latin.woff2
+│   │   ├── schibsted-400900-latin.woff2
+│   │   ├── unbounded-cyrillic.woff2
+│   │   └── unbounded-latin.woff2
+│   ├── js
+│   │   ├── api
+│   │   │   ├── absence.js
+│   │   │   ├── bot.js
+│   │   │   ├── cache.js
+│   │   │   ├── core.js
+│   │   │   ├── delegate.js
+│   │   │   ├── group-status.js
+│   │   │   ├── notifications.js
+│   │   │   ├── scenarios.js
+│   │   │   ├── sync.js
+│   │   │   └── url-handler.js
+│   │   ├── core
+│   │   │   ├── config.js
+│   │   │   ├── demo.js
+│   │   │   ├── init.js
+│   │   │   ├── pure-utils.js
+│   │   │   ├── state.js
+│   │   │   ├── supplier-comparison.js
+│   │   │   └── utils.js
+│   │   ├── logic
+│   │   │   ├── settings
+│   │   │   │   ├── absence.js
+│   │   │   │   ├── bot.js
+│   │   │   │   ├── core.js
+│   │   │   │   ├── crm.js
+│   │   │   │   ├── deps.js
+│   │   │   │   └── roles.js
+│   │   │   ├── actions.js
+│   │   │   └── roles.js
+│   │   └── ui
+│   │       ├── forms
+│   │       │   ├── positions.js
+│   │       │   ├── smart-parse.js
+│   │       │   ├── submit.js
+│   │       │   ├── suggestions.js
+│   │       │   └── wizard.js
+│   │       ├── modals
+│   │       │   ├── action.js
+│   │       │   ├── core.js
+│   │       │   ├── data.js
+│   │       │   ├── delegate.js
+│   │       │   ├── edit-amount.js
+│   │       │   ├── executor.js
+│   │       │   ├── past.js
+│   │       │   ├── supplier-comparison.js
+│   │       │   ├── upload.js
+│   │       │   └── view.js
+│   │       ├── nova-port
+│   │       │   ├── app.js
+│   │       │   ├── data.js
+│   │       │   ├── icons.js
+│   │       │   ├── modals.js
+│   │       │   └── scene3d.js
+│   │       ├── parsers
+│   │       │   ├── ai-parser.js
+│   │       │   └── link-parser.js
+│   │       ├── cubes3d.js
+│   │       ├── dragdrop.js
+│   │       └── render.js
+│   └── index.html
+├── tests
+│   ├── settings-mapping-refresh.test.js
+│   ├── supplier-comparison.test.js
+│   ├── supplier-comparison-notification.test.js
+│   └── supplier-comparison-review-fixes.test.js
+├── .gitattributes
+├── .gitignore
+├── .prettierignore
+├── .prettierrc.json
+├── .stylelintrc.json
+├── AGENTS.md
+├── css-audit-report.md
+├── eslint.config.mjs
+├── package.json
+├── package-lock.json
+├── pilot-card.html
+├── pilot-tech.html
+└── README.md

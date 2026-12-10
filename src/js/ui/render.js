@@ -312,6 +312,7 @@ function render() {
     });
   }
   if (filtered.length === 0) {
+    document.body.classList.add('nova-empty');
     const hasFilters =
       !!searchQuery || (typeof novaStageFilter !== 'undefined' && !!novaStageFilter);
     const isTable = currentView === 'table';
@@ -340,6 +341,7 @@ function render() {
 			</div>`;
     return;
   }
+  document.body.classList.remove('nova-empty');
   if (currentView === 'table') {
     container.className = 'table-view';
     renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI);
@@ -723,7 +725,7 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
       if (isCreator && isReceiptStage(stName)) {
         buttonsHtml += `<button class="btn btn-primary btn-full" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')" title="Подтвердить получение">Подтвердить</button>`;
       }
-      if (activeTab === 'inbox') {
+      if (isMgrUI || isEconUI || isHeadUI) {
         if (isMgrUI && stName.includes('сбор данных') && !dataSent) {
           buttonsHtml += `<button class="btn btn-full btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})">Заполнить</button>`;
         }
@@ -1025,7 +1027,7 @@ function renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI) {
     if (isCreator && isReceiptStage(stName)) {
       buttonsHtml += `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')">Подтвердить</button>`;
     }
-    if (activeTab === 'inbox') {
+    if (isMgrUI || isEconUI || isHeadUI) {
       if (isMgrUI && stName.includes('сбор данных') && !dataSent) {
         buttonsHtml += `<button class="btn btn-sm btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})">Заполнить</button>`;
       }
