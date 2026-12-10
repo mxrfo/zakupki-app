@@ -386,6 +386,44 @@
   max-width: 260px;
 }
 
+.step-panel {
+  display: none;
+}
+
+.step-panel.active {
+  display: block;
+}
+
+.create-deadline-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.create-deadline-shortcut {
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-btn);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-dim);
+  white-space: nowrap;
+  transition:
+    border-color var(--dur-base) ease,
+    color var(--dur-base) ease,
+    background-color var(--dur-base) ease;
+}
+
+.create-deadline-shortcut:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+  background: rgba(20, 20, 20, 0.04);
+}
+
 .ai-inline {
   display: flex;
   flex-direction: column;

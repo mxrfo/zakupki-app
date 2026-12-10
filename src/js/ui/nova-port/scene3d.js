@@ -685,7 +685,9 @@
     var id = Number(active.dataset.id);
     var activeItem = state.itemMap ? state.itemMap[String(active.dataset.id)] : null;
     if (activeItem && window.NovaData) {
-      dock.style.setProperty('--stage-color', window.NovaData.getNovaStageMeta(activeItem).color);
+      var activeMeta = window.NovaData.getNovaStageMeta(activeItem);
+      dock.style.setProperty('--stage-color', activeMeta.color);
+      dock.style.setProperty('--stage-text', activeMeta.text);
     }
     var card = active.querySelector('.purchase-card') || active;
     var primaryActions = Array.prototype.slice.call(

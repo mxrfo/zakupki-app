@@ -613,9 +613,9 @@
 }
 
 .purchase-card__action--question:hover {
-  background: transparent;
+  background: var(--pc-stage-color, var(--warning-strong));
   border-color: var(--pc-stage-color, var(--warning-strong));
-  color: var(--pc-stage-color, var(--warning-strong));
+  color: var(--pc-stage-text, #fff);
 }
 
 .purchase-card__pill {

@@ -688,12 +688,12 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
         .toLowerCase()
         .replace(/ё/g, 'е');
       const isCreator = String(item.createdBy) === String(currentUser.ID);
-      const stageColor =
-        typeof getNovaStageMeta === 'function'
-          ? getNovaStageMeta(item).color
-          : /^#[0-9a-fA-F]{3,8}$/.test(String(stage.color || ''))
-            ? stage.color
-            : '#64748b';
+      const stageMeta = typeof getNovaStageMeta === 'function' ? getNovaStageMeta(item) : null;
+      const stageColor = stageMeta
+        ? stageMeta.color
+        : /^#[0-9a-fA-F]{3,8}$/.test(String(stage.color || ''))
+          ? stage.color
+          : '#64748b';
       const postponeDate = item[actualFields.postponeDate];
       const postponeMs = postponeDate ? new Date(postponeDate).getTime() : NaN;
       const isPostponed = !isNaN(postponeMs) && postponeMs > nowMs;
@@ -810,6 +810,7 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
       card.setAttribute('tabindex', '0');
       card.setAttribute('aria-label', `Закупка №${safeId}: ${stage.name || 'Неизвестно'}`);
       card.style.setProperty('--pc-stage-color', stageColor);
+      card.style.setProperty('--pc-stage-text', stageMeta ? stageMeta.text : '#ffffff');
       const isFullView = activeTab === 'inbox';
       const safeStageName = escapeHtml(stage.name || 'Неизвестно');
       const actionClass =
