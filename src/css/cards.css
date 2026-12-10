@@ -614,9 +614,14 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-btn);
   transition:
-    background-color var(--dur-base) ease,
-    color var(--dur-base) ease,
-    border-color var(--dur-base) ease;
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.purchase-card__action:hover {
+  transform: translateY(-1px);
 }
 
 .purchase-card__action svg {
@@ -631,21 +636,26 @@
 }
 
 .purchase-card__action--approve:hover {
-  background: var(--success);
-  border-color: var(--success);
-  color: #fff;
+  background: rgba(37, 99, 235, 0.15);
+  border-color: #2563eb;
+  color: #1e3a8a;
+}
+
+.purchase-card__action--reject {
+  border-color: #dc2626;
+  color: #dc2626;
 }
 
 .purchase-card__action--reject:hover {
-  background: var(--danger);
-  border-color: var(--danger);
-  color: #fff;
+  background: rgba(220, 38, 38, 0.1);
+  border-color: #dc2626;
+  color: #dc2626;
 }
 
 .purchase-card__action--question:hover {
-  background: var(--pc-stage-color, var(--warning-strong));
-  border-color: var(--pc-stage-color, var(--warning-strong));
-  color: var(--pc-stage-text, #fff);
+  background: rgba(234, 88, 12, 0.15);
+  border-color: #ea580c;
+  color: #9a3412;
 }
 
 .purchase-card__pill {

@@ -350,23 +350,32 @@
   color: var(--bg);
 }
 
+.table-action-icon:hover {
+  transform: translateY(-1px);
+}
+
 .table-action-icon--approve:hover {
-  background: var(--success);
-  border-color: var(--success);
-  color: #fff;
+  background: rgba(37, 99, 235, 0.15);
+  border-color: #2563eb;
+  color: #1e3a8a;
+}
+
+.table-action-icon--reject {
+  border-color: #dc2626;
+  color: #dc2626;
 }
 
 .table-action-icon--reject:hover,
 .row-actions .action-icon-btn.delete:hover {
-  background: var(--danger);
-  border-color: var(--danger);
-  color: #fff;
+  background: rgba(220, 38, 38, 0.1);
+  border-color: #dc2626;
+  color: #dc2626;
 }
 
 .table-action-icon--question:hover {
-  background: var(--stage-color, var(--warning));
-  border-color: var(--stage-color, var(--warning));
-  color: var(--stage-text, #fff);
+  background: rgba(234, 88, 12, 0.15);
+  border-color: #ea580c;
+  color: #9a3412;
 }
 
 .table-action-icon--details:hover {

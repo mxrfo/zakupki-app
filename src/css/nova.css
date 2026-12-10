@@ -233,34 +233,36 @@
 }
 
 .btn-danger {
-  border-color: var(--danger);
-  color: var(--danger);
+  border-color: #dc2626;
+  color: #dc2626;
 }
 
 .btn-danger:hover {
-  background: var(--danger);
-  color: #fff;
+  background: rgba(220, 38, 38, 0.1);
+  border-color: #dc2626;
+  color: #dc2626;
 }
 
 .btn-success {
-  border-color: var(--success);
-  color: var(--success);
+  border-color: #2563eb;
+  color: #1e3a8a;
 }
 
 .btn-success:hover {
-  background: var(--success);
-  color: #fff;
+  background: rgba(37, 99, 235, 0.15);
+  border-color: #2563eb;
+  color: #1e3a8a;
 }
 
 .btn-warning {
-  border-color: var(--btn-accent, var(--warning));
-  color: var(--btn-accent, var(--warning));
+  border-color: #ea580c;
+  color: #9a3412;
 }
 
 .btn-warning:hover {
-  background: var(--btn-accent, var(--warning-strong));
-  border-color: var(--btn-accent, var(--warning-strong));
-  color: var(--btn-accent-text, #fff);
+  background: rgba(234, 88, 12, 0.15);
+  border-color: #ea580c;
+  color: #9a3412;
 }
 
 .btn svg {

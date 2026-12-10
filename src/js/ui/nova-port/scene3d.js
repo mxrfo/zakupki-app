@@ -751,9 +751,26 @@
         main.getAttribute('aria-label') ||
         'Действие';
       var isApprove = main.classList.contains('purchase-card__action--approve');
+      var code = (main.getAttribute('onclick') || '') + ' ' + (main.className || '');
+      var kind = /reject|отказ/i.test(code)
+        ? 'danger'
+        : /rework|доработ/i.test(code)
+          ? 'rework'
+          : /approve|send_to_work|confirm|соглас|в работу/i.test(code)
+            ? 'approve'
+            : '';
+      var kindClass =
+        kind === 'approve'
+          ? ' action-dock__btn--approve'
+          : kind === 'rework'
+            ? ' action-dock__btn--rework'
+            : kind === 'danger'
+              ? ' action-dock__btn--danger'
+              : '';
       mainButtons.push(
         '<button class="action-dock__btn' +
-          (isApprove ? ' action-dock__btn--approve' : '') +
+          (isApprove && kind !== 'approve' ? ' action-dock__btn--approve' : '') +
+          kindClass +
           '" type="button" data-dock="main">' +
           escapeHtml(label) +
           '</button>',
@@ -797,19 +814,21 @@
         '<span>360°</span></button>',
     );
     utilityButtons.push(
-      '<button class="action-dock__btn" type="button" data-dock="details">Детали</button>',
+      '<button class="action-dock__btn" type="button" data-dock="details">' +
+        window.NovaIcons.icon('panel-right', 14) +
+        'Детали</button>',
     );
 
     dock.innerHTML =
       '<div class="action-dock__main">' +
       (mainButtons.join('') || '<span class="action-dock__empty">Нет действий</span>') +
-      '</div>' +
+      '</div><div class="action-dock__side">' +
       (adminButtons.length
         ? '<div class="action-dock__admin">' + adminButtons.join('') + '</div>'
         : '') +
       '<div class="action-dock__utility">' +
       utilityButtons.join('') +
-      '</div>';
+      '</div></div>';
 
     dock.querySelectorAll('[data-dock]').forEach(function (btn) {
       btn.addEventListener('click', function () {

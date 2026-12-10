@@ -1,22 +1,5 @@
 // js/ui/modals/action.js — Модалки действий
 
-function accentTextColor(hex) {
-  const c = String(hex || '').replace('#', '');
-  const full =
-    c.length === 3
-      ? c
-          .split('')
-          .map((x) => x + x)
-          .join('')
-      : c;
-  if (full.length !== 6) return '#ffffff';
-  const r = parseInt(full.slice(0, 2), 16);
-  const g = parseInt(full.slice(2, 4), 16);
-  const b = parseInt(full.slice(4, 6), 16);
-  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return lum > 0.6 ? '#141414' : '#ffffff';
-}
-
 const actionModalConfigs = {
   send_to_work: {
     title: 'Отправить в работу',
@@ -188,14 +171,6 @@ function openActionModal(id, type) {
           ? 'x'
           : 'send';
     submitButton.insertAdjacentHTML('afterbegin', window.NovaIcons.icon(iconName, 14));
-  }
-  if (type === 'send_to_rework' && window.NovaData) {
-    const targetItem = items.find((entry) => String(entry.id) === String(id));
-    const meta = targetItem ? window.NovaData.getNovaStageMeta(targetItem) : null;
-    if (meta) {
-      submitButton.style.setProperty('--btn-accent', meta.color);
-      submitButton.style.setProperty('--btn-accent-text', accentTextColor(meta.color));
-    }
   }
   footer.appendChild(submitButton);
 
