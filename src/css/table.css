@@ -355,6 +355,10 @@
   transform: translateY(-1px);
 }
 
+.table-action-icon--approve {
+  color: #16a34a;
+}
+
 .table-action-icon--approve:hover {
   background: rgba(37, 99, 235, 0.15);
   border-color: #2563eb;
@@ -364,6 +368,10 @@
 .table-action-icon--reject {
   border-color: #dc2626;
   color: #dc2626;
+}
+
+.table-action-icon--question {
+  color: var(--stage-color, var(--warning));
 }
 
 .table-action-icon--reject:hover,

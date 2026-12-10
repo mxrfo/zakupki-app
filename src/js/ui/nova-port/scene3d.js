@@ -760,7 +760,6 @@
         main.getAttribute('title') ||
         main.getAttribute('aria-label') ||
         'Действие';
-      var isApprove = main.classList.contains('purchase-card__action--approve');
       var code = (main.getAttribute('onclick') || '') + ' ' + (main.className || '');
       var kind = /reject|отказ/i.test(code)
         ? 'danger'
@@ -770,19 +769,29 @@
             ? 'approve'
             : '';
       var kindClass =
+        kind === 'rework'
+          ? ' action-dock__btn--rework'
+          : kind === 'danger'
+            ? ' action-dock__btn--danger'
+            : ' action-dock__btn--approve';
+      var tone =
         kind === 'approve'
-          ? ' action-dock__btn--approve'
+          ? 'approve'
           : kind === 'rework'
-            ? ' action-dock__btn--rework'
+            ? 'rework'
             : kind === 'danger'
-              ? ' action-dock__btn--danger'
-              : '';
+              ? 'reject'
+              : /заполн|исправ/i.test(label)
+                ? 'info'
+                : /загруз|счет|счёт|сравн/i.test(label)
+                  ? 'stage'
+                  : '';
+      var iconClass = 'action-dock__icon' + (tone ? ' action-dock__icon--' + tone : '');
       mainButtons.push(
         '<button class="action-dock__btn' +
-          (isApprove && kind !== 'approve' ? ' action-dock__btn--approve' : '') +
           kindClass +
           '" type="button" data-dock="main">' +
-          window.NovaIcons.icon(iconFor(kind, label), 14) +
+          window.NovaIcons.icon(iconFor(kind, label), 14, iconClass) +
           escapeHtml(label) +
           '</button>',
       );
@@ -790,14 +799,14 @@
     if (question) {
       mainButtons.push(
         '<button class="action-dock__btn" type="button" data-dock="question">' +
-          window.NovaIcons.icon('circle-alert', 14) +
+          window.NovaIcons.icon('circle-alert', 14, 'action-dock__icon action-dock__icon--rework') +
           'Доработка</button>',
       );
     }
     if (reject) {
       mainButtons.push(
         '<button class="action-dock__btn action-dock__btn--danger" type="button" data-dock="reject">' +
-          window.NovaIcons.icon('x', 14) +
+          window.NovaIcons.icon('x', 14, 'action-dock__icon action-dock__icon--reject') +
           'Отказ</button>',
       );
     }
@@ -820,7 +829,9 @@
     var utilityButtons = [];
     if (invoice || invoiceLink) {
       utilityButtons.push(
-        '<button class="action-dock__btn" type="button" data-dock="invoice">Счёт</button>',
+        '<button class="action-dock__btn" type="button" data-dock="invoice">' +
+          window.NovaIcons.icon('download', 14, 'action-dock__icon action-dock__icon--stage') +
+          'Счёт</button>',
       );
     }
     utilityButtons.push(

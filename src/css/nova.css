@@ -271,6 +271,18 @@
   flex: none;
 }
 
+.btn-success svg {
+  color: #16a34a;
+}
+
+.btn-danger svg {
+  color: #dc2626;
+}
+
+.btn-warning svg {
+  color: var(--stage-color, #ea580c);
+}
+
 .btn-sm {
   height: 28px;
   padding: 0 10px;

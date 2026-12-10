@@ -595,6 +595,19 @@
   border-color: var(--line-strong);
 }
 
+.purchase-card__action--approve {
+  color: #16a34a;
+}
+
+.purchase-card__action--question {
+  color: var(--pc-stage-color, var(--warning));
+}
+
+.purchase-card__action--reject {
+  border-color: #dc2626;
+  color: #dc2626;
+}
+
 .purchase-card__actions .btn:hover {
   border-color: var(--ink);
   background: var(--ink);

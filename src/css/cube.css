@@ -236,6 +236,26 @@
   height: 14px;
 }
 
+.action-dock__icon--approve {
+  color: #16a34a;
+}
+
+.action-dock__icon--reject {
+  color: #dc2626;
+}
+
+.action-dock__icon--rework {
+  color: var(--stage-color, #ea580c);
+}
+
+.action-dock__icon--stage {
+  color: var(--stage-color, var(--ink));
+}
+
+.action-dock__icon--info {
+  color: #2563eb;
+}
+
 .action-dock__empty {
   font-family: var(--font-mono);
   font-size: var(--text-2xs);

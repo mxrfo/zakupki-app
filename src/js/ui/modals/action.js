@@ -172,6 +172,11 @@ function openActionModal(id, type) {
           : 'send';
     submitButton.insertAdjacentHTML('afterbegin', window.NovaIcons.icon(iconName, 14));
   }
+  if (type === 'send_to_rework' && window.NovaData) {
+    const targetItem = items.find((entry) => String(entry.id) === String(id));
+    const meta = targetItem ? window.NovaData.getNovaStageMeta(targetItem) : null;
+    if (meta) submitButton.style.setProperty('--stage-color', meta.color);
+  }
   footer.appendChild(submitButton);
 
   openModal(modalId);
