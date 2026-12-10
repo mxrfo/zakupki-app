@@ -926,7 +926,7 @@
       currentY: 0,
       currentZ: 0,
       currentScale: 1,
-      currentRotY: -0.22,
+      currentRotY: 0,
     };
   }
 
@@ -1392,15 +1392,14 @@
     var damp8 = 1 - Math.exp(-8 * delta);
     var damp5 = 1 - Math.exp(-5 * delta);
     var damp4 = 1 - Math.exp(-4 * delta);
-    var damp22 = 1 - Math.exp(-2.2 * delta);
-    var damp25 = 1 - Math.exp(-2.5 * delta);
+    var damp14 = 1 - Math.exp(-14 * delta);
 
     state.pointerSmooth.x += (state.pointer.x - state.pointerSmooth.x) * damp5;
     state.pointerSmooth.y += (state.pointer.y - state.pointerSmooth.y) * damp5;
 
     if (!state.isDragging) {
-      state.userDragYaw += (0 - state.userDragYaw) * damp22;
-      state.userDragPitch += (0 - state.userDragPitch) * damp25;
+      state.userDragYaw += (0 - state.userDragYaw) * damp14;
+      state.userDragPitch += (0 - state.userDragPitch) * damp14;
     }
 
     if (state.spinVelocity > 0.01) {
@@ -1449,7 +1448,7 @@
       var targetScale = Math.max(0.5, 1.12 - archSmooth * 0.3);
       var sideSign = offset === 0 ? 1 : offset > 0 ? 1 : -1;
       var sideRotY = Math.max(-0.78, Math.min(0.78, offset * -0.22 - 0.05 * sideSign));
-      var targetRotY = -0.22 + (sideRotY - -0.22) * archSmooth;
+      var targetRotY = sideRotY * archSmooth;
 
       cassette.currentX += (targetX - cassette.currentX) * damp75;
       cassette.currentY += (targetY - cassette.currentY) * damp75;
@@ -1459,8 +1458,7 @@
 
       cassette.group.position.set(cassette.currentX, cassette.currentY, cassette.currentZ);
       cassette.group.scale.setScalar(cassette.currentScale);
-      cassette.group.rotation.y =
-        cassette.currentRotY + (offset === 0 ? state.userDragYaw : state.userDragYaw * 0.25);
+      cassette.group.rotation.y = cassette.currentRotY + (offset === 0 ? state.userDragYaw : 0);
       cassette.group.rotation.x =
         offset === 0 ? -state.pointerSmooth.y * 0.1 + state.userDragPitch : 0;
       cassette.group.rotation.z = 0;
