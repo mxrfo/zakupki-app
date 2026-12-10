@@ -1,63 +1,84 @@
 /* global THREE */
 /* ============================================================
-   scene3d.js — 3D-карусель кубов Nova на Three.js.
-   Реализация по спецификации StageCubeScene из project_dump:
-   постоянные кубы по id, параллакс, drag, импульс поворота,
-   программный WebGL через fenceSync.
-   Данные берутся из реальной DOM-карусели (#app-container),
-   поэтому сцена всегда совпадает с портальным списком.
+   scene3d.js — 3D-карусель секторных кассет СМКА® с OLED-экраном.
+   Реализация ТЗ в стеке проекта: vanilla JS + Three.js + CSS
+   (без React/Tailwind, чтобы сохранить сборку в один index.html).
 
-   Оптимизация для слабых ПК:
-   - три уровня качества (software / low / high): пиксель-рейт,
-     антиалиасинг, тени, размер canvas-текстуры, число кубов;
-   - список закупок пересобирается только при изменении DOM,
-     а не каждый кадр;
-   - коэффициенты демпфирования считаются раз в кадр;
-   - рендер останавливается, когда сцена вне экрана или вкладка скрыта.
+   - ровно 5 видимых кассет (VISIBLE_RANGE = 2);
+   - трапециевидный корпус, 6 ячеек, гофрированная насадка, шильдики;
+   - фронтальный OLED 1024×640 с двухбуферным кроссфейдом;
+   - ховер-интенты кнопок дока меняют баннер и LED-бар;
+   - качество адаптируется под слабое железо.
    ============================================================ */
 
 (function () {
   'use strict';
 
   var SOFTWARE_RE = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i;
-  var LOGICAL_SCREEN = 512;
+  var VISIBLE_RANGE = 2;
+
+  var CASSETTE = {
+    W_FRONT: 2.1,
+    W_BACK: 1.12,
+    D: 1.7,
+    H: 1.48,
+    Y_MIN: -0.76,
+    Y_MAX: 0.72,
+  };
+  var SIDE_WALL_ANGLE = Math.atan2((CASSETTE.W_FRONT - CASSETTE.W_BACK) / 2, CASSETTE.D);
+
+  var SCREEN_W = 1024;
+  var SCREEN_H = 640;
+
+  var INTENT_COLORS = {
+    approve: '#16a34a',
+    rework: '#ff6d00',
+    reject: '#dc2626',
+    invoice: '',
+    spin: '',
+    details: '',
+    edit: '',
+  };
+
+  var INTENT_TEXT = {
+    approve: '▶ СОГЛАСОВАТЬ → СЛЕДУЮЩАЯ СТАДИЯ',
+    rework: '↺ ОТПРАВИТЬ НА КОРРЕКТИРОВКУ (ST-04)',
+    reject: '✕ ОТКЛОНИТЬ ЗАЯВКУ (ST-09)',
+    spin: '↻ СМКА® · 360° ИНСПЕКЦИЯ НАБИВКИ',
+    details: '▥ ДЕТАЛИ ЗАЯВКИ',
+    edit: '✎ РЕДАКТИРОВАТЬ ДАННЫЕ',
+  };
 
   var QUALITY = {
     software: {
       pixelRatio: 1,
       shadows: false,
       antialias: false,
-      screen: 256,
+      screenW: 512,
       aniso: 1,
-      maxOffset: 1,
-      bodySeg: 2,
-      bezelSeg: 1,
-      screenSeg: 1,
-      contact: false,
+      packingLayers: 1,
+      packing: false,
+      screws: false,
     },
     low: {
       pixelRatio: 1.5,
       shadows: false,
       antialias: false,
-      screen: 384,
+      screenW: 768,
       aniso: 2,
-      maxOffset: 2,
-      bodySeg: 3,
-      bezelSeg: 2,
-      screenSeg: 1,
-      contact: true,
+      packingLayers: 2,
+      packing: true,
+      screws: true,
     },
     high: {
       pixelRatio: 2,
       shadows: true,
       antialias: true,
-      screen: 512,
+      screenW: 1024,
       aniso: 8,
-      maxOffset: 4,
-      bodySeg: 5,
-      bezelSeg: 3,
-      screenSeg: 2,
-      contact: true,
+      packingLayers: 3,
+      packing: true,
+      screws: true,
     },
   };
 
@@ -79,13 +100,11 @@
     paused: false,
     width: 0,
     height: 0,
-    activeIndex: 0,
-    slidesCount: 0,
     dataVersion: 0,
     syncedVersion: -1,
     entries: [],
     itemMap: null,
-    cubeGroups: [],
+    cassetteList: [],
     raycaster: null,
     pointer: { x: 0, y: 0 },
     pointerSmooth: { x: 0, y: 0 },
@@ -99,12 +118,11 @@
     userDragPitch: 0,
     spinVelocity: 0,
     lastHoverCheck: 0,
-    hovered: null,
+    intentKey: '',
     hintTimer: 0,
     lastStageCode: null,
     lastActiveId: '',
-    actionHint: '',
-    cubeMap: null,
+    cassetteMap: null,
     pedestal: null,
     activeShadow: null,
     ground: null,
@@ -118,6 +136,7 @@
 
   var _vec2 = new THREE.Vector2();
   var _tmpColor = new THREE.Color();
+  var _intentColor = new THREE.Color();
 
   function detectQuality(software) {
     if (software) return 'software';
@@ -160,6 +179,11 @@
     }
   }
 
+  function widthAt(z) {
+    var t = (z + CASSETTE.D / 2) / CASSETTE.D;
+    return CASSETTE.W_BACK + (CASSETTE.W_FRONT - CASSETTE.W_BACK) * t;
+  }
+
   // ── Слайды и данные ─────────────────────────────────────
 
   function slides() {
@@ -191,8 +215,7 @@
       var item = state.itemMap[id];
       if (item) state.entries.push({ id: id, item: item });
     }
-    state.slidesCount = state.entries.length;
-    syncCubes();
+    syncCassettes();
     state.syncedVersion = state.dataVersion;
   }
 
@@ -217,7 +240,7 @@
     if (arrow && !arrow.disabled) arrow.click();
   }
 
-  // ── Экран куба ─────────────────────────────────────────
+  // ── Утилиты подписей ───────────────────────────────────
 
   function money(value) {
     if (typeof formatMoney === 'function') return formatMoney(value);
@@ -250,76 +273,156 @@
     }
   }
 
-  function drawScreenCanvas(canvas, item, actionHint) {
+  function wrapText(ctx, text, maxW, maxLines) {
+    var words = String(text || '').split(/\s+/);
+    var lines = [];
+    var line = '';
+    for (var i = 0; i < words.length; i += 1) {
+      var test = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxW && line) {
+        lines.push(line);
+        line = words[i];
+        if (lines.length === maxLines - 1) break;
+      } else {
+        line = test;
+      }
+    }
+    if (line && lines.length < maxLines) lines.push(line);
+    if (lines.length === maxLines && words.length) {
+      var consumed = lines.join(' ').split(/\s+/).length;
+      if (consumed < words.length) {
+        var last = lines[maxLines - 1];
+        while (ctx.measureText(last + '…').width > maxW && last.length > 1) {
+          last = last.slice(0, -1);
+        }
+        lines[maxLines - 1] = last + '…';
+      }
+    }
+    return lines;
+  }
+
+  // ── OLED-экран ─────────────────────────────────────────
+
+  function intentBanner(item, intentKey) {
+    if (!intentKey) return null;
+    if (intentKey === 'invoice') {
+      var info = getFileInfo(item, actualFields.fileInvoice);
+      var delivery = parseAmount(item[actualFields.amountDelivery]) || 0;
+      var product = parseAmount(item[actualFields.amountProduct]) || 0;
+      return {
+        title: info && info.name ? truncate(info.name, 40) : 'Счёт закупки',
+        sub: 'Товар: ' + money(product) + ' · Доставка: ' + money(delivery),
+        tone: window.NovaData.getNovaStageMeta(item).color,
+      };
+    }
+    if (INTENT_TEXT[intentKey]) {
+      return {
+        title: INTENT_TEXT[intentKey],
+        sub: '',
+        tone: INTENT_COLORS[intentKey] || window.NovaData.getNovaStageMeta(item).color,
+      };
+    }
+    return null;
+  }
+
+  function drawScreenCanvas(canvas, item, intentKey) {
     var ctx = canvas.getContext('2d');
     if (!ctx) return;
-    var scale = canvas.width / LOGICAL_SCREEN;
-    var w = LOGICAL_SCREEN;
-    var h = LOGICAL_SCREEN;
+    var w = SCREEN_W;
+    var h = SCREEN_H;
+    var scale = canvas.width / w;
     var meta = window.NovaData
       ? window.NovaData.getNovaStageMeta(item)
       : { color: '#B0B2B5', code: 'ST-01', label: 'Стадия', text: '#141414', order: 1 };
     var mono = '"IBM Plex Mono", monospace';
     var sans = '"IBM Plex Sans", sans-serif';
-    var display = '"Schibsted Grotesk", "IBM Plex Sans", sans-serif';
-    var maxW = w - 76;
 
     ctx.save();
     ctx.scale(scale, scale);
-    ctx.fillStyle = '#111115';
+    ctx.fillStyle = '#060709';
     ctx.fillRect(0, 0, w, h);
 
-    ctx.strokeStyle = meta.color;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(18, 18, w - 36, h - 36);
-
-    ctx.textBaseline = 'top';
-    ctx.textAlign = 'left';
-
-    // Шапка: номер закупки одной строкой
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '500 25px ' + mono;
-    ctx.fillText('ЗАКУПКА №' + String(item.id), 38, 36);
-
-    // Код стадии
+    // Верхняя цветная плашка стадии
     ctx.fillStyle = meta.color;
-    ctx.fillRect(w - 150, 36, 112, 40);
-    ctx.fillStyle = meta.text;
-    ctx.font = '600 22px ' + mono;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(meta.code, w - 94, 56);
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
+    ctx.fillRect(0, 0, w, 6);
 
-    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+    // Тонкая рамка экрана
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(38, 96);
-    ctx.lineTo(w - 38, 96);
-    ctx.stroke();
+    ctx.strokeRect(12, 12, w - 24, h - 24);
 
-    // Стадия
-    ctx.fillStyle = meta.color;
-    fitFont(ctx, String(meta.label).toUpperCase(), maxW, 24, mono, 500, 14);
-    ctx.fillText(String(meta.label).toUpperCase().slice(0, 30), 38, 112);
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'left';
 
-    // Сумма
-    var total = typeof calculateTotalAmount === 'function' ? calculateTotalAmount(item) : 0;
-    var totalText = money(total);
+    // Верхний ряд: номер + отдел, справа плашка стадии
     ctx.fillStyle = '#ffffff';
-    fitFont(ctx, totalText, maxW, 62, display, 600, 26);
-    ctx.fillText(totalText, 38, 166);
+    ctx.font = '800 60px ' + mono;
+    ctx.fillText('№' + String(item.id), 34, 30);
 
-    // Раздел · направление
+    var deptName = displayValue(item, actualFields.dept, 'dept');
+    ctx.fillStyle = '#f1f5f9';
+    ctx.font = '700 24px ' + mono;
+    ctx.fillText(truncate(String(deptName).toUpperCase(), 34), 36, 100);
+
+    var stageText = meta.code + ' · ' + String(meta.label).toUpperCase();
+    ctx.font = '700 28px ' + mono;
+    var stageW = Math.min(430, ctx.measureText(truncate(stageText, 30)).width + 36);
+    ctx.fillStyle = meta.color;
+    ctx.fillRect(w - stageW - 34, 34, stageW, 50);
+    ctx.fillStyle = meta.text;
+    ctx.fillText(truncate(stageText, 30), w - stageW - 16, 44);
+
+    // Второй ряд: раздел бейджем + направление
     var section = displayValue(item, actualFields.section, 'enum');
     var direction = displayValue(item, actualFields.direction, 'enum');
-    var sectionLine = truncate(section + ' · ' + direction, 34);
-    ctx.fillStyle = 'rgba(255,255,255,0.86)';
-    fitFont(ctx, sectionLine, maxW, 22, sans, 500, 12);
-    ctx.fillText(sectionLine, 38, 262);
+    ctx.font = '500 21px ' + mono;
+    var badgeW = Math.min(330, ctx.measureText(String(section).toUpperCase()).width + 28);
+    ctx.strokeStyle = 'rgba(255,255,255,0.24)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(34, 146, badgeW, 38);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillText(truncate(String(section).toUpperCase(), 26), 48, 154);
 
-    // Срок
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 25px ' + sans;
+    ctx.fillText(truncate(String(direction).toUpperCase(), 36), 34, 198);
+
+    // Центральная зона
+    var banner = intentBanner(item, intentKey);
+    if (banner) {
+      ctx.strokeStyle = banner.tone;
+      ctx.lineWidth = 2;
+      ctx.fillStyle = hexToRgba(banner.tone, 0.12);
+      ctx.fillRect(34, 262, w - 68, 150);
+      ctx.strokeRect(34, 262, w - 68, 150);
+      ctx.fillStyle = '#ffffff';
+      fitFont(ctx, banner.title, w - 116, 34, mono, 600, 18);
+      ctx.fillText(banner.title, 54, 290);
+      if (banner.sub) {
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '500 24px ' + sans;
+        ctx.fillText(truncate(banner.sub, 48), 54, 344);
+      }
+    } else {
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 20px ' + mono;
+      ctx.fillText('ЧТО НУЖНО ЗАКУПИТЬ', 34, 262);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '600 38px ' + sans;
+      var desc = typeof getShortDesc === 'function' ? getShortDesc(item) : '';
+      var lines = wrapText(ctx, desc, w - 68, 3);
+      lines.forEach(function (line, i) {
+        ctx.fillText(line, 34, 296 + i * 46);
+      });
+    }
+
+    // Нижний ряд: сумма и срок
+    ctx.fillStyle = '#ffffff';
+    var total = typeof calculateTotalAmount === 'function' ? calculateTotalAmount(item) : 0;
+    var totalText = money(total);
+    fitFont(ctx, totalText, 480, 74, sans, 700, 30);
+    ctx.fillText(totalText, 34, h - 116);
+
     var rawDeadline = item[actualFields.deadlineZakup];
     var deadlineText =
       typeof getDeadlineDisplay === 'function' ? getDeadlineDisplay(rawDeadline) : '—';
@@ -327,46 +430,106 @@
       window.NovaData && window.NovaData.isPurchaseOverdue
         ? window.NovaData.isPurchaseOverdue(item)
         : rawDeadline && new Date(rawDeadline).getTime() < Date.now();
-    ctx.fillStyle = overdue ? '#ff5a5f' : 'rgba(255,255,255,0.6)';
-    ctx.font = '500 21px ' + mono;
-    ctx.fillText((overdue ? 'ПРОСРОЧЕНО · ' : 'СРОК · ') + deadlineText, 38, 308);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '500 22px ' + mono;
+    ctx.fillText(overdue ? 'ПРОСРОЧЕНО' : 'СРОК ДО', w - 34, h - 150);
+    ctx.fillStyle = overdue ? '#ff6b6b' : '#ffffff';
+    ctx.font = '500 34px ' + mono;
+    ctx.fillText(deadlineText, w - 34, h - 116);
+    ctx.textAlign = 'left';
 
-    // Реакция на ховер кнопки действия: полоса-акцент, без сдвига текста
-    if (actionHint) {
-      ctx.fillStyle = meta.color;
-      ctx.fillRect(38, 350, 3, 18);
-      ctx.fillStyle = 'rgba(255,255,255,0.92)';
-      ctx.font = '500 18px ' + mono;
-      ctx.fillText(truncate(String(actionHint).toUpperCase(), 28), 50, 349);
+    // Рубиновый тон при отказе
+    if (intentKey === 'reject') {
+      ctx.fillStyle = 'rgba(220, 38, 38, 0.12)';
+      ctx.fillRect(0, 0, w, h);
     }
 
-    // 8 шагов прогресса
-    var barY = h - 52;
-    var barW = w - 76;
-    var segments = 8;
-    var gap = 8;
-    var segW = (barW - gap * (segments - 1)) / segments;
-    var progress =
-      window.NovaData && window.NovaData.getStageProgress
-        ? window.NovaData.getStageProgress(item)
-        : 1;
-    var cancelled = isCancelled(item);
-    for (var i = 0; i < segments; i += 1) {
-      if (cancelled) ctx.fillStyle = 'rgba(255, 0, 0, 0.72)';
-      else if (i < progress) ctx.fillStyle = meta.color;
-      else ctx.fillStyle = 'rgba(255,255,255,0.12)';
-      ctx.fillRect(38 + i * (segW + gap), barY, segW, 12);
-    }
     ctx.restore();
   }
 
-  // ── Сцена ──────────────────────────────────────────────
+  function hexToRgba(hex, alpha) {
+    var c = String(hex || '#141414').replace('#', '');
+    var full =
+      c.length === 3
+        ? c
+            .split('')
+            .map(function (x) {
+              return x + x;
+            })
+            .join('')
+        : c;
+    if (full.length !== 6) return 'rgba(20,20,20,' + alpha + ')';
+    var r = parseInt(full.slice(0, 2), 16);
+    var g = parseInt(full.slice(2, 4), 16);
+    var b = parseInt(full.slice(4, 6), 16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+  }
 
-  function computeCameraZ(w, h) {
-    var aspect = Math.max(0.55, w / Math.max(1, h));
-    var baseZ = 6.75;
-    if (aspect < 1.35) return baseZ * Math.min(1.65, 1.35 / aspect);
-    return baseZ;
+  // ── Геометрия кассеты ─────────────────────────────────
+
+  function createCassetteGeometry() {
+    var shape = new THREE.Shape();
+    shape.moveTo(-CASSETTE.W_BACK / 2, -CASSETTE.D / 2);
+    shape.lineTo(CASSETTE.W_BACK / 2, -CASSETTE.D / 2);
+    shape.lineTo(CASSETTE.W_FRONT / 2, CASSETTE.D / 2);
+    shape.lineTo(-CASSETTE.W_FRONT / 2, CASSETTE.D / 2);
+    shape.closePath();
+    var geo = new THREE.ExtrudeGeometry(shape, {
+      depth: CASSETTE.H,
+      bevelEnabled: true,
+      bevelThickness: 0.015,
+      bevelSize: 0.085,
+      bevelSegments: 2,
+      steps: 1,
+      curveSegments: 1,
+    });
+    geo.rotateX(Math.PI / 2);
+    geo.translate(0, CASSETTE.Y_MIN + CASSETTE.H, 0);
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  function createCorrugatedGeometry(zigSteps, amp) {
+    var positions = [];
+    var uvs = [];
+    var indices = [];
+    for (var i = 0; i <= zigSteps; i += 1) {
+      var x = i / zigSteps - 0.5;
+      var y = i % 2 === 0 ? 0 : amp;
+      positions.push(x, y, -0.5, x, y, 0.5);
+      uvs.push(i / zigSteps, 0, i / zigSteps, 1);
+    }
+    for (var k = 0; k < zigSteps; k += 1) {
+      var a = k * 2;
+      indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  function makeLabelTexture(text, bg, fg) {
+    var canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 96;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 256, 96);
+    ctx.strokeStyle = fg;
+    ctx.lineWidth = 5;
+    ctx.strokeRect(8, 8, 240, 80);
+    ctx.fillStyle = fg;
+    ctx.font = '700 40px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 128, 50);
+    var tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
   }
 
   function createContactShadowTexture() {
@@ -374,10 +537,10 @@
     canvas.width = 256;
     canvas.height = 256;
     var ctx = canvas.getContext('2d');
-    var grad = ctx.createRadialGradient(128, 128, 18, 128, 128, 122);
-    grad.addColorStop(0, 'rgba(20, 20, 20, 0.38)');
-    grad.addColorStop(0.55, 'rgba(20, 20, 20, 0.14)');
-    grad.addColorStop(1, 'rgba(20, 20, 20, 0)');
+    var grad = ctx.createRadialGradient(128, 128, 10, 128, 128, 126);
+    grad.addColorStop(0, 'rgba(10, 10, 10, 0.58)');
+    grad.addColorStop(0.55, 'rgba(10, 10, 10, 0.22)');
+    grad.addColorStop(1, 'rgba(10, 10, 10, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 256, 256);
     var tex = new THREE.CanvasTexture(canvas);
@@ -389,107 +552,60 @@
     if (state.shared) return;
     var q = state.config;
     var maxAnisotropy = Math.min(q.aniso, renderer.capabilities.getMaxAnisotropy() || 1);
-    var earGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.14, 24);
-    earGeo.rotateZ(Math.PI / 2);
+    var packingGeo = createCorrugatedGeometry(8, 0.034);
     var shadowTex = createContactShadowTexture();
+    var labelTex = makeLabelTexture('СМКА®', '#15469e', '#ffffff');
     state.shared = {
       maxAnisotropy: maxAnisotropy,
-      bodyGeo: new THREE.RoundedBoxGeometry(1.78, 1.78, 1.78, q.bodySeg, 0.22),
-      bezelGeo: new THREE.RoundedBoxGeometry(1.42, 1.42, 0.12, q.bezelSeg, 0.1),
-      screenGeo: new THREE.RoundedBoxGeometry(1.28, 1.28, 0.06, q.screenSeg, 0.07),
-      capGeo: new THREE.RoundedBoxGeometry(1.16, 0.1, 1.16, 2, 0.04),
-      earGeo: earGeo,
-      backPlateGeo: new THREE.RoundedBoxGeometry(1.12, 1.12, 0.08, 2, 0.05),
-      ledGeo: new THREE.SphereGeometry(0.036, 8, 8),
-      pedestalGeo: new THREE.RoundedBoxGeometry(1.7, 0.22, 1.7, 3, 0.05),
+      bodyGeo: createCassetteGeometry(),
+      packingGeo: packingGeo,
+      shadowTex: shadowTex,
+      labelTex: labelTex,
+      packingMat: new THREE.MeshStandardMaterial({
+        color: 0xd0d6de,
+        roughness: 0.3,
+        metalness: 0.86,
+        side: THREE.DoubleSide,
+      }),
+      stainlessMat: new THREE.MeshStandardMaterial({
+        color: 0xc5cbd3,
+        roughness: 0.27,
+        metalness: 0.82,
+      }),
+      labelMat: new THREE.MeshBasicMaterial({ map: labelTex, transparent: false }),
+      bezelMat: new THREE.MeshStandardMaterial({
+        color: 0x1a1b20,
+        roughness: 0.42,
+        metalness: 0.35,
+      }),
+      screwMat: new THREE.MeshStandardMaterial({
+        color: 0x2a2c31,
+        roughness: 0.3,
+        metalness: 0.8,
+      }),
+      shadowMat: new THREE.MeshBasicMaterial({
+        map: shadowTex,
+        transparent: true,
+        opacity: 0.78,
+        depthWrite: false,
+      }),
+      pedestalMat: new THREE.MeshStandardMaterial({
+        color: 0x262524,
+        roughness: 0.72,
+        metalness: 0.2,
+      }),
+      bezelGeo: new THREE.RoundedBoxGeometry(1.66, 1.04, 0.065, 3, 0.04),
+      ledGeo: new THREE.RoundedBoxGeometry(1.56, 0.036, 0.04, 2, 0.015),
+      screenGeo: new THREE.PlaneGeometry(1.56, 0.96),
+      screwGeo: new THREE.CylinderGeometry(0.018, 0.018, 0.012, 10),
       shadowPlaneGeo: (function () {
         var g = new THREE.PlaneGeometry(3.2, 3.2);
         g.rotateX(-Math.PI / 2);
         return g;
       })(),
-      shadowTex: shadowTex,
-      darkJointMat: new THREE.MeshStandardMaterial({
-        color: 0x1b1b1f,
-        roughness: 0.48,
-        metalness: 0.35,
-      }),
-      ceramicCapMat: new THREE.MeshPhysicalMaterial({
-        color: 0xf4f1eb,
-        roughness: 0.34,
-        metalness: 0.04,
-        clearcoat: 0.45,
-        clearcoatRoughness: 0.25,
-      }),
-      pedestalMat: new THREE.MeshStandardMaterial({
-        color: 0x2a2928,
-        roughness: 0.9,
-        metalness: 0.05,
-      }),
-      ledAmberMat: new THREE.MeshStandardMaterial({
-        color: 0xff8a3d,
-        emissive: 0xff8a3d,
-        emissiveIntensity: 1.8,
-        roughness: 0.2,
-      }),
-      ledCoralMat: new THREE.MeshStandardMaterial({
-        color: 0xff5a5f,
-        emissive: 0xff5a5f,
-        emissiveIntensity: 1.8,
-        roughness: 0.2,
-      }),
-      ledPinkMat: new THREE.MeshStandardMaterial({
-        color: 0xff3d8b,
-        emissive: 0xff3d8b,
-        emissiveIntensity: 1.8,
-        roughness: 0.2,
-      }),
-      shadowMat: new THREE.MeshBasicMaterial({
-        map: shadowTex,
-        transparent: true,
-        depthWrite: false,
-        opacity: 0.55,
-      }),
+      pedestalGeo: new THREE.RoundedBoxGeometry(2.08, 0.14, 1.62, 4, 0.05),
     };
-  }
-
-  function attachCapLogo(group) {
-    var s = state.shared;
-    if (!s || !s.capLogoMat) return;
-    var plane = new THREE.Mesh(s.capLogoGeo, s.capLogoMat);
-    plane.rotation.x = -Math.PI / 2;
-    plane.position.set(0, 0.966, 0);
-    group.add(plane);
-  }
-
-  function loadCapLogo() {
-    if (!window.NovaLogo || !state.shared) return;
-    var img = new Image();
-    img.onload = function () {
-      if (state.disposed || !state.shared) return;
-      var canvas = document.createElement('canvas');
-      canvas.width = 256;
-      canvas.height = 256;
-      var ctx = canvas.getContext('2d');
-      var size = 168;
-      ctx.drawImage(img, (256 - size) / 2, (256 - size) / 2, size, size);
-      var tex = new THREE.CanvasTexture(canvas);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = state.shared.maxAnisotropy;
-      state.shared.capLogoTexture = tex;
-      state.shared.capLogoMat = new THREE.MeshBasicMaterial({
-        map: tex,
-        transparent: true,
-        depthWrite: false,
-        opacity: 0.92,
-      });
-      state.shared.capLogoGeo = new THREE.PlaneGeometry(0.46, 0.46);
-      if (state.cubeMap) {
-        state.cubeMap.forEach(function (cube) {
-          attachCapLogo(cube.group);
-        });
-      }
-    };
-    img.src = window.NovaLogo;
+    state.shared.stainlessMat.envMapIntensity = 1.05;
   }
 
   function requestSignature(item) {
@@ -500,142 +616,213 @@
       item[actualFields.section],
       item[actualFields.direction],
       item[actualFields.deadlineZakup],
+      item[actualFields.shortDesc],
+      item[actualFields.fileInvoice],
     ].join('|');
   }
 
-  function syncCubes() {
+  function syncCassettes() {
     var next = Object.create(null);
     state.entries.forEach(function (entry) {
       next[entry.id] = true;
     });
 
-    state.cubeMap.forEach(function (cube, id) {
+    state.cassetteMap.forEach(function (cassette, id) {
       if (next[id]) return;
-      state.scene.remove(cube.group);
-      cube.group.traverse(function (child) {
-        var mat = child.material;
-        if (!mat || mat === state.shared.darkJointMat) return;
-        if (mat === state.shared.ceramicCapMat || mat === state.shared.shadowMat) return;
-        if (
-          mat === state.shared.ledAmberMat ||
-          mat === state.shared.ledCoralMat ||
-          mat === state.shared.ledPinkMat
-        )
-          return;
-        if (mat.map) mat.map.dispose();
-        mat.dispose();
+      state.scene.remove(cassette.group);
+      var sharedGeos = state.shared
+        ? [
+            state.shared.bodyGeo,
+            state.shared.packingGeo,
+            state.shared.bezelGeo,
+            state.shared.ledGeo,
+            state.shared.screenGeo,
+            state.shared.screwGeo,
+            state.shared.shadowPlaneGeo,
+            state.shared.logoGeo,
+          ]
+        : [];
+      cassette.group.traverse(function (child) {
+        if (child.geometry && sharedGeos.indexOf(child.geometry) === -1) {
+          child.geometry.dispose();
+        }
+        if (child.material && child.material !== state.shared.packingMat) {
+          if (
+            child.material !== state.shared.stainlessMat &&
+            child.material !== state.shared.labelMat &&
+            child.material !== state.shared.bezelMat &&
+            child.material !== state.shared.screwMat &&
+            child.material !== state.shared.shadowMat &&
+            child.material !== state.shared.pedestalMat
+          ) {
+            if (child.material.uniforms) {
+              if (child.material.uniforms.map.value) child.material.uniforms.map.value.dispose();
+              if (child.material.uniforms.uPrevMap.value)
+                child.material.uniforms.uPrevMap.value.dispose();
+            } else if (child.material.map) {
+              child.material.map.dispose();
+            }
+            child.material.dispose();
+          }
+        }
       });
-      state.cubeMap.delete(id);
+      state.cassetteMap.delete(id);
     });
 
     state.entries.forEach(function (entry) {
       var item = entry.item;
       var meta = window.NovaData ? window.NovaData.getNovaStageMeta(item) : { color: '#B0B2B5' };
       var signature = requestSignature(item);
-      var cube = state.cubeMap.get(entry.id);
-      if (!cube) {
-        cube = createCube(entry.id, item, meta);
-        state.cubeMap.set(entry.id, cube);
-        state.scene.add(cube.group);
-      } else if (cube.signature !== signature) {
-        cube.signature = signature;
-        cube.targetColor.set(meta.color);
-        drawScreenCanvas(cube.canvas, item);
-        cube.screenTex.needsUpdate = true;
+      var cassette = state.cassetteMap.get(entry.id);
+      if (!cassette) {
+        cassette = createCassette(entry.id, item, meta);
+        state.cassetteMap.set(entry.id, cassette);
+        state.scene.add(cassette.group);
+      } else if (cassette.signature !== signature) {
+        cassette.signature = signature;
+        cassette.targetColor.set(meta.color);
+        updateScreen(cassette, item, '');
+        updateLed(cassette, item, '');
       }
     });
 
-    state.cubeGroups = [];
-    state.cubeMap.forEach(function (cube) {
-      state.cubeGroups.push(cube.group);
+    state.cassetteList = [];
+    state.cassetteMap.forEach(function (c) {
+      state.cassetteList.push(c.group);
     });
   }
 
-  function createCube(id, item, meta) {
+  function createCassette(id, item, meta) {
     var s = state.shared;
     var q = state.config;
     var group = new THREE.Group();
     group.userData.requestId = id;
+    var stageColor = meta.color;
 
-    var bodyMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(meta.color),
-      roughness: 0.34,
-      metalness: 0.06,
-      clearcoat: 0.58,
-      clearcoatRoughness: 0.22,
+    var bodyMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(stageColor),
+      roughness: 0.28,
+      metalness: 0.36,
+      envMapIntensity: 1.05,
       transparent: true,
       opacity: 1,
     });
-    var bodyMesh = new THREE.Mesh(s.bodyGeo, bodyMat);
-    bodyMesh.castShadow = q.shadows;
-    bodyMesh.receiveShadow = q.shadows;
-    bodyMesh.userData.requestId = id;
-    group.add(bodyMesh);
+    var body = new THREE.Mesh(s.bodyGeo, bodyMat);
+    body.castShadow = q.shadows;
+    body.receiveShadow = q.shadows;
+    body.userData.requestId = id;
+    group.add(body);
 
-    var bezelMesh = new THREE.Mesh(s.bezelGeo, s.darkJointMat);
-    bezelMesh.position.set(0, 0, 0.86);
-    bezelMesh.userData.requestId = id;
-    group.add(bezelMesh);
-
-    var canvas = document.createElement('canvas');
-    canvas.width = q.screen;
-    canvas.height = q.screen;
-    drawScreenCanvas(canvas, item);
-    var screenTex = new THREE.CanvasTexture(canvas);
-    screenTex.colorSpace = THREE.SRGBColorSpace;
-    screenTex.anisotropy = s.maxAnisotropy;
-
-    var screenMat = new THREE.MeshPhysicalMaterial({
-      map: screenTex,
-      emissive: 0xffffff,
-      emissiveMap: screenTex,
-      emissiveIntensity: 0.78,
-      roughness: 0.14,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.08,
+    // Внутренние перегородки и обечайка
+    var partY = CASSETTE.Y_MAX + 0.012;
+    var central = new THREE.Mesh(
+      new THREE.BoxGeometry(0.032, 0.06, CASSETTE.D - 0.08),
+      s.stainlessMat,
+    );
+    central.position.set(0, partY, 0);
+    group.add(central);
+    [-CASSETTE.D / 6, CASSETTE.D / 6].forEach(function (z) {
+      var w = widthAt(z) - 0.08;
+      var cross = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, 0.032), s.stainlessMat);
+      cross.position.set(0, partY, z);
+      group.add(cross);
     });
-    var screenMesh = new THREE.Mesh(s.screenGeo, screenMat);
-    screenMesh.position.set(0, 0, 0.9);
-    screenMesh.userData.requestId = id;
-    group.add(screenMesh);
 
-    var capMesh = new THREE.Mesh(s.capGeo, s.ceramicCapMat);
-    capMesh.position.set(0, 0.91, 0);
-    capMesh.castShadow = q.shadows;
-    capMesh.userData.requestId = id;
-    group.add(capMesh);
+    // Продольные кромки
+    [1, -1].forEach(function (side) {
+      var rim = new THREE.Mesh(
+        new THREE.BoxGeometry(0.045, 0.05, CASSETTE.D + 0.02),
+        s.stainlessMat,
+      );
+      rim.position.set((side * (CASSETTE.W_FRONT + CASSETTE.W_BACK)) / 4, partY, 0);
+      rim.rotation.y = -side * SIDE_WALL_ANGLE;
+      group.add(rim);
+    });
 
-    var led1 = new THREE.Mesh(s.ledGeo, s.ledAmberMat);
-    led1.position.set(-0.14, 0.95, 0.44);
-    group.add(led1);
-    var led2 = new THREE.Mesh(s.ledGeo, s.ledCoralMat);
-    led2.position.set(0, 0.95, 0.44);
-    group.add(led2);
-    var led3 = new THREE.Mesh(s.ledGeo, s.ledPinkMat);
-    led3.position.set(0.14, 0.95, 0.44);
-    group.add(led3);
-
-    var earL = new THREE.Mesh(s.earGeo, s.darkJointMat);
-    earL.position.set(-0.91, 0, 0);
-    earL.castShadow = q.shadows;
-    group.add(earL);
-    var earR = new THREE.Mesh(s.earGeo, s.darkJointMat);
-    earR.position.set(0.91, 0, 0);
-    earR.castShadow = q.shadows;
-    group.add(earR);
-
-    var backMesh = new THREE.Mesh(s.backPlateGeo, s.darkJointMat);
-    backMesh.position.set(0, 0, -0.88);
-    group.add(backMesh);
-
-    if (q.contact) {
-      var cubeShadow = new THREE.Mesh(s.shadowPlaneGeo, s.shadowMat);
-      cubeShadow.scale.set(0.85, 0.85, 0.85);
-      cubeShadow.position.set(0, -1.12, 0);
-      group.add(cubeShadow);
+    // Гофрированная насадка в 6 ячейках
+    if (q.packing) {
+      var sectionZ = [-CASSETTE.D / 3, 0, CASSETTE.D / 3];
+      sectionZ.forEach(function (z) {
+        var w = widthAt(z);
+        [-1, 1].forEach(function (side) {
+          var cx = side * (w / 4);
+          var cellW = w / 2 - 0.06;
+          var cellD = CASSETTE.D / 3 - 0.05;
+          for (var layer = 0; layer < q.packingLayers; layer += 1) {
+            var sheet = new THREE.Mesh(s.packingGeo, s.packingMat);
+            sheet.scale.set(cellW, 1, cellD);
+            sheet.rotation.y = layer % 2 ? Math.PI / 2 : 0;
+            sheet.position.set(cx, partY + 0.02 + layer * 0.014, z);
+            group.add(sheet);
+          }
+        });
+      });
     }
 
-    attachCapLogo(group);
+    // Шильдики СМКА® на наклонных стенках
+    [1, -1].forEach(function (side) {
+      var plate = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.16), s.labelMat);
+      var halfW = (CASSETTE.W_FRONT + CASSETTE.W_BACK) / 4;
+      plate.position.set(side * (halfW + 0.095), 0.08, 0);
+      plate.rotation.y = side * (Math.PI / 2 + SIDE_WALL_ANGLE);
+      group.add(plate);
+    });
+
+    // OLED-панель
+    var bezel = new THREE.Mesh(s.bezelGeo, s.bezelMat);
+    bezel.position.set(0, 0.0, CASSETTE.D / 2 + 0.095);
+    group.add(bezel);
+
+    var ledMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(stageColor),
+      emissive: new THREE.Color(stageColor),
+      emissiveIntensity: 1.4,
+      roughness: 0.3,
+      metalness: 0.2,
+    });
+    var led = new THREE.Mesh(s.ledGeo, ledMat);
+    led.position.set(0, 0.47, CASSETTE.D / 2 + 0.13);
+    group.add(led);
+
+    if (q.screws) {
+      [-1, 1].forEach(function (sx) {
+        [-1, 1].forEach(function (sy) {
+          var screw = new THREE.Mesh(s.screwGeo, s.screwMat);
+          screw.rotation.x = Math.PI / 2;
+          screw.position.set(sx * 0.75, sy * 0.45, CASSETTE.D / 2 + 0.132);
+          group.add(screw);
+        });
+      });
+    }
+
+    var screenCanvas = document.createElement('canvas');
+    screenCanvas.width = q.screenW;
+    screenCanvas.height = Math.round((q.screenW * SCREEN_H) / SCREEN_W);
+    drawScreenCanvas(screenCanvas, item, '');
+    var screenTex = new THREE.CanvasTexture(screenCanvas);
+    screenTex.colorSpace = THREE.SRGBColorSpace;
+    screenTex.anisotropy = s.maxAnisotropy;
+    screenTex.minFilter = THREE.LinearFilter;
+    screenTex.generateMipmaps = false;
+
+    var screenMat = new THREE.ShaderMaterial({
+      uniforms: {
+        map: { value: screenTex },
+        uPrevMap: { value: screenTex },
+        uScreenMix: { value: 1 },
+      },
+      vertexShader:
+        'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader:
+        'uniform sampler2D map; uniform sampler2D uPrevMap; uniform float uScreenMix; varying vec2 vUv; void main(){ vec4 prev = texture2D(uPrevMap, vUv); vec4 next = texture2D(map, vUv); gl_FragColor = mix(prev, next, uScreenMix);\n#include <colorspace_fragment>\n}',
+      toneMapped: false,
+    });
+    var screen = new THREE.Mesh(s.screenGeo, screenMat);
+    screen.position.set(0, 0.0, CASSETTE.D / 2 + 0.125);
+    screen.userData.requestId = id;
+    group.add(screen);
+
+    attachTopLogo(group);
 
     return {
       id: id,
@@ -643,14 +830,69 @@
       bodyMat: bodyMat,
       screenMat: screenMat,
       screenTex: screenTex,
-      canvas: canvas,
-      targetColor: new THREE.Color(meta.color),
+      screenCanvas: screenCanvas,
+      prevCanvas: null,
+      prevTex: null,
+      mix: 1,
+      ledMat: ledMat,
+      targetColor: new THREE.Color(stageColor),
+      dimColor: new THREE.Color(stageColor).multiplyScalar(0.45),
       signature: requestSignature(item),
       currentX: 0,
+      currentY: 0,
       currentZ: 0,
       currentScale: 1,
-      currentRotY: 0,
+      currentRotY: -0.22,
     };
+  }
+
+  function updateScreen(cassette, item, intentKey) {
+    if (cassette.prevCanvas) {
+      var pctx = cassette.prevCanvas.getContext('2d');
+      pctx.clearRect(0, 0, cassette.prevCanvas.width, cassette.prevCanvas.height);
+      pctx.drawImage(cassette.screenCanvas, 0, 0);
+      cassette.prevTex.needsUpdate = true;
+    }
+    drawScreenCanvas(cassette.screenCanvas, item, intentKey);
+    cassette.screenTex.needsUpdate = true;
+    cassette.mix = 0;
+    cassette.screenMat.uniforms.uScreenMix.value = 0;
+  }
+
+  function ensurePrevBuffer(cassette) {
+    if (cassette.prevCanvas) return;
+    var canvas = document.createElement('canvas');
+    canvas.width = cassette.screenCanvas.width;
+    canvas.height = cassette.screenCanvas.height;
+    cassette.prevCanvas = canvas;
+    cassette.prevTex = new THREE.CanvasTexture(canvas);
+    cassette.prevTex.colorSpace = THREE.SRGBColorSpace;
+    cassette.prevTex.minFilter = THREE.LinearFilter;
+    cassette.prevTex.generateMipmaps = false;
+    cassette.screenMat.uniforms.uPrevMap.value = cassette.prevTex;
+  }
+
+  function updateLed(cassette, item, intentKey) {
+    var color = INTENT_COLORS[intentKey];
+    if (!color && window.NovaData) color = window.NovaData.getNovaStageMeta(item).color;
+    if (!color) color = '#B0B2B5';
+    _intentColor.set(color);
+    cassette.ledMat.color.copy(_intentColor);
+    cassette.ledMat.emissive.copy(_intentColor);
+  }
+
+  function setScreenIntent(intentKey) {
+    if (intentKey === state.intentKey) return;
+    state.intentKey = intentKey;
+    var active = activeSlide();
+    if (!active || !state.cassetteMap) return;
+    var id = String(active.dataset.id);
+    var cassette = state.cassetteMap.get(id);
+    var item = state.itemMap ? state.itemMap[id] : null;
+    if (!cassette || !item) return;
+    ensurePrevBuffer(cassette);
+    updateScreen(cassette, item, intentKey);
+    updateLed(cassette, item, intentKey);
   }
 
   // ── Оверлеи ────────────────────────────────────────────
@@ -671,7 +913,7 @@
     indexEl.textContent =
       String(idx + 1).padStart(2, '0') +
       ' / ' +
-      String(list.length).padStart(2, '0') +
+      String(Math.min(list.length, VISIBLE_RANGE * 2 + 1)).padStart(2, '0') +
       ' · ' +
       meta.label;
     if (hintEl && meta.code !== state.lastStageCode) {
@@ -679,21 +921,26 @@
       hintEl.textContent = meta.label;
       clearTimeout(state.hintTimer);
       state.hintTimer = setTimeout(function () {
-        hintEl.textContent = 'Нажмите на куб для деталей';
+        hintEl.textContent = 'Нажмите на кассету для деталей';
       }, 2600);
     }
   }
 
-  function setScreenHint(label) {
-    if (label === state.actionHint) return;
-    state.actionHint = label;
-    var active = activeSlide();
-    if (!active || !state.cubeMap) return;
-    var cube = state.cubeMap.get(String(active.dataset.id));
-    var item = state.itemMap ? state.itemMap[String(active.dataset.id)] : null;
-    if (!cube || !item) return;
-    drawScreenCanvas(cube.canvas, item, label);
-    cube.screenTex.needsUpdate = true;
+  function intentFor(btn) {
+    var dock = btn.getAttribute('data-dock');
+    if (dock === 'main') {
+      if (btn.classList.contains('action-dock__btn--approve')) return 'approve';
+      if (btn.classList.contains('action-dock__btn--rework')) return 'rework';
+      if (btn.classList.contains('action-dock__btn--danger')) return 'reject';
+      if (btn.classList.contains('action-dock__btn--stage')) return 'invoice';
+      return 'edit';
+    }
+    if (dock === 'question') return 'rework';
+    if (dock === 'reject') return 'reject';
+    if (dock === 'invoice') return 'invoice';
+    if (dock === 'spin') return 'spin';
+    if (dock === 'details') return 'details';
+    return 'edit';
   }
 
   function renderDock() {
@@ -839,7 +1086,7 @@
       );
     }
     utilityButtons.push(
-      '<button class="action-dock__btn action-dock__btn--compact" type="button" data-dock="spin" aria-label="Повернуть куб на 360 градусов" title="Повернуть куб на 360°">' +
+      '<button class="action-dock__btn action-dock__btn--compact" type="button" data-dock="spin" aria-label="Повернуть кассету на 360 градусов" title="Повернуть кассету на 360°">' +
         window.NovaIcons.icon('rotate-cw', 14) +
         '<span>360°</span></button>',
     );
@@ -890,20 +1137,19 @@
       });
     });
 
-    // Реакция экрана куба на ховер/фокус кнопки действия (без движения куба).
     dock.querySelectorAll('.action-dock__btn').forEach(function (btn) {
-      var hint = (btn.textContent || '').trim() || btn.getAttribute('aria-label') || 'Действие';
+      var key = intentFor(btn);
       btn.addEventListener('pointerenter', function () {
-        setScreenHint(hint);
+        setScreenIntent(key);
       });
       btn.addEventListener('pointerleave', function () {
-        setScreenHint('');
+        setScreenIntent('');
       });
       btn.addEventListener('focus', function () {
-        setScreenHint(hint);
+        setScreenIntent(key);
       });
       btn.addEventListener('blur', function () {
-        setScreenHint('');
+        setScreenIntent('');
       });
     });
   }
@@ -927,7 +1173,6 @@
     state.camera.position.z = computeCameraZ(w, h);
     state.camera.updateProjectionMatrix();
 
-    // Бюджет пикселей: не даём слабой видеокарте рисовать 4K-канвас.
     var q = state.config;
     var maxRatio = Math.min(window.devicePixelRatio || 1, q.pixelRatio);
     var budget = state.software ? 900000 : q.shadows ? 2600000 : 1400000;
@@ -936,6 +1181,13 @@
     state.renderer.setPixelRatio(Math.min(ratio, maxRatio));
 
     state.renderer.setSize(w, h);
+  }
+
+  function computeCameraZ(w, h) {
+    var aspect = Math.max(0.55, w / Math.max(1, h));
+    var baseZ = 6.75;
+    if (aspect < 1.35) return baseZ * Math.min(1.65, 1.35 / aspect);
+    return baseZ;
   }
 
   // ── Ввод ──────────────────────────────────────────────
@@ -961,7 +1213,7 @@
         state.lastHoverCheck = now;
         _vec2.set(nx, ny);
         state.raycaster.setFromCamera(_vec2, state.camera);
-        var hits = state.raycaster.intersectObjects(state.cubeGroups, true);
+        var hits = state.raycaster.intersectObjects(state.cassetteList, true);
         canvas.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
       }
     }
@@ -989,7 +1241,7 @@
       -((event.clientY - rect.top) / rect.height) * 2 + 1,
     );
     state.raycaster.setFromCamera(_vec2, state.camera);
-    var hits = state.raycaster.intersectObjects(state.cubeGroups, true);
+    var hits = state.raycaster.intersectObjects(state.cassetteList, true);
     if (!hits.length) return;
     var obj = hits[0].object;
     while (obj && !obj.userData.requestId) obj = obj.parent;
@@ -1073,7 +1325,6 @@
 
     if (state.dataVersion !== state.syncedVersion) syncSceneData();
 
-    // Один набор коэффициентов на кадр вместо Math.exp на каждый куб.
     var damp75 = 1 - Math.exp(-7.5 * delta);
     var damp8 = 1 - Math.exp(-8 * delta);
     var damp5 = 1 - Math.exp(-5 * delta);
@@ -1098,8 +1349,12 @@
     var currentActiveId = activeId();
     if (currentActiveId !== state.lastActiveId) {
       state.lastActiveId = currentActiveId;
+      state.intentKey = '';
       updateStageMeta();
       renderDock();
+      var freshCassette = state.cassetteMap.get(currentActiveId);
+      var freshItem = state.itemMap ? state.itemMap[currentActiveId] : null;
+      if (freshCassette && freshItem) updateLed(freshCassette, freshItem, '');
       if (window.NovaApp) window.NovaApp.updateMetrics();
     }
 
@@ -1111,50 +1366,48 @@
         break;
       }
     }
-    var maxOffset = state.config.maxOffset;
 
     for (var idx = 0; idx < list.length; idx += 1) {
       var entry = list[idx];
-      var cube = state.cubeMap.get(entry.id);
-      if (!cube) continue;
+      var cassette = state.cassetteMap.get(entry.id);
+      if (!cassette) continue;
       var offset = idx - activeIdx;
       var absOffset = Math.abs(offset);
-      cube.group.visible = absOffset <= maxOffset;
-      if (!cube.group.visible) continue;
+      cassette.group.visible = absOffset <= VISIBLE_RANGE;
+      if (!cassette.group.visible) continue;
 
-      var targetX = offset * 3.18;
-      var targetZ = offset === 0 ? 0.72 : -Math.min(absOffset, 3) * 1.35;
-      var targetScale = offset === 0 ? 1.14 : Math.max(0.56, 0.84 - absOffset * 0.13);
-      var baseRotY = offset === 0 ? -0.12 : offset * -0.26;
-
-      cube.currentX += (targetX - cube.currentX) * damp75;
-      cube.currentZ += (targetZ - cube.currentZ) * damp75;
-      cube.currentScale += (targetScale - cube.currentScale) * damp75;
-
+      var t1 = Math.min(1, absOffset / VISIBLE_RANGE);
+      var archBlend = t1 * t1 * (3 - 2 * t1);
+      var targetX = offset * 3.16;
+      var targetY = 0.04 + archBlend * 0.12;
+      var targetZ = 0.72 - archBlend * 1.05 - Math.pow(Math.max(0, absOffset - 0.35), 1.15) * 0.88;
+      var targetScale = Math.max(0.45, 1.12 - archBlend * 0.3);
       var targetRotY =
-        offset === 0
-          ? baseRotY + state.pointerSmooth.x * 0.24 + state.userDragYaw
-          : baseRotY + state.pointerSmooth.x * 0.08;
-      cube.currentRotY += (targetRotY - cube.currentRotY) * damp8;
+        -0.22 + (Math.max(-0.78, Math.min(0.78, offset * -0.22)) - -0.22) * archBlend;
 
-      var idleBob =
-        offset === 0
-          ? 0.16 + Math.sin(elapsed * 1.45) * 0.035
-          : 0.1 + Math.sin(elapsed * 1.1 + idx) * 0.025;
+      cassette.currentX += (targetX - cassette.currentX) * damp75;
+      cassette.currentY += (targetY - cassette.currentY) * damp75;
+      cassette.currentZ += (targetZ - cassette.currentZ) * damp75;
+      cassette.currentScale += (targetScale - cassette.currentScale) * damp75;
+      cassette.currentRotY += (targetRotY - cassette.currentRotY) * damp8;
 
-      cube.group.position.set(cube.currentX, idleBob, cube.currentZ);
-      cube.group.scale.setScalar(cube.currentScale);
-      cube.group.rotation.y = cube.currentRotY;
-      cube.group.rotation.x =
-        offset === 0
-          ? -state.pointerSmooth.y * 0.14 + state.userDragPitch + Math.sin(elapsed * 0.9) * 0.02
-          : 0.04;
-      cube.group.rotation.z = offset === 0 ? Math.sin(elapsed * 0.7) * 0.02 : offset * -0.035;
+      cassette.group.position.set(cassette.currentX, cassette.currentY, cassette.currentZ);
+      cassette.group.scale.setScalar(cassette.currentScale);
+      cassette.group.rotation.y =
+        cassette.currentRotY + (offset === 0 ? state.userDragYaw : state.userDragYaw * 0.25);
+      cassette.group.rotation.x =
+        offset === 0 ? -state.pointerSmooth.y * 0.1 + state.userDragPitch : 0;
+      cassette.group.rotation.z = 0;
 
-      _tmpColor.copy(cube.targetColor);
-      if (offset !== 0) _tmpColor.multiplyScalar(0.45);
-      cube.bodyMat.color.lerp(_tmpColor, damp8);
-      cube.bodyMat.opacity = offset === 0 ? 1.0 : 0.45;
+      _tmpColor.copy(offset === 0 ? cassette.targetColor : cassette.dimColor);
+      cassette.bodyMat.color.lerp(_tmpColor, damp8);
+      cassette.bodyMat.opacity = offset === 0 ? 1 : 0.55;
+
+      if (cassette.mix < 1) {
+        cassette.mix = Math.min(1, cassette.mix + delta / 0.22);
+        var mt = cassette.mix;
+        cassette.screenMat.uniforms.uScreenMix.value = mt * mt * (3 - 2 * mt);
+      }
     }
 
     state.camera.position.x += (state.pointerSmooth.x * 0.28 - state.camera.position.x) * damp4;
@@ -1168,8 +1421,6 @@
     state.renderer.render(state.scene, state.camera);
     scheduleNext();
   }
-
-  // ── Пауза вне экрана / в скрытой вкладке ─────────────
 
   function pause() {
     state.paused = true;
@@ -1250,7 +1501,7 @@
       var pmrem = new THREE.PMREMGenerator(renderer);
       state.envTex = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
       scene.environment = state.envTex;
-      scene.environmentIntensity = 0.85;
+      scene.environmentIntensity = 1.25;
       pmrem.dispose();
 
       var camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
@@ -1258,9 +1509,9 @@
       camera.lookAt(0, -0.22, 0);
       state.camera = camera;
 
-      scene.add(new THREE.HemisphereLight(0xfff6ee, 0xd9d2c8, 0.78));
-      var keyLight = new THREE.DirectionalLight(0xfff3e6, 1.65);
-      keyLight.position.set(-3.5, 5.8, 5.2);
+      scene.add(new THREE.HemisphereLight(0xfffaf5, 0xc2bab2, 0.55));
+      var keyLight = new THREE.DirectionalLight(0xfff5ea, 1.4);
+      keyLight.position.set(-3.4, 6.2, 5.4);
       if (q.shadows) {
         keyLight.castShadow = true;
         keyLight.shadow.mapSize.set(1024, 1024);
@@ -1274,15 +1525,15 @@
         keyLight.shadow.bias = -0.0005;
       }
       scene.add(keyLight);
-      var rimLight = new THREE.DirectionalLight(0xfff0e6, 1.15);
-      rimLight.position.set(4.5, 2.4, -4.2);
+      var fillLight = new THREE.DirectionalLight(0xfff0e2, 0.25);
+      fillLight.position.set(3.5, 3.2, 3.8);
+      scene.add(fillLight);
+      var rimLight = new THREE.DirectionalLight(0xedf4ff, 0.8);
+      rimLight.position.set(4.8, 3.0, -4.0);
       scene.add(rimLight);
-      var warmFill = new THREE.PointLight(0xff9a6a, 1.6, 10, 1.6);
-      warmFill.position.set(-3.2, 1.1, 1.6);
-      scene.add(warmFill);
 
       buildShared(renderer);
-      loadCapLogo();
+      loadTopLogo();
 
       var ground = new THREE.Mesh(
         new THREE.PlaneGeometry(24, 12),
@@ -1295,20 +1546,19 @@
       state.ground = ground;
 
       var pedestal = new THREE.Mesh(state.shared.pedestalGeo, state.shared.pedestalMat);
-      pedestal.position.set(0, -1.14, 0.72);
-      pedestal.scale.set(1.12, 0.9, 1.12);
+      pedestal.position.set(0, -1.16, 0.72);
       pedestal.receiveShadow = q.shadows;
       pedestal.castShadow = q.shadows;
       scene.add(pedestal);
       state.pedestal = pedestal;
 
       var activeShadow = new THREE.Mesh(state.shared.shadowPlaneGeo, state.shared.shadowMat);
-      activeShadow.position.set(0, -1.25, 0.72);
+      activeShadow.position.set(0, -1.24, 0.72);
       activeShadow.scale.set(1.14, 1.14, 1.14);
       scene.add(activeShadow);
       state.activeShadow = activeShadow;
 
-      state.cubeMap = new Map();
+      state.cassetteMap = new Map();
       state.raycaster = new THREE.Raycaster();
       state.clock = new THREE.Clock();
       state.domEl = canvas;
@@ -1339,6 +1589,46 @@
     }
   }
 
+  // ── Логотип на верхней кромке ─────────────────────────
+
+  function attachTopLogo(group) {
+    var s = state.shared;
+    if (!s || !s.logoMat) return;
+    var plane = new THREE.Mesh(s.logoGeo, s.logoMat);
+    plane.rotation.x = -Math.PI / 2;
+    plane.position.set(0, CASSETTE.Y_MAX + 0.028, CASSETTE.D / 2 - 0.2);
+    group.add(plane);
+  }
+
+  function loadTopLogo() {
+    if (!window.NovaLogo || !state.shared) return;
+    var img = new Image();
+    img.onload = function () {
+      if (state.disposed || !state.shared) return;
+      var canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      var ctx = canvas.getContext('2d');
+      var size = 180;
+      ctx.drawImage(img, (256 - size) / 2, (256 - size) / 2, size, size);
+      var tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      state.shared.logoTexture = tex;
+      state.shared.logoMat = new THREE.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        depthWrite: false,
+      });
+      state.shared.logoGeo = new THREE.PlaneGeometry(0.24, 0.24);
+      if (state.cassetteMap) {
+        state.cassetteMap.forEach(function (c) {
+          attachTopLogo(c.group);
+        });
+      }
+    };
+    img.src = window.NovaLogo;
+  }
+
   function dispose() {
     state.disposed = true;
     cancelAnimationFrame(state.frameId);
@@ -1353,40 +1643,42 @@
       state.intersectionObserver.disconnect();
       state.intersectionObserver = null;
     }
-    if (state.cubeMap) {
-      state.cubeMap.forEach(function (cube) {
-        cube.screenMat.dispose();
-        cube.screenTex.dispose();
-        cube.bodyMat.dispose();
+    if (state.cassetteMap) {
+      state.cassetteMap.forEach(function (c) {
+        c.screenMat.dispose();
+        c.screenTex.dispose();
+        if (c.prevTex) c.prevTex.dispose();
+        c.ledMat.dispose();
+        c.bodyMat.dispose();
       });
-      state.cubeMap.clear();
+      state.cassetteMap.clear();
     }
     if (state.shared) {
       [
         'bodyGeo',
+        'packingGeo',
         'bezelGeo',
-        'screenGeo',
-        'capGeo',
-        'earGeo',
-        'backPlateGeo',
         'ledGeo',
-        'pedestalGeo',
+        'screenGeo',
+        'screwGeo',
         'shadowPlaneGeo',
-        'capLogoGeo',
+        'pedestalGeo',
+        'logoGeo',
       ].forEach(function (k) {
         if (state.shared[k] && state.shared[k].dispose) state.shared[k].dispose();
       });
       [
-        'darkJointMat',
-        'ceramicCapMat',
-        'pedestalMat',
-        'ledAmberMat',
-        'ledCoralMat',
-        'ledPinkMat',
+        'packingMat',
+        'stainlessMat',
+        'labelMat',
+        'labelTex',
+        'bezelMat',
+        'screwMat',
         'shadowMat',
         'shadowTex',
-        'capLogoMat',
-        'capLogoTexture',
+        'pedestalMat',
+        'logoMat',
+        'logoTexture',
       ].forEach(function (k) {
         if (state.shared[k] && state.shared[k].dispose) state.shared[k].dispose();
       });
@@ -1399,8 +1691,8 @@
     }
     state.scene = null;
     state.camera = null;
-    state.cubeMap = null;
-    state.cubeGroups = [];
+    state.cassetteMap = null;
+    state.cassetteList = [];
     state.entries = [];
     var canvas = document.getElementById('cubes-canvas');
     if (canvas) canvas.remove();
@@ -1432,6 +1724,7 @@
     filterByStage: filterByStage,
     step: step,
     spin: spinActive,
+    setScreenIntent: setScreenIntent,
     toggleStageLegend: toggleStageLegend,
     state: state,
   };
@@ -1449,12 +1742,12 @@
     }
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () {
-        if (!state.cubeMap) return;
-        state.cubeMap.forEach(function (cube) {
-          var item = state.itemMap ? state.itemMap[cube.id] : null;
+        if (!state.cassetteMap) return;
+        state.cassetteMap.forEach(function (c) {
+          var item = state.itemMap ? state.itemMap[c.id] : null;
           if (!item) return;
-          drawScreenCanvas(cube.canvas, item);
-          cube.screenTex.needsUpdate = true;
+          drawScreenCanvas(c.screenCanvas, item, state.intentKey);
+          c.screenTex.needsUpdate = true;
         });
       });
     }
