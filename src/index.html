@@ -145,7 +145,7 @@
             </div>
           </div>
           <button
-            class="btn-new nova-rainbow-hover nova-rainbow-static"
+            class="btn-new nova-rainbow-hover"
             onclick="openCreateModal()"
             id="btn-create-top"
             type="button"
@@ -712,26 +712,6 @@
                       <path d="m7 9 5-5 5 5" />
                     </svg>
                   </button>
-                  <button
-                    type="button"
-                    class="position-tool position-tool--add"
-                    onclick="addDetailRow()"
-                    title="Добавить позицию"
-                    aria-label="Добавить позицию"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <line x1="12" y1="5" x2="12" y2="19" />
-                      <line x1="5" y1="12" x2="19" y2="12" />
-                    </svg>
-                  </button>
                   <div class="position-nav" id="position-nav" hidden>
                     <button
                       type="button"
@@ -756,6 +736,24 @@
                 </div>
               </div>
               <div id="purchase-items-container" class="position-list thin-scroll"></div>
+              <div class="position-list-footer">
+                <button type="button" class="btn btn-sm" onclick="addDetailRow()">
+                  <svg
+                    class="btn-icon-left"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                  Добавить позицию
+                </button>
+              </div>
             </div>
             <div class="step-panel" data-step="3">
               <div id="create-review-container"></div>
@@ -775,7 +773,7 @@
               </button>
               <button
                 type="button"
-                class="btn nova-rainbow-hover nova-rainbow-static"
+                class="btn nova-rainbow-hover"
                 id="btn-create-next"
                 onclick="nextCreateStep()"
               >
@@ -783,7 +781,7 @@
               </button>
               <button
                 type="submit"
-                class="btn nova-rainbow-hover nova-rainbow-static"
+                class="btn nova-rainbow-hover"
                 id="btn-save-create"
                 style="display: none"
               >

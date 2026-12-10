@@ -211,9 +211,18 @@
 .create-modal {
   max-width: var(--container-2xl);
   width: 100%;
-  height: min(92vh, 900px);
+  height: auto;
   max-height: 92vh;
   background: var(--bg);
+}
+
+.create-modal[data-step="2"] {
+  height: min(92vh, 900px);
+}
+
+.create-modal[data-step="3"] {
+  height: auto;
+  max-height: 92vh;
 }
 
 .create-modal__header {
@@ -364,11 +373,11 @@
   overflow-y: auto;
 }
 
-.create-modal.is-step-2 .create-body {
+.create-modal[data-step="2"] .create-body {
   overflow-y: auto;
 }
 
-:where(.create-modal.is-step-2) .step-panel.active[data-step="2"] {
+:where(.create-modal[data-step="2"]) .step-panel.active[data-step="2"] {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -376,7 +385,7 @@
   min-height: 0;
 }
 
-.create-modal.is-step-2 .position-list {
+.create-modal[data-step="2"] .position-list {
   flex: 1 1 auto;
   min-height: 320px;
   max-height: none;
@@ -640,6 +649,14 @@
   font-weight: 600;
 }
 
+.position-list-header .btn {
+  border-color: var(--line-strong);
+}
+
+.position-list-header .btn:hover {
+  border-color: var(--ink);
+}
+
 .position-list-actions {
   display: flex;
   align-items: center;
@@ -689,6 +706,18 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-right: 4px;
+  scroll-snap-type: y mandatory;
+}
+
+.pos-card {
+  scroll-snap-align: start;
+}
+
+.position-list-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
 }
 
 .position-nav {
@@ -1453,6 +1482,34 @@
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
+}
+
+.btn-icon-link {
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-btn);
+  transition:
+    border-color var(--dur-base) ease,
+    background-color var(--dur-base) ease,
+    color var(--dur-base) ease;
+}
+
+.btn-icon-link:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.btn-icon-link:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-link-save,
+.btn-link-action {
   border-bottom: 1px solid var(--line-strong);
 }
 

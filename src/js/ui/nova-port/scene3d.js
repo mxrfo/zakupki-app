@@ -691,14 +691,12 @@
     }
     var card = active.querySelector('.purchase-card') || active;
     var primaryActions = Array.prototype.slice.call(
-      card.querySelectorAll(
-        '.purchase-card__actions button, .purchase-card__actions a, .purchase-card__action',
-      ),
+      card.querySelectorAll('.purchase-card__actions > button, .purchase-card__actions > a'),
     );
-    var sideActions = Array.prototype.slice.call(
-      card.querySelectorAll('.purchase-card__side-panel .action-icon-btn'),
+    var adminActions = Array.prototype.slice.call(
+      card.querySelectorAll('.purchase-card__admin-actions .action-icon-btn'),
     );
-    var actions = primaryActions.concat(sideActions).filter(function (b) {
+    var actions = primaryActions.filter(function (b) {
       return !b.disabled;
     });
     var byType = function (type) {
@@ -723,43 +721,68 @@
     });
     var invoiceLink = card.querySelector('.nova-card__invoice');
 
-    var buttons = [];
+    var mainButtons = [];
     if (main) {
       var label =
         (main.textContent || '').trim() ||
         main.getAttribute('title') ||
         main.getAttribute('aria-label') ||
         'Действие';
-      buttons.push(
-        '<button class="action-dock__btn action-dock__btn--primary" type="button" data-dock="main">' +
+      var isApprove = main.classList.contains('purchase-card__action--approve');
+      mainButtons.push(
+        '<button class="action-dock__btn' +
+          (isApprove ? ' action-dock__btn--approve' : '') +
+          '" type="button" data-dock="main">' +
           escapeHtml(label) +
           '</button>',
       );
     }
     if (question) {
-      buttons.push(
+      mainButtons.push(
         '<button class="action-dock__btn" type="button" data-dock="question">Доработка</button>',
       );
     }
     if (reject) {
-      buttons.push(
+      mainButtons.push(
         '<button class="action-dock__btn action-dock__btn--danger" type="button" data-dock="reject">Отказ</button>',
       );
     }
     if (invoice || invoiceLink) {
-      buttons.push(
+      mainButtons.push(
         '<button class="action-dock__btn" type="button" data-dock="invoice">Счёт</button>',
       );
     }
-    buttons.push(
+
+    var extraButtons = [];
+    adminActions.forEach(function (b, i) {
+      var adminLabel = b.getAttribute('aria-label') || b.title || 'Действие';
+      extraButtons.push(
+        '<button class="action-dock__btn action-dock__btn--icon" type="button" data-admin="' +
+          i +
+          '" title="' +
+          escapeHtml(adminLabel) +
+          '" aria-label="' +
+          escapeHtml(adminLabel) +
+          '">' +
+          b.innerHTML +
+          '</button>',
+      );
+    });
+    extraButtons.push(
       '<button class="action-dock__btn action-dock__btn--icon" type="button" data-dock="spin" aria-label="Повернуть куб" title="Повернуть куб">' +
         window.NovaIcons.icon('rotate-cw', 14) +
         '</button>',
     );
-    buttons.push(
+    extraButtons.push(
       '<button class="action-dock__btn" type="button" data-dock="details">Детали</button>',
     );
-    dock.innerHTML = buttons.join('');
+
+    dock.innerHTML =
+      '<div class="action-dock__main">' +
+      (mainButtons.join('') || '<span class="action-dock__empty">Нет действий</span>') +
+      '</div><div class="action-dock__extra">' +
+      extraButtons.join('') +
+      '</div>';
 
     dock.querySelectorAll('[data-dock]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -781,6 +804,12 @@
         else if (kind === 'invoice' && invoiceLink && invoiceLink.href) {
           window.open(invoiceLink.href, '_blank', 'noopener');
         }
+      });
+    });
+    dock.querySelectorAll('[data-admin]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var target = adminActions[Number(btn.getAttribute('data-admin'))];
+        if (target) target.click();
       });
     });
   }

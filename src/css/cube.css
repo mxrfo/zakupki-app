@@ -120,7 +120,7 @@
   z-index: var(--z-dock);
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   flex-wrap: wrap;
   align-content: center;
   gap: 6px;
@@ -133,12 +133,26 @@
   background: var(--surface);
 }
 
+.action-dock__main,
+.action-dock__extra {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.action-dock__extra {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
 .action-dock__btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
   height: var(--control-h-lg);
+  min-width: 104px;
   padding: 0 12px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-btn);
@@ -161,13 +175,7 @@
   color: var(--bg);
 }
 
-.action-dock__btn--primary {
-  background: transparent;
-  color: var(--ink);
-  border-color: var(--ink);
-}
-
-.action-dock__btn--primary:hover {
+.action-dock__btn--approve:hover {
   background: var(--success);
   border-color: var(--success);
   color: #fff;
@@ -175,7 +183,7 @@
 
 .action-dock__btn--danger {
   color: var(--danger);
-  border-color: rgba(214, 40, 40, 0.4);
+  border-color: var(--danger);
 }
 
 .action-dock__btn--danger:hover {
@@ -191,6 +199,7 @@
 }
 
 .action-dock__btn--icon {
+  min-width: var(--control-h-lg);
   width: var(--control-h-lg);
   padding: 0;
 }

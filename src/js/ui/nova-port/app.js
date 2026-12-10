@@ -479,6 +479,18 @@
     if (container && !container.dataset.posScrollBound) {
       container.dataset.posScrollBound = 'true';
       container.addEventListener(
+        'wheel',
+        function (event) {
+          if (Math.abs(event.deltaY) < 1) return;
+          event.preventDefault();
+          var now = Date.now();
+          if (now - Number(container.dataset.wheelAt || 0) < 320) return;
+          container.dataset.wheelAt = String(now);
+          stepPosition(event.deltaY > 0 ? 1 : -1);
+        },
+        { passive: false },
+      );
+      container.addEventListener(
         'scroll',
         function () {
           if (container._navRaf) return;

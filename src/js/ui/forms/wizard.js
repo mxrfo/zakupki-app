@@ -115,7 +115,7 @@ function goCreateStep(n, dir) {
   const next = document.getElementById('btn-create-next');
   const save = document.getElementById('btn-save-create');
   const modalContent = document.getElementById('create-modal-content');
-  if (modalContent) modalContent.classList.toggle('is-step-2', n === 2);
+  if (modalContent) modalContent.dataset.step = String(n);
   if (back) back.style.display = n > 1 ? '' : 'none';
   if (next) next.style.display = n < 3 ? '' : 'none';
   if (save) save.style.display = n === 3 ? '' : 'none';
