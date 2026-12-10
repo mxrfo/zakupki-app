@@ -40,10 +40,11 @@ function notifyCollectData(userId, item) {
   sendBotNotification(userId, title, message, links, null, 'collect_' + item.id);
 }
 
-function notifyApprovalNeeded(headId, item) {
+function notifyApprovalNeeded(headId, item, cb) {
   headId = parseInt(headId);
   if (!headId || !item) {
     logAction('notifyApprovalNeeded: headId не определён', 'error');
+    if (typeof cb === 'function') cb(false);
     return;
   }
   const title = buildTitle('Согласование условий', item);
@@ -57,23 +58,55 @@ function notifyApprovalNeeded(headId, item) {
     { text: '❌ Отклонить', url: buildAppLink('reject', item.id, 'inbox') },
     { text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') },
   ].filter((l) => l.url);
-  notifyUserViaBot(headId, title, message, links, null, 'approval_' + item.id);
+  notifyUserViaBot(headId, title, message, links, cb || null, 'approval_' + item.id);
 }
 
-function notifyReworkNeeded(managerId, item, reworkComment) {
+function notifyReworkNeeded(managerId, item, reworkComment, options) {
   managerId = parseInt(managerId);
   if (!managerId || !item) return;
+  const needOtherSuppliers = !!(options && options.needOtherSuppliers);
   const title = buildTitle('Необходимо корректировать данные', item);
   const body = buildBody(item, {});
   const message =
     greetUser(managerId) +
     '\n' +
     body +
-    (reworkComment ? '\n[B]Комментарий:[/B] ' + reworkComment : '');
+    (reworkComment ? '\n[B]Комментарий:[/B] ' + reworkComment : '') +
+    (needOtherSuppliers ? '\n[B]Нужно рассмотреть других поставщиков[/B]' : '');
   const links = [
     { text: '🔧 Исправить данные', url: buildAppLink('fill', item.id, 'inbox') },
-  ].filter((l) => l.url);
+    needOtherSuppliers
+      ? {
+          text: '🔍 Сравнить поставщиков',
+          url: buildAppLink('supplier_comparison_edit', item.id, 'inbox'),
+        }
+      : null,
+  ].filter((l) => l && l.url);
   notifyUserViaBot(managerId, title, message, links, null, 'rework_' + item.id);
+}
+
+function notifySupplierComparisonReady(userId, item, managerId, cb, dedupeSuffix) {
+  userId = parseInt(userId, 10);
+  if (!userId || !item) return;
+  managerId = parseInt(managerId, 10) || null;
+  const title = buildTitle('Таблица сравнения поставщиков', item);
+  const message =
+    greetUser(userId) +
+    '\n' +
+    buildBody(item, {}) +
+    '\n[B]Менеджер подготовил сравнение поставщиков.[/B]' +
+    (managerId ? ' Менеджер ID: ' + managerId + '.' : '') +
+    '\nВыберите поставщика по каждой позиции; после выбора закупка будет отправлена на повторное согласование.';
+  const links = [
+    {
+      text: '🔍 Выбрать поставщика',
+      url: buildAppLink('supplier_comparison_select', item.id, 'inbox'),
+    },
+    { text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') },
+  ].filter((link) => link && link.url);
+  const dedupeBase =
+    'supplier_comparison_' + item.id + (dedupeSuffix ? '_' + String(dedupeSuffix) : '');
+  notifyUserViaBot(userId, title, message, links, cb || null, dedupeBase);
 }
 
 function notifyAfterDecision(managerId, item, approved) {
@@ -198,6 +231,7 @@ window.notifySelectExecutor = notifySelectExecutor;
 window.notifyCollectData = notifyCollectData;
 window.notifyApprovalNeeded = notifyApprovalNeeded;
 window.notifyReworkNeeded = notifyReworkNeeded;
+window.notifySupplierComparisonReady = notifySupplierComparisonReady;
 window.notifyAfterDecision = notifyAfterDecision;
 window.notifyDataChangedOnApproval = notifyDataChangedOnApproval;
 window.notifyInvoiceUploaded = notifyInvoiceUploaded;

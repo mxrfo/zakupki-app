@@ -86,6 +86,7 @@ function createActionModal(type) {
   const postponeGroup = modal.querySelector('[data-postpone-group]');
   const postponeDate = modal.querySelector('[data-postpone-date]');
   const postponeLabel = modal.querySelector('[data-postpone-label]');
+  const needOtherSuppliers = modal.querySelector('[data-need-other-suppliers]');
   const titleId = `${modalId}-title`;
 
   title.id = titleId;
@@ -99,6 +100,7 @@ function createActionModal(type) {
   postponeDate.id = `${modalId}-postpone-date`;
   postponeLabel.htmlFor = postponeDate.id;
   postponeGroup.hidden = !actionModalConfigs[type].postpone;
+  if (needOtherSuppliers) needOtherSuppliers.id = `${modalId}-need-other-suppliers`;
 
   modal.querySelector('[data-action-close]').addEventListener('click', () => closeModal(modalId));
   document.body.appendChild(modal);
@@ -122,6 +124,10 @@ function openActionModal(id, type) {
   form.reset();
   form.querySelector('[data-action-id]').value = id;
   form.querySelector('[data-action-type]').value = type;
+  const needOtherSuppliersGroup = modal.querySelector('[data-need-other-suppliers-group]');
+  if (needOtherSuppliersGroup) needOtherSuppliersGroup.hidden = type !== 'send_to_rework';
+  const needOtherSuppliers = modal.querySelector('[data-need-other-suppliers]');
+  if (needOtherSuppliers) needOtherSuppliers.checked = false;
   modal.querySelector('[data-action-title]').textContent = config.title;
   commentLabel.textContent = config.label;
 

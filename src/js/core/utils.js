@@ -1,17 +1,77 @@
 // js/core/utils.js — Утилиты и хелперы
 
+function sanitizeErrorText(value) {
+  return String(value || '')
+    .replace(
+      /((?:access[_-]?token|refresh[_-]?token|token|auth|password|secret|client[_-]?secret|api[_-]?key)\s*[=:]\s*)("[^"]*"|'[^']*'|[^\s&,;]+)/gi,
+      '$1[REDACTED]',
+    )
+    .replace(/https?:\/\/[^\s"'<>]+/gi, (match) =>
+      match.includes('/rest/') ? '[REDACTED_URL]' : match,
+    )
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[REDACTED_EMAIL]');
+}
+
 // Надёжное получение текста ошибки из ответа BX24.
 function getApiErrorMessage(res) {
   if (!res || typeof res.error !== 'function') return 'Неизвестная ошибка';
   const err = res.error();
   if (!err) return 'Неизвестная ошибка';
+
+  let nestedError = null;
+  if (err.ex && typeof err.ex === 'object') nestedError = err.ex;
+  else if (typeof err.getError === 'function') {
+    try {
+      nestedError = err.getError();
+    } catch (e) {}
+  }
+  const nested = nestedError && typeof nestedError === 'object' ? nestedError : {};
+  const nestedString = typeof nestedError === 'string' ? nestedError : '';
   const rawCode =
-    (err.error != null ? String(err.error) : '') || (err.code != null ? String(err.code) : '');
-  const desc = err.error_description || err.errorDescription || err.description || '';
-  const exception = err.errorException || err.exception || '';
-  let msg = rawCode ? rawCode + ': ' + desc : desc || 'Без кода и описания';
-  if (exception) msg += ' | ' + exception;
-  return msg.trim();
+    (nested.error != null && nested.error !== '' ? String(nested.error) : '') ||
+    (nested.code != null && nested.code !== '' ? String(nested.code) : '') ||
+    (nested.error_code != null ? String(nested.error_code) : '') ||
+    (nestedString ? nestedString : '') ||
+    (err.error != null && err.error !== '' ? String(err.error) : '') ||
+    (err.code != null && err.code !== '' ? String(err.code) : '');
+  const desc =
+    nested.error_description ||
+    nested.errorDescription ||
+    nested.description ||
+    err.error_description ||
+    err.errorDescription ||
+    err.description ||
+    '';
+  const exception =
+    nested.errorException ||
+    nested.error_exception ||
+    nested.exception ||
+    err.errorException ||
+    err.error_exception ||
+    err.exception ||
+    '';
+  let msg = rawCode ? rawCode + ': ' + desc : desc || '';
+  if (exception) msg += (msg ? ' | ' : '') + exception;
+
+  if (!msg) {
+    let formatted = '';
+    if (typeof err.toString === 'function') {
+      try {
+        formatted = String(err.toString() || '');
+      } catch (e) {}
+    }
+    if (
+      formatted &&
+      formatted !== '[object Object]' &&
+      !/^undefined:/.test(formatted) &&
+      formatted.trim() !== 'Без кода и описания'
+    )
+      msg = formatted;
+    else if (err.status) msg = 'HTTP ' + String(err.status);
+    else msg = 'Без кода и описания';
+  }
+
+  return sanitizeErrorText(msg.trim());
 }
 
 // Экранирование HTML для безопасного вывода

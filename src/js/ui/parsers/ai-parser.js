@@ -119,32 +119,29 @@
       '<div id="modal-ai-parse" class="modal-overlay modal-ai" style="display:none;">' +
       '<div class="modal">' +
       '<div class="modal-header">' +
-      '<h2>' +
-      ICON_AI +
-      ' Автоматическое заполнение</h2>' +
-      '<button type="button" class="btn-close" onclick="closeModal(\'modal-ai-parse\')">&times;</button>' +
+      '<h2>Автоматическое заполнение</h2>' +
+      '<button type="button" class="btn-close" aria-label="Закрыть" onclick="closeModal(\'modal-ai-parse\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>' +
       '</div>' +
       '<div class="modal-body">' +
       '<div class="ai-field">' +
-      '<label class="ai-label">1. Изображение товара (опционально)</label>' +
+      '<label class="ai-label">Изображение товара</label>' +
       '<div class="ai-drop" id="ai-drop-zone">' +
       ICON_UPLOAD +
-      '<span id="ai-drop-text">Перетащите, выберите или вставьте из буфера (Ctrl+V)</span>' +
+      '<span id="ai-drop-text">Перетащите изображение или вставьте из буфера</span>' +
+      '<span class="ai-drop-kbd">Ctrl+V</span>' +
       '<div class="ai-file-name" id="ai-file-name"></div>' +
       '<input type="file" id="ai-file-input" accept="image/png,image/jpeg,image/webp">' +
       '</div>' +
       '<div class="ai-preview" id="ai-preview"><img id="ai-preview-img" alt="превью"></div>' +
-      '<p class="ai-hint">Вставьте скриншот (Ctrl+V) для точного расчёта скидки или вставьте ссылку ниже</p>' +
       '</div>' +
       '<div class="ai-field">' +
-      '<label class="ai-label" for="ai-url-input">2. Ссылка на товар (опционально)</label>' +
+      '<label class="ai-label" for="ai-url-input">Ссылка на товар</label>' +
       '<input type="url" id="ai-url-input" class="ai-input" placeholder="https://...">' +
       '</div>' +
-      '<div class="ai-field">' +
-      '<label class="ai-label">Способ получения данных</label>' +
+      '<div class="ai-field ai-field--mode">' +
       '<div class="ai-radio-group">' +
-      '<label class="ai-radio"><input type="radio" name="ai-parse-mode" value="ai"> <span>Анализ с помощью ИИ</span></label>' +
-      '<label class="ai-radio selected"><input type="radio" name="ai-parse-mode" value="standard" checked> <span>Автоматическое определение по ссылке</span></label>' +
+      '<label class="ai-radio"><input type="radio" name="ai-parse-mode" value="ai"> <span>С помощью ИИ</span></label>' +
+      '<label class="ai-radio selected"><input type="radio" name="ai-parse-mode" value="standard" checked> <span>По ссылке</span></label>' +
       '</div>' +
       '</div>' +
       '<div class="ai-status" id="ai-parse-status"></div>' +
@@ -221,17 +218,27 @@
       if (!document.getElementById('modal-ai-parse')) return;
       if (document.getElementById('modal-ai-parse').style.display === 'none') return;
       var items = e.clipboardData && e.clipboardData.items;
-      if (!items) return;
-      for (var i = 0; i < items.length; i++) {
-        if (items[i].type.indexOf('image/') === 0) {
-          var file = items[i].getAsFile();
-          if (file) {
-            setAiFile(file);
-            setStatus('✅ Изображение вставлено из буфера: ' + file.name, 'ok');
+      if (items) {
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].type.indexOf('image/') === 0) {
+            var file = items[i].getAsFile();
+            if (file) {
+              setAiFile(file);
+              setStatus('Изображение вставлено из буфера: ' + file.name, 'ok');
+            }
+            return;
           }
-          break;
         }
       }
+      // Вставка ссылки: сразу кладём её в поле «Ссылка на товар»
+      var text = e.clipboardData ? String(e.clipboardData.getData('text') || '').trim() : '';
+      if (!text || !/^(https?:\/\/|www\.)\S+$/i.test(text)) return;
+      var urlInput = document.getElementById('ai-url-input');
+      if (!urlInput || e.target === urlInput) return;
+      e.preventDefault();
+      urlInput.value = text;
+      selectParseMode('standard');
+      setStatus('Ссылка вставлена из буфера', 'ok');
     };
     document.addEventListener('paste', _pasteHandlerFn);
   }

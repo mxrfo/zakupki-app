@@ -4,6 +4,7 @@ function renderFieldsStatus() {
   const container = document.getElementById('fields-status-container');
   if (!container) return;
   container.innerHTML = '';
+  settings.mapping = settings.mapping || {};
   const required = [
     'manager',
     'deptHead',
@@ -22,26 +23,30 @@ function renderFieldsStatus() {
     'fileInvoice',
     'deadlineZakup',
     'deadlinePay',
+    'needOtherSuppliers',
+    'supplierComparison',
   ];
+  const optional = ['contractConcluded'];
   // ✅ FIX: DocumentFragment + createElement/textContent вместо innerHTML (XSS)
   const fragment = document.createDocumentFragment();
-  required.forEach((key) => {
+  [...required, ...optional].forEach((key) => {
     const code = settings.mapping[key];
     const exists = code && fieldDefs[code];
+    const isOptional = optional.includes(key);
 
     const row = document.createElement('div');
     row.className = 'field-status-row';
 
     const nameSpan = document.createElement('span');
     nameSpan.className = 'fs-name';
-    nameSpan.textContent = key + ' ';
+    nameSpan.textContent = key + (isOptional ? ' (необязательно) ' : ' ');
     const codeChip = document.createElement('code');
     codeChip.textContent = code || '—';
     nameSpan.appendChild(codeChip);
 
     const badge = document.createElement('span');
-    badge.className = 'fs-badge ' + (exists ? 'ok' : 'bad');
-    badge.textContent = exists ? '✓' : '✗';
+    badge.className = 'fs-badge ' + (exists ? 'ok' : isOptional ? 'optional' : 'bad');
+    badge.textContent = exists ? '✓' : isOptional ? 'необяз.' : '✗';
 
     row.appendChild(nameSpan);
     row.appendChild(badge);
@@ -126,6 +131,7 @@ function renderMappingSettings() {
   const container = document.getElementById('mapping-container');
   if (!container) return;
   container.innerHTML = '';
+  settings.mapping = settings.mapping || {};
   const fieldsToMap = [
     { key: 'shortDesc', label: 'Что закупить (Кратко)' },
     { key: 'amountProduct', label: 'Сумма товаров' },
@@ -155,6 +161,9 @@ function renderMappingSettings() {
     { key: 'delegateHistory', label: '[Тех] История делегирований' },
     { key: 'approvedAmount', label: '[Тех] Согласованная сумма' },
     { key: 'approvedInvoice', label: '[Тех] Согласованный счёт' },
+    { key: 'needOtherSuppliers', label: 'Нужно рассмотреть других поставщиков' },
+    { key: 'supplierComparison', label: 'Сравнение поставщиков (JSON)' },
+    { key: 'contractConcluded', label: 'Договор заключён' },
   ];
   // ✅ FIX: DocumentFragment + createElement/textContent вместо innerHTML (XSS)
   const fragment = document.createDocumentFragment();

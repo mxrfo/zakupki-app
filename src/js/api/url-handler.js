@@ -57,6 +57,9 @@ function handleUrlParams() {
       else if (action === 'approve') openActionModal(id, 'approve_terms');
       else if (action === 'reject') openActionModal(id, 'reject_terms');
       else if (action === 'rework') openActionModal(id, 'send_to_rework');
+      else if (action === 'supplier_comparison_edit') window.openSupplierComparison(id, 'edit');
+      else if (action === 'supplier_comparison_view') window.openSupplierComparisonView(id);
+      else if (action === 'supplier_comparison_select') window.openSupplierComparisonSelection(id);
       else if (action === 'select_executor') openExecutorModal(id);
       else if (action === 'approve_invoice') openActionModal(id, 'approve_invoice');
       else if (action === 'reject_invoice') openActionModal(id, 'reject_invoice');

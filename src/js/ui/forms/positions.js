@@ -2,6 +2,8 @@
 
 const ICON_LINK =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+const ICON_OPEN_LINK =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
 function renderEmptyState() {
   const container = document.getElementById('purchase-items-container');
   if (!container) return;
@@ -35,8 +37,10 @@ function updateToggleAllBtnState() {
   if (!btn || !container) return;
 
   const cards = Array.from(container.querySelectorAll('.pos-card'));
-  btn.hidden = cards.length <= 1;
-  btn.textContent = cards.some((card) => card.open) ? 'Свернуть все' : 'Развернуть все';
+  btn.hidden = cards.length === 0;
+  btn.textContent = container.classList.contains('is-collapsed')
+    ? 'Развернуть все'
+    : 'Свернуть все';
 }
 
 function toggleAllPositions() {
@@ -49,10 +53,7 @@ function toggleAllPositions() {
     return;
   }
 
-  const shouldOpen = !cards.some((card) => card.open);
-  cards.forEach((card) => {
-    card.open = shouldOpen;
-  });
+  container.classList.toggle('is-collapsed');
   updateToggleAllBtnState();
 }
 
@@ -72,6 +73,13 @@ function updateLinkBtnState(card) {
   btn.classList.toggle('has-link', !!has);
   const txt = btn.querySelector('.bl-txt');
   if (txt) txt.textContent = has ? 'Изменить ссылку' : 'Добавить ссылку';
+  const iconBtn = card.querySelector('.btn-icon-link');
+  if (iconBtn) {
+    iconBtn.disabled = !has;
+    iconBtn.dataset.url = has ? String(linkEl.value).trim() : '';
+    iconBtn.classList.toggle('has-link', !!has);
+    iconBtn.title = has ? 'Открыть ссылку' : 'Ссылка не добавлена';
+  }
 }
 
 function addDetailRow(data) {
@@ -156,12 +164,13 @@ function addDetailRow(data) {
         <div class="pg-actions">
           <button type="button" class="btn-link-action ${linkVal ? 'has-link' : ''}" 
             onclick="openAiParseModal(this)">
+            ${ICON_LINK}
             <span class="bl-txt">${linkVal ? 'Изменить ссылку' : 'Добавить ссылку'}</span>
           </button>
-          <button type="button" class="btn-icon-link" title="Открыть ссылку" data-url="${escapeHtml(linkVal)}" 
+          <button type="button" class="btn-icon-link ${linkVal ? 'has-link' : ''}" title="${linkVal ? 'Открыть ссылку' : 'Ссылка не добавлена'}" data-url="${escapeHtml(linkVal)}" 
             onclick="openLink(this)" ${linkVal ? '' : 'disabled'}
             >
-            ${ICON_LINK}
+            ${ICON_OPEN_LINK}
           </button>
         </div>
         <input type="url" class="det-link link-hidden" value="${escapeHtml(linkVal)}">
@@ -187,6 +196,7 @@ function addDetailRow(data) {
     </div>`;
 
   container.appendChild(details);
+  container.classList.remove('is-collapsed');
   updatePositionNumbers();
   updateToggleAllBtnState();
   renderEmptyState();
@@ -223,7 +233,9 @@ function updateHeaderSum() {
   if (!el) return;
   const sum = parseFloat(document.getElementById('create-amount-product').value) || 0;
   el.innerText =
-    sum.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
+    typeof formatMoney === 'function'
+      ? formatMoney(sum)
+      : sum.toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽';
   el.classList.toggle('hidden', sum <= 0);
 }
 

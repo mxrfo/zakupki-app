@@ -67,10 +67,16 @@ const GROUP_STATUS_KINDS = {
   },
 };
 
-function groupStatusNotify(item, kind, dedupeBase) {
-  if (!item || !kind) return;
+function groupStatusNotify(item, kind, dedupeBase, cb) {
+  if (!item || !kind) {
+    if (typeof cb === 'function') cb(false);
+    return;
+  }
   const conf = GROUP_STATUS_KINDS[kind];
-  if (!conf) return;
+  if (!conf) {
+    if (typeof cb === 'function') cb(false);
+    return;
+  }
   try {
     const title = buildTitle(conf.title, item);
     const c = getCreatorInfo(item);
@@ -91,9 +97,10 @@ function groupStatusNotify(item, kind, dedupeBase) {
         (item.stageId || '') +
         '_' +
         (kind === 'assigned' ? m.id || '' : '');
-    notifyGroupStatus(title, message, userIds, null, dd);
+    notifyGroupStatus(title, message, userIds, typeof cb === 'function' ? cb : null, dd);
   } catch (e) {
     logAction('Ошибка группового статуса "' + kind + '": ' + e.message, 'error');
+    if (typeof cb === 'function') cb(false);
   }
 }
 

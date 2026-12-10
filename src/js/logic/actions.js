@@ -61,7 +61,38 @@ function getNextStageId(currentStageId) {
   return null;
 }
 
-function submitAction(e) {
+async function readFreshPurchaseForRework(id) {
+  let result;
+  try {
+    result = await new Promise((resolve, reject) => {
+      try {
+        BX24.callMethod(
+          'crm.item.get',
+          { entityTypeId: ENTITY_TYPE_ID, id: parseInt(id, 10) },
+          resolve,
+        );
+      } catch (err) {
+        reject(err);
+      }
+    });
+  } catch (err) {
+    throw new Error(`Ошибка чтения актуальной закупки: ${err.message || err}`);
+  }
+  if (!result || (typeof result.error === 'function' ? result.error() : result.error)) {
+    const message = result ? getApiErrorMessage(result) : 'пустой ответ';
+    throw new Error(`Конфликт / ошибка чтения актуальной закупки: ${message}`);
+  }
+  const data = typeof result.data === 'function' ? result.data() : result.data;
+  const purchase = data && (data.item || data);
+  if (!purchase || typeof purchase !== 'object') throw new Error('Актуальная закупка не получена');
+  return purchase;
+}
+
+function sameReworkValue(a, b) {
+  return JSON.stringify(a == null ? null : a) === JSON.stringify(b == null ? null : b);
+}
+
+async function submitAction(e) {
   if (e && typeof e.preventDefault === 'function') e.preventDefault();
 
   const form = e && e.currentTarget;
@@ -315,12 +346,62 @@ ${shortDescText}`,
     if (actualFields.comment && fieldDefs[actualFields.comment]) {
       fields[actualFields.comment] = comment;
     }
+
+    const needOtherSuppliersNode = form.querySelector('[data-need-other-suppliers]');
+    const needOtherSuppliers = !!(needOtherSuppliersNode && needOtherSuppliersNode.checked);
+    const supplierComparisonField =
+      actualFields.supplierComparison && fieldDefs[actualFields.supplierComparison]
+        ? actualFields.supplierComparison
+        : '';
+    let reworkFields;
+    try {
+      const latestItem = await readFreshPurchaseForRework(id);
+      if (latestItem.stageId !== item.stageId) {
+        throw new Error('Конфликт: стадия закупки уже изменена; доработка не отправлена');
+      }
+      const commentField =
+        actualFields.comment && fieldDefs[actualFields.comment] ? actualFields.comment : '';
+      const needOtherSuppliersField =
+        actualFields.needOtherSuppliers && fieldDefs[actualFields.needOtherSuppliers]
+          ? actualFields.needOtherSuppliers
+          : '';
+      if (commentField && !sameReworkValue(latestItem[commentField], item[commentField])) {
+        throw new Error('Конфликт: комментарий закупки был изменён другим пользователем');
+      }
+      if (
+        needOtherSuppliersField &&
+        !sameReworkValue(latestItem[needOtherSuppliersField], item[needOtherSuppliersField])
+      ) {
+        throw new Error('Конфликт: флаг рассмотрения поставщиков был изменён');
+      }
+      if (
+        supplierComparisonField &&
+        !sameReworkValue(latestItem[supplierComparisonField], item[supplierComparisonField])
+      ) {
+        throw new Error('Конфликт: сравнение поставщиков было изменено; обновите страницу');
+      }
+      reworkFields = window.SupplierComparison.buildReworkCrmFields(fields, {
+        checked: needOtherSuppliers,
+        purchaseId: id,
+        requestedBy: currentUser ? String(currentUser.ID) : null,
+        requestedAt: new Date().toISOString(),
+        economistComment: comment,
+        actualFields,
+        fieldDefs,
+        currentRaw: supplierComparisonField ? latestItem[supplierComparisonField] || '' : '',
+      });
+    } catch (err) {
+      showToast(err.message || 'Не удалось подготовить запрос на сравнение поставщиков', 'error');
+      return;
+    }
+
     BX24.callMethod(
       'crm.item.update',
-      { entityTypeId: ENTITY_TYPE_ID, id: id, fields: fields },
+      { entityTypeId: ENTITY_TYPE_ID, id: id, fields: reworkFields },
       (res) => {
-        if (res.error()) {
-          showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
+        if (!res || res.error()) {
+          const error = res ? getApiErrorMessage(res) : 'Пустой ответ Bitrix24';
+          showToast('Ошибка: ' + error, 'error');
         } else {
           showToast('Отправлено на доработку', 'success');
           try {
@@ -330,11 +411,19 @@ ${shortDescText}`,
                 ? [item[actualFields.manager]]
                 : [];
             const mgrId = mgrArr.length > 0 ? parseInt(mgrArr[0], 10) : null;
-            if (mgrId) notifyReworkNeeded(mgrId, item, comment);
+            if (mgrId) notifyReworkNeeded(mgrId, item, comment, { needOtherSuppliers });
             item.stageId = targetStageId;
-            if (comment) item[actualFields.comment] = comment;
+            Object.keys(reworkFields).forEach((key) => {
+              if (key !== 'stageId') item[key] = reworkFields[key];
+            });
+            if (comment && actualFields.comment) item[actualFields.comment] = comment;
             groupStatusNotify(item, 'rework');
-          } catch (err) {}
+          } catch (err) {
+            logAction(
+              'Ошибка локального обновления / уведомления после доработки: ' + err.message,
+              'error',
+            );
+          }
           closeModal(actionModalId);
           loadAllData();
         }

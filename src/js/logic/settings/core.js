@@ -39,8 +39,10 @@ function openAdminPanel() {
     switchAdminTab('main');
     document.getElementById('modal-settings').style.display = 'flex';
   } catch (e) {
-    console.error('Ошибка открытия настроек:', e);
-    showToast('Ошибка: ' + e.message, 'error');
+    const message = e && e.message ? e.message : String(e);
+    if (typeof logAction === 'function') logAction('Ошибка открытия настроек: ' + message, 'error');
+    else console.error('Ошибка открытия настроек:', e);
+    showToast('Ошибка: ' + message, 'error');
   }
 }
 
@@ -83,6 +85,17 @@ function safeInt(v, def) {
 }
 
 function saveSettings() {
+  try {
+    saveSettingsInner();
+  } catch (e) {
+    const message = e && e.message ? e.message : String(e);
+    if (typeof logAction === 'function')
+      logAction('Ошибка сохранения настроек: ' + message, 'error');
+    showToast('Ошибка сохранения: ' + message, 'error');
+  }
+}
+
+function saveSettingsInner() {
   // ✅ FIX: НЕ сбрасываем объекты настроек. Собираем только то, что реально есть в DOM
   // (т.е. только из отрендеренных вкладок). Если вкладка не открывалась — её данные сохраняются.
   settings.entityTypeId = safeInt(document.getElementById('set-entityid').value, 1072);
@@ -171,6 +184,9 @@ function saveSettings() {
   logAction('Сохранение настроек...', 'info');
   // saveSettingsToBoth определена в core/init.js (hoisted в глобальный scope)
   saveSettingsToBoth();
+  if (typeof window.applyActualFieldsFromMapping === 'function')
+    window.applyActualFieldsFromMapping();
+  if (typeof render === 'function') render();
   showToast('Настройки сохранены');
   closeModal('modal-settings');
 }

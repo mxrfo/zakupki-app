@@ -1,37 +1,503 @@
-// js/logic/settings/absence.js — Вкладка "Отсутствия"
+// js/logic/settings/absence.js — Вкладка "Отсутствия" и общие инструменты админки
 
-function renderUnavailableUsers() {
-  const container = document.getElementById('unavailable-users-container');
-  if (!container) return;
-  container.innerHTML = '';
-  const meta = document.getElementById('absence-meta');
-  if (meta) {
-    meta.textContent =
-      'Проверено: ' +
-      (localStorage.getItem('b24_absence_check_date') || '—') +
-      ' · сейчас отсутствуют: ' +
-      (settings.unavailableUsers || []).length;
+/* global isUserAccountActive, lastAbsenceCheckError, lastAbsenceCheckSummary, matchesAdminSearch */
+
+let absenceSearchQuery = '';
+let absenceFilter = 'all';
+let adminSearchQuery = '';
+
+const ADMIN_REQUIRED_CRM_FIELDS = [
+  'manager',
+  'deptHead',
+  'approver',
+  'taskVyborSotr',
+  'taskSbor',
+  'taskZagruz',
+  'delegateHistory',
+  'combinedDir',
+  'postponeDate',
+  'detailSupplier',
+  'section',
+  'direction',
+  'creator',
+  'comment',
+  'fileInvoice',
+  'deadlineZakup',
+  'deadlinePay',
+];
+
+function textMatch(text, query) {
+  if (typeof matchesAdminSearch === 'function') return matchesAdminSearch(text, query);
+  return String(text || '')
+    .trim()
+    .toLowerCase()
+    .replace(/ё/g, 'е')
+    .includes(
+      String(query || '')
+        .trim()
+        .toLowerCase()
+        .replace(/ё/g, 'е'),
+    );
+}
+
+function isActiveUser(user) {
+  return typeof isUserAccountActive === 'function'
+    ? isUserAccountActive(user)
+    : user.ACTIVE !== false;
+}
+
+function getUserLoadError() {
+  return typeof window.getLastUserLoadError === 'function' ? window.getLastUserLoadError() : '';
+}
+
+function makeAdminButton(label, className, onClick) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = (className || 'btn btn-sm') + ' admin-quick-action';
+  button.textContent = label;
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+function safeAdminRender(name, renderer) {
+  try {
+    renderer();
+  } catch (e) {
+    if (typeof logAction === 'function')
+      logAction(name + ': ' + (e && e.message ? e.message : String(e)), 'error');
   }
-  if (!allUsers || !allUsers.length) {
-    container.innerHTML = '<p class="empty-note">Список не загружен</p>';
+}
+
+function renderAdminHealth() {
+  safeAdminRender('Ошибка блока состояния админки', renderAdminHealthInner);
+}
+
+function renderAdminHealthInner() {
+  const panel = document.querySelector('.admin-panel[data-panel="main"]');
+  if (!panel) return;
+  let box = panel.querySelector('.admin-health');
+  if (!box) {
+    box = document.createElement('section');
+    box.className = 'admin-health';
+    box.setAttribute('aria-label', 'Состояние настройки');
+    panel.prepend(box);
+  }
+
+  const mapping = settings.mapping || {};
+  const definitions = typeof fieldDefs === 'object' && fieldDefs ? fieldDefs : {};
+  const missing = ADMIN_REQUIRED_CRM_FIELDS.filter(
+    (key) => !mapping[key] || !definitions[mapping[key]],
+  );
+  const users = typeof allUsers === 'object' && Array.isArray(allUsers) ? allUsers : [];
+  const activeUsers = users.filter(isActiveUser);
+  const unavailable = Array.isArray(settings.unavailableUsers) ? settings.unavailableUsers : [];
+  const userLoadError = getUserLoadError();
+  const stages =
+    typeof spStagesSorted === 'object' && Array.isArray(spStagesSorted) ? spStagesSorted : [];
+  const summary = typeof lastAbsenceCheckSummary === 'object' ? lastAbsenceCheckSummary : null;
+
+  const title = document.createElement('div');
+  title.className = 'admin-health__title';
+  title.textContent = 'Состояние настройки';
+
+  const grid = document.createElement('div');
+  grid.className = 'admin-health__grid';
+  const checks = [
+    {
+      label: 'Поля CRM',
+      value:
+        ADMIN_REQUIRED_CRM_FIELDS.length -
+        missing.length +
+        ' / ' +
+        ADMIN_REQUIRED_CRM_FIELDS.length,
+      ok: missing.length === 0,
+      hint: missing.length ? 'Не сопоставлены: ' + missing.slice(0, 4).join(', ') : 'Сопоставлены',
+    },
+    {
+      label: 'Сотрудники',
+      value: String(activeUsers.length),
+      ok: activeUsers.length > 0,
+      hint: userLoadError ? 'Ошибка загрузки: ' + userLoadError : 'Активных в загруженном списке',
+    },
+    {
+      label: 'Отсутствуют',
+      value: String(unavailable.length),
+      ok: true,
+      hint: summary ? 'Из ' + summary.total + ' проверенных' : 'Проверка ещё не выполнялась',
+    },
+    {
+      label: 'Стадии',
+      value: String(stages.length),
+      ok: stages.length > 0,
+      hint: stages.length ? 'Загружены из CRM' : 'Обновите справочники',
+    },
+    {
+      label: 'Чат-бот',
+      value: settings.botId ? 'ID задан' : 'Не настроен',
+      ok: !!settings.botId,
+      hint: settings.botId ? 'Нужна проверка доставки' : 'Можно настроить во вкладке «Чат-бот»',
+    },
+  ];
+
+  checks.forEach((check) => {
+    const item = document.createElement('div');
+    item.className = 'admin-health__item ' + (check.ok ? 'is-ok' : 'is-attention');
+    const label = document.createElement('span');
+    label.className = 'admin-health__label';
+    label.textContent = check.label;
+    const value = document.createElement('strong');
+    value.textContent = check.value;
+    const hint = document.createElement('small');
+    hint.textContent = check.hint;
+    item.append(label, value, hint);
+    grid.appendChild(item);
+  });
+
+  box.replaceChildren(title, grid);
+}
+
+function renderAdminQuickActions() {
+  safeAdminRender('Ошибка быстрых действий админки', renderAdminQuickActionsInner);
+}
+
+function renderAdminQuickActionsInner() {
+  const panel = document.querySelector('.admin-panel[data-panel="main"]');
+  if (!panel || panel.querySelector('.admin-quick-actions')) return;
+  const box = document.createElement('section');
+  box.className = 'admin-quick-actions';
+  const title = document.createElement('h3');
+  title.textContent = 'Быстрые действия';
+  const list = document.createElement('div');
+  list.className = 'admin-quick-actions__list';
+
+  list.append(
+    makeAdminButton('Обновить справочники Б24', 'btn btn-sm', function () {
+      if (!window.confirm('Обновить справочники? Несохранённые изменения формы будут потеряны.'))
+        return;
+      try {
+        localStorage.removeItem(CACHE_KEY);
+      } catch (e) {
+        if (typeof logAction === 'function')
+          logAction('Ошибка сброса cache справочников B24', 'error');
+      }
+      window.location.reload();
+    }),
+    makeAdminButton('Проверить настройку CRM', 'btn btn-sm', function () {
+      renderMappingSettings();
+      renderFieldsStatus();
+      switchAdminTab('crm');
+    }),
+    makeAdminButton('Проверить отсутствия', 'btn btn-sm', function () {
+      switchAdminTab('absence');
+      runManualAbsenceCheck();
+    }),
+    makeAdminButton('Тест чат-бота', 'btn btn-sm', function () {
+      switchAdminTab('bot');
+      if (typeof testBotSend === 'function') testBotSend();
+    }),
+    makeAdminButton('Открыть логи', 'btn btn-sm', function () {
+      switchAdminTab('logs');
+    }),
+  );
+  box.append(title, list);
+  panel.insertBefore(box, panel.querySelector(':scope > .flex-row-wrap'));
+}
+
+function ensureAdminSearch() {
+  const modalBody = document.querySelector('#modal-settings .modal-body');
+  if (!modalBody || document.getElementById('admin-settings-search')) return;
+  const tabs = modalBody.querySelector('.admin-tabs');
+  const wrapper = document.createElement('div');
+  wrapper.className = 'admin-search';
+  const label = document.createElement('label');
+  label.htmlFor = 'admin-settings-search';
+  label.textContent = 'Найти настройку';
+  const input = document.createElement('input');
+  input.id = 'admin-settings-search';
+  input.name = 'admin-settings-search';
+  input.type = 'search';
+  input.placeholder = 'Поле, отдел, сотрудник или стадия…';
+  input.autocomplete = 'off';
+  input.value = adminSearchQuery;
+  input.addEventListener('input', function () {
+    adminSearchQuery = input.value;
+    applyAdminSearch();
+  });
+  input.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+      input.value = '';
+      adminSearchQuery = '';
+      applyAdminSearch();
+    }
+  });
+  wrapper.append(label, input);
+  if (tabs) modalBody.insertBefore(wrapper, tabs);
+  else modalBody.prepend(wrapper);
+
+  const noResults = document.createElement('p');
+  noResults.id = 'admin-search-no-results';
+  noResults.className = 'empty-note admin-search__empty';
+  noResults.setAttribute('aria-live', 'polite');
+  noResults.textContent = 'Ничего не найдено. Попробуйте другое название или код поля.';
+  noResults.hidden = true;
+  if (tabs) tabs.insertAdjacentElement('afterend', noResults);
+  else modalBody.prepend(noResults);
+}
+
+function getAdminPanels() {
+  return Array.from(document.querySelectorAll('#modal-settings .admin-panel'));
+}
+
+function getAdminSearchItems(root) {
+  const selector = [
+    '.form-group',
+    '.map-item',
+    '.field-status-row',
+    '.user-row',
+    '.settings-table tbody tr',
+    '.dep-block',
+    '.bot-stat',
+    '.admin-section',
+    '.admin-health__item',
+    '.admin-quick-action',
+  ].join(',');
+  return Array.from((root || document).querySelectorAll(selector)).filter(
+    (item) => !item.parentElement || !item.parentElement.closest(selector),
+  );
+}
+
+function getAdminPanelLabel(panel) {
+  const tab = document.querySelector(
+    '.admin-tab[data-tab="' + (panel.getAttribute('data-panel') || '') + '"]',
+  );
+  return tab ? tab.textContent.trim() : panel.getAttribute('data-panel') || '';
+}
+
+function getAdminItemSearchText(item, panelLabel) {
+  const parts = [item.textContent || '', panelLabel || ''];
+  item.querySelectorAll('input, select, textarea, button').forEach((control) => {
+    parts.push(
+      control.getAttribute('placeholder') || '',
+      control.getAttribute('aria-label') || '',
+      control.getAttribute('title') || '',
+      control.getAttribute('data-key') || '',
+      control.getAttribute('data-uid') || '',
+      control.getAttribute('name') || '',
+      control.id || '',
+      control.value || '',
+    );
+    if (control.tagName === 'SELECT') {
+      control.querySelectorAll('option').forEach((option) => parts.push(option.textContent || ''));
+    }
+  });
+  return parts.join(' ');
+}
+
+function applyAdminSearch() {
+  const query = adminSearchQuery.trim();
+  let items = getAdminSearchItems(document.getElementById('modal-settings'));
+  const noResults = document.getElementById('admin-search-no-results');
+  if (!query) {
+    items.forEach((item) => {
+      item.hidden = false;
+    });
+    if (noResults) noResults.hidden = true;
+    applyAbsenceFilters();
     return;
   }
+
+  const panels = getAdminPanels();
+  const matchingPanels = panels.filter((panel) => {
+    const panelLabel = getAdminPanelLabel(panel);
+    if (textMatch(panelLabel, query)) return true;
+    return getAdminSearchItems(panel).some((item) =>
+      textMatch(getAdminItemSearchText(item, panelLabel), query),
+    );
+  });
+
+  if (!matchingPanels.length) {
+    items.forEach((item) => {
+      item.hidden = true;
+    });
+    if (noResults) noResults.hidden = false;
+    return;
+  }
+
+  const targetPanel = matchingPanels[0];
+  const targetName = targetPanel.getAttribute('data-panel');
+  const panelLabel = getAdminPanelLabel(targetPanel);
+  const panelMatches = textMatch(panelLabel, query);
+  switchAdminTab(targetName);
+  items = getAdminSearchItems(document.getElementById('modal-settings'));
+
+  const targetPanelAfterRender = getAdminPanels().find(
+    (panel) => panel.getAttribute('data-panel') === targetName,
+  );
+  const targetItems = getAdminSearchItems(targetPanelAfterRender || targetPanel);
+  const matchingItems = targetItems.filter((item) =>
+    textMatch(getAdminItemSearchText(item, panelLabel), query),
+  );
+  items.forEach((item) => {
+    item.hidden = true;
+  });
+  (panelMatches ? targetItems : matchingItems).forEach((item) => {
+    item.hidden = false;
+  });
+  if (noResults) noResults.hidden = true;
+}
+
+function applyAbsenceFilters() {
+  const container = document.getElementById('unavailable-users-container');
+  if (!container) return;
+  const query = absenceSearchQuery.trim();
+  const rows = Array.from(container.querySelectorAll('.user-row'));
+  let visible = 0;
+  rows.forEach((row) => {
+    const checkbox = row.querySelector('.unavail-check');
+    const absent = !!(checkbox && checkbox.checked);
+    const stateMatch = absenceFilter === 'all' || (absenceFilter === 'absent' ? absent : !absent);
+    const queryMatch = textMatch(row.dataset.search || row.textContent, query);
+    row.hidden = !(stateMatch && queryMatch);
+    if (!row.hidden) visible++;
+  });
+  const count = document.getElementById('absence-result-count');
+  if (count) count.textContent = visible + ' из ' + rows.length;
+  const empty = container.querySelector('.absence-filter-empty');
+  if (empty) empty.hidden = visible > 0 || rows.length === 0;
+}
+
+function renderAbsenceMeta() {
+  safeAdminRender('Ошибка статуса проверки отсутствий', renderAbsenceMetaInner);
+}
+
+function renderAbsenceMetaInner() {
+  const meta = document.getElementById('absence-meta');
+  if (!meta) return;
+  meta.setAttribute('aria-live', 'polite');
+  let checkedDate = '—';
+  try {
+    checkedDate = localStorage.getItem('b24_absence_check_date') || '—';
+  } catch (e) {
+    if (typeof logAction === 'function')
+      logAction('Ошибка чтения даты проверки отсутствий', 'error');
+  }
+
+  const summary = typeof lastAbsenceCheckSummary === 'object' ? lastAbsenceCheckSummary : null;
+  const unavailable = Array.isArray(settings.unavailableUsers) ? settings.unavailableUsers : [];
+  const customField = (settings.absenceField || '').trim();
+  const source = ['Bitrix24 absent', 'UF_ABSENCE', customField].filter(Boolean).join(' + ');
+  const parts = ['Проверено: ' + checkedDate, 'сейчас отсутствуют: ' + unavailable.length];
+  if (summary && typeof summary.total === 'number') parts.push('всего проверено: ' + summary.total);
+  parts.push('источник: ' + source);
+  if (typeof lastAbsenceCheckError === 'string' && lastAbsenceCheckError)
+    parts.push('Ошибка: ' + lastAbsenceCheckError);
+  const userLoadError = getUserLoadError();
+  if (userLoadError) parts.push('Ошибка сотрудников: ' + userLoadError);
+  meta.textContent = parts.join(' · ');
+  meta.classList.toggle(
+    'is-error',
+    (typeof lastAbsenceCheckError === 'string' && !!lastAbsenceCheckError) || !!userLoadError,
+  );
+}
+
+function renderUnavailableUsers() {
+  safeAdminRender('Ошибка списка отсутствующих сотрудников', renderUnavailableUsersInner);
+}
+
+function renderUnavailableUsersInner() {
+  const container = document.getElementById('unavailable-users-container');
+  if (!container) return;
+
+  ensureAdminSearch();
+  renderAdminQuickActions();
+  renderAdminHealth();
+  container.replaceChildren();
+  renderAbsenceMeta();
+
+  let tools = document.getElementById('absence-tools');
+  if (!tools) {
+    tools = document.createElement('div');
+    tools.id = 'absence-tools';
+    tools.className = 'absence-tools';
+    const searchLabel = document.createElement('label');
+    searchLabel.htmlFor = 'absence-search';
+    searchLabel.textContent = 'Найти сотрудника';
+    const search = document.createElement('input');
+    search.id = 'absence-search';
+    search.name = 'absence-search';
+    search.type = 'search';
+    search.placeholder = 'Имя, фамилия, отдел или ID…';
+    search.autocomplete = 'off';
+    search.addEventListener('input', function () {
+      absenceSearchQuery = search.value;
+      applyAbsenceFilters();
+    });
+    const filterLabel = document.createElement('label');
+    filterLabel.htmlFor = 'absence-filter';
+    filterLabel.textContent = 'Показать';
+    const filter = document.createElement('select');
+    filter.id = 'absence-filter';
+    filter.name = 'absence-filter';
+    [
+      ['all', 'Всех сотрудников'],
+      ['absent', 'Только отсутствующих'],
+      ['available', 'Только присутствующих'],
+    ].forEach(([value, label]) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      filter.appendChild(option);
+    });
+    filter.addEventListener('change', function () {
+      absenceFilter = filter.value;
+      applyAbsenceFilters();
+    });
+    const count = document.createElement('span');
+    count.id = 'absence-result-count';
+    count.className = 'absence-result-count';
+    count.setAttribute('aria-live', 'polite');
+    tools.append(searchLabel, search, filterLabel, filter, count);
+    container.parentNode.insertBefore(tools, container);
+  }
+  const search = document.getElementById('absence-search');
+  const filter = document.getElementById('absence-filter');
+  if (search) search.value = absenceSearchQuery;
+  if (filter) filter.value = absenceFilter;
+
+  if (!allUsers || !allUsers.length) {
+    const empty = document.createElement('p');
+    empty.className = 'empty-note';
+    empty.textContent = getUserLoadError()
+      ? 'Список не загружен. ' + getUserLoadError()
+      : 'Список не загружен';
+    container.appendChild(empty);
+    renderAdminHealth();
+    return;
+  }
+
   const list = (settings.unavailableUsers || []).map(String);
-  // ✅ FIX: DocumentFragment + createElement/textContent вместо innerHTML (XSS)
   const fragment = document.createDocumentFragment();
+  let rendered = 0;
   allUsers.forEach((u) => {
-    if (String(u.ACTIVE) === 'N') return;
+    if (!isActiveUser(u)) return;
+    rendered++;
     const checked = list.includes(String(u.ID));
     const deptName = userDepts[u.ID] || '';
+    const employeeName =
+      ((u.LAST_NAME || '') + ' ' + (u.NAME || '') + ' ' + (u.SECOND_NAME || '')).trim() ||
+      'Сотрудник';
+    const rowSearchText = employeeName + ' ' + deptName + ' ' + (u.ID || '');
 
     const label = document.createElement('label');
     label.className = 'user-row';
+    label.dataset.search = rowSearchText;
 
     const input = document.createElement('input');
     input.type = 'checkbox';
     input.className = 'unavail-check';
     input.setAttribute('data-uid', String(u.ID));
     input.checked = checked;
+    input.addEventListener('change', applyAbsenceFilters);
 
     const nameSpan = document.createElement('span');
     nameSpan.className = 'ur-name';
@@ -39,14 +505,93 @@ function renderUnavailableUsers() {
 
     const deptSpan = document.createElement('span');
     deptSpan.className = 'ur-dept';
-    deptSpan.textContent = deptName;
+    deptSpan.textContent = deptName || 'Без отдела';
 
     label.appendChild(input);
     label.appendChild(nameSpan);
     label.appendChild(deptSpan);
     fragment.appendChild(label);
   });
-  container.appendChild(fragment);
+
+  if (rendered === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'empty-note';
+    empty.textContent = 'Активные сотрудники не найдены';
+    container.appendChild(empty);
+  } else {
+    container.appendChild(fragment);
+    const noMatch = document.createElement('p');
+    noMatch.className = 'empty-note absence-filter-empty';
+    noMatch.textContent = 'Ничего не найдено. Измените запрос или фильтр.';
+    noMatch.hidden = true;
+    container.appendChild(noMatch);
+  }
+  applyAbsenceFilters();
+  renderAdminHealth();
+}
+
+function renderStageOverview() {
+  safeAdminRender('Ошибка обзора стадий', renderStageOverviewInner);
+}
+
+function renderStageOverviewInner() {
+  const container = document.getElementById('stages-mapping-container');
+  if (!container) return;
+  container.replaceChildren();
+  const stages =
+    typeof spStagesSorted === 'object' && Array.isArray(spStagesSorted) ? spStagesSorted : [];
+  const intro = document.createElement('p');
+  intro.className = 'field-hint';
+  intro.textContent =
+    'Текущие стадии и цвета из CRM. Изменение цвета выполняется в Bitrix24; здесь обзор read-only.';
+  container.appendChild(intro);
+  if (!stages.length) {
+    const empty = document.createElement('p');
+    empty.className = 'empty-note';
+    empty.textContent = 'Стадии не загружены. Обновите справочники Б24.';
+    container.appendChild(empty);
+    return;
+  }
+
+  const currentItems = typeof items === 'object' && Array.isArray(items) ? items : [];
+  const grid = document.createElement('div');
+  grid.className = 'stage-overview';
+  stages.forEach((stage) => {
+    const info = (typeof spStages === 'object' && spStages && spStages[stage.id]) || {};
+    const name = stage.name || info.name || stage.id;
+    const color = /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(info.color || '') ? info.color : '#94a3b8';
+    const count = currentItems.filter(
+      (item) => String(item.stageId || '') === String(stage.id),
+    ).length;
+    const row = document.createElement('div');
+    row.className = 'stage-overview__row';
+    const swatch = document.createElement('span');
+    swatch.className = 'stage-overview__swatch';
+    swatch.style.backgroundColor = color;
+    swatch.setAttribute('aria-hidden', 'true');
+    const title = document.createElement('strong');
+    title.textContent = name;
+    const meta = document.createElement('small');
+    meta.textContent = count + ' закупок · ' + color + ' · ' + stage.id;
+    const text = document.createElement('div');
+    text.append(title, meta);
+    row.append(swatch, text);
+    grid.appendChild(row);
+  });
+  container.appendChild(grid);
+}
+
+function ensureAdminEnhancements() {
+  const stageTab = document.querySelector('.admin-tab[data-tab="stages"]');
+  if (stageTab && stageTab.dataset.overviewBound !== 'true') {
+    stageTab.addEventListener('click', renderStageOverview);
+    stageTab.dataset.overviewBound = 'true';
+  }
+  const mainTab = document.querySelector('.admin-tab[data-tab="main"]');
+  if (mainTab && mainTab.dataset.healthBound !== 'true') {
+    mainTab.addEventListener('click', renderAdminHealth);
+    mainTab.dataset.healthBound = 'true';
+  }
 }
 
 function runManualAbsenceCheck() {
@@ -55,15 +600,25 @@ function runManualAbsenceCheck() {
     btn.disabled = true;
     btn.textContent = 'Проверка...';
   }
-  refreshUnavailableUsersForce(function () {
+  refreshUnavailableUsersForce(function (ok) {
     if (btn) {
       btn.disabled = false;
       btn.textContent = 'Проверить отсутствия сейчас';
     }
     renderUnavailableUsers();
-    showToast('Проверка отсутствий выполнена', 'success');
+    if (ok === false) showToast('Не удалось проверить отсутствия', 'error');
+    else showToast('Проверка отсутствий выполнена', 'success');
   });
 }
 
 window.renderUnavailableUsers = renderUnavailableUsers;
 window.runManualAbsenceCheck = runManualAbsenceCheck;
+window.renderStageOverview = renderStageOverview;
+window.renderAdminHealth = renderAdminHealth;
+
+ensureAdminEnhancements();
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', ensureAdminEnhancements);
+} else {
+  ensureAdminEnhancements();
+}

@@ -37,6 +37,9 @@ const DEFAULT_MAPPING = {
   delegateHistory: 'ufCrm17_TECH_DELEG',
   approvedAmount: '',
   approvedInvoice: '',
+  needOtherSuppliers: '',
+  supplierComparison: '',
+  contractConcluded: '',
 };
 
 const CACHE_KEY = 'purchase_app_meta_cache_1088';

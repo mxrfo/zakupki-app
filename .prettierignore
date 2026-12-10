@@ -7,3 +7,8 @@ dist/
 docs/PROJECT_CONTEXT.md
 docs/context-chunks/
 css-audit-report.md
+vendor/
+src/js/vendor/
+src/css/fonts-plexmono.css
+src/css/fonts-plexsans.css
+src/css/fonts-schibsted.css

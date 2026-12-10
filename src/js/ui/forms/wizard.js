@@ -10,20 +10,14 @@ function getTodayISO() {
   return `${y}-${m}-${d}`;
 }
 
-// 🆕 Открыть нативный календарь по клику на поле даты
+// 🆕 Календарь открывается кликом в любом месте поля даты.
+// Открытие делает нативный индикатор, растянутый на всё поле (CSS), —
+// это работает и там, где showPicker() запрещён (iframe Битрикс24).
 function attachDatePicker(el) {
   if (!el) return;
   el.setAttribute('min', getTodayISO());
   el.oninput = function () {
     this.classList.remove('field-error');
-  };
-  el.onclick = function () {
-    if (typeof this.showPicker !== 'function') return;
-    try {
-      this.showPicker();
-    } catch (error) {
-      console.warn('Не удалось открыть календарь даты:', error);
-    }
   };
   attachDeadlineShortcuts(el);
 }
@@ -40,6 +34,7 @@ function attachDeadlineShortcuts(el) {
     { days: 3, label: '+3 дня' },
     { days: 7, label: '+7 дней' },
     { days: 14, label: '+14 дней' },
+    { days: 30, label: '+30 дней' },
   ].forEach(function (shortcut) {
     const button = document.createElement('button');
     button.type = 'button';

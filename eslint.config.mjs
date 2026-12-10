@@ -177,6 +177,7 @@ const projectGlobals = {
   loadMorePurchases: 'readonly',
   renderGrid: 'readonly',
   renderTable: 'readonly',
+  getPurchaseCardStatus: 'readonly',
   switchTab: 'readonly',
   onSearchChange: 'readonly',
   changeSort: 'readonly',
@@ -188,6 +189,9 @@ const projectGlobals = {
   deleteItem: 'readonly',
   deletePurchaseWithCleanup: 'readonly',
   openViewModal: 'readonly',
+  novaStageFilter: 'writable',
+  getNovaStageCode: 'readonly',
+  getNovaStageMeta: 'readonly',
   openActionModal: 'readonly',
   openDelegateModal: 'readonly',
   openExecutorModal: 'readonly',
@@ -210,6 +214,8 @@ const projectGlobals = {
 
   // core/init.js
   loadAllData: 'readonly',
+  startDemoMode: 'readonly',
+  applyActualFieldsFromMapping: 'readonly',
   showToast: 'readonly',
   logAction: 'readonly',
   toggleTheme: 'readonly',
@@ -219,7 +225,7 @@ export default defineConfig([
   // Основное приложение — браузерная среда
   {
     files: ['**/*.{js,mjs,cjs}'],
-    ignores: ['scripts/**'],
+    ignores: ['scripts/**', 'src/js/vendor/**'],
     plugins: { js },
     extends: ['js/recommended'],
     languageOptions: {
