@@ -786,11 +786,6 @@
         '<button class="action-dock__btn action-dock__btn--danger" type="button" data-dock="reject">Отказ</button>',
       );
     }
-    if (invoice || invoiceLink) {
-      mainButtons.push(
-        '<button class="action-dock__btn" type="button" data-dock="invoice">Счёт</button>',
-      );
-    }
 
     var adminButtons = [];
     adminActions.forEach(function (b, i) {
@@ -808,6 +803,11 @@
       );
     });
     var utilityButtons = [];
+    if (invoice || invoiceLink) {
+      utilityButtons.push(
+        '<button class="action-dock__btn" type="button" data-dock="invoice">Счёт</button>',
+      );
+    }
     utilityButtons.push(
       '<button class="action-dock__btn action-dock__btn--compact" type="button" data-dock="spin" aria-label="Повернуть куб на 360 градусов" title="Повернуть куб на 360°">' +
         window.NovaIcons.icon('rotate-cw', 14) +

@@ -558,9 +558,10 @@
 }
 
 .purchase-card__actions .btn {
-  height: 30px;
-  padding: 0 10px;
-  font-size: var(--text-2xs);
+  height: 36px;
+  padding: 0 14px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
 }
 
 .purchase-card__admin-actions {
@@ -600,17 +601,17 @@
   color: var(--bg);
 }
 
-.purchase-card__admin-actions .action-icon-btn {
-  width: 28px;
-  height: 28px;
+.purchase-card__actions-admin .action-icon-btn {
+  width: 36px;
+  height: 36px;
 }
 
 .purchase-card__action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-btn);
   transition:
@@ -698,8 +699,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-btn);
   color: var(--ink);

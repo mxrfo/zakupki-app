@@ -293,13 +293,14 @@
 }
 
 .row-actions .btn {
-  height: 32px;
-  padding: 0 10px;
+  height: 36px;
+  padding: 0 14px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -324,8 +325,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   flex: none;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-btn);
