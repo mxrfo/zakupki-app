@@ -902,6 +902,69 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
   container.appendChild(fragment);
 }
 
+function compactTableActions(html) {
+  if (!html || typeof document === 'undefined') return html || '';
+  const wrap = document.createElement('div');
+  wrap.innerHTML = html;
+  let out = '';
+  Array.prototype.forEach.call(wrap.children, function (el) {
+    const label =
+      (el.textContent || '').trim() ||
+      el.getAttribute('title') ||
+      el.getAttribute('aria-label') ||
+      'Действие';
+    const l = label.toLowerCase();
+    let icon = 'check';
+    let tone = 'approve';
+    if (/доработ|исправ/.test(l)) {
+      icon = 'circle-alert';
+      tone = 'question';
+    } else if (/отклон|отказ/.test(l)) {
+      icon = 'x';
+      tone = 'reject';
+    } else if (/загруз|счет|счёт/.test(l)) {
+      icon = 'upload';
+      tone = 'download';
+    } else if (/заполн/.test(l)) {
+      icon = 'edit';
+      tone = 'edit';
+    } else if (/сравн/.test(l)) {
+      icon = 'arrow-down-up';
+      tone = 'edit';
+    } else if (/делег/.test(l)) {
+      icon = 'send';
+      tone = 'edit';
+    } else if (/удал/.test(l)) {
+      icon = 'trash';
+      tone = 'reject';
+    } else if (/откат|верн/.test(l)) {
+      icon = 'rotate-cw';
+      tone = 'edit';
+    } else if (/редакт|измен/.test(l)) {
+      icon = 'edit';
+      tone = 'edit';
+    } else if (/соглас|в работу|подтверд|оплач/.test(l)) {
+      icon = 'check';
+      tone = 'approve';
+    }
+    let attrs = '';
+    for (let i = 0; i < el.attributes.length; i += 1) {
+      const a = el.attributes[i];
+      if (a.name === 'class' || a.name === 'style') continue;
+      attrs += ' ' + a.name + '="' + String(a.value).replace(/"/g, '&quot;') + '"';
+    }
+    const inner = window.NovaIcons ? window.NovaIcons.icon(icon, 14) : '';
+    const cls = `table-action-icon table-action-icon--${tone}`;
+    const title = ` title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}"`;
+    if (el.tagName === 'A') {
+      out += `<a class="${cls}"${attrs}${title}>${inner}</a>`;
+    } else {
+      out += `<button type="button" class="${cls}"${attrs}${title}>${inner}</button>`;
+    }
+  });
+  return out;
+}
+
 function renderTable(container, filtered) {
   const isAdminUI = currentRole === 'admin';
   const isEconUI = isAdminUI || currentRole === 'econ';
@@ -1075,9 +1138,9 @@ function renderTable(container, filtered) {
       </td>
       <td class="cell-actions" data-label="Действия" onclick="event.stopPropagation()">
         <div class="row-actions">
-          ${buttonsHtml}
+          ${compactTableActions(buttonsHtml)}
           <button type="button" class="table-action-icon table-action-icon--details" title="Открыть детали" aria-label="Открыть детали" onclick="event.stopPropagation(); openViewModal(${safeId})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
-          ${adminHtml}
+          ${compactTableActions(adminHtml)}
         </div>
       </td>
     </tr>`;

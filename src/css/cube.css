@@ -123,7 +123,7 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 16px;
-  max-width: 1000px;
+  max-width: 1040px;
   width: 100%;
   min-height: 56px;
   margin: 0 auto;
@@ -150,9 +150,9 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
+  gap: 4px;
   flex-wrap: nowrap;
-  padding: 4px;
+  padding: 3px;
   border: 1px solid var(--line-strong);
   background: var(--surface);
 }
@@ -161,7 +161,7 @@
 .action-dock__utility {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
 }
 
 .action-dock__btn {
@@ -196,6 +196,10 @@
   color: var(--ink);
 }
 
+.action-dock__main .action-dock__btn {
+  min-width: 136px;
+}
+
 .action-dock__btn--approve:hover {
   border-color: #16a34a;
   background: rgba(22, 163, 74, 0.15);
@@ -222,8 +226,8 @@
 }
 
 .action-dock__btn--danger {
-  border-color: #dc2626;
-  color: #dc2626;
+  border-color: var(--line-strong);
+  color: var(--ink);
 }
 
 .action-dock__btn--danger:hover {
@@ -322,7 +326,7 @@ body.nova-table-view .stage-viewport {
   display: none;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .action-dock {
     flex-direction: column;
     gap: 8px;
