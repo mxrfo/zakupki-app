@@ -686,9 +686,12 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
         .toLowerCase()
         .replace(/ё/g, 'е');
       const isCreator = String(item.createdBy) === String(currentUser.ID);
-      const stageColor = /^#[0-9a-fA-F]{3,8}$/.test(String(stage.color || ''))
-        ? stage.color
-        : '#64748b';
+      const stageColor =
+        typeof getNovaStageMeta === 'function'
+          ? getNovaStageMeta(item).color
+          : /^#[0-9a-fA-F]{3,8}$/.test(String(stage.color || ''))
+            ? stage.color
+            : '#64748b';
       const postponeDate = item[actualFields.postponeDate];
       const postponeMs = postponeDate ? new Date(postponeDate).getTime() : NaN;
       const isPostponed = !isNaN(postponeMs) && postponeMs > nowMs;
@@ -971,9 +974,12 @@ function renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI) {
       .toLowerCase()
       .replace(/ё/g, 'е');
     const isCreator = String(item.createdBy) === String(currentUser.ID);
-    const stageColor = /^#[0-9a-fA-F]{3,8}$/.test(String(stage.color || ''))
-      ? stage.color
-      : '#64748b';
+    const stageColor =
+      typeof getNovaStageMeta === 'function'
+        ? getNovaStageMeta(item).color
+        : /^#[0-9a-fA-F]{3,8}$/.test(String(stage.color || ''))
+          ? stage.color
+          : '#64748b';
     const currentTotalAmount = Number(calculateTotalAmount(item)) || 0;
     const deptName = escapeHtml(getDisplayValue(item, actualFields.dept, 'dept'));
     const deadlineDisplay = getDeadlineDisplay(item[actualFields.deadlineZakup]);

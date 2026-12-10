@@ -73,7 +73,7 @@ var novaStageFilter = '';
     var info = stageInfo(stageId);
     var crmColor =
       info && /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(String(info.color || '')) ? info.color : '';
-    var color = customColor(stageId) || crmColor || slot.color;
+    var color = customColor(stageId) || slot.color;
     var label =
       (info && info.name) ||
       (typeof spStages === 'object' && spStages[stageId] && spStages[stageId].name) ||
@@ -85,6 +85,7 @@ var novaStageFilter = '';
       label: String(label),
       shortLabel: String(label).toUpperCase().slice(0, 26),
       color: color,
+      crmColor: crmColor,
       text: slot.text,
     };
   }

@@ -9,3 +9,6 @@ used-classes.txt
 /docs/context-chunks/
 /css-audit-report.md
 src/js/vendor/three.global.js
+.env
+.env.*
+!.env.example
