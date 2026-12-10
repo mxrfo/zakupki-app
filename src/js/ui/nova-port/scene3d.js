@@ -743,6 +743,16 @@
     });
     var invoiceLink = card.querySelector('.nova-card__invoice');
 
+    var iconFor = function (kind, label) {
+      if (kind === 'approve') return 'check';
+      if (kind === 'rework') return 'circle-alert';
+      if (kind === 'danger') return 'x';
+      if (/заполн|исправ/i.test(label)) return 'edit';
+      if (/загруз|счет|счёт/i.test(label)) return 'upload';
+      if (/сравн/i.test(label)) return 'arrow-down-up';
+      if (/работ/i.test(label)) return 'send';
+      return 'send';
+    };
     var mainButtons = [];
     if (main) {
       var label =
@@ -772,18 +782,23 @@
           (isApprove && kind !== 'approve' ? ' action-dock__btn--approve' : '') +
           kindClass +
           '" type="button" data-dock="main">' +
+          window.NovaIcons.icon(iconFor(kind, label), 14) +
           escapeHtml(label) +
           '</button>',
       );
     }
     if (question) {
       mainButtons.push(
-        '<button class="action-dock__btn" type="button" data-dock="question">Доработка</button>',
+        '<button class="action-dock__btn" type="button" data-dock="question">' +
+          window.NovaIcons.icon('circle-alert', 14) +
+          'Доработка</button>',
       );
     }
     if (reject) {
       mainButtons.push(
-        '<button class="action-dock__btn action-dock__btn--danger" type="button" data-dock="reject">Отказ</button>',
+        '<button class="action-dock__btn action-dock__btn--danger" type="button" data-dock="reject">' +
+          window.NovaIcons.icon('x', 14) +
+          'Отказ</button>',
       );
     }
 
