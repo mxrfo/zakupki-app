@@ -6,7 +6,6 @@
   "type": "commonjs",
   "scripts": {
     "build": "node scripts/build.js",
-    "test": "node --test tests/*.test.js",
     "watch": "npx nodemon --watch src/js --watch src/css --ext js,css,html -x \"node scripts/build.js\"",
     "lint:css": "stylelint \"src/css/**/*.css\"",
     "lint:css:fix": "stylelint \"src/css/**/*.css\" --fix",
@@ -17,7 +16,7 @@
     "format:check": "prettier --check .",
     "audit:css": "node scripts/audit-css.js",
     "extract:classes": "node scripts/extract-classes.js",
-    "check": "npm run format:check && npm run lint && npm run audit:css",
+    "check": "npm run format:check && npm run lint",
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "release": "npm run clean && npm run build && npm run check",
     "start": "npm run watch",

@@ -8,3 +8,4 @@ used-classes.txt
 .DS_Store
 /docs/context-chunks/
 /css-audit-report.md
+src/js/vendor/three.global.js

@@ -19,7 +19,7 @@
     document.body.classList.toggle('modal-open', open);
 
     // inert — убирает фоновые элементы из tab-order и клика
-    var inertTargets = document.querySelectorAll('.app-layout, .fab-btn, .mobile-nav');
+    var inertTargets = document.querySelectorAll('.app-shell, .app-layout, .fab-btn, .mobile-nav');
     for (var i = 0; i < inertTargets.length; i++) {
       if (open) inertTargets[i].setAttribute('inert', '');
       else inertTargets[i].removeAttribute('inert');
@@ -82,6 +82,20 @@ function closeModal(id) {
 }
 
 /**
+ * Удаление закупки вместе со связанными данными (задачи, запись CRM).
+ * Восстановлено: функция была потеряна при рефакторинге модалок,
+ * из-за чего кнопки «Удалить» в карточке и таблице не работали.
+ */
+function deleteItem(id, event) {
+  if (event) event.stopPropagation();
+  if (!confirm('Удалить закупку и все связанные данные?')) return;
+  deletePurchaseWithCleanup(id, function (ok) {
+    if (ok) showToast('Закупка удалена', 'success');
+    else showToast('Ошибка при удалении', 'error');
+  });
+}
+
+/**
  * 🆕 Универсальное открытие модалки с запоминанием opener и изоляцией.
  * Можно использовать вместо ручного overlay.style.display='flex'.
  */
@@ -109,6 +123,7 @@ function openModal(id, openerEl) {
 
 // Экспорт в глобальную область
 window.closeModal = closeModal;
+window.deleteItem = deleteItem;
 window.openModal = openModal;
 
 /**

@@ -1,0 +1,376 @@
+/* ============================================================
+   app.js — оболочка Nova: метрики, фильтры, быстрые переходы,
+   палитра стадий. Работает поверх существующей логики портала.
+   ============================================================ */
+
+(function () {
+  'use strict';
+
+  function money(value) {
+    if (typeof formatMoney === 'function') return formatMoney(value);
+    return Number(value || 0).toLocaleString('ru-RU') + ' ₽';
+  }
+
+  function itemsById() {
+    var map = {};
+    if (typeof items !== 'undefined' && Array.isArray(items)) {
+      items.forEach(function (item) {
+        map[String(item.id)] = item;
+      });
+    }
+    return map;
+  }
+
+  function visibleIds() {
+    var container = document.getElementById('app-container');
+    if (!container) return [];
+    var slides = container.querySelectorAll('.carousel__item');
+    if (slides.length) {
+      return Array.prototype.map.call(slides, function (s) {
+        return String(s.dataset.id);
+      });
+    }
+    var rows = container.querySelectorAll('tr[data-id]');
+    return Array.prototype.map.call(rows, function (r) {
+      return String(r.dataset.id);
+    });
+  }
+
+  function updateMetrics() {
+    var el = document.getElementById('nova-metrics');
+    if (!el) return;
+    var ids = visibleIds();
+    var map = itemsById();
+    var total = 0;
+    var overdue = 0;
+    ids.forEach(function (id) {
+      var item = map[id];
+      if (!item) return;
+      if (typeof calculateTotalAmount === 'function')
+        total += Number(calculateTotalAmount(item)) || 0;
+      if (window.NovaData && window.NovaData.isPurchaseOverdue(item)) overdue += 1;
+    });
+    var parts = [];
+    var stageCode = '';
+    var active = document.querySelector('#app-container .carousel__item.is-active');
+    if (active) {
+      var activeItem = map[String(active.dataset.id)];
+      if (activeItem && window.NovaData) stageCode = window.NovaData.getNovaStageCode(activeItem);
+    }
+    if (stageCode) parts.push('<span class="metric metric--stage">РАЗДЕЛ ' + stageCode + '</span>');
+    parts.push('<span class="metric">' + String(ids.length).padStart(2, '0') + ' зап.</span>');
+    parts.push('<span class="metric">' + money(total) + '</span>');
+    if (overdue) {
+      parts.push(
+        '<span class="metric metric--overdue">' +
+          String(overdue).padStart(2, '0') +
+          ' проср.</span>',
+      );
+    }
+    el.innerHTML = parts.join('');
+  }
+
+  // ── Фильтр стадий ─────────────────────────────────────
+
+  function renderStageFilter() {
+    var host = document.getElementById('nova-stage-filter');
+    if (!host || !window.NovaData) return;
+    var swatches = window.NovaData.stageFilterSwatches();
+    var html =
+      '<span class="stage-filter__label">Стадия:</span>' +
+      '<button class="chip' +
+      (novaStageFilter ? '' : ' is-active') +
+      '" type="button" data-stage="">Все</button>';
+    swatches.forEach(function (s) {
+      html +=
+        '<button class="stage-swatch' +
+        (novaStageFilter === s.code ? ' is-active' : '') +
+        '" type="button" data-stage="' +
+        s.code +
+        '" style="background:' +
+        s.color +
+        '" title="' +
+        escapeHtml(s.label) +
+        '" aria-label="' +
+        escapeHtml(s.label) +
+        '"></button>';
+    });
+    host.innerHTML = html;
+    host.querySelectorAll('[data-stage]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        window.filterByStage(btn.getAttribute('data-stage') || '');
+      });
+    });
+    renderFilterChip();
+  }
+
+  function renderFilterChip() {
+    var chip = document.getElementById('nova-filter-chip');
+    if (!chip || !window.NovaData) return;
+    var label = window.NovaData.activeStageLabel();
+    chip.hidden = !label;
+    if (!label) return;
+    chip.querySelector('[data-chip-label]').textContent = 'Фильтр: ' + label;
+  }
+
+  function clearStageFilter() {
+    if (typeof window.filterByStage === 'function') window.filterByStage('');
+  }
+
+  function resetPurchaseFilters() {
+    var input = document.getElementById('search-input');
+    if (input) input.value = '';
+    try {
+      searchQuery = '';
+    } catch (e) {
+      /* noop */
+    }
+    novaStageFilter = '';
+    var sort = document.getElementById('sort-select');
+    if (sort) sort.value = 'default';
+    try {
+      currentSort = 'default';
+    } catch (e) {
+      /* noop */
+    }
+    if (typeof render === 'function') render();
+  }
+
+  // ── Быстрый переход и индикатор 2D ────────────────────
+
+  function renderCarouselChrome() {
+    var host = document.getElementById('app-container');
+    if (!host || !host.classList.contains('purchase-carousel')) return;
+    var carousel = host.querySelector('.carousel');
+    if (!carousel) return;
+    var slides = host.querySelectorAll('.carousel__item');
+    if (!slides.length) return;
+    var activeIndex = Math.max(
+      0,
+      Array.prototype.findIndex.call(slides, function (s) {
+        return s.classList.contains('is-active');
+      }),
+    );
+    var activeItem = itemsById()[String(slides[activeIndex].dataset.id)];
+    var meta = activeItem && window.NovaData ? window.NovaData.getNovaStageMeta(activeItem) : null;
+
+    var indicator = host.querySelector('.carousel__indicator');
+    if (!indicator) {
+      indicator = document.createElement('div');
+      indicator.className = 'carousel__indicator';
+      host.insertBefore(indicator, carousel);
+    }
+    indicator.innerHTML =
+      '<span><strong>' +
+      String(activeIndex + 1).padStart(2, '0') +
+      ' / ' +
+      String(slides.length).padStart(2, '0') +
+      '</strong>' +
+      (meta ? ' · ' + escapeHtml(meta.code + ' ' + meta.label) : '') +
+      '</span><span>← → листать</span>';
+
+    var quick = host.querySelector('.carousel__quick');
+    if (!quick) {
+      quick = document.createElement('div');
+      quick.className = 'carousel__quick';
+      host.appendChild(quick);
+    }
+    quick.innerHTML = '';
+    Array.prototype.forEach.call(slides, function (slide, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'carousel__quick-chip' + (i === activeIndex ? ' is-active' : '');
+      b.textContent = '№' + slide.dataset.id;
+      b.addEventListener('click', function () {
+        var dots = host.querySelectorAll('.carousel-dot');
+        if (dots[i]) dots[i].click();
+      });
+      quick.appendChild(b);
+    });
+  }
+
+  function afterRender() {
+    updateMetrics();
+    renderStageFilter();
+    renderCarouselChrome();
+  }
+
+  function wrapRender() {
+    if (typeof window.render !== 'function' || window.render.__novaWrapped) return;
+    var original = window.render;
+    var wrapped = function () {
+      var result = original.apply(this, arguments);
+      afterRender();
+      return result;
+    };
+    wrapped.__novaWrapped = true;
+    window.render = wrapped;
+  }
+
+  // ── Легенда стадий ───────────────────────────────────
+
+  function toggleStageLegend() {
+    var panel = document.getElementById('nova-legend');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'nova-legend';
+      panel.className = 'stage-legend';
+      document.body.appendChild(panel);
+    }
+    if (!panel.innerHTML.trim() && window.NovaData) {
+      panel.innerHTML =
+        '<div class="stage-legend__head"><span>Стадии воронки</span><button type="button" class="stage-legend__close" aria-label="Закрыть">×</button></div>' +
+        window.NovaData.stageList()
+          .map(function (s) {
+            var m = window.NovaData.metaForStage(s.id);
+            return (
+              '<div class="stage-legend__row"><span class="stage-legend__swatch" style="background:' +
+              m.color +
+              '"></span><span class="stage-legend__code">' +
+              m.code +
+              '</span><span class="stage-legend__label">' +
+              escapeHtml(m.label) +
+              '</span></div>'
+            );
+          })
+          .join('');
+      panel.querySelector('.stage-legend__close').addEventListener('click', function () {
+        panel.classList.remove('is-open');
+      });
+    }
+    panel.classList.toggle('is-open');
+  }
+
+  // ── Палитра стадий в настройках ──────────────────────
+
+  function renderStageColorEditor() {
+    var host = document.getElementById('stages-mapping-container');
+    if (!host || !window.NovaData) return;
+    var editor = host.querySelector('.stage-color-editor');
+    if (editor) return;
+    var stages = window.NovaData.stageList();
+    if (!stages.length) return;
+    editor = document.createElement('div');
+    editor.className = 'stage-color-editor';
+    var head = document.createElement('p');
+    head.className = 'field-hint';
+    head.textContent =
+      'Палитра отображения: цвет применяется к стадии во всех видах. Сохраняется в настройках приложения.';
+    editor.appendChild(head);
+    var map = (settings && settings.stageColors) || {};
+    stages.forEach(function (s) {
+      var meta = window.NovaData.metaForStage(s.id);
+      var row = document.createElement('label');
+      row.className = 'stage-color-row';
+      var name = document.createElement('span');
+      name.className = 'stage-color-row__name';
+      name.textContent = meta.code + ' · ' + meta.label;
+      var input = document.createElement('input');
+      input.type = 'color';
+      input.className = 'stage-color-row__input';
+      input.value = map[String(s.id)] || meta.color;
+      input.dataset.stageId = s.id;
+      row.append(name, input);
+      editor.appendChild(row);
+    });
+    var save = document.createElement('button');
+    save.type = 'button';
+    save.className = 'btn btn-sm btn-primary';
+    save.textContent = 'Применить палитру';
+    save.addEventListener('click', function () {
+      var colors = {};
+      editor.querySelectorAll('input[data-stage-id]').forEach(function (input) {
+        colors[String(input.dataset.stageId)] = input.value;
+      });
+      settings.stageColors = colors;
+      if (typeof saveSettingsToBoth === 'function') {
+        saveSettingsToBoth();
+        showToast('Палитра стадий сохранена', 'success');
+      } else {
+        showToast('Не удалось сохранить палитру', 'error');
+      }
+      if (typeof render === 'function') render();
+    });
+    editor.appendChild(save);
+    host.appendChild(editor);
+  }
+
+  function bindStageTab() {
+    var tab = document.querySelector('.admin-tab[data-tab="stages"]');
+    if (!tab || tab.dataset.novaColorBound) return;
+    tab.addEventListener('click', function () {
+      setTimeout(renderStageColorEditor, 0);
+    });
+    tab.dataset.novaColorBound = 'true';
+  }
+
+  // ── Поиск и клавиатура ───────────────────────────────
+
+  function bindSearch() {
+    var input = document.getElementById('search-input');
+    if (!input) return;
+    document.addEventListener('keydown', function (event) {
+      var tag = String((event.target && event.target.tagName) || '').toLowerCase();
+      var typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+      if (event.key === '/' && !typing) {
+        event.preventDefault();
+        input.focus();
+        input.select();
+      } else if (event.key === 'Escape' && document.activeElement === input) {
+        input.value = '';
+        if (typeof onSearchChange === 'function') onSearchChange('');
+      }
+    });
+  }
+
+  // ── На��тройки / меню ────────────────────────────────
+
+  function openAdminOrMenu(event) {
+    if (
+      typeof currentRole !== 'undefined' &&
+      currentRole === 'admin' &&
+      typeof window.openAdminPanel === 'function'
+    ) {
+      window.openAdminPanel();
+    } else if (typeof window.toggleUserMenu === 'function') {
+      window.toggleUserMenu(event);
+    }
+  }
+
+  // ── Инициализация ───────────────────────────────────
+
+  function init() {
+    wrapRender();
+    bindSearch();
+    bindStageTab();
+    document.querySelectorAll('[data-tab]').forEach(function (btn) {
+      if (btn.classList.contains('tab-btn') || btn.classList.contains('mobile-nav-btn')) return;
+      if (btn.classList.contains('tab-chip')) return;
+      btn.addEventListener('click', function () {
+        var tab = btn.getAttribute('data-tab');
+        if (tab && typeof switchTab === 'function') switchTab(tab);
+      });
+    });
+    afterRender();
+  }
+
+  window.NovaApp = {
+    updateMetrics: updateMetrics,
+    renderStageFilter: renderStageFilter,
+    renderCarouselChrome: renderCarouselChrome,
+    toggleStageLegend: toggleStageLegend,
+    openAdminOrMenu: openAdminOrMenu,
+    clearStageFilter: clearStageFilter,
+    resetPurchaseFilters: resetPurchaseFilters,
+  };
+
+  window.toggleStageLegend = toggleStageLegend;
+  window.openAdminOrMenu = openAdminOrMenu;
+  window.resetPurchaseFilters = resetPurchaseFilters;
+
+  if (document.readyState === 'complete') {
+    init();
+  } else {
+    document.addEventListener('DOMContentLoaded', init);
+  }
+})();

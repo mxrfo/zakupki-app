@@ -1,0 +1,264 @@
+/* ============================================================
+   cube.css — оверлеи 3D-сцены и док действий
+   ============================================================ */
+
+.stage-viewport {
+  position: relative;
+  margin-top: 12px;
+  min-height: 380px;
+  height: clamp(380px, 56vh, 620px);
+  display: flex;
+  flex-direction: column;
+  z-index: var(--z-overlay);
+}
+
+.stage-viewport__top {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  right: 0;
+  z-index: calc(var(--z-dock) + 1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+  padding: 0 4px;
+}
+
+.stage-index,
+.stage-hint {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-index {
+  color: var(--ink);
+}
+
+.stage-hint {
+  text-align: right;
+}
+
+.stage-canvas-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stage-canvas {
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.stage-canvas:active {
+  cursor: grabbing;
+}
+
+.stage-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: var(--z-dock);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: rgba(245, 243, 238, 0.85);
+  backdrop-filter: blur(4px);
+  color: var(--ink);
+  transition:
+    background-color var(--dur-base) ease,
+    border-color var(--dur-base) ease,
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.stage-arrow:hover {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+.stage-arrow:active {
+  transform: translateY(-50%) scale(0.94);
+}
+
+.stage-arrow:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.stage-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+
+.stage-arrow--prev {
+  left: 0;
+}
+
+.stage-arrow--next {
+  right: 0;
+}
+
+/* ── Док действий ──────────────────────────────────────── */
+
+.action-dock {
+  position: relative;
+  z-index: var(--z-dock);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 680px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 8px;
+  border: 1px solid var(--ink);
+  background: var(--surface);
+}
+
+.action-dock__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: var(--control-h-lg);
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-btn);
+  background: var(--surface-elevated);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-base) ease,
+    color var(--dur-base) ease,
+    border-color var(--dur-base) ease;
+}
+
+.action-dock__btn:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.action-dock__btn--primary {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+.action-dock__btn--primary:hover {
+  background: #2b2b2b;
+  color: var(--bg);
+}
+
+.action-dock__btn--danger {
+  color: var(--danger);
+  border-color: rgba(214, 40, 40, 0.4);
+}
+
+.action-dock__btn--danger:hover {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+
+.action-dock__btn--icon {
+  width: var(--control-h-lg);
+  padding: 0;
+}
+
+.action-dock__btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.action-dock__empty {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-dim);
+  padding: 0 8px;
+}
+
+/* ── 3D недоступен ─────────────────────────────────────── */
+
+.webgl-fallback {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+  border: 1px dashed var(--line-strong);
+  background: rgba(245, 243, 238, 0.6);
+}
+
+.webgl-fallback.is-visible {
+  display: flex;
+}
+
+.webgl-fallback__title {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.webgl-fallback__text {
+  font-size: var(--text-sm);
+  color: var(--ink-dim);
+  max-width: 340px;
+}
+
+/* ── Скрытие сцены в 2D/списке ──────────────────────────── */
+
+body.nova-2d-view .stage-viewport,
+body.nova-table-view .stage-viewport {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .stage-viewport {
+    min-height: 320px;
+    height: clamp(320px, 48vh, 460px);
+  }
+  .stage-arrow {
+    width: 32px;
+    height: 32px;
+  }
+  .stage-hint {
+    display: none;
+  }
+  .action-dock {
+    gap: 4px;
+    padding: 6px;
+  }
+  .action-dock__btn {
+    padding: 0 8px;
+    font-size: 10px;
+  }
+}

@@ -25,6 +25,8 @@ window.addEventListener('unhandledrejection', function (ev) {
   } catch (e) {}
 });
 
+let allUsersComplete = false;
+
 function setLoadingStep(step, total) {
   const container = document.getElementById('app-container');
   if (!container) return;
@@ -244,12 +246,19 @@ function saveSettingsToBoth() {
   const json = JSON.stringify(settings);
   try {
     localStorage.setItem('purchase_settings_backup', json);
-  } catch (e) {}
-  BX24.callMethod('app.option.set', { options: { settings: json } }, function (res) {
-    if (res && res.error())
-      logAction('Ошибка сохранения в app.option: ' + getApiErrorMessage(res), 'error');
-    else logAction('Настройки сохранены в app.option + localStorage', 'success');
-  });
+  } catch (e) {
+    logAction('Ошибка сохранения backup в localStorage', 'error');
+  }
+  try {
+    BX24.callMethod('app.option.set', { options: { settings: json } }, function (res) {
+      if (res && res.error())
+        logAction('Ошибка сохранения в app.option: ' + getApiErrorMessage(res), 'error');
+      else logAction('Настройки сохранены в app.option + localStorage', 'success');
+    });
+  } catch (e) {
+    logAction('Ошибка app.option.set: ' + (e && e.message ? e.message : String(e)), 'error');
+    throw e;
+  }
 }
 
 function syncClientIdAndBuild() {
@@ -296,12 +305,12 @@ function init() {
   logAction('Инициализация приложения... build=' + APP_BUILD_ID, 'info');
   setLoadingStep(0, 5);
 
-  if (typeof BX24 === 'undefined') {
+  if (typeof BX24 === 'undefined' || !BX24 || typeof BX24.init !== 'function') {
     logAction('ОШИБКА: BX24 API не загружен.', 'error');
     const container = document.getElementById('app-container');
     if (container) {
       container.innerHTML =
-        '<div class="error-box">Ошибка подключения к Битрикс24. Обновите страницу.</div>';
+        '<div class="error-box">Нет подключения к порталу Битрикс24. Откройте приложение внутри портала.</div>';
     }
     return;
   }
@@ -419,8 +428,13 @@ function init() {
             ) {
               throw new Error('Неверная структура кэша метаданных');
             }
-            if (parsed.timestamp && Date.now() - parsed.timestamp < CACHE_TTL) {
+            if (
+              parsed.timestamp &&
+              Date.now() - parsed.timestamp < CACHE_TTL &&
+              parsed.usersComplete === true
+            ) {
               useCache = true;
+              allUsersComplete = true;
               fieldDefs = parsed.fieldDefs || {};
               spStages = parsed.spStages || {};
               spStagesSorted = parsed.spStagesSorted || [];
@@ -447,6 +461,8 @@ function init() {
           checkUserRoles();
           refreshUnavailableUsers(function () {
             setLoadingStep(5, 5);
+            if (typeof window.renderUnavailableUsers === 'function')
+              window.renderUnavailableUsers();
             loadAllData();
           });
           return;
@@ -461,14 +477,6 @@ function init() {
             fields: ['crm.item.fields', { entityTypeId: ENTITY_TYPE_ID }],
             statuses: ['crm.status.list', {}],
             depts: ['department.get', {}],
-            users: [
-              'user.get',
-              {
-                active: true,
-                SELECT: ['ID', 'NAME', 'LAST_NAME', 'UF_DEPARTMENT', 'ACTIVE'],
-                ORDER: { LAST_NAME: 'ASC' },
-              },
-            ],
           },
           (metaRes) => {
             setLoadingStep(4, 5);
@@ -511,43 +519,66 @@ function init() {
               departments.sort((a, b) => a.NAME.localeCompare(b.NAME));
             }
 
-            if (metaRes.users && !metaRes.users.error()) {
-              allUsers = metaRes.users.data() || [];
-              allUsers.forEach((u) => {
-                userNames[u.ID] = `${u.NAME} ${u.LAST_NAME}`;
-                if (
-                  u.UF_DEPARTMENT &&
-                  Array.isArray(u.UF_DEPARTMENT) &&
-                  u.UF_DEPARTMENT.length > 0
-                ) {
-                  const deptNames = u.UF_DEPARTMENT.map((dId) => {
-                    const dept = departments.find((d) => String(d.ID) === String(dId));
-                    return dept ? dept.NAME : '';
-                  }).filter((n) => n);
-                  if (deptNames.length > 0) userDepts[u.ID] = deptNames.join(', ');
-                }
+            function finishMetadata() {
+              saveToCacheWithTimestamp();
+              checkUserRoles();
+              if (typeof window.renderUnavailableUsers === 'function')
+                window.renderUnavailableUsers();
+              refreshUnavailableUsers(function () {
+                setLoadingStep(5, 5);
+                loadAllData();
               });
-              if (!userDepts[currentUser.ID] && currentUser.UF_DEPARTMENT) {
-                const dIds = Array.isArray(currentUser.UF_DEPARTMENT)
-                  ? currentUser.UF_DEPARTMENT
-                  : [currentUser.UF_DEPARTMENT];
-                const deptNames = dIds
-                  .map((dId) => {
-                    const dept = departments.find((d) => String(d.ID) === String(dId));
-                    return dept ? dept.NAME : '';
-                  })
-                  .filter((n) => n);
-                if (deptNames.length > 0) userDepts[currentUser.ID] = deptNames.join(', ');
-              }
-              logAction(`Загружено пользователей: ${allUsers.length} (все активные)`, 'info');
             }
 
-            saveToCacheWithTimestamp();
-            checkUserRoles();
-            refreshUnavailableUsers(function () {
-              setLoadingStep(5, 5);
-              loadAllData();
-            });
+            window.fetchAllBitrixUsers(
+              ['ID', 'NAME', 'LAST_NAME', 'SECOND_NAME', 'UF_DEPARTMENT', 'ACTIVE'],
+              (users) => {
+                allUsers = users || [];
+                allUsersComplete = true;
+                allUsers.sort((a, b) => {
+                  const lastName = String(a.LAST_NAME || '').localeCompare(
+                    String(b.LAST_NAME || ''),
+                    'ru',
+                  );
+                  if (lastName) return lastName;
+                  return String(a.NAME || '').localeCompare(String(b.NAME || ''), 'ru');
+                });
+                allUsers.forEach((u) => {
+                  userNames[u.ID] = `${u.NAME} ${u.LAST_NAME}`;
+                  if (
+                    u.UF_DEPARTMENT &&
+                    Array.isArray(u.UF_DEPARTMENT) &&
+                    u.UF_DEPARTMENT.length > 0
+                  ) {
+                    const deptNames = u.UF_DEPARTMENT.map((dId) => {
+                      const dept = departments.find((d) => String(d.ID) === String(dId));
+                      return dept ? dept.NAME : '';
+                    }).filter((n) => n);
+                    if (deptNames.length > 0) userDepts[u.ID] = deptNames.join(', ');
+                  }
+                });
+                if (!userDepts[currentUser.ID] && currentUser.UF_DEPARTMENT) {
+                  const dIds = Array.isArray(currentUser.UF_DEPARTMENT)
+                    ? currentUser.UF_DEPARTMENT
+                    : [currentUser.UF_DEPARTMENT];
+                  const deptNames = dIds
+                    .map((dId) => {
+                      const dept = departments.find((d) => String(d.ID) === String(dId));
+                      return dept ? dept.NAME : '';
+                    })
+                    .filter((n) => n);
+                  if (deptNames.length > 0) userDepts[currentUser.ID] = deptNames.join(', ');
+                }
+                logAction(`Загружено пользователей: ${allUsers.length} (все активные)`, 'info');
+                finishMetadata();
+              },
+              (error) => {
+                allUsersComplete = false;
+                logAction('Ошибка загрузки сотрудников: ' + error, 'error');
+                finishMetadata();
+              },
+              'metadata',
+            );
           },
         );
       });
@@ -557,6 +588,10 @@ function init() {
 
 function applyActualFieldsFromMapping() {
   actualFields = {};
+  settings.mapping = settings.mapping || {};
+  for (const key of ['needOtherSuppliers', 'supplierComparison', 'contractConcluded']) {
+    if (!Object.prototype.hasOwnProperty.call(settings.mapping, key)) settings.mapping[key] = '';
+  }
   for (const key in settings.mapping) {
     const fieldCode = settings.mapping[key];
     const foundKey = Object.keys(fieldDefs).find(
@@ -614,6 +649,7 @@ function saveToCacheWithTimestamp() {
         spStagesSorted,
         departments,
         allUsers,
+        usersComplete: allUsersComplete,
         userNames,
         userDepts,
       }),
@@ -660,3 +696,4 @@ document.addEventListener('keydown', function (e) {
 
 window.toggleUserMenu = toggleUserMenu;
 window.closeUserMenu = closeUserMenu;
+window.applyActualFieldsFromMapping = applyActualFieldsFromMapping;

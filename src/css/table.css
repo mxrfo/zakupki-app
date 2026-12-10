@@ -1,0 +1,292 @@
+/* ============================================================
+   table.css — таблица закупок
+   ============================================================ */
+
+.table-view {
+  margin-top: 12px;
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.data-table {
+  min-width: 740px;
+  width: 100%;
+  font-size: var(--text-sm);
+}
+
+.data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 8px 12px;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-dim);
+  background: var(--surface);
+  border-bottom: 1px solid var(--ink);
+  white-space: nowrap;
+}
+
+.data-table tbody td {
+  padding: 12px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.4;
+}
+
+.data-table tbody tr {
+  transition: background-color var(--dur-fast) ease;
+}
+
+.data-table tbody tr:hover {
+  background: rgba(20, 20, 20, 0.025);
+}
+
+.data-table tbody tr:focus-within {
+  background: rgba(20, 20, 20, 0.055);
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.data-table .col-amount,
+.data-table .col-total,
+.data-table .col-price {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.data-table .col-deadline,
+.data-table .col-payment-deadline,
+.data-table .col-payment-date {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table .col-status {
+  white-space: nowrap;
+}
+
+.data-table .col-description {
+  max-width: 280px;
+}
+
+.data-table .actions-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.data-table .actions-cell .btn-group {
+  justify-content: flex-end;
+}
+
+.clickable-title {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 140px;
+}
+
+.clickable-title:hover .table-purchase-number {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.table-purchase-number {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.table-purchase-date {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+
+.table-purchase-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-dim);
+}
+
+.table-purchase-icons svg {
+  width: 12px;
+  height: 12px;
+}
+
+.comment-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--warning);
+}
+
+.comment-icon svg {
+  width: 12px;
+  height: 12px;
+}
+
+.icon-clock {
+  color: var(--ink-dim);
+}
+
+.table-amount-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-btn);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background: var(--surface-elevated);
+}
+
+.table-direction {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 120px;
+}
+
+.table-direction__section {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.table-direction__value {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.table-file-link {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  border-bottom: 1px solid var(--line-strong);
+  white-space: nowrap;
+}
+
+.table-file-link:hover {
+  border-bottom-color: var(--ink);
+}
+
+.table-action-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.table-action-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-btn);
+  transition:
+    background-color var(--dur-base) ease,
+    color var(--dur-base) ease,
+    border-color var(--dur-base) ease;
+}
+
+.table-action-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+.table-action-icon:hover {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+.table-action-icon--approve:hover {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+}
+
+.table-action-icon--reject:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+.table-action-icon--question:hover {
+  background: var(--warning-strong);
+  border-color: var(--warning-strong);
+  color: #fff;
+}
+
+.data-table .btn {
+  height: 26px;
+  padding: 0 8px;
+  font-size: var(--text-2xs);
+}
+
+@media (max-width: 767px) {
+  .table-view {
+    overflow-x: visible;
+  }
+  .data-table {
+    min-width: 0;
+  }
+  .data-table thead {
+    display: none;
+  }
+  .data-table tbody tr {
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid var(--ink);
+    padding: 8px 12px;
+  }
+  .data-table tbody td {
+    display: flex;
+    gap: 10px;
+    padding: 4px 0;
+    border-bottom: 0;
+    max-width: none;
+  }
+  .data-table tbody td::before {
+    content: attr(data-label);
+    flex: 0 0 104px;
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-dim);
+    padding-top: 2px;
+  }
+  .data-table .actions-cell {
+    text-align: left;
+  }
+  .data-table .actions-cell .btn-group {
+    justify-content: flex-start;
+  }
+  .data-table .col-amount {
+    text-align: left;
+  }
+}

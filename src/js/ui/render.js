@@ -60,12 +60,83 @@ function isInvoiceApproved(item) {
   return Boolean(approvedInvoices[item.id]);
 }
 
+function isSupplierComparisonRequested(item) {
+  if (!item || !actualFields || !actualFields.needOtherSuppliers) return false;
+  const value = item[actualFields.needOtherSuppliers];
+  const checker =
+    window.SupplierComparison && window.SupplierComparison.isSupplierComparisonRequested;
+  if (typeof checker === 'function') return checker(value);
+  if (value === true || value === 1) return true;
+  if (value === false || value === 0 || value === null || value === undefined || value === '')
+    return false;
+  if (Array.isArray(value))
+    return value.some(
+      (entry) =>
+        String(entry).trim().toLowerCase() === 'y' ||
+        String(entry) === '1' ||
+        String(entry).trim().toLowerCase() === 'true',
+    );
+  return ['y', '1', 'true'].includes(String(value).trim().toLowerCase());
+}
+
+function readSupplierComparisonForRender(item) {
+  if (
+    !item ||
+    !actualFields ||
+    !actualFields.supplierComparison ||
+    !item[actualFields.supplierComparison]
+  ) {
+    return null;
+  }
+  const reader = window.SupplierComparison && window.SupplierComparison.readSupplierComparison;
+  if (!reader) return null;
+  const result = reader(item[actualFields.supplierComparison]);
+  return result && result.ok ? result.value : null;
+}
+
+function hasSavedSupplierComparison(item) {
+  if (
+    !item ||
+    !actualFields ||
+    !actualFields.supplierComparison ||
+    !item[actualFields.supplierComparison]
+  ) {
+    return false;
+  }
+  if (typeof item[actualFields.supplierComparison] === 'string') {
+    if (!item[actualFields.supplierComparison].trim()) return false;
+  }
+  // Malformed saved data still exposes View so the user gets an explicit error.
+  return true;
+}
+
+function renderSupplierComparisonActions(item, safeId, isEconUI, isMgrUI) {
+  if (!isSupplierComparisonRequested(item)) return '';
+  let buttons = '';
+  const comparison = readSupplierComparisonForRender(item);
+  const saved = hasSavedSupplierComparison(item);
+  if (isMgrUI) {
+    buttons += `<button type="button" class="btn btn-sm btn-primary" title="Сравнить поставщиков" onclick="event.stopPropagation(); openSupplierComparison(${safeId}, 'edit')">Сравнить поставщиков</button>`;
+    if (saved) {
+      buttons += `<button type="button" class="btn btn-sm" title="Просмотреть сравнение" onclick="event.stopPropagation(); openSupplierComparisonView(${safeId})">Просмотреть сравнение</button>`;
+    }
+  }
+  if (
+    isEconUI &&
+    comparison &&
+    (comparison.status === 'sent' || comparison.status === 'selected')
+  ) {
+    buttons += `<button type="button" class="btn btn-sm btn-primary" title="Выбрать поставщиков" onclick="event.stopPropagation(); openSupplierComparisonSelection(${safeId})">Выбрать поставщиков</button>`;
+  }
+  return buttons;
+}
+
 function switchTab(tab) {
   activeTab = tab;
   document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
   const activeBtn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
   if (activeBtn) activeBtn.classList.add('active');
-  document.querySelectorAll('.mobile-nav-btn').forEach((b) => {
+  document.querySelectorAll('.mobile-nav-btn, .tab-chip').forEach((b) => {
     b.classList.toggle('active', b.getAttribute('data-tab') === tab);
   });
   updateScreenTitle();
@@ -78,10 +149,10 @@ function updateScreenTitle() {
   const tabTitles = {
     my_requests: 'Мои запросы',
     inbox: 'Входящие',
-    all: 'Все закупки',
+    all: 'Все запросы',
   };
   const label = tabTitles[activeTab] || 'Закупки';
-  title.textContent = `${label} — ${currentView === 'table' ? 'Таблица' : 'Карточки'}`;
+  title.textContent = label;
 }
 
 let _searchDebounceTimer = null;
@@ -102,9 +173,13 @@ function changeSort(val) {
 
 function switchView(view) {
   currentView = view;
-  const gridBtn = document.getElementById('view-btn-grid');
+  document.body.classList.toggle('nova-table-view', view === 'table');
+  document.body.classList.toggle('nova-2d-view', view === '2d');
+  const threeDBtn = document.getElementById('view-btn-3d');
+  const twoDBtn = document.getElementById('view-btn-2d');
   const tableBtn = document.getElementById('view-btn-table');
-  if (gridBtn) gridBtn.classList.toggle('active', view === 'grid');
+  if (threeDBtn) threeDBtn.classList.toggle('active', view === 'grid');
+  if (twoDBtn) twoDBtn.classList.toggle('active', view === '2d');
   if (tableBtn) tableBtn.classList.toggle('active', view === 'table');
   updateScreenTitle();
   render();
@@ -144,6 +219,7 @@ function render() {
       if (
         isEconUI &&
         (stName.includes('согласование') ||
+          stName.includes('корректировк') ||
           stName.includes('обработка') ||
           stName.includes('ожидание'))
       )
@@ -205,6 +281,9 @@ function render() {
       );
     });
   }
+  if (typeof novaStageFilter !== 'undefined' && novaStageFilter) {
+    filtered = filtered.filter((i) => getNovaStageCode(i) === novaStageFilter);
+  }
   if (currentSort !== 'default') {
     filtered.sort((a, b) => {
       if (currentSort === 'deadline_asc') {
@@ -233,6 +312,10 @@ function render() {
     });
   }
   if (filtered.length === 0) {
+    const hasFilters =
+      !!searchQuery || (typeof novaStageFilter !== 'undefined' && !!novaStageFilter);
+    const isTable = currentView === 'table';
+    container.className = isTable ? 'table-view is-empty' : 'purchase-carousel is-empty';
     container.innerHTML = `
 			<div class="empty-state">
 				<div class="empty-state-icon" aria-hidden="true">
@@ -244,11 +327,11 @@ function render() {
 						<polyline points="10 9 9 9 8 9"/>
 					</svg>
 				</div>
-				<h3 class="empty-state-title">${searchQuery ? 'По запросу ничего не найдено' : 'Пока нет закупок'}</h3>
-				<p class="empty-state-desc">${searchQuery ? 'Попробуйте изменить поисковый запрос.' : 'Создайте первый запрос на закупку — он появится здесь.'}</p>
+				<h3 class="empty-state-title">${hasFilters ? (isTable ? 'Записи не найдены' : 'Карточки не найдены') : 'Пока нет закупок'}</h3>
+				<p class="empty-state-desc">${hasFilters ? 'Попробуйте сбросить фильтр по стадии или изменить поисковый запрос.' : 'Создайте первый запрос на закупку — он появится здесь.'}</p>
 				${
-          searchQuery
-            ? ''
+          hasFilters
+            ? `<button class="btn" type="button" onclick="resetPurchaseFilters()">Сбросить фильтры</button>`
             : `<button class="btn btn-primary" type="button" onclick="openCreateModal()">
 					<svg class="btn-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
 					Создать запрос
@@ -257,7 +340,10 @@ function render() {
 			</div>`;
     return;
   }
-  if (currentView === 'grid') {
+  if (currentView === 'table') {
+    container.className = 'table-view';
+    renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI);
+  } else {
     container.className = 'purchase-carousel';
     container.innerHTML = `
       <div class="carousel">
@@ -278,15 +364,12 @@ function render() {
     const track = container.querySelector('.carousel__track');
     renderGrid(track, filtered, isAdminUI, isEconUI, isMgrUI);
     initializePurchaseCarousel(container);
-  } else {
-    container.className = 'table-view';
-    renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI);
   }
   if (purchaseListHasMore) {
     const more = document.createElement('button');
     more.type = 'button';
     more.className =
-      currentView === 'grid' ? 'btn btn-secondary btn-load-more' : 'btn btn-secondary';
+      currentView === 'table' ? 'btn btn-secondary' : 'btn btn-secondary btn-load-more';
     more.textContent = 'Показать ещё';
     more.addEventListener('click', loadMorePurchases);
     container.appendChild(more);
@@ -366,12 +449,18 @@ function initializePurchaseCarousel(container) {
     const start = Math.max(0, Math.min(activeIndex - 3, total - windowSize));
     const end = start + windowSize;
     const windowWidth = dots.clientWidth;
+    // clientWidth включает горизонтальные padding контейнера, а offsetLeft точек
+    // отсчитывается от контентной области дорожки — иначе группа точек уезжает вправо.
+    const dotsStyles = window.getComputedStyle(dots);
+    const dotsPadding =
+      (parseFloat(dotsStyles.paddingLeft) || 0) + (parseFloat(dotsStyles.paddingRight) || 0);
+    const visibleWidth = Math.max(0, windowWidth - dotsPadding);
     const first = dotNodes[start];
     const last = dotNodes[end - 1];
-    const minOffset = first.offsetLeft + first.offsetWidth / 2 - windowWidth / 2;
-    const maxOffset = last.offsetLeft + last.offsetWidth / 2 - windowWidth / 2;
+    const minOffset = first.offsetLeft + first.offsetWidth / 2 - visibleWidth / 2;
+    const maxOffset = last.offsetLeft + last.offsetWidth / 2 - visibleWidth / 2;
     const active = dotNodes[activeIndex];
-    const centered = active.offsetLeft + active.offsetWidth / 2 - windowWidth / 2;
+    const centered = active.offsetLeft + active.offsetWidth / 2 - visibleWidth / 2;
     const offset = Math.max(minOffset, Math.min(centered, maxOffset));
     dotsTrack.style.transform = `translateX(${-offset}px)`;
 
@@ -525,6 +614,8 @@ const PURCHASE_ACTION_ICONS = {
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/></svg>',
   reject:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+  download:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
 };
 
 function purchaseCardActionButton(item, type, title, action) {
@@ -630,6 +721,9 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
         if ((isMgrUI || isHeadUI) && stName.includes('корректировк') && !dataSent) {
           buttonsHtml += `<button class="btn btn-full btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})">Исправить данные</button>`;
         }
+        if ((isMgrUI || isEconUI) && stName.includes('корректировк')) {
+          buttonsHtml += renderSupplierComparisonActions(item, safeId, isEconUI, isMgrUI);
+        }
         if (isMgrUI && stName.includes('загрузка')) {
           buttonsHtml += `<button class="btn btn-full btn-dark" onclick="event.stopPropagation(); openUploadModal(${safeId})">Загрузить счет</button>`;
         }
@@ -661,18 +755,18 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
           adminActionsHtml += `<button class="action-icon-btn" title="Делегировать" onclick="event.stopPropagation(); openDelegateModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>`;
         adminActionsHtml += `<button class="action-icon-btn delete" title="Удалить" onclick="deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
       }
-      if (hasApprovalDataEdit) {
+      if (hasApprovalDataEdit && !isAdminUI) {
         adminActionsHtml += `<button class="action-icon-btn" title="Изменить данные" aria-label="Изменить данные" onclick="event.stopPropagation(); openDataModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
       }
       if (hasApprovalDelegate) {
         adminActionsHtml += `<button class="action-icon-btn" title="Делегировать" aria-label="Делегировать" onclick="event.stopPropagation(); openDelegateModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>`;
       }
       const deadlineDisplay = getDeadlineDisplay(item[actualFields.deadlineZakup]);
-      const amount = escapeHtml(formatMoney(currentTotalAmount));
+      const amountText = formatMoney(currentTotalAmount);
+      const amount = escapeHtml(amountText);
       const shortDesc = escapeHtml(getShortDesc(item));
       const fileInfo = getFileInfo(item, actualFields.fileInvoice);
       const econComment = escapeHtml(cleanText(item[actualFields.comment]));
-      const creatorDept = escapeHtml(userDepts[item.createdBy] || '—');
       const isInvoiceStageOrLater =
         stName.includes('загрузка') ||
         stName.includes('обработка') ||
@@ -706,12 +800,6 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
       card.setAttribute('aria-label', `Закупка №${safeId}: ${stage.name || 'Неизвестно'}`);
       if (cardStatus === 'other') card.style.setProperty('--pc-stage-color', stageColor);
       const isFullView = activeTab === 'inbox';
-      const safeFileName = showInvoice
-        ? escapeHtml(
-            fileInfo.name.length > 15 ? fileInfo.name.substring(0, 12) + '...' : fileInfo.name,
-          )
-        : '—';
-      const safeFileUrl = showInvoice ? escapeHtml(fileInfo.url) : '';
       const safeStageName = escapeHtml(stage.name || 'Неизвестно');
       const actionClass =
         {
@@ -733,35 +821,65 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
       const headingDate = isNaN(createdDate.getTime())
         ? '—'
         : escapeHtml(createdDate.toLocaleDateString('ru-RU'));
-      const invoiceHtml =
-        showInvoice && cardStatus === 'invoice-proc'
-          ? `<a class="purchase-card__invoice-link" href="${safeFileUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"><span>Счёт</span><span>${safeFileName}</span></a>`
-          : '';
-      const ownerHtml =
-        isFullView && currentRole !== 'manager'
-          ? `<div class="purchase-card__owner"><span class="purchase-card__owner-label">Заказчик</span><span class="purchase-card__owner-value">${creatorDept}</span></div>`
-          : '';
-      const invoiceMetaHtml =
-        ownerHtml && invoiceHtml
-          ? `<div class="purchase-card__invoice-meta">${ownerHtml}${invoiceHtml}</div>`
-          : `${ownerHtml}${invoiceHtml}`;
+      // Скачать счёт — круглая кнопка в ряду действий (вместо текстовой ссылки)
+      if (showInvoice && cardStatus === 'invoice-proc') {
+        buttonsHtml += `<a class="purchase-card__action purchase-card__action--download" href="${escapeHtml(fileInfo.url)}" target="_blank" rel="noopener noreferrer" title="Скачать счёт" aria-label="Скачать счёт" onclick="event.stopPropagation()">${PURCHASE_ACTION_ICONS.download}</a>`;
+      }
+      const stageCode = typeof getNovaStageCode === 'function' ? getNovaStageCode(item) : 'ST-01';
+      const stageShort = String(stage.name || '')
+        .toUpperCase()
+        .slice(0, 26);
+      const creatorName =
+        typeof getCreatorInfo === 'function' ? getCreatorInfo(item).name || '—' : '—';
+      const managerName =
+        typeof getMgrInfo === 'function' ? getMgrInfo(item).name || 'Не назначен' : 'Не назначен';
+      const productText = escapeHtml(formatMoney(item[actualFields.amountProduct]));
+      const deliveryText = escapeHtml(formatMoney(item[actualFields.amountDelivery]));
+      const isOverdueCard =
+        Boolean(item[actualFields.deadlineZakup]) &&
+        new Date(item[actualFields.deadlineZakup]).getTime() < nowMs;
+      const pipColor = cardStatus === 'cancelled' ? 'rgba(255,0,0,0.35)' : 'rgba(20,20,20,0.1)';
+      let pips = '';
+      for (let p = 1; p <= 8; p++) {
+        const stageOrder = Number(String(stageCode).replace(/\D/g, '')) || 0;
+        const pipBg = cardStatus !== 'cancelled' && p <= stageOrder ? stageColor : pipColor;
+        pips += `<span style="background-color:${pipBg}"></span>`;
+      }
       card.innerHTML = `
         ${isAdminUI || hasApprovalDataEdit || hasApprovalDelegate ? `<button class="purchase-card__rail-hit" type="button" aria-label="Показать дополнительные действия"></button><nav class="purchase-card__side-panel" aria-label="Дополнительные действия">${adminActionsHtml}</nav>` : ''}
         <div class="purchase-card__surface"></div>
-        <div class="purchase-card__amount"><span class="purchase-card__amount-label">Сумма</span><span class="purchase-card__amount-value">${amount}</span></div>
-        <h2 class="purchase-card__heading">ЗАКУПКА №${safeId}<br>${shortDept} ОТ<br>${headingDate}</h2>
-        <div class="purchase-card__status">${safeStageName}${isPostponed ? ` ${CLOCK_ICON}` : ''}</div>
-        <section class="purchase-card__details" aria-label="Раздел и направление">
-          <div class="purchase-card__detail-column"><span class="purchase-card__detail-label">Раздел</span><span class="purchase-card__detail-value">${sectionName}</span></div>
-          <span class="purchase-card__detail-divider" aria-hidden="true"></span>
-          <div class="purchase-card__detail-column"><span class="purchase-card__detail-label">Направление</span><span class="purchase-card__detail-value">${directionName}</span></div>
-        </section>
-        <div class="purchase-card__deadline"><span class="purchase-card__hourglass" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg></span><span><span class="purchase-card__deadline-label">Срок</span><span class="purchase-card__deadline-value">${deadlineDisplay}</span></span></div>
-        ${invoiceMetaHtml}
-        <div class="purchase-card__equipment">${shortDesc}</div>
-        ${buttonsHtml && actionClass ? `<div class="purchase-card__actions purchase-card__actions--${actionClass}${actionClass === 'approval' ? ' purchase-card__approval-actions' : ''}">${buttonsHtml}</div>` : ''}
-        ${isFullView && econComment ? `<div class="purchase-card__comment">${econComment}</div>` : ''}
-        ${isFullView && isAmountChanged ? `<div class="purchase-card__warning">${ALERT_TRIANGLE_ICON} Сумма изменена: ${escapeHtml(formatMoney(savedAmount))} → ${escapeHtml(formatMoney(currentTotalAmount))}</div>` : ''}
+        <div class="nova-card nova-card--${actionClass}" data-status="${cardStatus}">
+          <div class="nova-card__stripe" style="background-color:${stageColor}"></div>
+          <div class="nova-card__body">
+            <div class="nova-card__head">
+              <div class="nova-card__head-left">
+                <div class="nova-card__number">ЗАКУПКА №${safeId}</div>
+                <div class="nova-card__sub">${shortDept} · от ${headingDate}</div>
+              </div>
+              <div class="nova-card__stage-chip"><span class="nova-card__swatch" style="background-color:${stageColor}"></span>${stageCode} · ${escapeHtml(stageShort)}</div>
+            </div>
+            <div class="nova-card__metrics">
+              <div>
+                <div class="nova-card__label">Крайний срок</div>
+                <div class="nova-card__deadline${isOverdueCard ? ' is-overdue' : ''}">${deadlineDisplay}</div>
+                <div class="nova-card__metric-sub">${isPostponed ? 'Отложено' : ''}</div>
+              </div>
+              <div class="nova-card__metric-right">
+                <div class="nova-card__label">Итоговая сумма</div>
+                <div class="nova-card__amount-value">${amount}</div>
+                <div class="nova-card__metric-sub">Товар ${productText} · Дост. ${deliveryText}</div>
+              </div>
+            </div>
+            <div class="nova-card__section-title">Что нужно закупить · ${sectionName} · ${directionName}</div>
+            <div class="nova-card__desc">${shortDesc}</div>
+            ${showInvoice && fileInfo && fileInfo.url ? `<a class="nova-card__invoice" href="${escapeHtml(fileInfo.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Счёт: ${escapeHtml(fileInfo.name || '')}<span>Открыть ↗</span></a>` : ''}
+            <div class="nova-card__timeline">${pips}</div>
+            <div class="nova-card__people"><span>Заказчик: ${escapeHtml(creatorName)}</span><span>Менеджер: ${escapeHtml(managerName)}</span></div>
+          </div>
+          ${actionClass ? `<div class="purchase-card__actions purchase-card__actions--${actionClass}${actionClass === 'approval' ? ' purchase-card__approval-actions' : ''}">${buttonsHtml}<button class="btn" type="button" onclick="event.stopPropagation(); openViewModal(${safeId})">Детали</button></div>` : ''}
+          ${isFullView && econComment ? `<div class="nova-card__comment">${econComment}</div>` : ''}
+          ${isFullView && isAmountChanged ? `<div class="purchase-card__warning">${ALERT_TRIANGLE_ICON}<span>Сумма изменена: <b>${escapeHtml(formatMoney(savedAmount))}</b> <span class="purchase-card__warning-arrow">→</span> <b>${escapeHtml(formatMoney(currentTotalAmount))}</b></span></div>` : ''}
+        </div>
       `;
       slide.appendChild(card);
       fragment.appendChild(slide);
@@ -788,8 +906,6 @@ function renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI) {
     admin: [
       ['name', 'Название'],
       ['status', 'Статус'],
-      ['creator', 'Заказчик / Отдел'],
-      ['executor', 'Исполнитель'],
       ['amount', 'Сумма'],
       ['deadline', 'Срок'],
       ['direction', 'Раздел / направление'],
@@ -905,7 +1021,15 @@ function renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI) {
       if ((isMgrUI || isHeadUI) && stName.includes('корректировк') && !dataSent) {
         buttonsHtml += `<button class="btn btn-sm btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})">Исправить данные</button>`;
       }
-      if (isMgrUI && stName.includes('согласование') && !stName.includes('обработка')) {
+      if ((isMgrUI || isEconUI) && stName.includes('корректировк')) {
+        buttonsHtml += renderSupplierComparisonActions(item, safeId, isEconUI, isMgrUI);
+      }
+      if (
+        isMgrUI &&
+        !isAdminUI &&
+        stName.includes('согласование') &&
+        !stName.includes('обработка')
+      ) {
         buttonsHtml += `<button type="button" class="table-action-icon table-action-icon--edit" title="Изменить данные" aria-label="Изменить данные" onclick="event.stopPropagation(); openDataModal(${safeId})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
       }
       if (isMgrUI && stName.includes('загрузка')) {
@@ -917,7 +1041,7 @@ function renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI) {
       if (isEconUI && isInvoiceProcessingStage(stName)) {
         buttonsHtml += invoiceButtonsTable(item);
         if (invoiceInfo && invoiceInfo.url && isSafeHttpUrl(invoiceInfo.url)) {
-          buttonsHtml += `<a class="table-action-download" href="${escapeHtml(invoiceInfo.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Скачать счёт</a>`;
+          buttonsHtml += `<a class="table-action-icon table-action-icon--download" href="${escapeHtml(invoiceInfo.url)}" target="_blank" rel="noopener noreferrer" title="Скачать счёт" aria-label="Скачать счёт" onclick="event.stopPropagation()">${PURCHASE_ACTION_ICONS.download}</a>`;
         }
       }
     }
@@ -957,7 +1081,7 @@ function renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI) {
       actions: `<td class="actions-cell col-actions"><div class="btn-group table-action-group">${buttonsHtml || '<span class="text-muted-small">—</span>'}</div></td>`,
       admin: `<td class="actions-cell col-admin"><div class="btn-group">${adminHtml}</div></td>`,
     };
-    html += `<tr style="--i:${index}">${columns
+    html += `<tr data-id="${safeId}" style="--i:${index}">${columns
       .map(([key, label]) => cells[key].replace('<td ', `<td data-label="${escapeHtml(label)}" `))
       .join('')}</tr>`;
   });

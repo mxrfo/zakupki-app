@@ -1,152 +1,78 @@
 <!doctype html>
-<html lang="ru" data-theme="light">
+<html lang="ru">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#2B2C3F" />
+    <meta name="theme-color" content="#efece6" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self' https://api.bitrix24.com https://*.bitrix24.ru; script-src 'self' 'unsafe-inline' https://api.bitrix24.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://*.bitrix24.ru https://zakupki-proxy.artemgvardin1.workers.dev; font-src 'self' data:;"
+      content="default-src 'self' https://api.bitrix24.com https://*.bitrix24.ru; script-src 'self' 'unsafe-inline' https://api.bitrix24.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://*.bitrix24.ru https://zakupki-proxy.artemgvardin1.workers.dev; font-src 'self' data:; frame-src https://*.bitrix24.ru;"
     />
-    <title>Закупки (Приложение)</title>
-    <script src="https://api.bitrix24.com/api/v1/" defer></script>
+    <title>АЛЬТЕРНАТИВА — Закупки</title>
+    <script>
+      // SDK портала нужен только внутри фрейма Битрикс24.
+      // Вне портала не загружаем его, чтобы не было ошибки инициализации.
+      if (window.self !== window.top) {
+        document.write('<script src="https://api.bitrix24.com/api/v1/"><' + '/script>');
+      }
+    </script>
     <link rel="stylesheet" href="src/css/styles.css" />
   </head>
   <body>
-    <div class="app-layout">
-      <aside class="sidebar" id="sidebar">
-        <div class="sidebar__logo">
-          <span
-            class="sidebar__logo-mark"
-            style="
-              --logo-url: url('data:image/png;base64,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');
-            "
-            aria-hidden="true"
-          ></span>
-          <span class="sidebar__logo-name">АЛЬТЕРНАТИВА</span>
+    <div class="app-shell">
+      <header class="site-header">
+        <div class="site-header__brand">
+          <a class="brand" href="#" onclick="return false;">
+            <span class="brand-mark" aria-hidden="true">А</span>
+            <span class="brand-name">АЛЬТЕРНАТИВА</span>
+          </a>
         </div>
-        <nav class="sidebar__nav" id="tabs-container" aria-label="Вкладки закупок">
-          <div class="sidebar__item">
+        <div class="site-header__center">
+          <nav class="main-nav" id="tabs-container" aria-label="Вкладки закупок">
             <button
-              class="sidebar__btn tab-btn active"
+              class="nav-item tab-btn active"
               data-tab="my_requests"
-              aria-label="Мои запросы"
-              title="Мои запросы"
               onclick="switchTab('my_requests')"
               type="button"
             >
-              <svg
-                class="tab-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-                <line x1="16" y1="13" x2="8" y2="13" />
-                <line x1="16" y1="17" x2="8" y2="17" />
-                <polyline points="10 9 9 9 8 9" />
-              </svg>
+              01 Мои
             </button>
-            <span class="sidebar__label">Мои запросы</span>
-          </div>
-          <div class="sidebar__item">
             <button
-              class="sidebar__btn tab-btn"
+              class="nav-item tab-btn"
               data-tab="inbox"
-              aria-label="Входящие (Действия)"
-              title="Входящие (Действия)"
               onclick="switchTab('inbox')"
               type="button"
             >
-              <svg
-                class="tab-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
-                <path
-                  d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
-                />
-              </svg>
+              02 Входящие
             </button>
-            <span class="sidebar__label">Входящие (Действия)</span>
-          </div>
-          <div class="sidebar__item">
             <button
-              class="sidebar__btn tab-btn"
+              class="nav-item tab-btn"
               data-tab="all"
-              aria-label="Все закупки"
-              title="Все закупки"
               onclick="switchTab('all')"
               type="button"
             >
-              <svg
-                class="tab-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <line x1="8" y1="6" x2="21" y2="6" />
-                <line x1="8" y1="12" x2="21" y2="12" />
-                <line x1="8" y1="18" x2="21" y2="18" />
-                <line x1="3" y1="6" x2="3.01" y2="6" />
-                <line x1="3" y1="12" x2="3.01" y2="12" />
-                <line x1="3" y1="18" x2="3.01" y2="18" />
-              </svg>
+              03 Все
             </button>
-            <span class="sidebar__label">Все закупки</span>
-          </div>
-        </nav>
-      </aside>
-      <div class="main-wrapper">
-        <header class="topbar">
-          <h1 class="topbar-title" id="app-screen-title">Мои запросы — Карточки</h1>
-          <div class="topbar-left">
-            <div class="search-bar">
-              <svg
-                class="search-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="21.65" />
-              </svg>
-              <input
-                type="text"
-                id="search-input"
-                placeholder="Поиск..."
-                oninput="onSearchChange(this.value)"
-                aria-label="Поиск закупок"
-              />
-              <kbd class="search-kbd"></kbd>
-            </div>
+            <button class="nav-item" type="button" onclick="toggleStageLegend()">Стадии</button>
+            <button class="nav-item" type="button" onclick="openAdminOrMenu(event)">
+              Настройки
+            </button>
+          </nav>
+        </div>
+        <div class="site-header__aside">
+          <div class="user-menu" id="user-menu">
             <button
-              class="btn btn-primary btn-sm btn-nowrap"
-              onclick="openCreateModal()"
-              id="btn-create-top"
+              class="user-menu-trigger"
+              id="user-menu-trigger"
               type="button"
+              aria-haspopup="true"
+              aria-expanded="false"
+              onclick="toggleUserMenu(event)"
             >
+              <span class="user-avatar" id="user-avatar" aria-hidden="true">А</span>
+              <span class="user-display" id="user-display">Загрузка...</span>
               <svg
-                class="btn-icon-left"
+                class="user-menu-chevron"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -155,284 +81,339 @@
                 stroke-linejoin="round"
                 aria-hidden="true"
               >
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              Создать запрос
-            </button>
-          </div>
-          <div class="topbar-right">
-            <button
-              class="btn-icon-ghost"
-              onclick="loadAllData()"
-              title="Обновить"
-              type="button"
-              aria-label="Обновить данные"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
-                <path d="M21 3v5h-5" />
+                <polyline points="6 9 12 15 18 9" />
               </svg>
             </button>
-            <div class="user-menu" id="user-menu">
-              <button
-                class="user-menu-trigger"
-                id="user-menu-trigger"
-                type="button"
-                aria-haspopup="true"
-                aria-expanded="false"
-                onclick="toggleUserMenu(event)"
-              >
-                <span class="user-avatar" id="user-avatar" aria-hidden="true">А</span>
-                <span class="user-display" id="user-display">Загрузка...</span>
-                <svg
-                  class="user-menu-chevron"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
-              </button>
-              <div class="user-menu-dropdown" id="user-menu-dropdown" role="menu" hidden>
-                <div class="user-menu-header">
-                  <span class="user-menu-name" id="user-menu-name">—</span>
-                  <span class="user-menu-role" id="user-menu-role">Пользователь</span>
+            <div class="user-menu-dropdown" id="user-menu-dropdown" role="menu" hidden>
+              <div class="user-menu-header">
+                <span class="user-menu-name" id="user-menu-name">—</span>
+                <span class="user-menu-role" id="user-menu-role">Пользователь</span>
+              </div>
+              <div class="user-menu-divider"></div>
+              <div class="admin-controls" id="admin-controls" style="display: none">
+                <div class="user-menu-item test-mode-wrapper" id="test-mode-container">
+                  <input
+                    type="checkbox"
+                    id="test-mode-toggle"
+                    onchange="toggleTestMode(this.checked)"
+                  />
+                  <label for="test-mode-toggle">Тестовый режим</label>
+                </div>
+                <div class="user-menu-section" id="scenario-container">
+                  <label class="control-label" for="scenario-select">Сценарий</label>
+                  <select
+                    id="scenario-select"
+                    class="control-select"
+                    onchange="changeScenario(this.value)"
+                  >
+                    <option value="none">Обычный тест</option>
+                    <option value="full">Полный проход</option>
+                    <option value="upload">Тест загрузки счёта</option>
+                    <option value="approval">Тест согласования</option>
+                  </select>
+                </div>
+                <div class="user-menu-section" id="role-viewer-container">
+                  <label class="control-label" for="role-viewer">Просмотр от роли</label>
+                  <select
+                    id="role-viewer"
+                    class="control-select"
+                    onchange="simulateRole(this.value)"
+                  >
+                    <option value="admin">Администратор</option>
+                    <option value="econ">Экономист</option>
+                    <option value="head">Руководитель</option>
+                    <option value="manager">Менеджер</option>
+                    <option value="employee">Сотрудник</option>
+                  </select>
                 </div>
                 <div class="user-menu-divider"></div>
-                <div class="admin-controls" id="admin-controls" style="display: none">
-                  <div class="user-menu-item test-mode-wrapper" id="test-mode-container">
-                    <input
-                      type="checkbox"
-                      id="test-mode-toggle"
-                      onchange="toggleTestMode(this.checked)"
-                    />
-                    <label for="test-mode-toggle">Тестовый режим</label>
-                  </div>
-                  <div class="user-menu-section" id="scenario-container">
-                    <label class="control-label" for="scenario-select">Сценарий</label>
-                    <select
-                      id="scenario-select"
-                      class="control-select"
-                      onchange="changeScenario(this.value)"
-                    >
-                      <option value="none">Обычный тест</option>
-                      <option value="full">Полный проход</option>
-                      <option value="upload">Тест загрузки счёта</option>
-                      <option value="approval">Тест согласования</option>
-                    </select>
-                  </div>
-                  <div class="user-menu-section" id="role-viewer-container">
-                    <label class="control-label" for="role-viewer">Просмотр от роли</label>
-                    <select
-                      id="role-viewer"
-                      class="control-select"
-                      onchange="simulateRole(this.value)"
-                    >
-                      <option value="admin">Администратор</option>
-                      <option value="econ">Экономист</option>
-                      <option value="head">Руководитель</option>
-                      <option value="manager">Менеджер</option>
-                      <option value="employee">Сотрудник</option>
-                    </select>
-                  </div>
-                  <div class="user-menu-divider"></div>
-                  <button
-                    class="user-menu-action"
-                    id="btn-settings"
-                    style="display: none"
-                    onclick="
-                      openAdminPanel();
-                      closeUserMenu();
-                    "
-                    type="button"
-                    role="menuitem"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="3" />
-                      <path
-                        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
-                      />
-                    </svg>
-                    Настройки
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </header>
-        <main class="main-content">
-          <div class="toolbar">
-            <div class="toolbar-left">
-              <div class="toolbar-group">
-                <span class="toolbar-label">Сортировка:</span>
-                <select id="sort-select" class="sort-select" onchange="changeSort(this.value)">
-                  <option value="default">По умолчанию</option>
-                  <option value="deadline_asc">По сроку (ближайшие)</option>
-                  <option value="amount_desc">По сумме (большие)</option>
-                  <option value="amount_asc">По сумме (меньшие)</option>
-                  <option value="date_desc">По дате создания (новые)</option>
-                </select>
-              </div>
-              <div class="view-toggle" role="group" aria-label="Переключатель вида">
                 <button
-                  class="view-btn active"
-                  id="view-btn-grid"
-                  onclick="switchView('grid')"
-                  title="Карточки"
+                  class="user-menu-action"
+                  id="btn-settings"
+                  style="display: none"
+                  onclick="
+                    openAdminPanel();
+                    closeUserMenu();
+                  "
                   type="button"
-                  aria-label="Вид карточками"
+                  role="menuitem"
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <rect x="3" y="3" width="7" height="7" />
-                    <rect x="14" y="3" width="7" height="7" />
-                    <rect x="14" y="14" width="7" height="7" />
-                    <rect x="3" y="14" width="7" height="7" />
-                  </svg>
-                </button>
-                <button
-                  class="view-btn"
-                  id="view-btn-table"
-                  onclick="switchView('table')"
-                  title="Таблица"
-                  type="button"
-                  aria-label="Вид таблицей"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <line x1="8" y1="6" x2="21" y2="6" />
-                    <line x1="8" y1="12" x2="21" y2="12" />
-                    <line x1="8" y1="18" x2="21" y2="18" />
-                    <line x1="3" y1="6" x2="3.01" y2="6" />
-                    <line x1="3" y1="12" x2="3.01" y2="12" />
-                    <line x1="3" y1="18" x2="3.01" y2="18" />
-                  </svg>
+                  Настройки
                 </button>
               </div>
             </div>
           </div>
-          <div id="app-container" class="notes-grid" role="list">
-            <div class="loading loading-full">Загрузка данных...</div>
+          <button
+            class="btn-new nova-rainbow-hover"
+            onclick="openCreateModal()"
+            id="btn-create-top"
+            type="button"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14" />
+              <path d="M12 5v14" />
+            </svg>
+            <span>Новый запрос</span>
+          </button>
+        </div>
+      </header>
+
+      <nav class="mobile-tabs thin-scroll" id="mobile-nav" aria-label="Мобильная навигация">
+        <button
+          class="tab-chip active"
+          data-tab="my_requests"
+          onclick="switchTab('my_requests')"
+          type="button"
+        >
+          01 Мои
+        </button>
+        <button class="tab-chip" data-tab="inbox" onclick="switchTab('inbox')" type="button">
+          02 Входящие
+        </button>
+        <button class="tab-chip" data-tab="all" onclick="switchTab('all')" type="button">
+          03 Все
+        </button>
+        <button class="tab-chip tab-chip--push" onclick="toggleStageLegend()" type="button">
+          Стадии
+        </button>
+        <button class="tab-chip" onclick="openAdminOrMenu(event)" type="button">Настройки</button>
+      </nav>
+
+      <main class="workspace">
+        <section class="workspace__head">
+          <div class="headline-box nova-headline-box">
+            <h1 class="headline" id="app-screen-title">Мои запросы</h1>
           </div>
-        </main>
-      </div>
+          <div class="workspace__metrics" id="nova-metrics" aria-live="polite">00 зап. · 0 ₽</div>
+        </section>
+
+        <section class="filters" aria-label="Фильтры и сортировка">
+          <div
+            class="stage-filter"
+            id="nova-stage-filter"
+            role="group"
+            aria-label="Фильтр по стадиям"
+          >
+            <span class="stage-filter__label">Стадия:</span>
+            <button class="chip is-active" type="button" data-stage="" onclick="filterByStage('')">
+              Все
+            </button>
+          </div>
+          <button
+            class="filter-chip"
+            id="nova-filter-chip"
+            type="button"
+            onclick="clearStageFilter()"
+            hidden
+          >
+            <span data-chip-label>Фильтр</span>
+            <span class="filter-chip__close" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </span>
+          </button>
+          <div class="search">
+            <svg
+              class="search-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              type="text"
+              id="search-input"
+              placeholder="Поиск"
+              oninput="onSearchChange(this.value)"
+              aria-label="Поиск закупок"
+            />
+            <kbd class="search-kbd">/</kbd>
+          </div>
+          <select
+            id="sort-select"
+            class="sort-select"
+            onchange="changeSort(this.value)"
+            aria-label="Сортировка"
+          >
+            <option value="default">Порядок</option>
+            <option value="amount_desc">Сумма ↓</option>
+            <option value="amount_asc">Сумма ↑</option>
+            <option value="deadline_asc">Срок ↑</option>
+            <option value="date_desc">Новые</option>
+          </select>
+          <div class="view-switch" role="group" aria-label="Режим отображения">
+            <button
+              class="view-switch__btn active"
+              id="view-btn-3d"
+              onclick="switchView('grid')"
+              type="button"
+              aria-label="3D-сцена"
+              title="3D-сцена"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"
+                />
+                <path d="m3.3 7 8.7 5 8.7-5" />
+                <path d="M12 22V12" />
+              </svg>
+              <span>3D</span>
+            </button>
+            <button
+              class="view-switch__btn"
+              id="view-btn-2d"
+              onclick="switchView('2d')"
+              type="button"
+              aria-label="2D-карточки"
+              title="2D-карточки"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect width="7" height="7" x="3" y="3" rx="1" />
+                <rect width="7" height="7" x="14" y="3" rx="1" />
+                <rect width="7" height="7" x="14" y="14" rx="1" />
+                <rect width="7" height="7" x="3" y="14" rx="1" />
+              </svg>
+              <span>2D</span>
+            </button>
+            <button
+              class="view-switch__btn"
+              id="view-btn-table"
+              onclick="switchView('table')"
+              type="button"
+              aria-label="Список"
+              title="Список"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M8 6h13" />
+                <path d="M8 12h13" />
+                <path d="M8 18h13" />
+                <path d="M3 6h.01" />
+                <path d="M3 12h.01" />
+                <path d="M3 18h.01" />
+              </svg>
+              <span>Список</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="stage-viewport" id="nova-stage" aria-label="3D-карусель закупок">
+          <div class="stage-guides" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="stage-viewport__top">
+            <span class="stage-index" id="nova-stage-index">00 / 00</span>
+            <span class="stage-hint" id="nova-stage-hint">Нажмите на куб для деталей</span>
+          </div>
+          <div class="stage-canvas-wrap" id="nova-scene">
+            <canvas
+              id="cubes-canvas"
+              class="stage-canvas"
+              aria-label="3D-карусель закупок"
+            ></canvas>
+            <div class="webgl-fallback">
+              <div class="webgl-fallback__title">3D WebGL недоступен</div>
+              <div class="webgl-fallback__text">
+                Используйте табличный режим для просмотра и управления заявками.
+              </div>
+            </div>
+          </div>
+          <button
+            class="stage-arrow stage-arrow--prev"
+            type="button"
+            onclick="novaStep(-1)"
+            aria-label="Предыдущая закупка"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+          <button
+            class="stage-arrow stage-arrow--next"
+            type="button"
+            onclick="novaStep(1)"
+            aria-label="Следующая закупка"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+          <div class="action-dock nova-brackets" id="nova-dock"></div>
+        </section>
+
+        <div id="app-container" class="notes-grid" role="list">
+          <div class="loading loading-full">Загрузка данных...</div>
+        </div>
+
+        <footer class="site-footer">
+          <span>АЛЬТЕРНАТИВА · 2026</span>
+          <button class="site-footer__btn" type="button" onclick="loadAllData()">
+            Обновить из портала
+          </button>
+        </footer>
+      </main>
     </div>
-    <button
-      class="fab-btn"
-      onclick="openCreateModal()"
-      title="Создать запрос"
-      type="button"
-      aria-label="Создать запрос"
-    >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <line x1="12" y1="5" x2="12" y2="19" />
-        <line x1="5" y1="12" x2="19" y2="12" />
-      </svg>
-    </button>
-    <nav class="mobile-nav" id="mobile-nav" aria-label="Мобильная навигация">
-      <button
-        class="mobile-nav-btn active"
-        data-tab="my_requests"
-        onclick="switchTab('my_requests')"
-        type="button"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-          <polyline points="14 2 14 8 20 8" />
-          <line x1="16" y1="13" x2="8" y2="13" />
-          <line x1="16" y1="17" x2="8" y2="17" />
-          <polyline points="10 9 9 9 8 9" />
-        </svg>
-        <span>Мои</span>
-      </button>
-      <button class="mobile-nav-btn" data-tab="inbox" onclick="switchTab('inbox')" type="button">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
-          <path
-            d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
-          />
-        </svg>
-        <span>Входящие</span>
-      </button>
-      <button class="mobile-nav-btn" data-tab="all" onclick="switchTab('all')" type="button">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <line x1="8" y1="6" x2="21" y2="6" />
-          <line x1="8" y1="12" x2="21" y2="12" />
-          <line x1="8" y1="18" x2="21" y2="18" />
-          <line x1="3" y1="6" x2="3.01" y2="6" />
-          <line x1="3" y1="12" x2="3.01" y2="12" />
-          <line x1="3" y1="18" x2="3.01" y2="18" />
-        </svg>
-        <span>Все</span>
-      </button>
-    </nav>
+
     <div
       id="modal-view"
       class="modal-overlay purchase-modal"
@@ -452,13 +433,45 @@
             type="button"
             aria-label="Закрыть"
           >
-            ×
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
           </button>
         </div>
         <div class="modal-body" id="view-body"></div>
         <div class="modal-footer purchase-modal__footer">
           <div class="purchase-modal__files" id="view-files"></div>
           <div class="purchase-modal__totals" id="view-totals" aria-label="Итоги закупки"></div>
+          <div class="purchase-modal__actions" id="view-actions"></div>
+          <div class="purchase-modal__nav">
+            <button
+              class="purchase-modal__nav-btn"
+              id="view-nav-prev"
+              type="button"
+              onclick="viewShiftPurchase(-1)"
+              aria-label="Предыдущая закупка"
+            >
+              ‹
+            </button>
+            <button
+              class="purchase-modal__nav-btn"
+              id="view-nav-next"
+              type="button"
+              onclick="viewShiftPurchase(1)"
+              aria-label="Следующая закупка"
+            >
+              ›
+            </button>
+          </div>
           <button
             class="btn purchase-modal__close-bottom"
             onclick="closeModal('modal-view')"
@@ -476,7 +489,7 @@
       aria-modal="true"
       aria-labelledby="create-modal-title"
     >
-      <div class="modal" id="create-modal-content">
+      <div class="modal create-modal" id="create-modal-content">
         <div class="modal-header">
           <div class="modal-header-title">
             <h2 id="create-modal-title">Создать запрос на закупку</h2>
@@ -541,54 +554,56 @@
                 </div>
               </div>
               <div class="form-block">
-                <div class="form-group">
+                <div class="form-group form-group--date">
                   <label for="create-deadline">Крайний срок закупки *</label>
                   <input type="date" id="create-deadline" required />
                 </div>
               </div>
             </div>
             <div class="step-panel" data-step="2">
-              <div class="form-group">
-                <label for="create-short-desc">Краткое описание *</label>
-                <input
-                  type="text"
-                  id="create-short-desc"
-                  required
-                  placeholder="Например: оборудование для лаборатории"
-                />
-              </div>
-              <div class="flex-between position-list-header">
-                <h5 class="subsection-title">Позиции закупки</h5>
-                <div class="position-list-actions">
-                  <button type="button" class="btn btn-sm" onclick="openPastItemsModal()">
-                    <svg
-                      class="btn-icon-left"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
+              <div class="position-list-sticky">
+                <div class="form-group">
+                  <label for="create-short-desc">Краткое описание *</label>
+                  <input
+                    type="text"
+                    id="create-short-desc"
+                    required
+                    placeholder="Например: оборудование для лаборатории"
+                  />
+                </div>
+                <div class="flex-between position-list-header">
+                  <h5 class="subsection-title">Позиции закупки</h5>
+                  <div class="position-list-actions">
+                    <button type="button" class="btn btn-sm" onclick="openPastItemsModal()">
+                      <svg
+                        class="btn-icon-left"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M3 3v5h5" />
+                        <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" />
+                        <path d="M12 7v5l4 2" />
+                      </svg>
+                      Выбрать из прошлых
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm"
+                      id="btn-toggle-all-positions"
+                      onclick="toggleAllPositions()"
+                      hidden
                     >
-                      <path d="M3 3v5h5" />
-                      <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" />
-                      <path d="M12 7v5l4 2" />
-                    </svg>
-                    Выбрать из прошлых
-                  </button>
-                  <button
-                    type="button"
-                    class="btn btn-sm"
-                    id="btn-toggle-all-positions"
-                    onclick="toggleAllPositions()"
-                    hidden
-                  >
-                    Свернуть все
-                  </button>
+                      Свернуть все
+                    </button>
+                  </div>
                 </div>
               </div>
-              <div id="purchase-items-container"></div>
+              <div id="purchase-items-container" class="position-list"></div>
               <button type="button" class="btn btn-sm mt-4" onclick="addDetailRow()">
                 <svg
                   class="btn-icon-left"
@@ -939,6 +954,12 @@
                   Если указана дата, закупка не будет передана дальше до её наступления.
                 </div>
               </div>
+              <div class="form-group checkbox-row" data-need-other-suppliers-group hidden>
+                <label>
+                  <input type="checkbox" data-need-other-suppliers />
+                  Нужно рассмотреть других поставщиков
+                </label>
+              </div>
               <div class="form-group">
                 <label data-comment-label>Комментарий</label>
                 <textarea data-action-comment rows="3"></textarea>
@@ -1073,7 +1094,18 @@
             type="button"
             aria-label="Закрыть"
           >
-            ×
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
           </button>
         </div>
         <div class="modal-body settings-modal__body">
@@ -1300,7 +1332,7 @@
               <input
                 type="text"
                 id="set-absence-field"
-                placeholder="оставьте пустым для авто-детекта UF_ABSENCE"
+                placeholder="доп. UF_* поле, если используется; Bitrix24 absent и UF_ABSENCE уже учитываются"
               />
             </div>
             <div class="form-group">
@@ -1337,7 +1369,9 @@
       </div>
     </div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="src/js/vendor/three.global.js" defer></script>
     <script src="src/js/core/pure-utils.js" defer></script>
+    <script src="src/js/core/supplier-comparison.js" defer></script>
     <script src="src/js/core/config.js" defer></script>
     <script src="src/js/core/state.js" defer></script>
     <script src="src/js/core/utils.js" defer></script>
@@ -1352,11 +1386,16 @@
     <script src="src/js/api/url-handler.js" defer></script>
     <script src="src/js/api/cache.js" defer></script>
     <script src="src/js/logic/roles.js" defer></script>
-    <script src="src/js/ui/dragdrop.js" defer></script>
+    <script src="src/js/ui/nova-port/icons.js" defer></script>
+    <script src="src/js/ui/nova-port/data.js" defer></script>
+    <script src="src/js/ui/nova-port/modals.js" defer></script>
+    <script src="src/js/ui/nova-port/app.js" defer></script>
+    <script src="src/js/ui/nova-port/scene3d.js" defer></script>
     <script src="src/js/ui/render.js" defer></script>
     <script src="src/js/ui/modals/core.js" defer></script>
     <script src="src/js/ui/modals/view.js" defer></script>
     <script src="src/js/ui/modals/action.js" defer></script>
+    <script src="src/js/ui/modals/supplier-comparison.js" defer></script>
     <script src="src/js/ui/modals/delegate.js" defer></script>
     <script src="src/js/ui/modals/executor.js" defer></script>
     <script src="src/js/ui/parsers/link-parser.js" defer></script>

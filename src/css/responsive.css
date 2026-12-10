@@ -1,0 +1,132 @@
+/* ============================================================
+   responsive.css — брейкпоинты 640 / 768 / 1280 / 1536
+   ============================================================ */
+
+/* sm ≥ 640 */
+@media (min-width: 640px) {
+  .workspace {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .headline {
+    font-size: clamp(21px, 2vw, 24px);
+  }
+}
+
+/* md ≥ 768 */
+@media (min-width: 768px) {
+  .mobile-tabs {
+    display: none;
+  }
+  .main-nav {
+    display: flex;
+  }
+  .filters {
+    gap: 8px;
+  }
+  .stage-viewport {
+    min-height: 420px;
+  }
+}
+
+/* xl ≥ 1280 */
+@media (min-width: 1280px) {
+  .workspace {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+  .carousel-arrow--prev {
+    left: -56px;
+  }
+  .carousel-arrow--next {
+    right: -56px;
+  }
+}
+
+/* 2xl ≥ 1536 */
+@media (min-width: 1536px) {
+  .workspace {
+    padding-left: 10%;
+    padding-right: 10%;
+  }
+}
+
+/* Ниже md: мобильная раскладка */
+@media (max-width: 767px) {
+  .site-header {
+    min-height: 48px;
+  }
+  .stage-viewport {
+    min-height: 320px;
+    height: clamp(320px, 46vh, 440px);
+    margin-top: 8px;
+  }
+  .workspace__metrics {
+    padding-bottom: 0;
+  }
+  .filters {
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+  .action-dock {
+    max-width: 100%;
+  }
+  .purchase-modal__dialog {
+    max-width: 100%;
+  }
+}
+
+/* Узкие экраны */
+@media (max-width: 479px) {
+  .headline-box {
+    padding: 3px 8px;
+  }
+  .headline {
+    font-size: 18px;
+  }
+  .workspace {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .mobile-tabs {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .stage-filter {
+    gap: 4px;
+    padding: 0 6px;
+  }
+  .stage-swatch {
+    width: 14px;
+    height: 14px;
+  }
+  .nova-card__amount-value {
+    font-size: var(--text-xl);
+  }
+  .nova-card__deadline {
+    font-size: var(--text-lg);
+  }
+  .carousel__indicator {
+    font-size: 9px;
+  }
+}
+
+/* Печать */
+@media print {
+  .site-header,
+  .mobile-tabs,
+  .filters,
+  .stage-viewport,
+  .site-footer,
+  .modal-overlay,
+  .toast {
+    display: none !important;
+  }
+  .workspace {
+    padding: 0;
+  }
+  .purchase-card {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+}

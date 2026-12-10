@@ -1,0 +1,142 @@
+/* ============================================================
+   tokens.css — единый источник дизайн-токенов Nova
+   ============================================================ */
+
+:root {
+  /* Поверхности и чернила */
+  --bg: #efece6;
+  --surface: #f5f3ee;
+  --surface-elevated: #faf9f6;
+  --ink: #141414;
+  --ink-dim: rgba(20, 20, 20, 0.52);
+  --ink-faint: rgba(20, 20, 20, 0.14);
+  --line: rgba(20, 20, 20, 0.09);
+  --line-strong: rgba(20, 20, 20, 0.22);
+  --col: 17%;
+
+  /* Бренд */
+  --brand-gradient: conic-gradient(
+    from 200deg,
+    #ffb347,
+    #ff8a3d 18%,
+    #ff5a5f 34%,
+    #ff3d8b 50%,
+    #ff5a5f 66%,
+    #ff8a3d 82%,
+    #ffb347
+  );
+  --brand-linear: linear-gradient(135deg, #ffb347 0%, #ff8a3d 28%, #ff5a5f 62%, #ff3d8b 100%);
+
+  /* Семантика */
+  --danger: #d62828;
+  --danger-border: #b7094c;
+  --danger-hover: #b81e1e;
+  --danger-text-hover: #cc0000;
+  --danger-cancel: #b30000;
+  --success: #008f00;
+  --success-fill: #00d900;
+  --ai-success-border: rgba(43, 147, 72, 0.3);
+  --ai-success-bg: rgba(43, 147, 72, 0.1);
+  --ai-success-text: #1b4332;
+  --warning: #d95b00;
+  --warning-strong: #ff6d00;
+  --warning-title: #c24d00;
+  --warning-bg: #fff9f4;
+  --delegate: #00b2ff;
+  --cube-screen: #111115;
+  --cube-overdue: #ff5a5f;
+
+  /* Стадии */
+  --st-01: #b0b2b5;
+  --st-02: #ffe100;
+  --st-03: #00b2ff;
+  --st-04: #ff6d00;
+  --st-05: #ff2e8a;
+  --st-06: #4b00ff;
+  --st-07: #b2e627;
+  --st-08: #00d900;
+  --st-09: #ff0000;
+
+  /* Статусы карточки → слоты палитры */
+  --st-created: var(--st-01);
+  --st-collect: var(--st-02);
+  --st-approval: var(--st-03);
+  --st-correction: var(--st-04);
+  --st-invoice-in: var(--st-05);
+  --st-invoice-proc: var(--st-06);
+  --st-delivery: var(--st-07);
+  --st-done: var(--st-08);
+  --st-cancelled: var(--st-09);
+  --pc-stage-color: var(--st-01);
+
+  /* Типографика */
+  --font-display:
+    "Schibsted Grotesk", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "IBM Plex Sans", "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Шкала размеров */
+  --text-2xs: 10px;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 26px;
+
+  /* Пространство */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 10px;
+  --space-6: 12px;
+  --space-7: 14px;
+  --space-8: 16px;
+  --space-10: 20px;
+  --space-12: 24px;
+  --space-14: 28px;
+  --space-16: 32px;
+  --space-20: 40px;
+
+  /* Геометрия */
+  --radius-btn: 2px;
+  --radius-brackets: 2px;
+  --header-h: 52px;
+  --control-h: 32px;
+  --control-h-lg: 36px;
+  --control-h-xl: 40px;
+
+  /* Тени (шкала v4) */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+
+  /* Слои */
+  --z-guides: 0;
+  --z-main: 10;
+  --z-overlay: 10;
+  --z-dock: 20;
+  --z-header: 30;
+  --z-drawer: 40;
+  --z-drawer-aside: 50;
+  --z-modal: 50;
+  --z-past: 60;
+  --z-toast: 70;
+
+  /* Движение */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 140ms;
+  --dur-base: 180ms;
+  --dur-slow: 320ms;
+
+  /* Сетка */
+  --container-md: 448px;
+  --container-xl: 576px;
+  --container-2xl: 672px;
+  --container-3xl: 768px;
+  --container-5xl: 1024px;
+}

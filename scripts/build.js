@@ -140,7 +140,8 @@ function removeApplicationJsScripts(html) {
 
 function injectApplicationJs(html, js) {
   if (/<\/body>/i.test(html)) {
-    return html.replace(/<\/body>/i, `<script>\n${js}\n</script>\n</body>`);
+    // Функция-замена отключает подстановку $& / $' в минифицированном JS
+    return html.replace(/<\/body>/i, () => `<script>\n${js}\n</script>\n</body>`);
   }
   throw new Error('В src/index.html не найден закрывающий тег </body>');
 }
@@ -170,9 +171,22 @@ function createZip() {
   });
 }
 
+function ensureThreeBundle() {
+  const bundlePath = path.join(ROOT, 'src', 'js', 'vendor', 'three.global.js');
+  if (fs.existsSync(bundlePath)) return;
+  ensureDir(path.dirname(bundlePath));
+  console.log('📦 Собираю IIFE-бандл three…');
+  execSync(
+    'npx esbuild vendor/three/entry.js --bundle --minify --format=iife --global-name=THREE ' +
+      '--alias:three=./vendor/three/three.module.js --outfile=src/js/vendor/three.global.js',
+    { cwd: ROOT, stdio: 'inherit' },
+  );
+}
+
 async function build() {
   console.log('🔨 Начинаю сборку...\n');
   ensureDir(path.dirname(OUTPUT_HTML));
+  ensureThreeBundle();
 
   if (!fs.existsSync(INPUT_HTML)) throw new Error(`HTML-файл не найден: ${INPUT_HTML}`);
 
