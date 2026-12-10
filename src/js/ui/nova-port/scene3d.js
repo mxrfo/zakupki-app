@@ -595,11 +595,9 @@
     var question = byType('question');
     var reject = byType('reject');
     var invoice = actions.find(function (b) {
-      return (
-        b.classList.contains('purchase-card__action--download') ||
-        /счёт|счет/i.test(b.textContent || '')
-      );
+      return b.classList.contains('purchase-card__action--download');
     });
+    var invoiceLink = card.querySelector('.nova-card__invoice');
 
     var buttons = [];
     if (main) {
@@ -624,7 +622,7 @@
         '<button class="action-dock__btn action-dock__btn--danger" type="button" data-dock="reject">Отказ</button>',
       );
     }
-    if (invoice) {
+    if (invoice || invoiceLink) {
       buttons.push(
         '<button class="action-dock__btn" type="button" data-dock="invoice">Счёт</button>',
       );
@@ -656,6 +654,9 @@
         else if (kind === 'reject') target = reject;
         else if (kind === 'invoice') target = invoice;
         if (target) target.click();
+        else if (kind === 'invoice' && invoiceLink && invoiceLink.href) {
+          window.open(invoiceLink.href, '_blank', 'noopener');
+        }
       });
     });
   }

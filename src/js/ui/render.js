@@ -532,7 +532,13 @@ function initializePurchaseCarousel(container) {
   previous.addEventListener('click', () => goTo(activeIndex - 1));
   next.addEventListener('click', () => goTo(activeIndex + 1));
   viewport.addEventListener('scroll', () => {
-    if (performance.now() < programmaticUntil || scrollFrame) return;
+    // Пока идёт программный скролл, продлеваем защиту: в фоновой вкладке
+    // smooth-scroll может занять больше 700 мс и «перещёлкнуть» соседний слайд.
+    if (performance.now() < programmaticUntil) {
+      programmaticUntil = performance.now() + 120;
+      return;
+    }
+    if (scrollFrame) return;
     scrollFrame = window.requestAnimationFrame(() => {
       scrollFrame = 0;
       const center = viewport.scrollLeft + viewport.clientWidth / 2;
