@@ -179,6 +179,9 @@
 }
 
 .carousel__quick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   min-width: 30px;
   height: 22px;
   padding: 0 6px;
@@ -202,6 +205,38 @@
   background: var(--ink);
   border-color: var(--ink);
   color: var(--bg);
+}
+
+.carousel__quick-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid rgba(20, 20, 20, 0.2);
+  flex: none;
+}
+
+.carousel__mobile-nav {
+  display: none;
+  width: 100%;
+  max-width: 620px;
+  gap: 6px;
+}
+
+.carousel__mobile-nav .btn {
+  flex: 1 1 0;
+  gap: 5px;
+  height: var(--control-h-lg);
+}
+
+.carousel__mobile-nav .btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+@media (max-width: 639px) {
+  .carousel__mobile-nav {
+    display: flex;
+  }
 }
 
 /* ── Карточка закупки ─────────────────────────────────── */

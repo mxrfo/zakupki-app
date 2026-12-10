@@ -180,13 +180,52 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'carousel__quick-chip' + (i === activeIndex ? ' is-active' : '');
-      b.textContent = '№' + slide.dataset.id;
+      var chipItem = itemsById()[String(slide.dataset.id)];
+      var chipMeta =
+        chipItem && window.NovaData ? window.NovaData.getNovaStageMeta(chipItem) : null;
+      b.innerHTML =
+        (chipMeta
+          ? '<span class="carousel__quick-dot" style="background:' + chipMeta.color + '"></span>'
+          : '') +
+        '№' +
+        slide.dataset.id;
       b.addEventListener('click', function () {
         var dots = host.querySelectorAll('.carousel-dot');
         if (dots[i]) dots[i].click();
       });
       quick.appendChild(b);
     });
+
+    var mobileNav = host.querySelector('.carousel__mobile-nav');
+    if (!mobileNav) {
+      mobileNav = document.createElement('div');
+      mobileNav.className = 'carousel__mobile-nav';
+      mobileNav.innerHTML =
+        '<button type="button" class="btn" data-mobile-step="-1">' +
+        window.NovaIcons.icon('chevron-left', 13) +
+        '<span>Предыдущая</span></button>' +
+        '<button type="button" class="btn" data-mobile-step="1">' +
+        '<span>Следующая</span>' +
+        window.NovaIcons.icon('chevron-right', 13) +
+        '</button>';
+      host.appendChild(mobileNav);
+      mobileNav.querySelectorAll('[data-mobile-step]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var dir = Number(btn.getAttribute('data-mobile-step'));
+          var dots = host.querySelectorAll('.carousel-dot');
+          var current = Array.prototype.findIndex.call(dots, function (d) {
+            return d.getAttribute('aria-current') === 'true';
+          });
+          if (current < 0) current = 0;
+          var target = current + dir;
+          if (dots[target]) dots[target].click();
+        });
+      });
+    }
+    var mobilePrev = mobileNav.querySelector('[data-mobile-step="-1"]');
+    var mobileNext = mobileNav.querySelector('[data-mobile-step="1"]');
+    if (mobilePrev) mobilePrev.disabled = activeIndex <= 0;
+    if (mobileNext) mobileNext.disabled = activeIndex >= slides.length - 1;
 
     if (!carousel.dataset.chromeBound) {
       carousel.dataset.chromeBound = 'true';
