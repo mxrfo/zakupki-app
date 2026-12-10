@@ -822,13 +822,14 @@
     dock.innerHTML =
       '<div class="action-dock__main">' +
       (mainButtons.join('') || '<span class="action-dock__empty">Нет действий</span>') +
-      '</div><div class="action-dock__side">' +
+      '</div><div class="action-dock__right">' +
+      '<div class="action-dock__utility">' +
+      utilityButtons.join('') +
+      '</div>' +
       (adminButtons.length
         ? '<div class="action-dock__admin">' + adminButtons.join('') + '</div>'
         : '') +
-      '<div class="action-dock__utility">' +
-      utilityButtons.join('') +
-      '</div></div>';
+      '</div>';
 
     dock.querySelectorAll('[data-dock]').forEach(function (btn) {
       btn.addEventListener('click', function () {

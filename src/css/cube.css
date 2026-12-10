@@ -122,10 +122,10 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 16px;
   max-width: 680px;
   width: 100%;
-  min-height: 106px;
+  min-height: 56px;
   margin: 0 auto;
   padding: 10px;
   border: 1px solid var(--ink);
@@ -139,11 +139,12 @@
   flex-wrap: wrap;
 }
 
-.action-dock__side {
+.action-dock__right {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
   margin-left: auto;
 }
 
