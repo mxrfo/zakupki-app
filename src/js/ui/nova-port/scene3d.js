@@ -6,17 +6,67 @@
    программный WebGL через fenceSync.
    Данные берутся из реальной DOM-карусели (#app-container),
    поэтому сцена всегда совпадает с портальным списком.
+
+   Оптимизация для слабых ПК:
+   - три уровня качества (software / low / high): пиксель-рейт,
+     антиалиасинг, тени, размер canvas-текстуры, число кубов;
+   - список закупок пересобирается только при изменении DOM,
+     а не каждый кадр;
+   - коэффициенты демпфирования считаются раз в кадр;
+   - рендер останавливается, когда сцена вне экрана или вкладка скрыта.
    ============================================================ */
 
 (function () {
   'use strict';
 
   var SOFTWARE_RE = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i;
+  var LOGICAL_SCREEN = 512;
+
+  var QUALITY = {
+    software: {
+      pixelRatio: 1,
+      shadows: false,
+      antialias: false,
+      screen: 256,
+      aniso: 1,
+      maxOffset: 1,
+      bodySeg: 2,
+      bezelSeg: 1,
+      screenSeg: 1,
+      contact: false,
+    },
+    low: {
+      pixelRatio: 1.5,
+      shadows: false,
+      antialias: false,
+      screen: 384,
+      aniso: 2,
+      maxOffset: 2,
+      bodySeg: 3,
+      bezelSeg: 2,
+      screenSeg: 1,
+      contact: true,
+    },
+    high: {
+      pixelRatio: 2,
+      shadows: true,
+      antialias: true,
+      screen: 512,
+      aniso: 8,
+      maxOffset: 4,
+      bodySeg: 5,
+      bezelSeg: 3,
+      screenSeg: 2,
+      contact: true,
+    },
+  };
 
   var state = {
     ready: false,
     available: false,
     software: false,
+    quality: 'high',
+    config: QUALITY.high,
     disposed: false,
     renderer: null,
     scene: null,
@@ -25,11 +75,17 @@
     clock: null,
     frameId: 0,
     timeoutId: 0,
+    scheduled: false,
+    paused: false,
     width: 0,
     height: 0,
     activeIndex: 0,
     slidesCount: 0,
-    signature: '',
+    dataVersion: 0,
+    syncedVersion: -1,
+    entries: [],
+    itemMap: null,
+    cubeGroups: [],
     raycaster: null,
     pointer: { x: 0, y: 0 },
     pointerSmooth: { x: 0, y: 0 },
@@ -53,12 +109,23 @@
     ground: null,
     shared: null,
     resizeObserver: null,
+    intersectionObserver: null,
+    viewportEl: null,
     listeners: [],
     domEl: null,
   };
 
   var _vec2 = new THREE.Vector2();
   var _tmpColor = new THREE.Color();
+
+  function detectQuality(software) {
+    if (software) return 'software';
+    var cores = navigator.hardwareConcurrency || 8;
+    var memory = navigator.deviceMemory || 8;
+    var mobile = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
+    if (cores <= 4 || memory <= 4 || mobile) return 'low';
+    return 'high';
+  }
 
   function listen(target, type, fn, opts) {
     target.addEventListener(type, fn, opts);
@@ -106,21 +173,31 @@
     return container ? container.querySelector('.carousel__item.is-active') : null;
   }
 
-  function itemForId(id) {
-    if (typeof items === 'undefined' || !Array.isArray(items)) return null;
-    for (var i = 0; i < items.length; i += 1) {
-      if (String(items[i].id) === String(id)) return items[i];
+  function buildItemMap() {
+    var map = Object.create(null);
+    if (typeof items !== 'undefined' && Array.isArray(items)) {
+      for (var i = 0; i < items.length; i += 1) map[String(items[i].id)] = items[i];
     }
-    return null;
+    return map;
   }
 
-  function listEntries() {
-    return slides()
-      .map(function (slide) {
-        var item = itemForId(slide.dataset.id);
-        return item ? { id: String(slide.dataset.id), item: item } : null;
-      })
-      .filter(Boolean);
+  function syncSceneData() {
+    state.itemMap = buildItemMap();
+    var list = slides();
+    state.entries = [];
+    for (var i = 0; i < list.length; i += 1) {
+      var id = String(list[i].dataset.id);
+      var item = state.itemMap[id];
+      if (item) state.entries.push({ id: id, item: item });
+    }
+    state.slidesCount = state.entries.length;
+    syncCubes();
+    state.syncedVersion = state.dataVersion;
+  }
+
+  function activeId() {
+    var slide = activeSlide();
+    return slide ? String(slide.dataset.id) : '';
   }
 
   function activateSlide(id) {
@@ -165,12 +242,15 @@
   function drawScreenCanvas(canvas, item) {
     var ctx = canvas.getContext('2d');
     if (!ctx) return;
-    var w = canvas.width;
-    var h = canvas.height;
+    var scale = canvas.width / LOGICAL_SCREEN;
+    var w = LOGICAL_SCREEN;
+    var h = LOGICAL_SCREEN;
     var meta = window.NovaData
       ? window.NovaData.getNovaStageMeta(item)
       : { color: '#B0B2B5', code: 'ST-01', label: 'Стадия', text: '#141414', order: 1 };
 
+    ctx.save();
+    ctx.scale(scale, scale);
     ctx.fillStyle = '#111115';
     ctx.fillRect(0, 0, w, h);
 
@@ -267,6 +347,7 @@
       else ctx.fillStyle = 'rgba(255,255,255,0.12)';
       ctx.fillRect(38 + i * (segW + gap), barY, segW, 14);
     }
+    ctx.restore();
   }
 
   // ── Сцена ──────────────────────────────────────────────
@@ -296,20 +377,21 @@
 
   function buildShared(renderer) {
     if (state.shared) return;
-    var maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy() || 1);
+    var q = state.config;
+    var maxAnisotropy = Math.min(q.aniso, renderer.capabilities.getMaxAnisotropy() || 1);
     var earGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.14, 24);
     earGeo.rotateZ(Math.PI / 2);
     var shadowTex = createContactShadowTexture();
     state.shared = {
       maxAnisotropy: maxAnisotropy,
-      bodyGeo: new THREE.RoundedBoxGeometry(1.78, 1.78, 1.78, 5, 0.22),
-      bezelGeo: new THREE.RoundedBoxGeometry(1.42, 1.42, 0.12, 3, 0.1),
-      screenGeo: new THREE.RoundedBoxGeometry(1.28, 1.28, 0.06, 2, 0.07),
-      capGeo: new THREE.RoundedBoxGeometry(1.16, 0.1, 1.16, 3, 0.04),
+      bodyGeo: new THREE.RoundedBoxGeometry(1.78, 1.78, 1.78, q.bodySeg, 0.22),
+      bezelGeo: new THREE.RoundedBoxGeometry(1.42, 1.42, 0.12, q.bezelSeg, 0.1),
+      screenGeo: new THREE.RoundedBoxGeometry(1.28, 1.28, 0.06, q.screenSeg, 0.07),
+      capGeo: new THREE.RoundedBoxGeometry(1.16, 0.1, 1.16, 2, 0.04),
       earGeo: earGeo,
-      backPlateGeo: new THREE.RoundedBoxGeometry(1.12, 1.12, 0.08, 3, 0.05),
-      ledGeo: new THREE.SphereGeometry(0.036, 12, 12),
-      pedestalGeo: new THREE.RoundedBoxGeometry(1.7, 0.22, 1.7, 4, 0.05),
+      backPlateGeo: new THREE.RoundedBoxGeometry(1.12, 1.12, 0.08, 2, 0.05),
+      ledGeo: new THREE.SphereGeometry(0.036, 8, 8),
+      pedestalGeo: new THREE.RoundedBoxGeometry(1.7, 0.22, 1.7, 3, 0.05),
       shadowPlaneGeo: (function () {
         var g = new THREE.PlaneGeometry(3.2, 3.2);
         g.rotateX(-Math.PI / 2);
@@ -371,9 +453,9 @@
     ].join('|');
   }
 
-  function syncCubes(list) {
-    var next = {};
-    list.forEach(function (entry) {
+  function syncCubes() {
+    var next = Object.create(null);
+    state.entries.forEach(function (entry) {
       next[entry.id] = true;
     });
 
@@ -381,24 +463,22 @@
       if (next[id]) return;
       state.scene.remove(cube.group);
       cube.group.traverse(function (child) {
-        if (child.material === state.shared.darkJointMat) return;
-        if (child.material === state.shared.ceramicCapMat) return;
-        if (child.material === state.shared.shadowMat) return;
+        var mat = child.material;
+        if (!mat || mat === state.shared.darkJointMat) return;
+        if (mat === state.shared.ceramicCapMat || mat === state.shared.shadowMat) return;
         if (
-          child.material === state.shared.ledAmberMat ||
-          child.material === state.shared.ledCoralMat ||
-          child.material === state.shared.ledPinkMat
+          mat === state.shared.ledAmberMat ||
+          mat === state.shared.ledCoralMat ||
+          mat === state.shared.ledPinkMat
         )
           return;
-        if (child.material) {
-          if (child.material.map) child.material.map.dispose();
-          child.material.dispose();
-        }
+        if (mat.map) mat.map.dispose();
+        mat.dispose();
       });
       state.cubeMap.delete(id);
     });
 
-    list.forEach(function (entry) {
+    state.entries.forEach(function (entry) {
       var item = entry.item;
       var meta = window.NovaData ? window.NovaData.getNovaStageMeta(item) : { color: '#B0B2B5' };
       var signature = requestSignature(item);
@@ -414,10 +494,16 @@
         cube.screenTex.needsUpdate = true;
       }
     });
+
+    state.cubeGroups = [];
+    state.cubeMap.forEach(function (cube) {
+      state.cubeGroups.push(cube.group);
+    });
   }
 
   function createCube(id, item, meta) {
     var s = state.shared;
+    var q = state.config;
     var group = new THREE.Group();
     group.userData.requestId = id;
 
@@ -431,8 +517,8 @@
       opacity: 1,
     });
     var bodyMesh = new THREE.Mesh(s.bodyGeo, bodyMat);
-    bodyMesh.castShadow = true;
-    bodyMesh.receiveShadow = true;
+    bodyMesh.castShadow = q.shadows;
+    bodyMesh.receiveShadow = q.shadows;
     bodyMesh.userData.requestId = id;
     group.add(bodyMesh);
 
@@ -442,8 +528,8 @@
     group.add(bezelMesh);
 
     var canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
+    canvas.width = q.screen;
+    canvas.height = q.screen;
     drawScreenCanvas(canvas, item);
     var screenTex = new THREE.CanvasTexture(canvas);
     screenTex.colorSpace = THREE.SRGBColorSpace;
@@ -465,7 +551,7 @@
 
     var capMesh = new THREE.Mesh(s.capGeo, s.ceramicCapMat);
     capMesh.position.set(0, 0.91, 0);
-    capMesh.castShadow = true;
+    capMesh.castShadow = q.shadows;
     capMesh.userData.requestId = id;
     group.add(capMesh);
 
@@ -481,21 +567,23 @@
 
     var earL = new THREE.Mesh(s.earGeo, s.darkJointMat);
     earL.position.set(-0.91, 0, 0);
-    earL.castShadow = true;
+    earL.castShadow = q.shadows;
     group.add(earL);
     var earR = new THREE.Mesh(s.earGeo, s.darkJointMat);
     earR.position.set(0.91, 0, 0);
-    earR.castShadow = true;
+    earR.castShadow = q.shadows;
     group.add(earR);
 
     var backMesh = new THREE.Mesh(s.backPlateGeo, s.darkJointMat);
     backMesh.position.set(0, 0, -0.88);
     group.add(backMesh);
 
-    var cubeShadow = new THREE.Mesh(s.shadowPlaneGeo, s.shadowMat);
-    cubeShadow.scale.set(0.85, 0.85, 0.85);
-    cubeShadow.position.set(0, -1.12, 0);
-    group.add(cubeShadow);
+    if (q.contact) {
+      var cubeShadow = new THREE.Mesh(s.shadowPlaneGeo, s.shadowMat);
+      cubeShadow.scale.set(0.85, 0.85, 0.85);
+      cubeShadow.position.set(0, -1.12, 0);
+      group.add(cubeShadow);
+    }
 
     return {
       id: id,
@@ -515,15 +603,7 @@
 
   // ── Оверлеи ────────────────────────────────────────────
 
-  function updateMetrics() {
-    if (window.NovaApp && typeof window.NovaApp.updateMetrics === 'function') {
-      window.NovaApp.updateMetrics();
-      return;
-    }
-  }
-
   function updateStageMeta() {
-    var list = listEntries();
     var active = activeSlide();
     var indexEl = document.getElementById('nova-stage-index');
     var hintEl = document.getElementById('nova-stage-hint');
@@ -532,13 +612,9 @@
       indexEl.textContent = '00 / 00';
       return;
     }
-    var idx = Math.max(
-      0,
-      slides().findIndex(function (s) {
-        return s.classList.contains('is-active');
-      }),
-    );
-    var item = itemForId(active.dataset.id);
+    var list = slides();
+    var idx = Math.max(0, list.indexOf(active));
+    var item = state.itemMap ? state.itemMap[String(active.dataset.id)] : null;
     var meta = item ? window.NovaData.getNovaStageMeta(item) : { code: 'ST-01', label: 'Стадия' };
     indexEl.textContent =
       String(idx + 1).padStart(2, '0') +
@@ -669,7 +745,7 @@
 
   function resize() {
     if (!state.renderer) return;
-    var mount = document.getElementById('nova-scene');
+    var mount = state.viewportEl;
     if (!mount) return;
     var w = mount.clientWidth || window.innerWidth;
     var h = mount.clientHeight || 420;
@@ -679,6 +755,15 @@
     state.camera.aspect = w / h;
     state.camera.position.z = computeCameraZ(w, h);
     state.camera.updateProjectionMatrix();
+
+    // Бюджет пикселей: не даём слабой видеокарте рисовать 4K-канвас.
+    var q = state.config;
+    var maxRatio = Math.min(window.devicePixelRatio || 1, q.pixelRatio);
+    var budget = state.software ? 900000 : q.shadows ? 2600000 : 1400000;
+    var ratio = Math.min(maxRatio, Math.sqrt(budget / Math.max(1, w * h)));
+    ratio = Math.max(state.software ? 0.65 : 1, ratio);
+    state.renderer.setPixelRatio(Math.min(ratio, maxRatio));
+
     state.renderer.setSize(w, h);
   }
 
@@ -705,12 +790,7 @@
         state.lastHoverCheck = now;
         _vec2.set(nx, ny);
         state.raycaster.setFromCamera(_vec2, state.camera);
-        var hits = state.raycaster.intersectObjects(
-          state.scene.children.filter(function (c) {
-            return c.userData && c.userData.requestId;
-          }),
-          true,
-        );
+        var hits = state.raycaster.intersectObjects(state.cubeGroups, true);
         canvas.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
       }
     }
@@ -738,12 +818,7 @@
       -((event.clientY - rect.top) / rect.height) * 2 + 1,
     );
     state.raycaster.setFromCamera(_vec2, state.camera);
-    var hits = state.raycaster.intersectObjects(
-      state.scene.children.filter(function (c) {
-        return c.userData && c.userData.requestId;
-      }),
-      true,
-    );
+    var hits = state.raycaster.intersectObjects(state.cubeGroups, true);
     if (!hits.length) return;
     var obj = hits[0].object;
     while (obj && !obj.userData.requestId) obj = obj.parent;
@@ -809,25 +884,38 @@
     state.timeoutId = window.setTimeout(poll, 5);
   }
 
+  function scheduleNext() {
+    if (state.disposed || state.scheduled) return;
+    if (state.paused || document.hidden) return;
+    state.scheduled = true;
+    if (state.software) afterDraw(tick);
+    else state.frameId = requestAnimationFrame(tick);
+  }
+
   function tick() {
+    state.scheduled = false;
     if (state.disposed) return;
-    var viewport = document.getElementById('nova-stage');
-    if (viewport && viewport.offsetParent === null) {
-      scheduleNext();
-      return;
-    }
+    if (state.paused || document.hidden) return;
 
     var delta = Math.min(state.clock.getDelta(), 0.08);
     var elapsed = state.clock.getElapsedTime();
 
-    syncCubes(listEntries());
+    if (state.dataVersion !== state.syncedVersion) syncSceneData();
 
-    state.pointerSmooth.x += (state.pointer.x - state.pointerSmooth.x) * (1 - Math.exp(-5 * delta));
-    state.pointerSmooth.y += (state.pointer.y - state.pointerSmooth.y) * (1 - Math.exp(-5 * delta));
+    // Один набор коэффициентов на кадр вместо Math.exp на каждый куб.
+    var damp75 = 1 - Math.exp(-7.5 * delta);
+    var damp8 = 1 - Math.exp(-8 * delta);
+    var damp5 = 1 - Math.exp(-5 * delta);
+    var damp4 = 1 - Math.exp(-4 * delta);
+    var damp22 = 1 - Math.exp(-2.2 * delta);
+    var damp25 = 1 - Math.exp(-2.5 * delta);
+
+    state.pointerSmooth.x += (state.pointer.x - state.pointerSmooth.x) * damp5;
+    state.pointerSmooth.y += (state.pointer.y - state.pointerSmooth.y) * damp5;
 
     if (!state.isDragging) {
-      state.userDragYaw += (0 - state.userDragYaw) * (1 - Math.exp(-2.2 * delta));
-      state.userDragPitch += (0 - state.userDragPitch) * (1 - Math.exp(-2.5 * delta));
+      state.userDragYaw += (0 - state.userDragYaw) * damp22;
+      state.userDragPitch += (0 - state.userDragPitch) * damp25;
     }
 
     if (state.spinVelocity > 0.01) {
@@ -836,43 +924,47 @@
       state.spinVelocity -= spinStep;
     }
 
-    var active = activeSlide();
-    var activeId = active ? String(active.dataset.id) : '';
-    if (activeId !== state.lastActiveId) {
-      state.lastActiveId = activeId;
+    var currentActiveId = activeId();
+    if (currentActiveId !== state.lastActiveId) {
+      state.lastActiveId = currentActiveId;
       updateStageMeta();
       renderDock();
       if (window.NovaApp) window.NovaApp.updateMetrics();
     }
-    var list = listEntries();
-    var activeIdx = Math.max(
-      0,
-      list.findIndex(function (e) {
-        return e.id === activeId;
-      }),
-    );
 
-    list.forEach(function (entry, idx) {
+    var list = state.entries;
+    var activeIdx = 0;
+    for (var i = 0; i < list.length; i += 1) {
+      if (list[i].id === currentActiveId) {
+        activeIdx = i;
+        break;
+      }
+    }
+    var maxOffset = state.config.maxOffset;
+
+    for (var idx = 0; idx < list.length; idx += 1) {
+      var entry = list[idx];
       var cube = state.cubeMap.get(entry.id);
-      if (!cube) return;
+      if (!cube) continue;
       var offset = idx - activeIdx;
       var absOffset = Math.abs(offset);
-      cube.group.visible = absOffset <= 4;
+      cube.group.visible = absOffset <= maxOffset;
+      if (!cube.group.visible) continue;
 
       var targetX = offset * 3.18;
       var targetZ = offset === 0 ? 0.72 : -Math.min(absOffset, 3) * 1.35;
       var targetScale = offset === 0 ? 1.14 : Math.max(0.56, 0.84 - absOffset * 0.13);
       var baseRotY = offset === 0 ? -0.12 : offset * -0.26;
 
-      cube.currentX += (targetX - cube.currentX) * (1 - Math.exp(-7.5 * delta));
-      cube.currentZ += (targetZ - cube.currentZ) * (1 - Math.exp(-7.5 * delta));
-      cube.currentScale += (targetScale - cube.currentScale) * (1 - Math.exp(-7.5 * delta));
+      cube.currentX += (targetX - cube.currentX) * damp75;
+      cube.currentZ += (targetZ - cube.currentZ) * damp75;
+      cube.currentScale += (targetScale - cube.currentScale) * damp75;
 
       var targetRotY =
         offset === 0
           ? baseRotY + state.pointerSmooth.x * 0.24 + state.userDragYaw
           : baseRotY + state.pointerSmooth.x * 0.08;
-      cube.currentRotY += (targetRotY - cube.currentRotY) * (1 - Math.exp(-8 * delta));
+      cube.currentRotY += (targetRotY - cube.currentRotY) * damp8;
 
       var idleBob =
         offset === 0
@@ -890,14 +982,13 @@
 
       _tmpColor.copy(cube.targetColor);
       if (offset !== 0) _tmpColor.multiplyScalar(0.45);
-      cube.bodyMat.color.lerp(_tmpColor, 1 - Math.exp(-8 * delta));
+      cube.bodyMat.color.lerp(_tmpColor, damp8);
       cube.bodyMat.opacity = offset === 0 ? 1.0 : 0.45;
-    });
+    }
 
-    state.camera.position.x +=
-      (state.pointerSmooth.x * 0.28 - state.camera.position.x) * (1 - Math.exp(-4 * delta));
+    state.camera.position.x += (state.pointerSmooth.x * 0.28 - state.camera.position.x) * damp4;
     state.camera.position.y +=
-      (0.86 - state.pointerSmooth.y * 0.12 - state.camera.position.y) * (1 - Math.exp(-4 * delta));
+      (0.86 - state.pointerSmooth.y * 0.12 - state.camera.position.y) * damp4;
     state.camera.lookAt(0, -0.22, 0);
 
     if (state.pedestal) state.pedestal.visible = list.length > 0;
@@ -907,10 +998,37 @@
     scheduleNext();
   }
 
-  function scheduleNext() {
-    if (state.disposed) return;
-    if (state.software) afterDraw(tick);
-    else state.frameId = requestAnimationFrame(tick);
+  // ── Пауза вне экрана / в скрытой вкладке ─────────────
+
+  function pause() {
+    state.paused = true;
+    cancelAnimationFrame(state.frameId);
+    clearTimeout(state.timeoutId);
+    state.scheduled = false;
+  }
+
+  function resume() {
+    if (state.disposed || !state.available) return;
+    state.paused = false;
+    if (state.clock) state.clock.getDelta();
+    scheduleNext();
+  }
+
+  function bindVisibility() {
+    listen(document, 'visibilitychange', function () {
+      if (document.hidden) pause();
+      else resume();
+    });
+    if (typeof IntersectionObserver !== 'undefined' && state.viewportEl) {
+      state.intersectionObserver = new IntersectionObserver(
+        function (entries) {
+          if (entries[0] && entries[0].isIntersecting) resume();
+          else pause();
+        },
+        { threshold: 0 },
+      );
+      state.intersectionObserver.observe(state.viewportEl);
+    }
   }
 
   // ── Инициализация ────────────────────────────────────
@@ -934,21 +1052,24 @@
       return;
     }
     var isSoftwareGl = detectSoftwareGl();
+    state.software = isSoftwareGl;
+    state.quality = detectQuality(isSoftwareGl);
+    state.config = QUALITY[state.quality];
+    var q = state.config;
     try {
       var renderer = new THREE.WebGLRenderer({
         canvas: canvas,
-        antialias: !isSoftwareGl,
+        antialias: q.antialias,
         alpha: true,
         powerPreference: 'high-performance',
       });
       state.renderer = renderer;
-      state.software = isSoftwareGl;
       canvas.setAttribute('role', 'img');
-      renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.pixelRatio));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.05;
-      renderer.shadowMap.enabled = !isSoftwareGl;
+      renderer.shadowMap.enabled = q.shadows;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.setClearColor(0x000000, 0);
 
@@ -969,7 +1090,7 @@
       scene.add(new THREE.HemisphereLight(0xfff6ee, 0xd9d2c8, 0.78));
       var keyLight = new THREE.DirectionalLight(0xfff3e6, 1.65);
       keyLight.position.set(-3.5, 5.8, 5.2);
-      if (!isSoftwareGl) {
+      if (q.shadows) {
         keyLight.castShadow = true;
         keyLight.shadow.mapSize.set(1024, 1024);
         keyLight.shadow.camera.near = 0.5;
@@ -997,15 +1118,15 @@
       );
       ground.rotation.x = -Math.PI / 2;
       ground.position.y = -1.26;
-      ground.receiveShadow = true;
+      ground.receiveShadow = q.shadows;
       scene.add(ground);
       state.ground = ground;
 
       var pedestal = new THREE.Mesh(state.shared.pedestalGeo, state.shared.pedestalMat);
       pedestal.position.set(0, -1.14, 0.72);
       pedestal.scale.set(1.12, 0.9, 1.12);
-      pedestal.receiveShadow = true;
-      pedestal.castShadow = true;
+      pedestal.receiveShadow = q.shadows;
+      pedestal.castShadow = q.shadows;
       scene.add(pedestal);
       state.pedestal = pedestal;
 
@@ -1019,25 +1140,26 @@
       state.raycaster = new THREE.Raycaster();
       state.clock = new THREE.Clock();
       state.domEl = canvas;
+      state.viewportEl = document.getElementById('nova-scene');
       state.available = true;
       document.body.classList.add('nova-3d-on');
 
       resize();
       if (typeof ResizeObserver !== 'undefined') {
         state.resizeObserver = new ResizeObserver(resize);
-        state.resizeObserver.observe(document.getElementById('nova-scene'));
+        state.resizeObserver.observe(state.viewportEl);
       } else {
         listen(window, 'resize', resize);
       }
 
       bindPointer(canvas);
-      syncCubes(listEntries());
+      bindVisibility();
+      syncSceneData();
       updateStageMeta();
       renderDock();
 
-      if (!isSoftwareGl) renderer.compile(scene, camera);
-      if (isSoftwareGl) state.timeoutId = window.setTimeout(tick, 16);
-      else state.frameId = requestAnimationFrame(tick);
+      if (q.shadows) renderer.compile(scene, camera);
+      scheduleNext();
     } catch (e) {
       console.warn('3D-сцена недоступна:', e);
       state.available = false;
@@ -1049,10 +1171,15 @@
     state.disposed = true;
     cancelAnimationFrame(state.frameId);
     clearTimeout(state.timeoutId);
+    state.scheduled = false;
     unlistenAll();
     if (state.resizeObserver) {
       state.resizeObserver.disconnect();
       state.resizeObserver = null;
+    }
+    if (state.intersectionObserver) {
+      state.intersectionObserver.disconnect();
+      state.intersectionObserver = null;
     }
     if (state.cubeMap) {
       state.cubeMap.forEach(function (cube) {
@@ -1098,6 +1225,8 @@
     state.scene = null;
     state.camera = null;
     state.cubeMap = null;
+    state.cubeGroups = [];
+    state.entries = [];
     var canvas = document.getElementById('cubes-canvas');
     if (canvas) canvas.remove();
   }
@@ -1123,7 +1252,7 @@
     dispose: dispose,
     resize: resize,
     sync: function () {
-      if (state.available) syncCubes(listEntries());
+      state.dataVersion += 1;
     },
     filterByStage: filterByStage,
     step: step,
@@ -1140,16 +1269,14 @@
     var container = document.getElementById('app-container');
     if (container && typeof MutationObserver !== 'undefined') {
       new MutationObserver(function () {
-        updateStageMeta();
-        renderDock();
-        if (window.NovaApp) window.NovaApp.updateMetrics();
+        state.dataVersion += 1;
       }).observe(container, { childList: true, subtree: true });
     }
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () {
         if (!state.cubeMap) return;
         state.cubeMap.forEach(function (cube) {
-          var item = itemForId(cube.id);
+          var item = state.itemMap ? state.itemMap[cube.id] : null;
           if (!item) return;
           drawScreenCanvas(cube.canvas, item);
           cube.screenTex.needsUpdate = true;

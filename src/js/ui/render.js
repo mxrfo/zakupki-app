@@ -327,7 +327,7 @@ function render() {
 						<polyline points="10 9 9 9 8 9"/>
 					</svg>
 				</div>
-				<h3 class="empty-state-title">${hasFilters ? (isTable ? 'Записи не найдены' : 'Карточки не найдены') : 'Пока нет закупок'}</h3>
+				<h2 class="empty-state-title">${hasFilters ? (isTable ? 'Записи не найдены' : 'Карточки не найдены') : 'Пока нет закупок'}</h2>
 				<p class="empty-state-desc">${hasFilters ? 'Попробуйте сбросить фильтр по стадии или изменить поисковый запрос.' : 'Создайте первый запрос на закупку — он появится здесь.'}</p>
 				${
           hasFilters
@@ -855,7 +855,6 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
         pips += `<span style="background-color:${pipBg}"></span>`;
       }
       card.innerHTML = `
-        ${isAdminUI || hasApprovalDataEdit || hasApprovalDelegate ? `<button class="purchase-card__rail-hit" type="button" aria-label="Показать дополнительные действия"></button><nav class="purchase-card__side-panel" aria-label="Дополнительные действия">${adminActionsHtml}</nav>` : ''}
         <button class="purchase-card__surface" type="button" aria-label="Открыть детали закупки №${safeId}"></button>
         <div class="nova-card nova-card--${actionClass}" data-status="${cardStatus}">
           <div class="nova-card__stripe" style="background-color:${stageColor}"></div>
@@ -885,7 +884,7 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
             <div class="nova-card__timeline">${pips}</div>
             <div class="nova-card__people"><span>Заказчик: ${escapeHtml(creatorName)}</span><span>Менеджер: ${escapeHtml(managerName)}</span></div>
           </div>
-          ${actionClass ? `<div class="purchase-card__actions purchase-card__actions--${actionClass}${actionClass === 'approval' ? ' purchase-card__approval-actions' : ''}">${buttonsHtml}<button class="btn purchase-card__details-btn" type="button" onclick="event.stopPropagation(); openViewModal(${safeId})">Детали</button></div>` : ''}
+          ${actionClass ? `<div class="purchase-card__actions purchase-card__actions--${actionClass}${actionClass === 'approval' ? ' purchase-card__approval-actions' : ''}">${buttonsHtml}<button class="btn purchase-card__details-btn" type="button" onclick="event.stopPropagation(); openViewModal(${safeId})">Детали</button>${adminActionsHtml ? `<span class="purchase-card__admin-actions">${adminActionsHtml}</span>` : ''}</div>` : ''}
           ${isFullView && econComment ? `<div class="nova-card__comment">${econComment}</div>` : ''}
           ${isFullView && isAmountChanged ? `<div class="purchase-card__warning">${ALERT_TRIANGLE_ICON}<span>Сумма изменена: <b>${escapeHtml(formatMoney(savedAmount))}</b> <span class="purchase-card__warning-arrow">→</span> <b>${escapeHtml(formatMoney(currentTotalAmount))}</b></span></div>` : ''}
         </div>

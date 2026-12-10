@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#efece6" />
     <meta
+      name="description"
+      content="АЛЬТЕРНАТИВА · Закупки — управление заявками на закупку в Битрикс24: 3D-карусель стадий, согласование, счета и расчёт."
+    />
+    <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self' https://api.bitrix24.com https://*.bitrix24.ru; script-src 'self' 'unsafe-inline' https://api.bitrix24.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://*.bitrix24.ru https://zakupki-proxy.artemgvardin1.workers.dev; font-src 'self' data:; frame-src https://*.bitrix24.ru;"
     />
@@ -362,47 +366,47 @@
                 Используйте табличный режим для просмотра и управления заявками.
               </div>
             </div>
+            <button
+              class="stage-arrow stage-arrow--prev"
+              type="button"
+              onclick="novaStep(-1)"
+              aria-label="Предыдущая закупка"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+            <button
+              class="stage-arrow stage-arrow--next"
+              type="button"
+              onclick="novaStep(1)"
+              aria-label="Следующая закупка"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </button>
           </div>
-          <button
-            class="stage-arrow stage-arrow--prev"
-            type="button"
-            onclick="novaStep(-1)"
-            aria-label="Предыдущая закупка"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="m15 18-6-6 6-6" />
-            </svg>
-          </button>
-          <button
-            class="stage-arrow stage-arrow--next"
-            type="button"
-            onclick="novaStep(1)"
-            aria-label="Следующая закупка"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="m9 18 6-6-6-6" />
-            </svg>
-          </button>
           <div class="action-dock nova-brackets" id="nova-dock"></div>
         </section>
 
-        <div id="app-container" class="notes-grid" role="list">
+        <div id="app-container" class="notes-grid">
           <div class="loading loading-full">Загрузка данных…</div>
         </div>
 

@@ -254,9 +254,6 @@
 }
 
 @media (max-width: 767px) {
-  .table-view {
-    overflow-x: visible;
-  }
   .data-table {
     min-width: 0;
   }

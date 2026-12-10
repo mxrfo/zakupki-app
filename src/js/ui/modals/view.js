@@ -347,21 +347,23 @@ function renderViewActions(item) {
     scope.querySelectorAll(
       '.purchase-card__actions button, .purchase-card__actions a, .purchase-card__action, .table-action-group button, .table-action-group a',
     ),
-  ).filter((b) => !b.disabled);
+  ).filter((b) => !b.disabled && !b.classList.contains('purchase-card__details-btn'));
   const main = actions.find((b) => !b.classList.contains('delete'));
+  let mainLabel = '';
   if (main) {
-    const label =
+    mainLabel =
       (main.textContent || '').trim() ||
       main.getAttribute('title') ||
       main.getAttribute('aria-label') ||
       'Действие';
     buttons.push(
-      `<button class="purchase-modal__action-btn purchase-modal__action-btn--primary" type="button" onclick="viewRunCardAction('main', ${item.id})">${escapeHtml(label)}</button>`,
+      `<button class="purchase-modal__action-btn purchase-modal__action-btn--primary" type="button" onclick="viewRunCardAction('main', ${item.id})">${escapeHtml(mainLabel)}</button>`,
     );
   }
   if (
-    scope.querySelector('.action-icon-btn[title="Редактировать"]') ||
-    scope.querySelector('.table-action-icon--edit')
+    mainLabel !== 'Редактировать' &&
+    (scope.querySelector('.action-icon-btn[title="Редактировать"]') ||
+      scope.querySelector('.table-action-icon--edit'))
   ) {
     buttons.push(
       `<button class="purchase-modal__action-btn" type="button" onclick="viewRunCardAction('edit', ${item.id})">Редактировать</button>`,
@@ -394,7 +396,7 @@ function viewRunCardAction(kind, id) {
         '.purchase-card__actions button, .purchase-card__actions a, .purchase-card__action, .table-action-group button, .table-action-group a',
       ),
     )
-      .filter((b) => !b.disabled)
+      .filter((b) => !b.disabled && !b.classList.contains('purchase-card__details-btn'))
       .find((b) => !b.classList.contains('delete'));
   }
   if (!target) return;

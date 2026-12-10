@@ -87,7 +87,7 @@
         (novaStageFilter === s.code ? ' is-active' : '') +
         '" type="button" data-stage="' +
         s.code +
-        '" style="background:' +
+        '" style="--dot-color:' +
         s.color +
         '" title="' +
         escapeHtml(s.label) +

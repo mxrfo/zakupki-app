@@ -35,7 +35,7 @@
   background: var(--bg);
   box-shadow: var(--shadow-2xl);
   overflow: hidden;
-  animation: drawerIn var(--dur-slow) var(--ease-out);
+  animation: drawerIn var(--dur-slow) var(--ease-out) both;
 }
 
 @keyframes drawerIn {

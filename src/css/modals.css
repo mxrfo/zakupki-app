@@ -37,7 +37,7 @@
   border-radius: 0;
   box-shadow: var(--shadow-xl);
   overflow: hidden;
-  animation: modalIn var(--dur-base) var(--ease-out);
+  animation: modalIn var(--dur-base) var(--ease-out) both;
 }
 
 @keyframes modalIn {

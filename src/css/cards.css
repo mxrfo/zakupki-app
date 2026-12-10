@@ -555,6 +555,18 @@
   font-size: var(--text-2xs);
 }
 
+.purchase-card__admin-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.purchase-card__admin-actions .action-icon-btn {
+  width: 28px;
+  height: 28px;
+}
+
 .purchase-card__action {
   display: inline-flex;
   align-items: center;

@@ -48,18 +48,32 @@
 }
 
 .stage-swatch {
-  width: 16px;
-  height: 16px;
+  position: relative;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 0;
   border-radius: 50%;
-  border: 1px solid rgba(20, 20, 20, 0.18);
-  transition: transform var(--dur-base) var(--ease-out);
+  background: none;
 }
 
-.stage-swatch:hover {
+.stage-swatch::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--dot-color, var(--ink));
+  border: 1px solid rgba(20, 20, 20, 0.18);
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) ease;
+}
+
+.stage-swatch:hover::before {
   transform: scale(1.15);
 }
 
-.stage-swatch.is-active {
+.stage-swatch.is-active::before {
   transform: scale(1.25);
   box-shadow:
     0 0 0 1px var(--surface),
