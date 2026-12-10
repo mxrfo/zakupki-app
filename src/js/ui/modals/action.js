@@ -166,7 +166,7 @@ function openActionModal(id, type) {
     const iconName = /approve|confirm_payment/.test(type)
       ? 'check'
       : /rework/.test(type)
-        ? 'circle-alert'
+        ? 'rotate-ccw'
         : /reject/.test(type)
           ? 'x'
           : 'send';

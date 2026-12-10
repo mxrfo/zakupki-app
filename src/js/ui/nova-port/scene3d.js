@@ -1112,7 +1112,7 @@
     if (question) {
       mainButtons.push(
         '<button class="action-dock__btn" type="button" data-dock="question">' +
-          window.NovaIcons.icon('circle-alert', 14, 'action-dock__icon action-dock__icon--rework') +
+          window.NovaIcons.icon('rotate-ccw', 14, 'action-dock__icon action-dock__icon--rework') +
           'Доработка</button>',
       );
     }
@@ -1759,6 +1759,7 @@
 
   function filterByStage(code) {
     novaStageFilter = code || '';
+    if (window.resetTablePage) window.resetTablePage();
     document.querySelectorAll('.stage-swatch').forEach(function (dot) {
       dot.classList.toggle('is-active', dot.dataset.stage === novaStageFilter);
     });

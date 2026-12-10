@@ -290,36 +290,34 @@ function renderViewActions(item) {
     box.innerHTML = '';
     return;
   }
+  const meta =
+    typeof getNovaStageMeta === 'function'
+      ? getNovaStageMeta(item)
+      : { color: '#B0B2B5', text: '#141414' };
+  const icon = (name) => (window.NovaIcons ? window.NovaIcons.icon(name, 14) : '');
+  const approveBtn = scope.querySelector(
+    '.purchase-card__action--approve, .table-action-icon--approve',
+  );
+  const questionBtn = scope.querySelector(
+    '.purchase-card__action--question, .table-action-icon--question',
+  );
+  const rejectBtn = scope.querySelector(
+    '.purchase-card__action--reject, .table-action-icon--reject',
+  );
   const buttons = [];
-  const actions = Array.from(
-    scope.querySelectorAll(
-      '.purchase-card__actions button, .purchase-card__actions a, .purchase-card__action, .table-action-group button, .table-action-group a',
-    ),
-  ).filter((b) => !b.disabled && !b.classList.contains('purchase-card__details-btn'));
-  const main = actions.find((b) => !b.classList.contains('delete'));
-  let mainLabel = '';
-  if (main) {
-    mainLabel =
-      (main.textContent || '').trim() ||
-      main.getAttribute('title') ||
-      main.getAttribute('aria-label') ||
-      'Действие';
+  if (approveBtn) {
     buttons.push(
-      `<button class="purchase-modal__action-btn purchase-modal__action-btn--primary" type="button" onclick="viewRunCardAction('main', ${item.id})">${escapeHtml(mainLabel)}</button>`,
+      `<button class="drawer-action drawer-action--approve" type="button" onclick="viewRunCardAction('approve', ${item.id})">${icon('check')}<span>Согласовать</span></button>`,
     );
   }
-  if (
-    mainLabel !== 'Редактировать' &&
-    (scope.querySelector('.action-icon-btn[title="Редактировать"]') ||
-      scope.querySelector('.table-action-icon--edit'))
-  ) {
+  if (questionBtn) {
     buttons.push(
-      `<button class="purchase-modal__action-btn" type="button" onclick="viewRunCardAction('edit', ${item.id})">Редактировать</button>`,
+      `<button class="drawer-action drawer-action--rework" type="button" style="--stage-color:${meta.color};--stage-text:${meta.text}" onclick="viewRunCardAction('question', ${item.id})">${icon('rotate-ccw')}<span>Доработка</span></button>`,
     );
   }
-  if (scope.querySelector('.action-icon-btn.delete')) {
+  if (rejectBtn) {
     buttons.push(
-      `<button class="purchase-modal__action-btn purchase-modal__action-btn--danger" type="button" onclick="viewRunCardAction('delete', ${item.id})">Удалить</button>`,
+      `<button class="drawer-action drawer-action--reject" type="button" onclick="viewRunCardAction('reject', ${item.id})">${icon('x')}<span>Отказ</span></button>`,
     );
   }
   box.innerHTML = buttons.join('');
@@ -332,7 +330,13 @@ function viewRunCardAction(kind, id) {
   if (!scope) scope = document.querySelector(`#app-container tr[data-id="${id}"]`);
   if (!scope) return;
   let target = null;
-  if (kind === 'edit') {
+  if (kind === 'approve') {
+    target = scope.querySelector('.purchase-card__action--approve, .table-action-icon--approve');
+  } else if (kind === 'question') {
+    target = scope.querySelector('.purchase-card__action--question, .table-action-icon--question');
+  } else if (kind === 'reject') {
+    target = scope.querySelector('.purchase-card__action--reject, .table-action-icon--reject');
+  } else if (kind === 'edit') {
     target =
       scope.querySelector('.action-icon-btn[title="Редактировать"]') ||
       scope.querySelector('.table-action-icon--edit');

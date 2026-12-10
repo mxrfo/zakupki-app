@@ -215,10 +215,23 @@
   color: #1e3a8a;
 }
 
+.action-dock__btn[data-dock="question"] {
+  border-color: var(--stage-color, #ea580c);
+  color: var(--stage-color, #ea580c);
+}
+
 .action-dock__btn--rework:hover,
 .action-dock__btn[data-dock="question"]:hover {
   border-color: var(--stage-color, #ea580c);
   background: color-mix(in srgb, var(--stage-color, #ea580c) 15%, transparent);
+  color: var(--ink);
+}
+
+.action-dock__utility .action-dock__btn {
+  color: var(--ink-dim);
+}
+
+.action-dock__utility .action-dock__btn:hover {
   color: var(--ink);
 }
 
@@ -229,8 +242,8 @@
 }
 
 .action-dock__btn--danger {
-  border-color: var(--line-strong);
-  color: var(--ink);
+  border-color: #dc2626;
+  color: #dc2626;
 }
 
 .action-dock__btn--danger:hover {

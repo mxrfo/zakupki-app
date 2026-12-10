@@ -1,5 +1,8 @@
 // js/ui/render.js — Рендер карточек и таблицы
 
+let tablePage = 0;
+const TABLE_PAGE_SIZE = 8;
+
 function getManagedDeptIds() {
   let d = (currentUser && currentUser.UF_DEPARTMENT) || [];
   if (!Array.isArray(d)) d = d ? [d] : [];
@@ -133,6 +136,7 @@ function renderSupplierComparisonActions(item, safeId, isEconUI, isMgrUI) {
 
 function switchTab(tab) {
   activeTab = tab;
+  tablePage = 0;
   document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
   const activeBtn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
   if (activeBtn) activeBtn.classList.add('active');
@@ -162,14 +166,20 @@ function onSearchChange(val) {
     searchQuery = String(val || '')
       .toLowerCase()
       .trim();
+    tablePage = 0;
     render();
   }, 300);
 }
 
 function changeSort(val) {
   currentSort = val;
+  tablePage = 0;
   render();
 }
+
+window.resetTablePage = function () {
+  tablePage = 0;
+};
 
 function switchView(view) {
   currentView = view;
@@ -619,7 +629,7 @@ const PURCHASE_ACTION_ICONS = {
   approve:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
   question:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
   reject:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
   download:
@@ -972,6 +982,13 @@ function renderTable(container, filtered) {
   const isHeadUI = isAdminUI || currentRole === 'head';
   const nowMs = Date.now();
 
+  const totalRows = filtered.length;
+  const pageCount = Math.max(1, Math.ceil(totalRows / TABLE_PAGE_SIZE));
+  if (tablePage >= pageCount) tablePage = pageCount - 1;
+  if (tablePage < 0) tablePage = 0;
+  const pageStart = tablePage * TABLE_PAGE_SIZE;
+  const pageItems = filtered.slice(pageStart, pageStart + TABLE_PAGE_SIZE);
+
   let html = `<div class="table-scroll thin-scroll"><table class="data-table"><thead><tr>
     <th>Закупка</th>
     <th>Стадия</th>
@@ -982,7 +999,7 @@ function renderTable(container, filtered) {
     <th class="is-right">Действия</th>
   </tr></thead><tbody>`;
 
-  filtered.forEach((item, index) => {
+  pageItems.forEach((item, index) => {
     const safeId = parseInt(item.id, 10);
     const stage = spStages[item.stageId] || { name: 'Неизвестно', color: '#64748b' };
     const stName = String(stage.name || '')
@@ -1147,5 +1164,42 @@ function renderTable(container, filtered) {
   });
 
   html += `</tbody></table></div>`;
+
+  const from = totalRows ? pageStart + 1 : 0;
+  const to = Math.min(pageStart + TABLE_PAGE_SIZE, totalRows);
+  let pageButtons = `<button type="button" class="table-page" data-page="prev" ${tablePage === 0 ? 'disabled' : ''} aria-label="Предыдущая страница">◀</button>`;
+  tablePageNumbers(tablePage, pageCount).forEach((p) => {
+    if (p === '…') {
+      pageButtons += '<span class="table-page table-page--ellipsis" aria-hidden="true">…</span>';
+      return;
+    }
+    pageButtons += `<button type="button" class="table-page${p === tablePage ? ' is-active' : ''}" data-page="${p}" ${p === tablePage ? 'aria-current="page"' : ''}>${p + 1}</button>`;
+  });
+  pageButtons += `<button type="button" class="table-page" data-page="next" ${tablePage === pageCount - 1 ? 'disabled' : ''} aria-label="Следующая страница">▶</button>`;
+  html += `<div class="table-pagination"><span class="table-pagination__info">Показано ${from}–${to} из ${totalRows}</span><div class="table-pagination__pages">${pageButtons}</div></div>`;
+
   container.innerHTML = html;
+  container.querySelectorAll('[data-page]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const value = btn.getAttribute('data-page');
+      if (value === 'prev') tablePage = Math.max(0, tablePage - 1);
+      else if (value === 'next') tablePage = Math.min(pageCount - 1, tablePage + 1);
+      else tablePage = Number(value);
+      render();
+    });
+  });
+}
+
+function tablePageNumbers(current, count) {
+  if (count <= 7) return Array.from({ length: count }, (_, i) => i);
+  const set = new Set([0, count - 1, current - 1, current, current + 1]);
+  const arr = Array.from(set)
+    .filter((n) => n >= 0 && n < count)
+    .sort((a, b) => a - b);
+  const out = [];
+  arr.forEach((n, i) => {
+    if (i && n - arr[i - 1] > 1) out.push('…');
+    out.push(n);
+  });
+  return out;
 }
