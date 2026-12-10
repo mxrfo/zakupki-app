@@ -378,25 +378,34 @@
     ctx.font = '800 60px ' + mono;
     ctx.fillText('№' + String(item.id), 52, 82);
 
+    // Плашка стадии (считается до отдела, чтобы отдел не залезал под неё)
+    var stageText = meta.code + ' · ' + String(meta.shortName || meta.label).toUpperCase();
+    ctx.font = '700 24px ' + mono;
+    var pillW = Math.min(360, ctx.measureText(stageText).width + 36);
+    var pillH = 52;
+    var pillX = w - 52 - pillW;
+    var pillY = 56;
+
     // Реальный отдел
-    var dept = departmentForScreen(item);
+    var dept = departmentForScreen(item).toUpperCase();
     ctx.fillStyle = '#f1f5f9';
     ctx.font = '700 24px ' + mono;
-    ctx.fillText(truncate(dept.toUpperCase(), 30), 280, 84);
+    var deptMax = pillX - 280 - 16;
+    while (ctx.measureText(dept).width > deptMax && dept.length > 4) {
+      dept = dept.slice(0, -2);
+    }
+    if (dept !== departmentForScreen(item).toUpperCase()) dept = dept.replace(/\s+$/, '') + '…';
+    ctx.fillText(dept, 280, 84);
 
     // Плашка стадии
-    var stageText = truncate(meta.code + ' · ' + String(meta.label).toUpperCase(), 26);
-    var pillW = 380;
-    var pillH = 58;
-    var pillX = w - pillW - 34;
-    var pillY = 44;
     ctx.fillStyle = meta.color;
     ctx.fillRect(pillX, pillY, pillW, pillH);
     ctx.fillStyle = meta.text;
-    ctx.font = '700 28px ' + mono;
     ctx.textAlign = 'center';
-    ctx.fillText(stageText, pillX + pillW / 2, 82);
+    ctx.textBaseline = 'middle';
+    ctx.fillText(stageText, pillX + pillW / 2, pillY + pillH / 2 + 1);
     ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
 
     // Раздел бейджем и направление
     var section = displayValue(item, actualFields.section, 'enum');
@@ -439,14 +448,19 @@
     } else {
       ctx.fillStyle = '#94a3b8';
       ctx.font = '500 20px ' + mono;
-      ctx.fillText('ЧТО НУЖНО ЗАКУПИТЬ', 52, 214);
+      ctx.fillText('ЧТО НУЖНО ЗАКУПИТЬ', 52, 202);
       var desc = typeof getShortDesc === 'function' ? getShortDesc(item) : '';
       ctx.fillStyle = '#ffffff';
       ctx.font = '600 36px ' + sans;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
       var lines = wrapText(ctx, desc, w - 104, 3);
-      lines.forEach(function (line, i) {
-        ctx.fillText(line, 52, 256 + i * 48);
+      var curY = 238;
+      lines.forEach(function (line) {
+        ctx.fillText(line, 52, curY);
+        curY += 46;
       });
+      ctx.textBaseline = 'alphabetic';
     }
 
     // Итоговая сумма
@@ -454,7 +468,7 @@
     var totalText = money(total);
     ctx.fillStyle = '#ffffff';
     fitFont(ctx, totalText, 540, 74, sans, 700, 30);
-    ctx.fillText(totalText, 52, 540);
+    ctx.fillText(totalText, 52, 516);
 
     // Срок
     var rawDeadline = item[actualFields.deadlineZakup];
@@ -473,21 +487,14 @@
     ctx.fillText(deadlineText, w - 52, 534);
     ctx.textAlign = 'left';
 
-    // 8 шагов прогресса
-    var progress =
-      window.NovaData && window.NovaData.getStageProgress
-        ? window.NovaData.getStageProgress(item)
-        : 1;
-    var cancelled = isCancelled(item);
-    var gap = 8;
-    var barW = w - 104;
-    var segW = (barW - gap * 7) / 8;
-    for (var i = 0; i < 8; i += 1) {
-      if (cancelled) ctx.fillStyle = 'rgba(255, 0, 0, 0.72)';
-      else if (i < progress) ctx.fillStyle = meta.color;
-      else ctx.fillStyle = 'rgba(255,255,255,0.12)';
-      ctx.fillRect(52 + i * (segW + gap), h - 44, segW, 10);
-    }
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '500 22px ' + mono;
+    ctx.fillText(overdue ? 'ПРОСРОЧЕНО' : 'СРОК ДО', w - 52, 474);
+    ctx.fillStyle = overdue ? '#ff6b6b' : '#ffffff';
+    ctx.font = '500 34px ' + mono;
+    ctx.fillText(deadlineText, w - 52, 512);
+    ctx.textAlign = 'left';
 
     // Рубиновый тон при отказе
     if (intentKey === 'reject') {
@@ -569,24 +576,24 @@
     var indices = [];
     var vertex = 0;
     var amp = 0.034;
-    var steps = 8;
-    var packingBottom = -0.32;
-    var packingTop = 0.65;
-    var layerGap = 0.055;
+    var steps = 12;
+    var yBottom = -0.32;
+    var yTop = 0.65;
+    var sheetGap = 0.075;
 
-    function addStrip(cx, cz, cw, cd, y, alongX) {
+    function addSheet(x0, z0, span, alongX) {
       var base = vertex;
       for (var i = 0; i <= steps; i += 1) {
-        var t = i / steps - 0.5;
-        var wave = i % 2 === 0 ? 0 : amp;
+        var u = i / steps;
+        var wave = (i % 2 === 0 ? 1 : -1) * amp;
         if (alongX) {
-          var x = cx + t * cw;
-          positions.push(x, y + wave, cz - cd / 2, x, y + wave, cz + cd / 2);
+          var x = x0 + u * span;
+          positions.push(x, yBottom, z0 + wave, x, yTop, z0 + wave);
         } else {
-          var z = cz + t * cd;
-          positions.push(cx - cw / 2, y + wave, z, cx + cw / 2, y + wave, z);
+          var z = z0 + u * span;
+          positions.push(x0 + wave, yBottom, z, x0 + wave, yTop, z);
         }
-        uvs.push(i / steps, 0, i / steps, 1);
+        uvs.push(u, 0, u, 1);
         vertex += 2;
       }
       for (var k = 0; k < steps; k += 1) {
@@ -598,17 +605,20 @@
     var wall = 0.06;
     var sectionZ = [-0.535, 0, 0.535];
     var sectionD = [0.49, 0.54, 0.49];
-    var layer = 0;
-    for (var y = packingBottom; y <= packingTop; y += layerGap) {
-      sectionZ.forEach(function (cz, si) {
-        var innerHalf = widthAt(cz) / 2 - wall;
-        [-1, 1].forEach(function (side) {
-          var cx = side * (innerHalf / 2);
-          addStrip(cx, cz, innerHalf - 0.05, sectionD[si] - 0.04, y, layer % 2 === 0);
-        });
+    sectionZ.forEach(function (cz, si) {
+      var innerHalf = widthAt(cz) / 2 - wall;
+      [-1, 1].forEach(function (side) {
+        var cx = side * (innerHalf / 2);
+        var cellW = innerHalf - 0.05;
+        var cellD = sectionD[si] - 0.06;
+        var sheets = Math.max(2, Math.floor(cellD / sheetGap));
+        for (var n = 0; n < sheets; n += 1) {
+          var frac = (n + 0.5) / sheets - 0.5;
+          if (n % 2 === 0) addSheet(cx - cellW / 2, cz + frac * cellD, cellW, true);
+          else addSheet(cx + frac * cellW, cz - cellD / 2, cellD, false);
+        }
       });
-      layer += 1;
-    }
+    });
 
     var geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));

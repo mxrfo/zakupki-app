@@ -10,15 +10,15 @@ var novaStageFilter = '';
 
   // Презентационные слоты: порядок, цвет, короткая метка.
   var SLOTS = [
-    { code: 'ST-01', color: '#B0B2B5', text: '#141414' },
-    { code: 'ST-02', color: '#FFE100', text: '#141414' },
-    { code: 'ST-03', color: '#00B2FF', text: '#141414' },
-    { code: 'ST-04', color: '#FF6D00', text: '#141414' },
-    { code: 'ST-05', color: '#FF2E8A', text: '#FFFFFF' },
-    { code: 'ST-06', color: '#4B00FF', text: '#FFFFFF' },
-    { code: 'ST-07', color: '#B2E627', text: '#141414' },
-    { code: 'ST-08', color: '#00D900', text: '#141414' },
-    { code: 'ST-09', color: '#FF0000', text: '#FFFFFF' },
+    { code: 'ST-01', color: '#B0B2B5', text: '#141414', shortName: 'СОЗДАНИЕ' },
+    { code: 'ST-02', color: '#FFE100', text: '#141414', shortName: 'СБОР ДАННЫХ' },
+    { code: 'ST-03', color: '#00B2FF', text: '#141414', shortName: 'СОГЛАСОВАНИЕ' },
+    { code: 'ST-04', color: '#FF6D00', text: '#141414', shortName: 'ДОРАБОТКА' },
+    { code: 'ST-05', color: '#FF2E8A', text: '#FFFFFF', shortName: 'СЧЁТ И ОПЛАТА' },
+    { code: 'ST-06', color: '#4B00FF', text: '#FFFFFF', shortName: 'ОПЛАТА' },
+    { code: 'ST-07', color: '#B2E627', text: '#141414', shortName: 'ДОСТАВКА' },
+    { code: 'ST-08', color: '#00D900', text: '#141414', shortName: 'ВЫПОЛНЕНО' },
+    { code: 'ST-09', color: '#FF0000', text: '#FFFFFF', shortName: 'ОТМЕНЕНО' },
   ];
 
   function stageList() {
@@ -83,6 +83,7 @@ var novaStageFilter = '';
       slot: idx + 1,
       order: idx + 1,
       label: String(label),
+      shortName: slot.shortName,
       shortLabel: String(label).toUpperCase().slice(0, 26),
       color: color,
       crmColor: crmColor,
