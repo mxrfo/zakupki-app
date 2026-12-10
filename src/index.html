@@ -665,6 +665,27 @@
                 <span class="position-list-title"
                   >Позиции закупки · <b id="create-pos-count">0</b></span
                 >
+                <div class="position-nav" id="position-nav" hidden>
+                  <button
+                    type="button"
+                    class="position-nav__btn"
+                    data-pos-step="-1"
+                    aria-label="Предыдущая позиция"
+                    title="Предыдущая позиция"
+                  >
+                    ‹
+                  </button>
+                  <span class="position-nav__label" id="position-nav-label">0 / 0</span>
+                  <button
+                    type="button"
+                    class="position-nav__btn"
+                    data-pos-step="1"
+                    aria-label="Следующая позиция"
+                    title="Следующая позиция"
+                  >
+                    ›
+                  </button>
+                </div>
                 <div class="position-list-actions">
                   <button type="button" class="btn btn-sm" onclick="openPastItemsModal()">
                     <svg

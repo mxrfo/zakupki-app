@@ -600,9 +600,51 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 320px;
+  max-height: clamp(240px, 42vh, 460px);
   overflow-y: auto;
-  padding-right: 2px;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+}
+
+.position-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.position-nav[hidden] {
+  display: none;
+}
+
+.position-nav__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-btn);
+  font-size: 16px;
+  line-height: 1;
+  color: var(--ink);
+  transition:
+    border-color var(--dur-base) ease,
+    background-color var(--dur-base) ease;
+}
+
+.position-nav__btn:hover {
+  border-color: var(--ink);
+  background: rgba(20, 20, 20, 0.05);
+}
+
+.position-nav__label {
+  min-width: 48px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-dim);
+  font-variant-numeric: tabular-nums;
 }
 
 .create-footer {
@@ -716,6 +758,7 @@
 }
 
 .pos-card {
+  flex: none;
   border: 1px solid var(--line-strong);
   background: var(--surface);
   border-radius: var(--radius-btn);
@@ -1007,6 +1050,7 @@
 }
 
 .pos-empty {
+  flex: none;
   padding: 16px;
   border: 1px dashed var(--line-strong);
   background: var(--surface);

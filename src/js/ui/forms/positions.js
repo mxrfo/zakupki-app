@@ -197,6 +197,10 @@ function addDetailRow(data) {
 
   container.appendChild(details);
   container.classList.remove('is-collapsed');
+  cancelAnimationFrame(container._scrollRaf);
+  container._scrollRaf = requestAnimationFrame(function () {
+    container.scrollTop = container.scrollHeight;
+  });
   updatePositionNumbers();
   updateToggleAllBtnState();
   renderEmptyState();

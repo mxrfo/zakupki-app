@@ -433,12 +433,88 @@
     }
   }
 
+  function updatePositionNav() {
+    var container = document.getElementById('purchase-items-container');
+    var nav = document.getElementById('position-nav');
+    var label = document.getElementById('position-nav-label');
+    if (!container || !nav) return;
+    var cards = container.querySelectorAll('.pos-card');
+    nav.hidden = cards.length < 2;
+    var idx = Number(container.dataset.currentPos || 0);
+    if (idx >= cards.length) idx = cards.length - 1;
+    if (idx < 0) idx = 0;
+    container.dataset.currentPos = String(idx);
+    if (label) label.textContent = cards.length ? idx + 1 + ' / ' + cards.length : '0 / 0';
+  }
+
+  function stepPosition(direction) {
+    var container = document.getElementById('purchase-items-container');
+    if (!container) return;
+    var cards = Array.prototype.slice.call(container.querySelectorAll('.pos-card'));
+    if (!cards.length) return;
+    var idx = Number(container.dataset.currentPos || 0) + direction;
+    if (idx < 0) idx = cards.length - 1;
+    if (idx >= cards.length) idx = 0;
+    container.dataset.currentPos = String(idx);
+    var card = cards[idx];
+    if (card.tagName === 'DETAILS') card.open = true;
+    container.dataset.navLock = String(Date.now() + 600);
+    var target =
+      card.getBoundingClientRect().top -
+      container.getBoundingClientRect().top +
+      container.scrollTop;
+    container.scrollTo({ top: Math.max(0, target - 4), behavior: 'auto' });
+    updatePositionNav();
+  }
+
+  function bindPositionNav() {
+    document.querySelectorAll('[data-pos-step]').forEach(function (btn) {
+      if (btn.dataset.posBound) return;
+      btn.dataset.posBound = 'true';
+      btn.addEventListener('click', function () {
+        stepPosition(Number(btn.dataset.posStep));
+      });
+    });
+    var container = document.getElementById('purchase-items-container');
+    if (container && !container.dataset.posScrollBound) {
+      container.dataset.posScrollBound = 'true';
+      container.addEventListener(
+        'scroll',
+        function () {
+          if (container._navRaf) return;
+          if (Date.now() < Number(container.dataset.navLock || 0)) {
+            container.dataset.navLock = String(Date.now() + 150);
+            return;
+          }
+          container._navRaf = requestAnimationFrame(function () {
+            container._navRaf = 0;
+            var cards = Array.prototype.slice.call(container.querySelectorAll('.pos-card'));
+            if (!cards.length) return;
+            var top = container.getBoundingClientRect().top;
+            var offset = container.scrollTop;
+            var idx = 0;
+            cards.forEach(function (card, i) {
+              var rel = card.getBoundingClientRect().top - top + offset;
+              if (rel <= offset + 8) idx = i;
+            });
+            container.dataset.currentPos = String(idx);
+            var label = document.getElementById('position-nav-label');
+            if (label) label.textContent = idx + 1 + ' / ' + cards.length;
+          });
+        },
+        { passive: true },
+      );
+    }
+    updatePositionNav();
+  }
+
   function observePositions() {
     var container = document.getElementById('purchase-items-container');
     if (!container || typeof MutationObserver === 'undefined') return;
     var update = function () {
       var counter = document.getElementById('create-pos-count');
       if (counter) counter.textContent = String(container.querySelectorAll('.pos-card').length);
+      updatePositionNav();
     };
     new MutationObserver(update).observe(container, { childList: true });
     update();
@@ -565,6 +641,7 @@
     decorateAdminTabs();
     applyBrandLogo();
     observePositions();
+    bindPositionNav();
     bindCreateAiPaste();
     observeButtonLabels();
     ensureButtonLabels(document);
