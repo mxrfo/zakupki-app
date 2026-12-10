@@ -110,7 +110,7 @@ function goCreateStep(n, dir) {
     s.classList.toggle('done', sn < n);
   });
   const fill = document.getElementById('cs-fill');
-  if (fill) fill.style.width = ((n - 1) / 2) * 66.66 + '%';
+  if (fill) fill.style.width = ((n - 1) / 2) * 100 + '%';
   const back = document.getElementById('btn-create-back');
   const next = document.getElementById('btn-create-next');
   const save = document.getElementById('btn-save-create');

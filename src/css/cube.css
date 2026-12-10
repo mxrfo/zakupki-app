@@ -121,14 +121,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px;
   max-width: 680px;
   width: 100%;
+  min-height: 54px;
   margin: 0 auto;
   padding: 8px;
   border: 1px solid var(--ink);
   background: var(--surface);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
 }
 
 .action-dock__btn {
@@ -236,6 +240,10 @@
 
 /* ── Скрытие сцены в 2D/списке ──────────────────────────── */
 
+body.nova-empty .stage-viewport {
+  display: none;
+}
+
 body.nova-2d-view .stage-viewport,
 body.nova-table-view .stage-viewport {
   display: none;
@@ -256,6 +264,7 @@ body.nova-table-view .stage-viewport {
   .action-dock {
     gap: 4px;
     padding: 6px;
+    justify-content: flex-start;
   }
   .action-dock__btn {
     padding: 0 8px;

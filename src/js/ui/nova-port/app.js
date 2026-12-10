@@ -357,6 +357,81 @@
     tab.dataset.novaColorBound = 'true';
   }
 
+  function decorateAdminTabs() {
+    var map = {
+      main: 'settings',
+      roles: 'user',
+      crm: 'file-text',
+      deps: 'list',
+      absence: 'clock',
+      bot: 'send',
+      stages: 'grid',
+      logs: 'list',
+    };
+    document.querySelectorAll('.admin-tab').forEach(function (tab) {
+      if (tab.querySelector('svg')) return;
+      var name = map[tab.dataset.tab] || 'settings';
+      tab.insertAdjacentHTML('afterbegin', window.NovaIcons.icon(name, 14));
+    });
+    var hint = document.getElementById('settings-entity-hint');
+    if (hint && typeof ENTITY_TYPE_ID !== 'undefined') {
+      hint.textContent = 'Панель администратора · Bitrix24 смарт-процесс ' + ENTITY_TYPE_ID;
+    }
+  }
+
+  // ── ИИ-блок в мастере создания ───────────────────────
+
+  function updateCreateAiHint() {
+    var input = document.getElementById('create-ai-link');
+    var hint = document.getElementById('create-ai-hint');
+    if (!input || !hint) return;
+    hint.textContent = input.value.trim()
+      ? 'Указана ссылка на товар'
+      : 'Загрузите фото спецификации или укажите ссылку';
+  }
+
+  function openCreateAiParse(mode) {
+    var container = document.getElementById('purchase-items-container');
+    if (!container) return;
+    var card = container.querySelector('.pos-card');
+    if (!card && typeof addDetailRow === 'function') {
+      addDetailRow();
+      card = container.querySelector('.pos-card');
+    }
+    if (!card) {
+      if (typeof showToast === 'function') showToast('Сначала добавьте позицию', 'info');
+      return;
+    }
+    if (mode === 'link') {
+      var link = document.getElementById('create-ai-link');
+      var target = card.querySelector('.det-link');
+      if (link && target && link.value.trim()) target.value = link.value.trim();
+    }
+    if (typeof window.openAiParseModal !== 'function') return;
+    window.openAiParseModal(card);
+    if (mode === 'photo') {
+      var file = document.getElementById('ai-file-input');
+      if (file) file.click();
+    } else {
+      var url = document.getElementById('ai-url-input');
+      if (url) {
+        url.focus();
+        if (url.select) url.select();
+      }
+    }
+  }
+
+  function observePositions() {
+    var container = document.getElementById('purchase-items-container');
+    if (!container || typeof MutationObserver === 'undefined') return;
+    var update = function () {
+      var counter = document.getElementById('create-pos-count');
+      if (counter) counter.textContent = String(container.querySelectorAll('.pos-card').length);
+    };
+    new MutationObserver(update).observe(container, { childList: true });
+    update();
+  }
+
   // ── Поиск и клавиатура ───────────────────────────────
 
   function bindSearch() {
@@ -422,6 +497,8 @@
     wrapRender();
     bindSearch();
     bindStageTab();
+    decorateAdminTabs();
+    observePositions();
     observeButtonLabels();
     ensureButtonLabels(document);
     document.querySelectorAll('[data-tab]').forEach(function (btn) {
@@ -449,6 +526,8 @@
   window.openAdminOrMenu = openAdminOrMenu;
   window.resetPurchaseFilters = resetPurchaseFilters;
   window.clearStageFilter = clearStageFilter;
+  window.openCreateAiParse = openCreateAiParse;
+  window.updateCreateAiHint = updateCreateAiHint;
 
   if (document.readyState === 'complete') {
     init();

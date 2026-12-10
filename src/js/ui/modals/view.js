@@ -175,7 +175,7 @@ ${isPostponed ? `<div class="purchase-modal__postponed">Отложено до: $
   <div class="pm-summary__cell pm-summary__cell--right">
     <span class="pm-summary__label">Сумма закупки</span>
     <strong class="pm-summary__total">${escapeHtml(formatMoney(totalAmount))}</strong>
-    <span class="pm-summary__sub">Товары ${escapeHtml(formatMoney(productAmount))} · Доставка ${escapeHtml(formatMoney(deliveryAmount))}</span>
+    <span class="pm-summary__sub"><span>Товары ${escapeHtml(formatMoney(productAmount))}</span><span>Доставка ${escapeHtml(formatMoney(deliveryAmount))}</span></span>
   </div>
 </section>
 

@@ -481,22 +481,25 @@
     </div>
     <div
       id="modal-create"
-      class="modal-overlay"
+      class="modal-overlay create-overlay"
       role="dialog"
       aria-modal="true"
       aria-labelledby="create-modal-title"
     >
-      <div class="modal create-modal" id="create-modal-content">
-        <div class="modal-header">
-          <div class="modal-header-title">
-            <h2 id="create-modal-title">Создать запрос на закупку</h2>
-            <span class="modal-header-sum hidden" id="create-header-sum">0.00 ₽</span>
+      <div class="modal create-modal nova-brackets" id="create-modal-content">
+        <div class="create-modal__header">
+          <div class="create-modal__heading">
+            <p class="create-modal__eyebrow">Смарт-процесс · Закупки</p>
+            <div class="create-modal__title-row">
+              <h2 id="create-modal-title">Создать запрос на закупку</h2>
+              <span class="create-modal__sum hidden" id="create-header-sum">0.00 ₽</span>
+            </div>
           </div>
           <button
             class="btn-close"
             onclick="closeModal('modal-create')"
             type="button"
-            aria-label="Закрыть"
+            aria-label="Закрыть окно создания запроса"
           >
             <svg
               viewBox="0 0 24 24"
@@ -516,139 +519,234 @@
           <div class="cs-steps">
             <div class="cs-fill" id="cs-fill"></div>
             <button type="button" class="cs-step active" data-step="1" onclick="tryGoCreateStep(1)">
-              <span class="cs-num">1</span>
+              <span class="cs-num">01</span>
               <span class="cs-label">Основная информация</span>
             </button>
             <button type="button" class="cs-step" data-step="2" onclick="tryGoCreateStep(2)">
-              <span class="cs-num">2</span>
+              <span class="cs-num">02</span>
               <span class="cs-label">Позиции закупки</span>
             </button>
             <button type="button" class="cs-step" data-step="3" onclick="tryGoCreateStep(3)">
-              <span class="cs-num">3</span>
+              <span class="cs-num">03</span>
               <span class="cs-label">Итоги</span>
             </button>
           </div>
         </div>
-        <form id="form-create" onsubmit="submitCreateRequest(event)">
-          <div class="modal-body">
+        <form id="form-create" onsubmit="submitCreateRequest(event)" class="create-form">
+          <div class="modal-body create-body">
             <input type="hidden" id="edit-item-id" />
             <input type="hidden" id="create-amount-product" value="" />
             <div class="step-panel active" data-step="1">
-              <div class="form-block">
-                <div class="form-group">
-                  <label for="create-dept">Ответственный отдел *</label>
-                  <select id="create-dept" required></select>
-                </div>
+              <div class="create-field">
+                <label for="create-dept">Ответственный отдел *</label>
+                <select id="create-dept" required></select>
               </div>
-              <div class="form-block form-block-pair">
-                <div class="form-group">
+              <div class="create-row">
+                <div class="create-field">
                   <label for="create-section">Раздел направления расхода д/с *</label>
                   <select id="create-section" required onchange="updateDirectionsCreate()"></select>
                 </div>
-                <div class="form-group">
+                <div class="create-field">
                   <label for="create-direction">Направление расхода д/с *</label>
                   <select id="create-direction" required></select>
                 </div>
               </div>
-              <div class="form-block">
-                <div class="form-group form-group--date">
-                  <label for="create-deadline">Крайний срок закупки *</label>
-                  <input type="date" id="create-deadline" required />
-                </div>
+              <div class="create-field create-field--date">
+                <label for="create-deadline">Крайний срок закупки *</label>
+                <input type="date" id="create-deadline" required />
               </div>
             </div>
             <div class="step-panel" data-step="2">
-              <div class="position-list-sticky">
-                <div class="form-group">
-                  <label for="create-short-desc">Краткое описание *</label>
-                  <input
-                    type="text"
-                    id="create-short-desc"
-                    required
-                    placeholder="Например: оборудование для лаборатории"
-                  />
-                </div>
-                <div class="flex-between position-list-header">
-                  <h5 class="subsection-title">Позиции закупки</h5>
-                  <div class="position-list-actions">
-                    <button type="button" class="btn btn-sm" onclick="openPastItemsModal()">
-                      <svg
-                        class="btn-icon-left"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M3 3v5h5" />
-                        <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" />
-                        <path d="M12 7v5l4 2" />
-                      </svg>
-                      Выбрать из прошлых
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn-sm"
-                      id="btn-toggle-all-positions"
-                      onclick="toggleAllPositions()"
-                      hidden
+              <div class="ai-inline">
+                <div class="ai-inline__head">
+                  <span class="ai-inline__title">
+                    <svg
+                      class="ai-inline__spark"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
                     >
-                      Свернуть все
-                    </button>
+                      <path
+                        d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"
+                      />
+                      <path d="M20 3v4" />
+                      <path d="M22 5h-4" />
+                      <path d="M4 17v2" />
+                      <path d="M5 18H3" />
+                    </svg>
+                    ИИ-обработка заявки по фото и ссылке
+                  </span>
+                  <span class="ai-inline__tag">OCR &amp; Каталог</span>
+                </div>
+                <div class="ai-inline__channels">
+                  <button
+                    type="button"
+                    class="ai-inline__photo"
+                    onclick="openCreateAiParse('photo')"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"
+                      />
+                      <circle cx="12" cy="13" r="3" />
+                    </svg>
+                    <span>Прикрепить фото / счёт</span>
+                  </button>
+                  <div class="ai-inline__link">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                    </svg>
+                    <input
+                      type="url"
+                      id="create-ai-link"
+                      placeholder="Ссылка на товар / каталог..."
+                      oninput="updateCreateAiHint()"
+                    />
                   </div>
                 </div>
+                <div class="ai-inline__foot">
+                  <p class="ai-inline__hint" id="create-ai-hint">
+                    Загрузите фото спецификации или укажите ссылку
+                  </p>
+                  <button
+                    type="button"
+                    class="ai-inline__run nova-rainbow-hover"
+                    onclick="openCreateAiParse('link')"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 8V4H8" />
+                      <rect width="16" height="12" x="4" y="8" rx="2" />
+                      <path d="M2 14h2" />
+                      <path d="M20 14h2" />
+                      <path d="M15 13v2" />
+                      <path d="M9 13v2" />
+                    </svg>
+                    <span>Разобрать ИИ</span>
+                  </button>
+                </div>
               </div>
-              <div id="purchase-items-container" class="position-list"></div>
-              <button type="button" class="btn btn-sm mt-4" onclick="addDetailRow()">
-                <svg
-                  class="btn-icon-left"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
+              <div class="create-field">
+                <label for="create-short-desc">Краткое описание (что нужно закупить) *</label>
+                <input
+                  type="text"
+                  id="create-short-desc"
+                  required
+                  placeholder="Например: оборудование и комплектующие для участка №3"
+                />
+              </div>
+              <div class="position-list-header">
+                <span class="position-list-title"
+                  >Позиции закупки · <b id="create-pos-count">0</b></span
                 >
-                  <line x1="12" y1="5" x2="12" y2="19" />
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-                Добавить позицию
-              </button>
+                <div class="position-list-actions">
+                  <button type="button" class="btn btn-sm" onclick="openPastItemsModal()">
+                    <svg
+                      class="btn-icon-left"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 3v5h5" />
+                      <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" />
+                      <path d="M12 7v5l4 2" />
+                    </svg>
+                    Выбрать из прошлых
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    id="btn-toggle-all-positions"
+                    onclick="toggleAllPositions()"
+                    hidden
+                  >
+                    Свернуть все
+                  </button>
+                  <button type="button" class="btn btn-sm btn-primary" onclick="addDetailRow()">
+                    <svg
+                      class="btn-icon-left"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <line x1="12" y1="5" x2="12" y2="19" />
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    Добавить позицию
+                  </button>
+                </div>
+              </div>
+              <div id="purchase-items-container" class="position-list thin-scroll"></div>
             </div>
             <div class="step-panel" data-step="3">
               <div id="create-review-container"></div>
             </div>
           </div>
-          <div class="modal-footer">
+          <div class="modal-footer create-footer">
             <button type="button" class="btn" onclick="closeModal('modal-create')">Отмена</button>
-            <button
-              type="button"
-              class="btn"
-              id="btn-create-back"
-              onclick="prevCreateStep()"
-              style="display: none"
-            >
-              Назад
-            </button>
-            <button
-              type="button"
-              class="btn btn-primary"
-              id="btn-create-next"
-              onclick="nextCreateStep()"
-            >
-              Далее
-            </button>
-            <button
-              type="submit"
-              class="btn btn-primary"
-              id="btn-save-create"
-              style="display: none"
-            >
-              Сохранить
-            </button>
+            <div class="create-footer__right">
+              <button
+                type="button"
+                class="btn"
+                id="btn-create-back"
+                onclick="prevCreateStep()"
+                style="display: none"
+              >
+                Назад
+              </button>
+              <button
+                type="button"
+                class="btn nova-rainbow-hover"
+                id="btn-create-next"
+                onclick="nextCreateStep()"
+              >
+                Далее
+              </button>
+              <button
+                type="submit"
+                class="btn nova-rainbow-hover"
+                id="btn-save-create"
+                style="display: none"
+              >
+                Сохранить
+              </button>
+            </div>
           </div>
         </form>
       </div>
@@ -1084,7 +1182,12 @@
     >
       <div class="modal modal-xl settings-modal__dialog">
         <div class="modal-header">
-          <h2 id="settings-title">Настройки приложения</h2>
+          <div class="settings-modal__heading">
+            <p class="settings-modal__eyebrow" id="settings-entity-hint">
+              Панель администратора · Bitrix24 смарт-процесс
+            </p>
+            <h2 id="settings-title">Настройки приложения</h2>
+          </div>
           <button
             class="btn-close settings-modal__close"
             onclick="closeModal('modal-settings')"
@@ -1359,6 +1462,7 @@
           </div>
         </div>
         <div class="modal-footer settings-modal__footer">
+          <button class="btn" type="button" onclick="closeModal('modal-settings')">Отмена</button>
           <button class="btn btn-primary settings-modal__save" onclick="saveSettings()">
             Сохранить
           </button>

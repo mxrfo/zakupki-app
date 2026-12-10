@@ -162,6 +162,16 @@ function openActionModal(id, type) {
   submitButton.type = 'submit';
   submitButton.className = `btn ${config.submitClass}`;
   submitButton.textContent = config.submitLabel;
+  if (window.NovaIcons) {
+    const iconName = /approve|confirm_payment/.test(type)
+      ? 'check'
+      : /rework/.test(type)
+        ? 'circle-alert'
+        : /reject/.test(type)
+          ? 'x'
+          : 'send';
+    submitButton.insertAdjacentHTML('afterbegin', window.NovaIcons.icon(iconName, 14));
+  }
   footer.appendChild(submitButton);
 
   openModal(modalId);

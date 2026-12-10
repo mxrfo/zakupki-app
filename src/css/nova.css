@@ -237,6 +237,33 @@
   color: #fff;
 }
 
+.btn-success {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.btn-success:hover {
+  background: var(--success);
+  color: #fff;
+}
+
+.btn-warning {
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.btn-warning:hover {
+  background: var(--warning-strong);
+  border-color: var(--warning-strong);
+  color: #fff;
+}
+
+.btn svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
 .btn-sm {
   height: 28px;
   padding: 0 10px;
