@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="src/css/styles.css" />
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Перейти к содержимому</a>
     <div class="app-shell">
       <header class="site-header">
         <div class="site-header__brand">
@@ -70,7 +71,7 @@
               onclick="toggleUserMenu(event)"
             >
               <span class="user-avatar" id="user-avatar" aria-hidden="true">А</span>
-              <span class="user-display" id="user-display">Загрузка...</span>
+              <span class="user-display" id="user-display">Загрузка…</span>
               <svg
                 class="user-menu-chevron"
                 viewBox="0 0 24 24"
@@ -187,7 +188,7 @@
         <button class="tab-chip" onclick="openAdminOrMenu(event)" type="button">Настройки</button>
       </nav>
 
-      <main class="workspace">
+      <main class="workspace" id="main-content" tabindex="-1">
         <section class="workspace__head">
           <div class="headline-box nova-headline-box">
             <h1 class="headline" id="app-screen-title">Мои запросы</h1>
@@ -402,7 +403,7 @@
         </section>
 
         <div id="app-container" class="notes-grid" role="list">
-          <div class="loading loading-full">Загрузка данных...</div>
+          <div class="loading loading-full">Загрузка данных…</div>
         </div>
 
         <footer class="site-footer">

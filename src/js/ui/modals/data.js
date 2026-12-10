@@ -60,7 +60,7 @@ function openDataModal(id) {
       `<td><input type="text" class="data-det-total" value="${totalVal ? escapeHtml(totalVal.toFixed(2)) : ''}" readonly></td>` +
       `<td><input type="text" class="data-det-supplier" value="${escapeHtml(arrS[i] || '')}"></td>` +
       `<td><input type="url" class="data-det-link" value="${escapeHtml(arrL[i] || '')}"></td>` +
-      `<td class="text-center" style="text-align:center;"><button type="button" class="btn-remove-row" onclick="this.closest('tr').remove();">&times;</button></td>`;
+      `<td class="text-center" style="text-align:center;"><button type="button" class="btn-remove-row" title="Удалить строку" aria-label="Удалить строку" onclick="this.closest('tr').remove();">&times;</button></td>`;
     tbody.appendChild(tr);
   }
   const modalTitle = document.querySelector('#modal-data .modal-header h2');

@@ -1,7 +1,7 @@
 // js/ui/modals/view.js — Модалка просмотра закупки
 
 function openViewModal(id) {
-  const item = items.find((i) => i.id === id);
+  const item = items.find((i) => String(i.id) === String(id));
   if (!item) return;
   const shortDesc = getShortDesc(item);
   const c = getCreatorInfo(item);
@@ -334,17 +334,18 @@ ${
 function renderViewActions(item) {
   const box = document.getElementById('view-actions');
   if (!box) return;
-  const card = document.querySelector(
+  let scope = document.querySelector(
     `#app-container .carousel__item[data-id="${item.id}"] .purchase-card`,
   );
-  if (!card) {
+  if (!scope) scope = document.querySelector(`#app-container tr[data-id="${item.id}"]`);
+  if (!scope) {
     box.innerHTML = '';
     return;
   }
   const buttons = [];
   const actions = Array.from(
-    card.querySelectorAll(
-      '.purchase-card__actions button, .purchase-card__actions a, .purchase-card__action',
+    scope.querySelectorAll(
+      '.purchase-card__actions button, .purchase-card__actions a, .purchase-card__action, .table-action-group button, .table-action-group a',
     ),
   ).filter((b) => !b.disabled);
   const main = actions.find((b) => !b.classList.contains('delete'));
@@ -358,12 +359,15 @@ function renderViewActions(item) {
       `<button class="purchase-modal__action-btn purchase-modal__action-btn--primary" type="button" onclick="viewRunCardAction('main', ${item.id})">${escapeHtml(label)}</button>`,
     );
   }
-  if (card.querySelector('.action-icon-btn[title="Редактировать"]')) {
+  if (
+    scope.querySelector('.action-icon-btn[title="Редактировать"]') ||
+    scope.querySelector('.table-action-icon--edit')
+  ) {
     buttons.push(
       `<button class="purchase-modal__action-btn" type="button" onclick="viewRunCardAction('edit', ${item.id})">Редактировать</button>`,
     );
   }
-  if (card.querySelector('.action-icon-btn.delete')) {
+  if (scope.querySelector('.action-icon-btn.delete')) {
     buttons.push(
       `<button class="purchase-modal__action-btn purchase-modal__action-btn--danger" type="button" onclick="viewRunCardAction('delete', ${item.id})">Удалить</button>`,
     );
@@ -372,19 +376,22 @@ function renderViewActions(item) {
 }
 
 function viewRunCardAction(kind, id) {
-  const card = document.querySelector(
+  let scope = document.querySelector(
     `#app-container .carousel__item[data-id="${id}"] .purchase-card`,
   );
-  if (!card) return;
+  if (!scope) scope = document.querySelector(`#app-container tr[data-id="${id}"]`);
+  if (!scope) return;
   let target = null;
   if (kind === 'edit') {
-    target = card.querySelector('.action-icon-btn[title="Редактировать"]');
+    target =
+      scope.querySelector('.action-icon-btn[title="Редактировать"]') ||
+      scope.querySelector('.table-action-icon--edit');
   } else if (kind === 'delete') {
-    target = card.querySelector('.action-icon-btn.delete');
+    target = scope.querySelector('.action-icon-btn.delete');
   } else {
     target = Array.from(
-      card.querySelectorAll(
-        '.purchase-card__actions button, .purchase-card__actions a, .purchase-card__action',
+      scope.querySelectorAll(
+        '.purchase-card__actions button, .purchase-card__actions a, .purchase-card__action, .table-action-group button, .table-action-group a',
       ),
     )
       .filter((b) => !b.disabled)

@@ -187,12 +187,26 @@
       });
       quick.appendChild(b);
     });
+
+    if (!carousel.dataset.chromeBound) {
+      carousel.dataset.chromeBound = 'true';
+      var refresh = function () {
+        clearTimeout(carousel._chromeTimer);
+        carousel._chromeTimer = setTimeout(renderCarouselChrome, 180);
+      };
+      carousel.addEventListener('click', function (event) {
+        if (event.target.closest('.carousel-dot, .carousel-arrow')) refresh();
+      });
+      var viewport = carousel.querySelector('.carousel__viewport');
+      if (viewport) viewport.addEventListener('scroll', refresh, { passive: true });
+    }
   }
 
   function afterRender() {
     updateMetrics();
     renderStageFilter();
     renderCarouselChrome();
+    ensureButtonLabels(document);
   }
 
   function wrapRender() {
@@ -323,6 +337,32 @@
     });
   }
 
+  // ── Доступные имена иконок-кнопок ────────────────────
+
+  function ensureButtonLabels(root) {
+    var scope = root && root.querySelectorAll ? root : document;
+    if (scope.matches && scope.matches('button:not([aria-label])')) {
+      var own = scope.getAttribute('title') || (scope.textContent || '').trim();
+      if (own) scope.setAttribute('aria-label', own);
+    }
+    scope.querySelectorAll('button:not([aria-label])').forEach(function (b) {
+      var label = b.getAttribute('title') || (b.textContent || '').trim();
+      if (label) b.setAttribute('aria-label', label);
+    });
+  }
+
+  function observeButtonLabels() {
+    if (typeof MutationObserver === 'undefined') return;
+    var observer = new MutationObserver(function (mutations) {
+      mutations.forEach(function (m) {
+        m.addedNodes.forEach(function (node) {
+          if (node.nodeType === 1) ensureButtonLabels(node);
+        });
+      });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
   // ── На��тройки / меню ────────────────────────────────
 
   function openAdminOrMenu(event) {
@@ -343,6 +383,8 @@
     wrapRender();
     bindSearch();
     bindStageTab();
+    observeButtonLabels();
+    ensureButtonLabels(document);
     document.querySelectorAll('[data-tab]').forEach(function (btn) {
       if (btn.classList.contains('tab-btn') || btn.classList.contains('mobile-nav-btn')) return;
       if (btn.classList.contains('tab-chip')) return;
@@ -367,6 +409,7 @@
   window.toggleStageLegend = toggleStageLegend;
   window.openAdminOrMenu = openAdminOrMenu;
   window.resetPurchaseFilters = resetPurchaseFilters;
+  window.clearStageFilter = clearStageFilter;
 
   if (document.readyState === 'complete') {
     init();

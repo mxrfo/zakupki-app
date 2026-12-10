@@ -847,7 +847,7 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
       }
       card.innerHTML = `
         ${isAdminUI || hasApprovalDataEdit || hasApprovalDelegate ? `<button class="purchase-card__rail-hit" type="button" aria-label="Показать дополнительные действия"></button><nav class="purchase-card__side-panel" aria-label="Дополнительные действия">${adminActionsHtml}</nav>` : ''}
-        <div class="purchase-card__surface"></div>
+        <button class="purchase-card__surface" type="button" aria-label="Открыть детали закупки №${safeId}"></button>
         <div class="nova-card nova-card--${actionClass}" data-status="${cardStatus}">
           <div class="nova-card__stripe" style="background-color:${stageColor}"></div>
           <div class="nova-card__body">
@@ -876,7 +876,7 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
             <div class="nova-card__timeline">${pips}</div>
             <div class="nova-card__people"><span>Заказчик: ${escapeHtml(creatorName)}</span><span>Менеджер: ${escapeHtml(managerName)}</span></div>
           </div>
-          ${actionClass ? `<div class="purchase-card__actions purchase-card__actions--${actionClass}${actionClass === 'approval' ? ' purchase-card__approval-actions' : ''}">${buttonsHtml}<button class="btn" type="button" onclick="event.stopPropagation(); openViewModal(${safeId})">Детали</button></div>` : ''}
+          ${actionClass ? `<div class="purchase-card__actions purchase-card__actions--${actionClass}${actionClass === 'approval' ? ' purchase-card__approval-actions' : ''}">${buttonsHtml}<button class="btn purchase-card__details-btn" type="button" onclick="event.stopPropagation(); openViewModal(${safeId})">Детали</button></div>` : ''}
           ${isFullView && econComment ? `<div class="nova-card__comment">${econComment}</div>` : ''}
           ${isFullView && isAmountChanged ? `<div class="purchase-card__warning">${ALERT_TRIANGLE_ICON}<span>Сумма изменена: <b>${escapeHtml(formatMoney(savedAmount))}</b> <span class="purchase-card__warning-arrow">→</span> <b>${escapeHtml(formatMoney(currentTotalAmount))}</b></span></div>` : ''}
         </div>
@@ -1066,7 +1066,7 @@ function renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI) {
     const safeStageName = escapeHtml(stage.name || 'Неизвестно');
     const stageCell = `<span class="note-badge" style="background:${stageColor}">${safeStageName}</span>`;
     const cells = {
-      name: `<td class="col-name"><div class="clickable-title table-purchase-name" onclick="openViewModal(${safeId})"><span class="table-purchase-number">Закупка №${safeId}</span><span class="table-purchase-date">от ${createdDateDisplay}</span>${commentIcon || clockIcon ? `<span class="table-purchase-icons">${commentIcon}${clockIcon}</span>` : ''}</div></td>`,
+      name: `<td class="col-name"><button type="button" class="clickable-title table-purchase-name" onclick="openViewModal(${safeId})"><span class="table-purchase-number">Закупка №${safeId}</span><span class="table-purchase-date">от ${createdDateDisplay}</span>${commentIcon || clockIcon ? `<span class="table-purchase-icons">${commentIcon}${clockIcon}</span>` : ''}</button></td>`,
       status: `<td class="col-status">${stageCell}</td>`,
       creator: `<td class="col-creator"><div class="text-bold">${creatorName}</div><div class="text-muted-small">${creatorDept}</div></td>`,
       executor: `<td class="col-executor">${deptName}</td>`,

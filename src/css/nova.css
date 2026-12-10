@@ -447,6 +447,26 @@ input[type="file"].link-hidden {
   display: none !important;
 }
 
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: calc(var(--z-toast) + 1);
+  padding: 8px 12px;
+  border: 1px solid var(--ink);
+  background: var(--surface-elevated);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transform: translateY(-160%);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
 .flex-between {
   display: flex;
   align-items: center;

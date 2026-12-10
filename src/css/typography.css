@@ -12,6 +12,8 @@ h6 {
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.02em;
+  text-wrap: balance;
+  scroll-margin-top: calc(var(--header-h) + 12px);
 }
 
 h1 {
@@ -39,6 +41,7 @@ h6 {
 
 p {
   line-height: 1.5;
+  text-wrap: pretty;
 }
 
 b,

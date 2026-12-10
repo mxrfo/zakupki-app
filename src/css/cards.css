@@ -231,6 +231,10 @@
   inset: 0;
   z-index: 1;
   cursor: pointer;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
 }
 
 .purchase-card__surface ~ * {
@@ -439,6 +443,8 @@
 }
 
 .nova-card__invoice {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -497,6 +503,8 @@
 /* ── Панель действий карточки ──────────────────────────── */
 
 .purchase-card__actions {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   flex-wrap: wrap;

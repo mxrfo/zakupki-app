@@ -96,6 +96,12 @@
   flex-direction: column;
   gap: 2px;
   min-width: 140px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
 }
 
 .clickable-title:hover .table-purchase-number {

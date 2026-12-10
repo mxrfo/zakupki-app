@@ -249,7 +249,7 @@ function addDataDetailRow() {
     `<td><input type="text" class="data-det-total" readonly></td>` +
     `<td><input type="text" class="data-det-supplier"></td>` +
     `<td><input type="url" class="data-det-link"></td>` +
-    `<td class="text-center" style="text-align:center;"><button type="button" class="btn-remove-row" onclick="this.closest('tr').remove();">&times;</button></td>`;
+    `<td class="text-center" style="text-align:center;"><button type="button" class="btn-remove-row" title="Удалить строку" aria-label="Удалить строку" onclick="this.closest('tr').remove();">&times;</button></td>`;
   document.getElementById('data-detail-tbody').appendChild(tr);
 }
 

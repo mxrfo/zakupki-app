@@ -15,9 +15,11 @@
 }
 
 html {
+  color-scheme: light;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
+  -webkit-tap-highlight-color: rgba(20, 20, 20, 0.08);
 }
 
 html,
@@ -73,6 +75,7 @@ input[type="file"],
 input[type="date"],
 a {
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 button:disabled,
