@@ -325,6 +325,25 @@
     return null;
   }
 
+  function departmentForScreen(item) {
+    var dept = '';
+    if (typeof getDisplayValue === 'function' && actualFields.dept) {
+      dept = getDisplayValue(item, actualFields.dept, 'dept');
+    }
+    if ((!dept || dept === '—') && typeof getCreatorInfo === 'function') {
+      dept = getCreatorInfo(item).dept || '';
+    }
+    if ((!dept || dept === '—') && typeof userDepts !== 'undefined') {
+      var mgr = item[actualFields.manager];
+      var mgrId = Array.isArray(mgr) ? mgr[0] : mgr;
+      if (mgrId) dept = userDepts[mgrId] || '';
+    }
+    if ((!dept || dept === '—') && typeof userDepts !== 'undefined' && currentUser) {
+      dept = userDepts[currentUser.ID] || '';
+    }
+    return dept && dept !== '—' ? String(dept) : 'ОТДЕЛ НЕ УКАЗАН';
+  }
+
   function drawScreenCanvas(canvas, item, intentKey) {
     var ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -344,85 +363,100 @@
 
     // Верхняя цветная плашка стадии
     ctx.fillStyle = meta.color;
-    ctx.fillRect(0, 0, w, 6);
+    ctx.fillRect(0, 0, w, 8);
 
     // Тонкая рамка экрана
     ctx.strokeStyle = 'rgba(255,255,255,0.08)';
     ctx.lineWidth = 2;
-    ctx.strokeRect(12, 12, w - 24, h - 24);
+    ctx.strokeRect(14, 14, w - 28, h - 28);
 
-    ctx.textBaseline = 'top';
+    ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'left';
 
-    // Верхний ряд: номер + отдел, справа плашка стадии
+    // Номер закупки
     ctx.fillStyle = '#ffffff';
     ctx.font = '800 60px ' + mono;
-    ctx.fillText('№' + String(item.id), 34, 30);
+    ctx.fillText('№' + String(item.id), 52, 82);
 
-    var deptName = displayValue(item, actualFields.dept, 'dept');
+    // Реальный отдел
+    var dept = departmentForScreen(item);
     ctx.fillStyle = '#f1f5f9';
     ctx.font = '700 24px ' + mono;
-    ctx.fillText(truncate(String(deptName).toUpperCase(), 34), 36, 100);
+    ctx.fillText(truncate(dept.toUpperCase(), 30), 280, 84);
 
-    var stageText = meta.code + ' · ' + String(meta.label).toUpperCase();
-    ctx.font = '700 28px ' + mono;
-    var stageW = Math.min(430, ctx.measureText(truncate(stageText, 30)).width + 36);
+    // Плашка стадии
+    var stageText = truncate(meta.code + ' · ' + String(meta.label).toUpperCase(), 26);
+    var pillW = 380;
+    var pillH = 58;
+    var pillX = w - pillW - 34;
+    var pillY = 44;
     ctx.fillStyle = meta.color;
-    ctx.fillRect(w - stageW - 34, 34, stageW, 50);
+    ctx.fillRect(pillX, pillY, pillW, pillH);
     ctx.fillStyle = meta.text;
-    ctx.fillText(truncate(stageText, 30), w - stageW - 16, 44);
+    ctx.font = '700 28px ' + mono;
+    ctx.textAlign = 'center';
+    ctx.fillText(stageText, pillX + pillW / 2, 82);
+    ctx.textAlign = 'left';
 
-    // Второй ряд: раздел бейджем + направление
+    // Раздел бейджем и направление
     var section = displayValue(item, actualFields.section, 'enum');
     var direction = displayValue(item, actualFields.direction, 'enum');
     ctx.font = '500 21px ' + mono;
-    var badgeW = Math.min(330, ctx.measureText(String(section).toUpperCase()).width + 28);
+    var sectionText = truncate(String(section).toUpperCase(), 22);
+    var badgeW = Math.min(300, ctx.measureText(sectionText).width + 28);
     ctx.strokeStyle = 'rgba(255,255,255,0.24)';
     ctx.lineWidth = 2;
-    ctx.strokeRect(34, 146, badgeW, 38);
+    ctx.strokeRect(52, 126, badgeW, 40);
     ctx.fillStyle = '#cbd5e1';
-    ctx.fillText(truncate(String(section).toUpperCase(), 26), 48, 154);
+    ctx.fillText(sectionText, 66, 154);
+    ctx.font = '600 26px ' + sans;
+    ctx.fillText(truncate(String(direction).toUpperCase(), 34), 52 + badgeW + 18, 156);
 
-    ctx.fillStyle = '#cbd5e1';
-    ctx.font = '600 25px ' + sans;
-    ctx.fillText(truncate(String(direction).toUpperCase(), 36), 34, 198);
+    // Разделитель
+    ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(52, 182);
+    ctx.lineTo(w - 52, 182);
+    ctx.stroke();
 
-    // Центральная зона
+    // Центральный блок
     var banner = intentBanner(item, intentKey);
     if (banner) {
       ctx.strokeStyle = banner.tone;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 3;
       ctx.fillStyle = hexToRgba(banner.tone, 0.12);
-      ctx.fillRect(34, 262, w - 68, 150);
-      ctx.strokeRect(34, 262, w - 68, 150);
+      ctx.fillRect(52, 210, w - 104, 160);
+      ctx.strokeRect(52, 210, w - 104, 160);
       ctx.fillStyle = '#ffffff';
-      fitFont(ctx, banner.title, w - 116, 34, mono, 600, 18);
-      ctx.fillText(banner.title, 54, 290);
+      fitFont(ctx, banner.title, w - 140, 32, mono, 600, 16);
+      ctx.fillText(banner.title, 72, 274);
       if (banner.sub) {
         ctx.fillStyle = '#cbd5e1';
         ctx.font = '500 24px ' + sans;
-        ctx.fillText(truncate(banner.sub, 48), 54, 344);
+        ctx.fillText(truncate(banner.sub, 54), 72, 324);
       }
     } else {
       ctx.fillStyle = '#94a3b8';
       ctx.font = '500 20px ' + mono;
-      ctx.fillText('ЧТО НУЖНО ЗАКУПИТЬ', 34, 262);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '600 38px ' + sans;
+      ctx.fillText('ЧТО НУЖНО ЗАКУПИТЬ', 52, 214);
       var desc = typeof getShortDesc === 'function' ? getShortDesc(item) : '';
-      var lines = wrapText(ctx, desc, w - 68, 3);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '600 36px ' + sans;
+      var lines = wrapText(ctx, desc, w - 104, 3);
       lines.forEach(function (line, i) {
-        ctx.fillText(line, 34, 296 + i * 46);
+        ctx.fillText(line, 52, 256 + i * 48);
       });
     }
 
-    // Нижний ряд: сумма и срок
-    ctx.fillStyle = '#ffffff';
+    // Итоговая сумма
     var total = typeof calculateTotalAmount === 'function' ? calculateTotalAmount(item) : 0;
     var totalText = money(total);
-    fitFont(ctx, totalText, 480, 74, sans, 700, 30);
-    ctx.fillText(totalText, 34, h - 116);
+    ctx.fillStyle = '#ffffff';
+    fitFont(ctx, totalText, 540, 74, sans, 700, 30);
+    ctx.fillText(totalText, 52, 540);
 
+    // Срок
     var rawDeadline = item[actualFields.deadlineZakup];
     var deadlineText =
       typeof getDeadlineDisplay === 'function' ? getDeadlineDisplay(rawDeadline) : '—';
@@ -433,11 +467,27 @@
     ctx.textAlign = 'right';
     ctx.fillStyle = '#94a3b8';
     ctx.font = '500 22px ' + mono;
-    ctx.fillText(overdue ? 'ПРОСРОЧЕНО' : 'СРОК ДО', w - 34, h - 150);
+    ctx.fillText(overdue ? 'ПРОСРОЧЕНО' : 'СРОК ДО', w - 52, 492);
     ctx.fillStyle = overdue ? '#ff6b6b' : '#ffffff';
     ctx.font = '500 34px ' + mono;
-    ctx.fillText(deadlineText, w - 34, h - 116);
+    ctx.fillText(deadlineText, w - 52, 534);
     ctx.textAlign = 'left';
+
+    // 8 шагов прогресса
+    var progress =
+      window.NovaData && window.NovaData.getStageProgress
+        ? window.NovaData.getStageProgress(item)
+        : 1;
+    var cancelled = isCancelled(item);
+    var gap = 8;
+    var barW = w - 104;
+    var segW = (barW - gap * 7) / 8;
+    for (var i = 0; i < 8; i += 1) {
+      if (cancelled) ctx.fillStyle = 'rgba(255, 0, 0, 0.72)';
+      else if (i < progress) ctx.fillStyle = meta.color;
+      else ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.fillRect(52 + i * (segW + gap), h - 44, segW, 10);
+    }
 
     // Рубиновый тон при отказе
     if (intentKey === 'reject') {
@@ -835,8 +885,11 @@
     var screenTex = new THREE.CanvasTexture(screenCanvas);
     screenTex.colorSpace = THREE.SRGBColorSpace;
     screenTex.anisotropy = s.maxAnisotropy;
-    screenTex.minFilter = THREE.LinearFilter;
-    screenTex.generateMipmaps = false;
+    var canMipmap = state.renderer && state.renderer.capabilities.isWebGL2;
+    screenTex.minFilter = canMipmap ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
+    screenTex.magFilter = THREE.LinearFilter;
+    screenTex.generateMipmaps = canMipmap;
+    screenTex.needsUpdate = true;
 
     var screenMat = new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false });
     var screen = new THREE.Mesh(s.screenGeo, screenMat);
@@ -1381,7 +1434,9 @@
       var targetY = 0.04 + archSmooth * 0.12;
       var targetZ = 0.72 - archSmooth * 1.05 - Math.pow(Math.max(0, absOffset - 0.35), 1.15) * 0.88;
       var targetScale = Math.max(0.5, 1.12 - archSmooth * 0.3);
-      var targetRotY = offset * -0.22;
+      var sideSign = offset === 0 ? 1 : offset > 0 ? 1 : -1;
+      var sideRotY = Math.max(-0.78, Math.min(0.78, offset * -0.22 - 0.05 * sideSign));
+      var targetRotY = -0.22 + (sideRotY - -0.22) * archSmooth;
 
       cassette.currentX += (targetX - cassette.currentX) * damp75;
       cassette.currentY += (targetY - cassette.currentY) * damp75;
