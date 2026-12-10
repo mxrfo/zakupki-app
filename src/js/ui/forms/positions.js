@@ -37,10 +37,12 @@ function updateToggleAllBtnState() {
   if (!btn || !container) return;
 
   const cards = Array.from(container.querySelectorAll('.pos-card'));
+  const collapsed = container.classList.contains('is-collapsed');
   btn.hidden = cards.length === 0;
-  btn.textContent = container.classList.contains('is-collapsed')
-    ? 'Развернуть все'
-    : 'Свернуть все';
+  const label = collapsed ? 'Развернуть все' : 'Свернуть все';
+  btn.setAttribute('aria-label', label);
+  btn.title = label;
+  btn.classList.toggle('is-collapsed', collapsed);
 }
 
 function toggleAllPositions() {
@@ -53,8 +55,18 @@ function toggleAllPositions() {
     return;
   }
 
-  container.classList.toggle('is-collapsed');
+  const collapse = !container.classList.contains('is-collapsed');
+  container.classList.toggle('is-collapsed', collapse);
+  cards.forEach(function (card) {
+    card.open = !collapse;
+  });
   updateToggleAllBtnState();
+  if (collapse) {
+    container.scrollTo({ top: 0, behavior: 'auto' });
+    container.dataset.currentPos = '0';
+    const label = document.getElementById('position-nav-label');
+    if (label) label.textContent = '1 / ' + cards.length;
+  }
 }
 
 function updatePositionNumbers() {
@@ -67,18 +79,14 @@ function updatePositionNumbers() {
 function updateLinkBtnState(card) {
   if (!card) return;
   const linkEl = card.querySelector('.det-link') || card.querySelector('.data-det-link');
-  const btn = card.querySelector('.btn-link-action');
-  if (!btn) return;
   const has = linkEl && String(linkEl.value || '').trim();
-  btn.classList.toggle('has-link', !!has);
-  const txt = btn.querySelector('.bl-txt');
-  if (txt) txt.textContent = has ? 'Изменить ссылку' : 'Добавить ссылку';
   const iconBtn = card.querySelector('.btn-icon-link');
   if (iconBtn) {
     iconBtn.disabled = !has;
     iconBtn.dataset.url = has ? String(linkEl.value).trim() : '';
     iconBtn.classList.toggle('has-link', !!has);
     iconBtn.title = has ? 'Открыть ссылку' : 'Ссылка не добавлена';
+    iconBtn.setAttribute('aria-label', iconBtn.title);
   }
 }
 
@@ -161,19 +169,17 @@ function addDetailRow(data) {
             <span class="unit">шт.</span>
           </div>
         </div>
-        <div class="pg-actions">
-          <button type="button" class="btn-link-action ${linkVal ? 'has-link' : ''}" 
-            onclick="openAiParseModal(this)">
-            ${ICON_LINK}
-            <span class="bl-txt">${linkVal ? 'Изменить ссылку' : 'Добавить ссылку'}</span>
-          </button>
-          <button type="button" class="btn-icon-link ${linkVal ? 'has-link' : ''}" title="${linkVal ? 'Открыть ссылку' : 'Ссылка не добавлена'}" data-url="${escapeHtml(linkVal)}" 
+        <div class="form-group pg-link">
+          <label>Ссылка</label>
+          <input type="url" class="det-link" value="${escapeHtml(linkVal)}" placeholder="https://..." oninput="updateLinkBtnState(this.closest('.pos-card'))">
+        </div>
+        <div class="pg-link-open">
+          <button type="button" class="btn-icon-link ${linkVal ? 'has-link' : ''}" title="${linkVal ? 'Открыть ссылку' : 'Ссылка не добавлена'}" aria-label="${linkVal ? 'Открыть ссылку' : 'Ссылка не добавлена'}" data-url="${escapeHtml(linkVal)}"
             onclick="openLink(this)" ${linkVal ? '' : 'disabled'}
             >
             ${ICON_OPEN_LINK}
           </button>
         </div>
-        <input type="url" class="det-link link-hidden" value="${escapeHtml(linkVal)}">
       </div>
       <details class="pos-extra"${hasExtra ? ' open' : ''}>
         <summary>Поставщик, артикул, примечание</summary>

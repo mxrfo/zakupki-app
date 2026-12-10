@@ -145,7 +145,7 @@
             </div>
           </div>
           <button
-            class="btn-new nova-rainbow-hover"
+            class="btn-new nova-rainbow-hover nova-rainbow-static"
             onclick="openCreateModal()"
             id="btn-create-top"
             type="button"
@@ -557,8 +557,8 @@
               </div>
             </div>
             <div class="step-panel" data-step="2">
-              <div class="ai-inline">
-                <div class="ai-inline__head">
+              <details class="ai-inline">
+                <summary class="ai-inline__head">
                   <span class="ai-inline__title">
                     <svg
                       class="ai-inline__spark"
@@ -581,77 +581,84 @@
                     ИИ-обработка заявки по фото и ссылке
                   </span>
                   <span class="ai-inline__tag">OCR &amp; Каталог</span>
-                </div>
-                <div class="ai-inline__channels">
-                  <button
-                    type="button"
-                    class="ai-inline__photo"
-                    id="create-ai-paste"
-                    onclick="openCreateAiParse('photo')"
-                    title="Вставьте фото из буфера (Ctrl+V) или нажмите, чтобы открыть разбор"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
+                  <span class="ai-inline__chev" aria-hidden="true"></span>
+                </summary>
+                <div class="ai-inline__body">
+                  <div class="ai-inline__channels">
+                    <button
+                      type="button"
+                      class="ai-inline__photo"
+                      id="create-ai-paste"
+                      onclick="openCreateAiParse('photo')"
+                      title="Вставьте фото из буфера (Ctrl+V) или нажмите, чтобы открыть разбор"
                     >
-                      <rect width="8" height="4" x="8" y="2" rx="1" />
-                      <path
-                        d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect width="8" height="4" x="8" y="2" rx="1" />
+                        <path
+                          d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"
+                        />
+                      </svg>
+                      <span>Вставить фото / счёт · Ctrl+V</span>
+                    </button>
+                    <div class="ai-inline__link">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                      </svg>
+                      <input
+                        type="url"
+                        id="create-ai-link"
+                        placeholder="Ссылка на товар / каталог..."
+                        oninput="updateCreateAiHint()"
                       />
-                    </svg>
-                    <span>Вставить фото / счёт · Ctrl+V</span>
-                  </button>
-                  <div class="ai-inline__link">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
+                    </div>
+                  </div>
+                  <div class="ai-inline__foot">
+                    <p class="ai-inline__hint" id="create-ai-hint">
+                      Загрузите фото спецификации или укажите ссылку
+                    </p>
+                    <button
+                      type="button"
+                      class="ai-inline__run"
+                      onclick="openCreateAiParse('link')"
                     >
-                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-                    </svg>
-                    <input
-                      type="url"
-                      id="create-ai-link"
-                      placeholder="Ссылка на товар / каталог..."
-                      oninput="updateCreateAiHint()"
-                    />
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 8V4H8" />
+                        <rect width="16" height="12" x="4" y="8" rx="2" />
+                        <path d="M2 14h2" />
+                        <path d="M20 14h2" />
+                        <path d="M15 13v2" />
+                        <path d="M9 13v2" />
+                      </svg>
+                      <span>Разобрать ИИ</span>
+                    </button>
                   </div>
                 </div>
-                <div class="ai-inline__foot">
-                  <p class="ai-inline__hint" id="create-ai-hint">
-                    Загрузите фото спецификации или укажите ссылку
-                  </p>
-                  <button type="button" class="ai-inline__run" onclick="openCreateAiParse('link')">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M12 8V4H8" />
-                      <rect width="16" height="12" x="4" y="8" rx="2" />
-                      <path d="M2 14h2" />
-                      <path d="M20 14h2" />
-                      <path d="M15 13v2" />
-                      <path d="M9 13v2" />
-                    </svg>
-                    <span>Разобрать ИИ</span>
-                  </button>
-                </div>
-              </div>
+              </details>
               <div class="create-field">
                 <label for="create-short-desc">Краткое описание (что нужно закупить) *</label>
                 <input
@@ -665,27 +672,6 @@
                 <span class="position-list-title"
                   >Позиции закупки · <b id="create-pos-count">0</b></span
                 >
-                <div class="position-nav" id="position-nav" hidden>
-                  <button
-                    type="button"
-                    class="position-nav__btn"
-                    data-pos-step="-1"
-                    aria-label="Предыдущая позиция"
-                    title="Предыдущая позиция"
-                  >
-                    ‹
-                  </button>
-                  <span class="position-nav__label" id="position-nav-label">0 / 0</span>
-                  <button
-                    type="button"
-                    class="position-nav__btn"
-                    data-pos-step="1"
-                    aria-label="Следующая позиция"
-                    title="Следующая позиция"
-                  >
-                    ›
-                  </button>
-                </div>
                 <div class="position-list-actions">
                   <button type="button" class="btn btn-sm" onclick="openPastItemsModal()">
                     <svg
@@ -706,16 +692,34 @@
                   </button>
                   <button
                     type="button"
-                    class="btn btn-sm"
+                    class="position-tool"
                     id="btn-toggle-all-positions"
                     onclick="toggleAllPositions()"
+                    title="Свернуть все"
+                    aria-label="Свернуть все"
                     hidden
                   >
-                    Свернуть все
-                  </button>
-                  <button type="button" class="btn btn-sm btn-primary" onclick="addDetailRow()">
                     <svg
-                      class="btn-icon-left"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m7 15 5 5 5-5" />
+                      <path d="m7 9 5-5 5 5" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="position-tool position-tool--add"
+                    onclick="addDetailRow()"
+                    title="Добавить позицию"
+                    aria-label="Добавить позицию"
+                  >
+                    <svg
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -727,8 +731,28 @@
                       <line x1="12" y1="5" x2="12" y2="19" />
                       <line x1="5" y1="12" x2="19" y2="12" />
                     </svg>
-                    Добавить позицию
                   </button>
+                  <div class="position-nav" id="position-nav" hidden>
+                    <button
+                      type="button"
+                      class="position-nav__btn"
+                      data-pos-step="-1"
+                      aria-label="Предыдущая позиция"
+                      title="Предыдущая позиция"
+                    >
+                      ‹
+                    </button>
+                    <span class="position-nav__label" id="position-nav-label">0 / 0</span>
+                    <button
+                      type="button"
+                      class="position-nav__btn"
+                      data-pos-step="1"
+                      aria-label="Следующая позиция"
+                      title="Следующая позиция"
+                    >
+                      ›
+                    </button>
+                  </div>
                 </div>
               </div>
               <div id="purchase-items-container" class="position-list thin-scroll"></div>
@@ -751,7 +775,7 @@
               </button>
               <button
                 type="button"
-                class="btn nova-rainbow-hover"
+                class="btn nova-rainbow-hover nova-rainbow-static"
                 id="btn-create-next"
                 onclick="nextCreateStep()"
               >
@@ -759,7 +783,7 @@
               </button>
               <button
                 type="submit"
-                class="btn nova-rainbow-hover"
+                class="btn nova-rainbow-hover nova-rainbow-static"
                 id="btn-save-create"
                 style="display: none"
               >

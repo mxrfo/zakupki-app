@@ -559,3 +559,20 @@ input[type="file"].link-hidden {
   overflow: auto;
   max-height: 420px;
 }
+
+/* Радужная обводка: кнопка остаётся светлой, без чёрной заливки */
+.btn.nova-rainbow-hover,
+.btn.nova-rainbow-btn {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.btn.nova-rainbow-hover:hover,
+.btn.nova-rainbow-btn:hover {
+  background: var(--surface-elevated);
+  color: var(--ink);
+}
+
+.nova-rainbow-static::before {
+  opacity: 1;
+}
