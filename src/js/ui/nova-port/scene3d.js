@@ -334,8 +334,8 @@
     var meta = window.NovaData
       ? window.NovaData.getNovaStageMeta(item)
       : { color: '#B0B2B5', code: 'ST-01', label: 'Стадия', text: '#141414', order: 1 };
-    var mono = '"IBM Plex Mono", monospace';
-    var sans = '"IBM Plex Sans", sans-serif';
+    var mono = '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
+    var sans = '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif';
 
     ctx.save();
     ctx.scale(scale, scale);
@@ -468,19 +468,27 @@
 
   // ── Геометрия кассеты ─────────────────────────────────
 
-  function createCassetteGeometry() {
+  function createCassetteShellGeometry() {
+    var wall = 0.06;
     var shape = new THREE.Shape();
     shape.moveTo(-CASSETTE.W_BACK / 2, -CASSETTE.D / 2);
     shape.lineTo(CASSETTE.W_BACK / 2, -CASSETTE.D / 2);
     shape.lineTo(CASSETTE.W_FRONT / 2, CASSETTE.D / 2);
     shape.lineTo(-CASSETTE.W_FRONT / 2, CASSETTE.D / 2);
     shape.closePath();
+    var hole = new THREE.Path();
+    hole.moveTo(-(CASSETTE.W_BACK / 2 - wall), -(CASSETTE.D / 2 - wall));
+    hole.lineTo(CASSETTE.W_BACK / 2 - wall, -(CASSETTE.D / 2 - wall));
+    hole.lineTo(CASSETTE.W_FRONT / 2 - wall, CASSETTE.D / 2 - wall);
+    hole.lineTo(-(CASSETTE.W_FRONT / 2 - wall), CASSETTE.D / 2 - wall);
+    hole.closePath();
+    shape.holes.push(hole);
     var geo = new THREE.ExtrudeGeometry(shape, {
       depth: CASSETTE.H,
       bevelEnabled: true,
-      bevelThickness: 0.015,
-      bevelSize: 0.085,
-      bevelSegments: 2,
+      bevelThickness: 0.02,
+      bevelSize: 0.015,
+      bevelSegments: 3,
       steps: 1,
       curveSegments: 1,
     });
@@ -490,20 +498,68 @@
     return geo;
   }
 
-  function createCorrugatedGeometry(zigSteps, amp) {
+  function createCassetteBottomGeometry() {
+    var wall = 0.06;
+    var shape = new THREE.Shape();
+    shape.moveTo(-(CASSETTE.W_FRONT / 2 - wall), -CASSETTE.D / 2);
+    shape.lineTo(CASSETTE.W_FRONT / 2 - wall, -CASSETTE.D / 2);
+    shape.lineTo(CASSETTE.W_BACK / 2 - wall, CASSETTE.D / 2);
+    shape.lineTo(-(CASSETTE.W_BACK / 2 - wall), CASSETTE.D / 2);
+    shape.closePath();
+    var geo = new THREE.ShapeGeometry(shape);
+    geo.rotateX(-Math.PI / 2);
+    geo.translate(0, CASSETTE.Y_MIN + 0.012, 0);
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  function buildPackingGeometry() {
     var positions = [];
     var uvs = [];
     var indices = [];
-    for (var i = 0; i <= zigSteps; i += 1) {
-      var x = i / zigSteps - 0.5;
-      var y = i % 2 === 0 ? 0 : amp;
-      positions.push(x, y, -0.5, x, y, 0.5);
-      uvs.push(i / zigSteps, 0, i / zigSteps, 1);
+    var vertex = 0;
+    var amp = 0.034;
+    var steps = 8;
+    var packingBottom = -0.32;
+    var packingTop = 0.65;
+    var layerGap = 0.055;
+
+    function addStrip(cx, cz, cw, cd, y, alongX) {
+      var base = vertex;
+      for (var i = 0; i <= steps; i += 1) {
+        var t = i / steps - 0.5;
+        var wave = i % 2 === 0 ? 0 : amp;
+        if (alongX) {
+          var x = cx + t * cw;
+          positions.push(x, y + wave, cz - cd / 2, x, y + wave, cz + cd / 2);
+        } else {
+          var z = cz + t * cd;
+          positions.push(cx - cw / 2, y + wave, z, cx + cw / 2, y + wave, z);
+        }
+        uvs.push(i / steps, 0, i / steps, 1);
+        vertex += 2;
+      }
+      for (var k = 0; k < steps; k += 1) {
+        var a = base + k * 2;
+        indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+      }
     }
-    for (var k = 0; k < zigSteps; k += 1) {
-      var a = k * 2;
-      indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+
+    var wall = 0.06;
+    var sectionZ = [-0.535, 0, 0.535];
+    var sectionD = [0.49, 0.54, 0.49];
+    var layer = 0;
+    for (var y = packingBottom; y <= packingTop; y += layerGap) {
+      sectionZ.forEach(function (cz, si) {
+        var innerHalf = widthAt(cz) / 2 - wall;
+        [-1, 1].forEach(function (side) {
+          var cx = side * (innerHalf / 2);
+          addStrip(cx, cz, innerHalf - 0.05, sectionD[si] - 0.04, y, layer % 2 === 0);
+        });
+      });
+      layer += 1;
     }
+
     var geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
@@ -552,12 +608,13 @@
     if (state.shared) return;
     var q = state.config;
     var maxAnisotropy = Math.min(q.aniso, renderer.capabilities.getMaxAnisotropy() || 1);
-    var packingGeo = createCorrugatedGeometry(8, 0.034);
+    var packingGeo = buildPackingGeometry();
     var shadowTex = createContactShadowTexture();
     var labelTex = makeLabelTexture('СМКА®', '#15469e', '#ffffff');
     state.shared = {
       maxAnisotropy: maxAnisotropy,
-      bodyGeo: createCassetteGeometry(),
+      bodyGeo: createCassetteShellGeometry(),
+      bottomGeo: createCassetteBottomGeometry(),
       packingGeo: packingGeo,
       shadowTex: shadowTex,
       labelTex: labelTex,
@@ -713,64 +770,40 @@
     body.userData.requestId = id;
     group.add(body);
 
-    // Внутренние перегородки и обечайка
-    var partY = CASSETTE.Y_MAX + 0.012;
-    var central = new THREE.Mesh(
-      new THREE.BoxGeometry(0.032, 0.06, CASSETTE.D - 0.08),
-      s.stainlessMat,
-    );
-    central.position.set(0, partY, 0);
+    // Дно кассеты
+    var bottom = new THREE.Mesh(s.bottomGeo, bodyMat);
+    bottom.receiveShadow = q.shadows;
+    group.add(bottom);
+
+    // Внутренние перегородки: центральная радиальная и две поперечные
+    var central = new THREE.Mesh(new THREE.BoxGeometry(0.032, 1.45, 1.56), s.stainlessMat);
+    central.position.set(0, -0.02, 0);
     group.add(central);
-    [-CASSETTE.D / 6, CASSETTE.D / 6].forEach(function (z) {
-      var w = widthAt(z) - 0.08;
-      var cross = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, 0.032), s.stainlessMat);
-      cross.position.set(0, partY, z);
+    [-0.28, 0.28].forEach(function (z) {
+      var w = widthAt(z) - 0.14;
+      var cross = new THREE.Mesh(new THREE.BoxGeometry(w, 1.45, 0.032), s.stainlessMat);
+      cross.position.set(0, -0.02, z);
       group.add(cross);
     });
 
-    // Продольные кромки
-    [1, -1].forEach(function (side) {
-      var rim = new THREE.Mesh(
-        new THREE.BoxGeometry(0.045, 0.05, CASSETTE.D + 0.02),
-        s.stainlessMat,
-      );
-      rim.position.set((side * (CASSETTE.W_FRONT + CASSETTE.W_BACK)) / 4, partY, 0);
-      rim.rotation.y = -side * SIDE_WALL_ANGLE;
-      group.add(rim);
-    });
-
-    // Гофрированная насадка в 6 ячейках
+    // Гофрированная насадка: одна геометрия, строго внутри корпуса
     if (q.packing) {
-      var sectionZ = [-CASSETTE.D / 3, 0, CASSETTE.D / 3];
-      sectionZ.forEach(function (z) {
-        var w = widthAt(z);
-        [-1, 1].forEach(function (side) {
-          var cx = side * (w / 4);
-          var cellW = w / 2 - 0.06;
-          var cellD = CASSETTE.D / 3 - 0.05;
-          for (var layer = 0; layer < q.packingLayers; layer += 1) {
-            var sheet = new THREE.Mesh(s.packingGeo, s.packingMat);
-            sheet.scale.set(cellW, 1, cellD);
-            sheet.rotation.y = layer % 2 ? Math.PI / 2 : 0;
-            sheet.position.set(cx, partY + 0.02 + layer * 0.014, z);
-            group.add(sheet);
-          }
-        });
-      });
+      var packing = new THREE.Mesh(s.packingGeo, s.packingMat);
+      group.add(packing);
     }
 
     // Шильдики СМКА® на наклонных стенках
     [1, -1].forEach(function (side) {
       var plate = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.16), s.labelMat);
       var halfW = (CASSETTE.W_FRONT + CASSETTE.W_BACK) / 4;
-      plate.position.set(side * (halfW + 0.095), 0.08, 0);
+      plate.position.set(side * (halfW + 0.02), 0.08, 0);
       plate.rotation.y = side * (Math.PI / 2 + SIDE_WALL_ANGLE);
       group.add(plate);
     });
 
     // OLED-панель
     var bezel = new THREE.Mesh(s.bezelGeo, s.bezelMat);
-    bezel.position.set(0, 0.0, CASSETTE.D / 2 + 0.095);
+    bezel.position.set(0, 0.0, CASSETTE.D / 2 + 0.05);
     group.add(bezel);
 
     var ledMat = new THREE.MeshStandardMaterial({
@@ -781,7 +814,7 @@
       metalness: 0.2,
     });
     var led = new THREE.Mesh(s.ledGeo, ledMat);
-    led.position.set(0, 0.47, CASSETTE.D / 2 + 0.13);
+    led.position.set(0, 0.47, CASSETTE.D / 2 + 0.09);
     group.add(led);
 
     if (q.screws) {
@@ -789,7 +822,7 @@
         [-1, 1].forEach(function (sy) {
           var screw = new THREE.Mesh(s.screwGeo, s.screwMat);
           screw.rotation.x = Math.PI / 2;
-          screw.position.set(sx * 0.75, sy * 0.45, CASSETTE.D / 2 + 0.132);
+          screw.position.set(sx * 0.75, sy * 0.45, CASSETTE.D / 2 + 0.092);
           group.add(screw);
         });
       });
@@ -805,20 +838,9 @@
     screenTex.minFilter = THREE.LinearFilter;
     screenTex.generateMipmaps = false;
 
-    var screenMat = new THREE.ShaderMaterial({
-      uniforms: {
-        map: { value: screenTex },
-        uPrevMap: { value: screenTex },
-        uScreenMix: { value: 1 },
-      },
-      vertexShader:
-        'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader:
-        'uniform sampler2D map; uniform sampler2D uPrevMap; uniform float uScreenMix; varying vec2 vUv; void main(){ vec4 prev = texture2D(uPrevMap, vUv); vec4 next = texture2D(map, vUv); gl_FragColor = mix(prev, next, uScreenMix);\n#include <colorspace_fragment>\n}',
-      toneMapped: false,
-    });
+    var screenMat = new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false });
     var screen = new THREE.Mesh(s.screenGeo, screenMat);
-    screen.position.set(0, 0.0, CASSETTE.D / 2 + 0.125);
+    screen.position.set(0, 0.0, CASSETTE.D / 2 + 0.085);
     screen.userData.requestId = id;
     group.add(screen);
 
@@ -831,9 +853,6 @@
       screenMat: screenMat,
       screenTex: screenTex,
       screenCanvas: screenCanvas,
-      prevCanvas: null,
-      prevTex: null,
-      mix: 1,
       ledMat: ledMat,
       targetColor: new THREE.Color(stageColor),
       dimColor: new THREE.Color(stageColor).multiplyScalar(0.45),
@@ -847,29 +866,8 @@
   }
 
   function updateScreen(cassette, item, intentKey) {
-    if (cassette.prevCanvas) {
-      var pctx = cassette.prevCanvas.getContext('2d');
-      pctx.clearRect(0, 0, cassette.prevCanvas.width, cassette.prevCanvas.height);
-      pctx.drawImage(cassette.screenCanvas, 0, 0);
-      cassette.prevTex.needsUpdate = true;
-    }
     drawScreenCanvas(cassette.screenCanvas, item, intentKey);
     cassette.screenTex.needsUpdate = true;
-    cassette.mix = 0;
-    cassette.screenMat.uniforms.uScreenMix.value = 0;
-  }
-
-  function ensurePrevBuffer(cassette) {
-    if (cassette.prevCanvas) return;
-    var canvas = document.createElement('canvas');
-    canvas.width = cassette.screenCanvas.width;
-    canvas.height = cassette.screenCanvas.height;
-    cassette.prevCanvas = canvas;
-    cassette.prevTex = new THREE.CanvasTexture(canvas);
-    cassette.prevTex.colorSpace = THREE.SRGBColorSpace;
-    cassette.prevTex.minFilter = THREE.LinearFilter;
-    cassette.prevTex.generateMipmaps = false;
-    cassette.screenMat.uniforms.uPrevMap.value = cassette.prevTex;
   }
 
   function updateLed(cassette, item, intentKey) {
@@ -890,7 +888,6 @@
     var cassette = state.cassetteMap.get(id);
     var item = state.itemMap ? state.itemMap[id] : null;
     if (!cassette || !item) return;
-    ensurePrevBuffer(cassette);
     updateScreen(cassette, item, intentKey);
     updateLed(cassette, item, intentKey);
   }
@@ -1185,7 +1182,7 @@
 
   function computeCameraZ(w, h) {
     var aspect = Math.max(0.55, w / Math.max(1, h));
-    var baseZ = 6.75;
+    var baseZ = 6.45;
     if (aspect < 1.35) return baseZ * Math.min(1.65, 1.35 / aspect);
     return baseZ;
   }
@@ -1372,18 +1369,19 @@
       var cassette = state.cassetteMap.get(entry.id);
       if (!cassette) continue;
       var offset = idx - activeIdx;
+      if (offset > list.length / 2) offset -= list.length;
+      if (offset < -list.length / 2) offset += list.length;
       var absOffset = Math.abs(offset);
       cassette.group.visible = absOffset <= VISIBLE_RANGE;
       if (!cassette.group.visible) continue;
 
-      var t1 = Math.min(1, absOffset / VISIBLE_RANGE);
-      var archBlend = t1 * t1 * (3 - 2 * t1);
+      var arch = Math.min(1, absOffset);
+      var archSmooth = arch * arch * (3 - 2 * arch);
       var targetX = offset * 3.16;
-      var targetY = 0.04 + archBlend * 0.12;
-      var targetZ = 0.72 - archBlend * 1.05 - Math.pow(Math.max(0, absOffset - 0.35), 1.15) * 0.88;
-      var targetScale = Math.max(0.45, 1.12 - archBlend * 0.3);
-      var targetRotY =
-        -0.22 + (Math.max(-0.78, Math.min(0.78, offset * -0.22)) - -0.22) * archBlend;
+      var targetY = 0.04 + archSmooth * 0.12;
+      var targetZ = 0.72 - archSmooth * 1.05 - Math.pow(Math.max(0, absOffset - 0.35), 1.15) * 0.88;
+      var targetScale = Math.max(0.5, 1.12 - archSmooth * 0.3);
+      var targetRotY = offset * -0.22;
 
       cassette.currentX += (targetX - cassette.currentX) * damp75;
       cassette.currentY += (targetY - cassette.currentY) * damp75;
@@ -1402,18 +1400,12 @@
       _tmpColor.copy(offset === 0 ? cassette.targetColor : cassette.dimColor);
       cassette.bodyMat.color.lerp(_tmpColor, damp8);
       cassette.bodyMat.opacity = offset === 0 ? 1 : 0.55;
-
-      if (cassette.mix < 1) {
-        cassette.mix = Math.min(1, cassette.mix + delta / 0.22);
-        var mt = cassette.mix;
-        cassette.screenMat.uniforms.uScreenMix.value = mt * mt * (3 - 2 * mt);
-      }
     }
 
     state.camera.position.x += (state.pointerSmooth.x * 0.28 - state.camera.position.x) * damp4;
     state.camera.position.y +=
-      (0.86 - state.pointerSmooth.y * 0.12 - state.camera.position.y) * damp4;
-    state.camera.lookAt(0, -0.22, 0);
+      (1.56 - state.pointerSmooth.y * 0.12 - state.camera.position.y) * damp4;
+    state.camera.lookAt(0, -0.12, 0);
 
     if (state.pedestal) state.pedestal.visible = list.length > 0;
     if (state.activeShadow) state.activeShadow.visible = list.length > 0;
@@ -1505,8 +1497,8 @@
       pmrem.dispose();
 
       var camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
-      camera.position.set(0, 0.86, 6.75);
-      camera.lookAt(0, -0.22, 0);
+      camera.position.set(0, 1.56, 6.45);
+      camera.lookAt(0, -0.12, 0);
       state.camera = camera;
 
       scene.add(new THREE.HemisphereLight(0xfffaf5, 0xc2bab2, 0.55));
@@ -1647,7 +1639,6 @@
       state.cassetteMap.forEach(function (c) {
         c.screenMat.dispose();
         c.screenTex.dispose();
-        if (c.prevTex) c.prevTex.dispose();
         c.ledMat.dispose();
         c.bodyMat.dispose();
       });
