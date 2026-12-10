@@ -242,8 +242,8 @@
 }
 
 .action-dock__btn--danger {
-  border-color: #dc2626;
-  color: #dc2626;
+  border-color: var(--line-strong);
+  color: var(--ink);
 }
 
 .action-dock__btn--danger:hover {

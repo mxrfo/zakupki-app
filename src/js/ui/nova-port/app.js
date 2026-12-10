@@ -176,7 +176,18 @@
       host.appendChild(quick);
     }
     quick.innerHTML = '';
-    Array.prototype.forEach.call(slides, function (slide, i) {
+    var total = slides.length;
+    var winSize = Math.min(7, total);
+    var start = Math.max(0, Math.min(activeIndex - 3, total - winSize));
+    var end = start + winSize;
+    if (start > 0) {
+      var leftGap = document.createElement('span');
+      leftGap.className = 'carousel__quick-gap';
+      leftGap.textContent = '…';
+      quick.appendChild(leftGap);
+    }
+    var makeChip = function (i) {
+      var slide = slides[i];
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'carousel__quick-chip' + (i === activeIndex ? ' is-active' : '');
@@ -194,7 +205,14 @@
         if (dots[i]) dots[i].click();
       });
       quick.appendChild(b);
-    });
+    };
+    for (var ci = start; ci < end; ci += 1) makeChip(ci);
+    if (end < total) {
+      var rightGap = document.createElement('span');
+      rightGap.className = 'carousel__quick-gap';
+      rightGap.textContent = '…';
+      quick.appendChild(rightGap);
+    }
 
     var mobileNav = host.querySelector('.carousel__mobile-nav');
     if (!mobileNav) {
@@ -625,6 +643,33 @@
 
   // ── Инициализация ───────────────────────────────────
 
+  function bindRowMenus() {
+    if (document.body.dataset.rowMenuBound) return;
+    document.body.dataset.rowMenuBound = 'true';
+    document.addEventListener(
+      'click',
+      function (event) {
+        var trigger = event.target.closest('.row-menu__trigger');
+        document.querySelectorAll('.row-menu.is-open').forEach(function (menu) {
+          if (trigger && menu.contains(trigger)) return;
+          menu.classList.remove('is-open');
+          var list = menu.querySelector('.row-menu__list');
+          if (list) list.hidden = true;
+          var t = menu.querySelector('.row-menu__trigger');
+          if (t) t.setAttribute('aria-expanded', 'false');
+        });
+        if (!trigger) return;
+        var menu = trigger.closest('.row-menu');
+        var list = menu.querySelector('.row-menu__list');
+        var open = list.hidden;
+        list.hidden = !open;
+        menu.classList.toggle('is-open', open);
+        trigger.setAttribute('aria-expanded', String(open));
+      },
+      true,
+    );
+  }
+
   function init() {
     wrapRender();
     bindSearch();
@@ -633,6 +678,7 @@
     applyBrandLogo();
     observePositions();
     bindPositionNav();
+    bindRowMenus();
     bindCreateAiPaste();
     observeButtonLabels();
     ensureButtonLabels(document);

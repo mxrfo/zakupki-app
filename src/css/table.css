@@ -366,7 +366,7 @@
 }
 
 .table-action-icon--reject {
-  border-color: #dc2626;
+  border-color: var(--line-strong);
   color: #dc2626;
 }
 
@@ -409,6 +409,33 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--ink-dim);
+}
+
+.row-menu {
+  position: relative;
+  display: inline-flex;
+}
+
+.row-menu__list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--ink);
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-sm);
+}
+
+.row-menu__list[hidden] {
+  display: none;
+}
+
+.row-menu__list .table-action-icon {
+  background: var(--surface);
 }
 
 /* ── Адаптив ─────────────────────────────────────────── */

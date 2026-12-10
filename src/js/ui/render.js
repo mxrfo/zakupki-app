@@ -929,11 +929,17 @@ function compactTableActions(html) {
     if (/доработ|исправ/.test(l)) {
       icon = 'circle-alert';
       tone = 'question';
-    } else if (/отклон|отказ/.test(l)) {
-      icon = 'x';
+    } else if (/отклон|отказ|удал/.test(l)) {
+      icon = /удал/.test(l) ? 'trash' : 'x';
       tone = 'reject';
-    } else if (/загруз|счет|счёт/.test(l)) {
+    } else if (/утверд|соглас|подтверд|оплач|в работу/.test(l)) {
+      icon = 'check';
+      tone = 'approve';
+    } else if (/загруз/.test(l)) {
       icon = 'upload';
+      tone = 'download';
+    } else if (/счет|счёт/.test(l)) {
+      icon = 'receipt';
       tone = 'download';
     } else if (/заполн/.test(l)) {
       icon = 'edit';
@@ -944,18 +950,12 @@ function compactTableActions(html) {
     } else if (/делег/.test(l)) {
       icon = 'send';
       tone = 'edit';
-    } else if (/удал/.test(l)) {
-      icon = 'trash';
-      tone = 'reject';
     } else if (/откат|верн/.test(l)) {
       icon = 'rotate-cw';
       tone = 'edit';
     } else if (/редакт|измен/.test(l)) {
       icon = 'edit';
       tone = 'edit';
-    } else if (/соглас|в работу|подтверд|оплач/.test(l)) {
-      icon = 'check';
-      tone = 'approve';
     }
     let attrs = '';
     for (let i = 0; i < el.attributes.length; i += 1) {
@@ -1156,8 +1156,15 @@ function renderTable(container, filtered) {
       <td class="cell-actions" data-label="Действия" onclick="event.stopPropagation()">
         <div class="row-actions">
           ${compactTableActions(buttonsHtml)}
-          <button type="button" class="table-action-icon table-action-icon--details" title="Открыть детали" aria-label="Открыть детали" onclick="event.stopPropagation(); openViewModal(${safeId})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
-          ${compactTableActions(adminHtml)}
+          <div class="row-menu">
+            <button type="button" class="table-action-icon row-menu__trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Дополнительные действия" title="Дополнительные действия">
+              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+            </button>
+            <div class="row-menu__list" role="menu" hidden>
+              <button type="button" class="table-action-icon table-action-icon--details" title="Открыть детали" aria-label="Открыть детали" onclick="event.stopPropagation(); openViewModal(${safeId})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+              ${compactTableActions(adminHtml)}
+            </div>
+          </div>
         </div>
       </td>
     </tr>`;

@@ -926,6 +926,10 @@
 }
 
 .drawer-action--reject {
+  color: var(--ink);
+}
+
+.drawer-action--reject svg {
   color: #dc2626;
 }
 

@@ -98,9 +98,7 @@
 }
 
 .carousel__dots {
-  max-width: 100%;
-  overflow: hidden;
-  padding: 0 8px;
+  display: none;
 }
 
 .carousel__dots-track {
@@ -174,9 +172,17 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
   max-width: 620px;
+  overflow: hidden;
+}
+
+.carousel__quick-gap {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-dim);
+  padding: 0 2px;
 }
 
 .carousel__quick-chip {
@@ -604,7 +610,7 @@
 }
 
 .purchase-card__action--reject {
-  border-color: #dc2626;
+  border-color: var(--line-strong);
   color: #dc2626;
 }
 
@@ -653,11 +659,6 @@
   background: rgba(22, 163, 74, 0.15);
   border-color: #16a34a;
   color: #14532d;
-}
-
-.purchase-card__action--reject {
-  border-color: #dc2626;
-  color: #dc2626;
 }
 
 .purchase-card__action--reject:hover {
