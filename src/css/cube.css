@@ -122,10 +122,9 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 8px;
-  max-width: 1040px;
-  width: 100%;
-  min-height: 56px;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
   margin: 0 auto;
   padding: 6px;
   border: 1px solid var(--line-strong);
@@ -143,17 +142,22 @@
 }
 
 .action-dock__right {
-  position: absolute;
-  right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
+  position: static;
+  transform: none;
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   padding: 0;
   border: 0;
   background: transparent;
+}
+
+.action-dock__utility,
+.action-dock__admin {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .action-dock__divider {
@@ -161,13 +165,6 @@
   height: 20px;
   flex: none;
   background: var(--line-strong);
-}
-
-.action-dock__admin,
-.action-dock__utility {
-  display: flex;
-  align-items: center;
-  gap: 3px;
 }
 
 .action-dock__btn {
@@ -330,19 +327,6 @@ body.nova-empty .stage-viewport {
 body.nova-2d-view .stage-viewport,
 body.nova-table-view .stage-viewport {
   display: none;
-}
-
-@media (max-width: 1100px) {
-  .action-dock {
-    flex-direction: column;
-    gap: 8px;
-  }
-  .action-dock__right {
-    position: static;
-    transform: none;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
 }
 
 @media (max-width: 767px) {

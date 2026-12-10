@@ -488,22 +488,15 @@
         ? window.NovaData.isPurchaseOverdue(item)
         : rawDeadline && new Date(rawDeadline).getTime() < Date.now();
     ctx.textAlign = 'right';
+    ctx.textBaseline = 'top';
     ctx.fillStyle = '#94a3b8';
-    ctx.font = '500 22px ' + mono;
-    ctx.fillText(overdue ? 'ПРОСРОЧЕНО' : 'СРОК ДО', w - 52, 492);
-    ctx.fillStyle = overdue ? '#ff6b6b' : '#ffffff';
-    ctx.font = '500 34px ' + mono;
-    ctx.fillText(deadlineText, w - 52, 534);
+    ctx.font = '700 22px ' + mono;
+    ctx.fillText(overdue ? 'ПРОСРОЧЕНО' : 'СРОК ДО', w - 52, 472);
+    ctx.fillStyle = overdue ? '#ff6b6b' : '#e2e8f0';
+    ctx.font = '700 34px ' + mono;
+    ctx.fillText(deadlineText, w - 52, 506);
     ctx.textAlign = 'left';
-
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '500 22px ' + mono;
-    ctx.fillText(overdue ? 'ПРОСРОЧЕНО' : 'СРОК ДО', w - 52, 474);
-    ctx.fillStyle = overdue ? '#ff6b6b' : '#ffffff';
-    ctx.font = '500 34px ' + mono;
-    ctx.fillText(deadlineText, w - 52, 512);
-    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
 
     // Рубиновый тон при отказе
     if (intentKey === 'reject') {
@@ -1451,7 +1444,7 @@
       var arch = Math.min(1, absOffset);
       var archSmooth = arch * arch * (3 - 2 * arch);
       var targetX = offset * 3.16;
-      var targetY = 0.04 + archSmooth * 0.12;
+      var targetY = 0.04 + arch * 0.12;
       var targetZ = 0.72 - archSmooth * 1.05 - Math.pow(Math.max(0, absOffset - 0.35), 1.15) * 0.88;
       var targetScale = Math.max(0.5, 1.12 - archSmooth * 0.3);
       var sideSign = offset === 0 ? 1 : offset > 0 ? 1 : -1;
