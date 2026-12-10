@@ -127,145 +127,93 @@ function openViewModal(id) {
           .join('')
       : '';
 
+  let posRows = '';
+  for (let i = 0; i < positionCount; i++) {
+    const rowPrice = parseAmount(prices[i]) || 0;
+    const rowQty = parseAmount(qtys[i]) || 0;
+    const rowTotal = rowPrice * rowQty;
+    const safeName = escapeHtml(names[i] || '');
+    const safePurpose = escapeHtml(purposes[i] || '');
+    const safeSupplier = escapeHtml(suppliers[i] || '');
+    const safeArticle = escapeHtml(articles[i] || '');
+    const safeNote = escapeHtml(notes[i] || '');
+    const rawLink = links[i] || '';
+    const safeLink = rawLink && isSafeHttpUrl(rawLink) ? escapeHtml(rawLink) : '';
+    const calc =
+      rowQty > 0 || rowPrice > 0
+        ? `${escapeHtml(String(qtys[i] || '0'))} × ${rowPrice.toFixed(2)}`
+        : '';
+    const metaBits = [
+      calc ? `<span>${calc}</span>` : '',
+      safePurpose ? `<span>${safePurpose}</span>` : '',
+      safeSupplier ? `<span>${safeSupplier}</span>` : '',
+      safeArticle ? `<span>арт. ${safeArticle}</span>` : '',
+      safeNote ? `<span>${safeNote}</span>` : '',
+      safeLink
+        ? `<a class="pm-pos__link" href="${safeLink}" target="_blank" rel="noopener noreferrer">ссылка ↗</a>`
+        : '',
+    ]
+      .filter(Boolean)
+      .join('');
+    posRows += `<div class="pm-pos">
+      <div class="pm-pos__main">
+        <span class="pm-pos__name">${safeName || 'Без наименования'}</span>
+        ${rowTotal > 0 ? `<span class="pm-pos__sum">${rowTotal.toFixed(2)}</span>` : ''}
+      </div>
+      ${metaBits ? `<div class="pm-pos__meta">${metaBits}</div>` : ''}
+    </div>`;
+  }
+
   let html = `<div class="purchase-modal__content">
 ${isPostponed ? `<div class="purchase-modal__postponed">Отложено до: ${safePostponeDateStr}</div>` : ''}
-<section class="pm-hero" aria-label="Информация о закупке">
-  ${stageBlock}
-  <div class="pm-hero__grid">
-    <div class="pm-hero__cell">
-      <span class="pm-hero__label">Крайний срок</span>
-      <strong class="pm-hero__deadline${isOverdue ? ' is-overdue' : ''}">${deadlineDisplay}</strong>
-      ${isOverdue ? '<em class="pm-badge pm-badge--danger">Истёк</em>' : ''}
-    </div>
-    <div class="pm-hero__cell pm-hero__cell--right">
-      <span class="pm-hero__label">Итого</span>
-      <strong class="pm-hero__total">${escapeHtml(formatMoney(totalAmount))}</strong>
-    </div>
+<section class="pm-summary" aria-label="Ключевые показатели закупки">
+  <div class="pm-summary__cell">
+    <span class="pm-summary__label">Крайний срок</span>
+    <strong class="pm-summary__deadline${isOverdue ? ' is-overdue' : ''}">${deadlineDisplay}</strong>
+    ${isOverdue ? '<em class="pm-badge pm-badge--danger">Истёк</em>' : ''}
   </div>
-  <div class="pm-hero__money">
-    <span>Товары <b>${escapeHtml(formatMoney(productAmount))}</b></span>
-    <span>Доставка <b>${escapeHtml(formatMoney(deliveryAmount))}</b></span>
+  <div class="pm-summary__cell pm-summary__cell--right">
+    <span class="pm-summary__label">Сумма закупки</span>
+    <strong class="pm-summary__total">${escapeHtml(formatMoney(totalAmount))}</strong>
+    <span class="pm-summary__sub">Товары ${escapeHtml(formatMoney(productAmount))} · Доставка ${escapeHtml(formatMoney(deliveryAmount))}</span>
   </div>
 </section>
-<section class="pm-block pm-block--strong">
-  <h3 class="pm-block__title">Что нужно закупить</h3>
-  <p class="pm-block__desc">${escapeHtml(shortDesc || '—')}</p>
-  <p class="pm-block__sub">${escapeHtml(sectionValue)} · ${escapeHtml(directionValue)}</p>
+
+<section class="pm-buy" aria-label="Что нужно закупить и детализация">
+  <div class="pm-buy__head">
+    <h3 class="pm-buy__title">Что нужно закупить</h3>
+  </div>
+  <p class="pm-buy__desc">${escapeHtml(shortDesc || '—')}</p>
+  <p class="pm-buy__sub">${escapeHtml(sectionValue)} · ${escapeHtml(directionValue)}</p>
+  <div class="pm-buy__details">
+    <div class="pm-buy__details-head">
+      <span>Детализация · ${positionCount} поз.</span>
+      <span class="pm-buy__details-actions">
+        ${canEditCalc ? `<button class="purchase-modal__details-btn purchase-modal__details-btn--primary" type="button" onclick="openDataModal(${parseInt(item.id, 10)})">Редактировать расчёт</button><span class="purchase-modal__section-actions-divider" aria-hidden="true"></span>` : ''}
+        <button class="purchase-modal__details-btn" type="button" data-details-collapse aria-expanded="true">Свернуть</button>
+      </span>
+    </div>
+    <div class="pm-pos-list" data-details-body>
+      ${hasDetails ? posRows : `<p class="purchase-modal__empty">Детализация позиций не заполнена менеджером.</p>`}
+    </div>
+  </div>
 </section>
-${
-  econComment
-    ? `<section class="pm-comment"><span class="pm-comment__author">Комментарий · ${commentAuthorName}</span><p>${econComment}</p></section>`
-    : ''
-}
-<section class="pm-meta" aria-label="Реквизиты закупки">
-  <div class="pm-meta__item"><span>Дата создания</span><strong>${createdDate}</strong></div>
-  <div class="pm-meta__item"><span>Крайний срок</span><strong>${deadlineDisplay}</strong></div>
-  <div class="pm-meta__item"><span>Заказчик</span><strong>${escapeHtml(creatorName)}${creatorDept && creatorDept !== '—' ? `<small>${escapeHtml(creatorDept)}</small>` : ''}</strong></div>
-  <div class="pm-meta__item"><span>Менеджер</span><strong>${escapeHtml(managerName)}</strong></div>
-  <div class="pm-meta__item"><span>Раздел</span><strong>${escapeHtml(sectionValue)}</strong></div>
-  <div class="pm-meta__item"><span>Направление</span><strong>${escapeHtml(directionValue)}</strong></div>
-</section>`;
 
-  if (hasDetails) {
-    let tableRows = '';
-    let cardsHtml = '';
-    const field = (label, value) =>
-      `<div class="purchase-modal__detail-field"><dt>${label}</dt><dd>${value || '—'}</dd></div>`;
-    for (let i = 0; i < positionCount; i++) {
-      const rowPrice = parseAmount(prices[i]) || 0;
-      const rowQty = parseAmount(qtys[i]) || 0;
-      const rowTotal = rowPrice * rowQty;
-      const safeName = escapeHtml(names[i] || '');
-      const safePurpose = escapeHtml(purposes[i] || '');
-      const safeSupplier = escapeHtml(suppliers[i] || '');
-      const safeArticle = escapeHtml(articles[i] || '');
-      const safeNote = escapeHtml(notes[i] || '');
-      const rawLink = links[i] || '';
-      const safeLink = rawLink && isSafeHttpUrl(rawLink) ? escapeHtml(rawLink) : '';
-      const linkCell = safeLink
-        ? `<a class="purchase-modal__link" href="${safeLink}" target="_blank" rel="noopener noreferrer">Открыть</a>`
-        : '';
-      tableRows += `<tr>
-        <td class="purchase-modal__name-cell"><strong>${safeName || '—'}</strong></td>
-        <td class="pm-num">${rowPrice > 0 ? rowPrice.toFixed(2) : '—'}</td>
-        <td class="pm-num">${escapeHtml(String(qtys[i] || '—'))}</td>
-        <td class="pm-num">${rowTotal > 0 ? rowTotal.toFixed(2) : '—'}</td>
-        <td>${linkCell}</td>
-      </tr>`;
-      const mainFields = [
-        field('Цель', safePurpose),
-        field('Цена за 1 шт.', rowPrice > 0 ? rowPrice.toFixed(2) : ''),
-        field('Кол-во', escapeHtml(String(qtys[i] || ''))),
-        field('Всего', rowTotal > 0 ? rowTotal.toFixed(2) : ''),
-      ].join('');
-      const extraFields = [
-        field('Поставщик', safeSupplier),
-        field('Артикул', safeArticle),
-        field('Примечание', safeNote),
-        field('Ссылка', linkCell),
-      ].join('');
-      cardsHtml += `<article class="purchase-modal__detail-card">
-        <h4 class="purchase-modal__detail-card-title">${safeName || 'Без наименования'}</h4>
-        <dl class="purchase-modal__detail-fields">${mainFields}</dl>
-        <dl class="purchase-modal__detail-fields purchase-modal__detail-fields--extra">${extraFields}</dl>
-      </article>`;
-    }
-    html += `<section class="purchase-modal__section">
-  <div class="purchase-modal__section-heading">
-    <h3>Детализация · ${positionCount} поз.</h3>
-    <div class="purchase-modal__section-actions">
-      ${canEditCalc ? `<button class="purchase-modal__details-btn purchase-modal__details-btn--primary" type="button" onclick="openDataModal(${parseInt(item.id, 10)})">Редактировать расчёт</button><span class="purchase-modal__section-actions-divider" aria-hidden="true"></span>` : ''}
-      <button class="purchase-modal__details-btn" type="button" data-details-collapse aria-expanded="true">Свернуть</button>
-      <span class="purchase-modal__section-actions-divider" aria-hidden="true"></span>
-      <button class="purchase-modal__details-btn purchase-modal__details-btn--primary" type="button" data-details-toggle aria-pressed="false">Показать доп. колонки</button>
-    </div>
-  </div>
-  <div class="purchase-modal__details" data-details-body>
-    <div class="purchase-modal__table-wrap" data-details-table>
-      <table class="purchase-modal__table">
-        <thead><tr>
-          <th>Наименование</th>
-          <th class="pm-num">Цена за 1 шт.<sub>без доставки</sub></th>
-          <th class="pm-num">Кол-во</th>
-          <th class="pm-num">Всего</th>
-          <th>Ссылка</th>
-        </tr></thead>
-        <tbody>${tableRows}</tbody>
-      </table>
-    </div>
-    <div class="purchase-modal__detail-cards" data-details-cards hidden>${cardsHtml}</div>
-  </div>
-</section>`;
-  } else {
-    html += `<section class="purchase-modal__section"><h3>Детализация</h3><p class="purchase-modal__empty">Детализация позиций не заполнена менеджером.</p></section>`;
-  }
-
-  const fileInfo = getFileInfo(item, actualFields.fileInvoice);
-  document.getElementById('view-totals').innerHTML = '';
-  if (fileInfo && fileInfo.url && isSafeHttpUrl(fileInfo.url) && canSeeInvoice) {
-    document.getElementById('view-files').innerHTML =
-      `<a class="purchase-modal__file-chip" href="${escapeHtml(fileInfo.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(fileInfo.name)}</a>`;
-  } else {
-    document.getElementById('view-files').innerHTML = '';
-  }
-
-  html += `<section class="pm-people">
-    <div class="pm-people__head">
-      <h3>Участники процесса</h3>
-      ${canDelegate ? `<button class="btn btn-sm" type="button" onclick="openDelegateModal(${parseInt(item.id, 10)})">Делег.</button>` : ''}
-    </div>
-    <div class="pm-people__grid">
-      <div><span>Заказчик</span><strong>${escapeHtml(creatorName)}</strong>${creatorDept && creatorDept !== '—' ? `<small>${escapeHtml(creatorDept)}</small>` : ''}</div>
-      <div><span>Менеджер</span><strong>${escapeHtml(managerName)}</strong></div>
-      <div><span>Согласующий</span><strong>${escapeHtml(approverName)}</strong></div>
-    </div>
-    ${hist ? `<div class="pm-history"><span>История делегирований</span><p>${escapeHtml(hist)}</p></div>` : ''}
-  </section>
+<section class="pm-secondary" aria-label="Дополнительные сведения">
+  <dl class="pm-secondary__grid">
+    <div class="pm-secondary__item"><dt>Дата создания</dt><dd>${createdDate}</dd></div>
+    <div class="pm-secondary__item"><dt>Заказчик</dt><dd>${escapeHtml(creatorName)}${creatorDept && creatorDept !== '—' ? `<small>${escapeHtml(creatorDept)}</small>` : ''}</dd></div>
+    <div class="pm-secondary__item"><dt>Менеджер</dt><dd>${escapeHtml(managerName)}</dd></div>
+    <div class="pm-secondary__item"><dt>Согласующий</dt><dd>${escapeHtml(approverName)}</dd></div>
+  </dl>
+  ${econComment ? `<div class="pm-secondary__note"><b>Комментарий · ${commentAuthorName}</b><p>${econComment}</p></div>` : ''}
+  ${hist ? `<div class="pm-secondary__note"><b>История делегирований</b><p>${escapeHtml(hist)}</p></div>` : ''}
   ${
     stageMatrix
-      ? `<section class="pm-matrix"><h3>Матрица стадий</h3><div class="pm-matrix__grid">${stageMatrix}</div></section>`
+      ? `<details class="pm-secondary__stages"><summary>Стадии воронки · ${stageInfo ? stageInfo.code : ''}</summary><div class="pm-matrix__grid">${stageMatrix}</div></details>`
       : ''
   }
+</section>
 </div>`;
   document.getElementById('view-body').innerHTML = html;
 
