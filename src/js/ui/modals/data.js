@@ -55,9 +55,9 @@ function openDataModal(id) {
     tr.innerHTML =
       `<td><input type="text" class="data-det-name" value="${escapeHtml(arrN[i] || '')}"></td>` +
       `<td><input type="text" class="data-det-purpose" value="${escapeHtml(arrP[i] || '')}"></td>` +
-      `<td><input type="number" class="data-det-price" step="0.01" value="${escapeHtml(String(priceVal))}" oninput="calculateDataRowTotal(this)"></td>` +
-      `<td><input type="number" class="data-det-qty" step="1" value="${escapeHtml(String(qtyVal))}" oninput="calculateDataRowTotal(this)"></td>` +
-      `<td><input type="text" class="data-det-total" value="${totalVal ? escapeHtml(totalVal.toFixed(2)) : ''}" readonly></td>` +
+      `<td><span class="cell-unit"><input type="number" class="data-det-price" step="0.01" value="${escapeHtml(String(priceVal))}" oninput="calculateDataRowTotal(this)"><i>₽</i></span></td>` +
+      `<td><span class="cell-unit"><input type="number" class="data-det-qty" step="1" value="${escapeHtml(String(qtyVal))}" oninput="calculateDataRowTotal(this)"><i>шт.</i></span></td>` +
+      `<td><span class="cell-unit"><input type="text" class="data-det-total" value="${totalVal ? escapeHtml(totalVal.toFixed(2)) : ''}" readonly><i>₽</i></span></td>` +
       `<td><input type="text" class="data-det-supplier" value="${escapeHtml(arrS[i] || '')}"></td>` +
       `<td><input type="url" class="data-det-link" value="${escapeHtml(arrL[i] || '')}"></td>` +
       `<td class="text-center" style="text-align:center;"><button type="button" class="btn-remove-row" title="Удалить строку" aria-label="Удалить строку" onclick="this.closest('tr').remove();">&times;</button></td>`;

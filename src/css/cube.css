@@ -144,7 +144,7 @@
   padding: 0 12px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-btn);
-  background: var(--surface-elevated);
+  background: transparent;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   font-weight: 500;
@@ -183,6 +183,12 @@
   background: var(--danger);
   color: #fff;
   border-color: var(--danger);
+}
+
+.action-dock__btn[data-dock="question"]:hover {
+  background: transparent;
+  border-color: var(--stage-color, var(--warning-strong));
+  color: var(--stage-color, var(--warning-strong));
 }
 
 .action-dock__btn--icon {

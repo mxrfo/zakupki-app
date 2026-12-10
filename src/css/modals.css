@@ -949,6 +949,46 @@
   vertical-align: middle;
 }
 
+.cell-unit {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cell-unit input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cell-unit i {
+  flex: none;
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-dim);
+}
+
+.pos-empty {
+  padding: 16px;
+  border: 1px dashed var(--line-strong);
+  background: var(--surface);
+  text-align: center;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--ink-dim);
+}
+
+.pos-empty b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
 .detail-table tr:last-child td {
   border-bottom: 0;
 }

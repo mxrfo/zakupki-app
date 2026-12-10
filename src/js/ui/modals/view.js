@@ -141,7 +141,7 @@ function openViewModal(id) {
     const safeLink = rawLink && isSafeHttpUrl(rawLink) ? escapeHtml(rawLink) : '';
     const calc =
       rowQty > 0 || rowPrice > 0
-        ? `${escapeHtml(String(qtys[i] || '0'))} × ${rowPrice.toFixed(2)}`
+        ? `${escapeHtml(String(qtys[i] || '0'))} шт. × ${rowPrice.toFixed(2)} ₽`
         : '';
     const metaBits = [
       calc ? `<span>${calc}</span>` : '',
@@ -158,7 +158,7 @@ function openViewModal(id) {
     posRows += `<div class="pm-pos">
       <div class="pm-pos__main">
         <span class="pm-pos__name">${safeName || 'Без наименования'}</span>
-        ${rowTotal > 0 ? `<span class="pm-pos__sum">${rowTotal.toFixed(2)}</span>` : ''}
+        ${rowTotal > 0 ? `<span class="pm-pos__sum">${rowTotal.toFixed(2)} ₽</span>` : ''}
       </div>
       ${metaBits ? `<div class="pm-pos__meta">${metaBits}</div>` : ''}
     </div>`;

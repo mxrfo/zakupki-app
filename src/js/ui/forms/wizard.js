@@ -235,6 +235,8 @@ function openCreateModal() {
   }
 
   document.getElementById('create-modal-title').innerText = 'Создать запрос на закупку';
+  const eyebrow = document.getElementById('create-modal-eyebrow');
+  if (eyebrow) eyebrow.textContent = 'Заявка · ST-01 Создание запроса';
   document.getElementById('form-create').reset();
   document.getElementById('edit-item-id').value = '';
   document.getElementById('purchase-items-container').innerHTML = '';
@@ -266,6 +268,8 @@ function openEditModal(id) {
   if (!item) return;
 
   document.getElementById('create-modal-title').innerText = 'Редактировать закупку';
+  const eyebrow = document.getElementById('create-modal-eyebrow');
+  if (eyebrow) eyebrow.textContent = 'Заявка №' + id + ' · редактирование';
   document.getElementById('edit-item-id').value = item.id;
 
   const deptSelect = document.getElementById('create-dept');

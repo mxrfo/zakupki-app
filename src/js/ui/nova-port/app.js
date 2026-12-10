@@ -217,7 +217,7 @@
             return d.getAttribute('aria-current') === 'true';
           });
           if (current < 0) current = 0;
-          var target = current + dir;
+          var target = (current + dir + dots.length) % dots.length;
           if (dots[target]) dots[target].click();
         });
       });
@@ -379,6 +379,18 @@
     }
   }
 
+  function applyBrandLogo() {
+    if (!window.NovaLogo) return;
+    var marks = document.querySelectorAll('.brand-mark');
+    marks.forEach(function (mark) {
+      mark.textContent = '';
+      mark.classList.add('brand-mark--logo');
+      mark.style.backgroundImage = 'url(' + window.NovaLogo + ')';
+      mark.setAttribute('role', 'img');
+      mark.setAttribute('aria-label', 'АЛЬТЕРНАТИВА');
+    });
+  }
+
   // ── ИИ-блок в мастере создания ───────────────────────
 
   function updateCreateAiHint() {
@@ -430,6 +442,59 @@
     };
     new MutationObserver(update).observe(container, { childList: true });
     update();
+  }
+
+  function handleCreateAiPaste(event) {
+    var clipboard = event.clipboardData;
+    if (!clipboard) return;
+    var file = null;
+    if (clipboard.items) {
+      for (var i = 0; i < clipboard.items.length; i += 1) {
+        if (clipboard.items[i].type.indexOf('image/') === 0) {
+          file = clipboard.items[i].getAsFile();
+          break;
+        }
+      }
+    }
+    var text = String(clipboard.getData('text') || '').trim();
+    if (file) {
+      event.preventDefault();
+      openCreateAiParse('photo');
+      var input = document.getElementById('ai-file-input');
+      if (input && window.DataTransfer) {
+        var dt = new DataTransfer();
+        dt.items.add(file);
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      return;
+    }
+    if (text && /^(https?:\/\/|www\.)\S+$/i.test(text)) {
+      event.preventDefault();
+      var link = document.getElementById('create-ai-link');
+      if (link) {
+        link.value = text;
+        updateCreateAiHint();
+      }
+    }
+  }
+
+  function bindCreateAiPaste() {
+    var zone = document.getElementById('create-ai-paste');
+    if (zone && !zone.dataset.pasteBound) {
+      zone.dataset.pasteBound = 'true';
+      zone.addEventListener('paste', handleCreateAiPaste);
+    }
+    if (!document.body.dataset.createPasteBound) {
+      document.body.dataset.createPasteBound = 'true';
+      document.addEventListener('paste', function (event) {
+        var modal = document.getElementById('modal-create');
+        if (!modal || modal.style.display !== 'flex') return;
+        var tag = String((event.target && event.target.tagName) || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea') return;
+        handleCreateAiPaste(event);
+      });
+    }
   }
 
   // ── Поиск и клавиатура ───────────────────────────────
@@ -498,7 +563,9 @@
     bindSearch();
     bindStageTab();
     decorateAdminTabs();
+    applyBrandLogo();
     observePositions();
+    bindCreateAiPaste();
     observeButtonLabels();
     ensureButtonLabels(document);
     document.querySelectorAll('[data-tab]').forEach(function (btn) {

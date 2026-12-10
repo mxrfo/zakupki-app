@@ -116,7 +116,7 @@ function renderSupplierComparisonActions(item, safeId, isEconUI, isMgrUI) {
   const comparison = readSupplierComparisonForRender(item);
   const saved = hasSavedSupplierComparison(item);
   if (isMgrUI) {
-    buttons += `<button type="button" class="btn btn-sm btn-primary" title="Сравнить поставщиков" onclick="event.stopPropagation(); openSupplierComparison(${safeId}, 'edit')">Сравнить поставщиков</button>`;
+    buttons += `<button type="button" class="btn btn-sm" title="Сравнить поставщиков" onclick="event.stopPropagation(); openSupplierComparison(${safeId}, 'edit')">Сравнить поставщиков</button>`;
     if (saved) {
       buttons += `<button type="button" class="btn btn-sm" title="Просмотреть сравнение" onclick="event.stopPropagation(); openSupplierComparisonView(${safeId})">Просмотреть сравнение</button>`;
     }
@@ -126,7 +126,7 @@ function renderSupplierComparisonActions(item, safeId, isEconUI, isMgrUI) {
     comparison &&
     (comparison.status === 'sent' || comparison.status === 'selected')
   ) {
-    buttons += `<button type="button" class="btn btn-sm btn-primary" title="Выбрать поставщиков" onclick="event.stopPropagation(); openSupplierComparisonSelection(${safeId})">Выбрать поставщиков</button>`;
+    buttons += `<button type="button" class="btn btn-sm" title="Выбрать поставщиков" onclick="event.stopPropagation(); openSupplierComparisonSelection(${safeId})">Выбрать поставщиков</button>`;
   }
   return buttons;
 }
@@ -485,8 +485,8 @@ function initializePurchaseCarousel(container) {
       slide.setAttribute('aria-hidden', String(!isActive));
     });
     syncDots();
-    previous.disabled = activeIndex === 0;
-    next.disabled = activeIndex === slides.length - 1;
+    previous.disabled = slides.length < 2;
+    next.disabled = slides.length < 2;
   }
 
   function goTo(index, behavior) {
@@ -531,8 +531,8 @@ function initializePurchaseCarousel(container) {
     }
   });
 
-  previous.addEventListener('click', () => goTo(activeIndex - 1));
-  next.addEventListener('click', () => goTo(activeIndex + 1));
+  previous.addEventListener('click', () => goTo((activeIndex - 1 + slides.length) % slides.length));
+  next.addEventListener('click', () => goTo((activeIndex + 1) % slides.length));
   viewport.addEventListener('scroll', () => {
     // Пока идёт программный скролл, продлеваем защиту: в фоновой вкладке
     // smooth-scroll может занять больше 700 мс и «перещёлкнуть» соседний слайд.
@@ -716,27 +716,27 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
         stName.includes('согласование условий') || isInvoiceProcessingStage(stName);
       let buttonsHtml = '';
       if (isCreator && stName.includes('создание') && !hasBeenSentToWork(item, stName)) {
-        buttonsHtml += `<button class="btn btn-primary btn-full" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_work')" title="Отправить в работу">В работу</button>`;
+        buttonsHtml += `<button class="btn btn-full" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_work')" title="Отправить в работу">В работу</button>`;
         buttonsHtml += `<button class="action-icon-btn" title="Редактировать" onclick="event.stopPropagation(); openEditModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
         buttonsHtml += `<button class="action-icon-btn delete" title="Удалить" onclick="event.stopPropagation(); deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
       } else if (isCreator && stName.includes('создание') && hasBeenSentToWork(item, stName)) {
         buttonsHtml += `<span class="purchase-card__pill purchase-card__pill--disabled" role="status">Отправлено в работу</span>`;
       }
       if (isCreator && isReceiptStage(stName)) {
-        buttonsHtml += `<button class="btn btn-primary btn-full" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')" title="Подтвердить получение">Подтвердить</button>`;
+        buttonsHtml += `<button class="btn btn-full" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')" title="Подтвердить получение">Подтвердить</button>`;
       }
       if (isMgrUI || isEconUI || isHeadUI) {
         if (isMgrUI && stName.includes('сбор данных') && !dataSent) {
-          buttonsHtml += `<button class="btn btn-full btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})">Заполнить</button>`;
+          buttonsHtml += `<button class="btn btn-full" onclick="event.stopPropagation(); openDataModal(${safeId})">Заполнить</button>`;
         }
         if ((isMgrUI || isHeadUI) && stName.includes('корректировк') && !dataSent) {
-          buttonsHtml += `<button class="btn btn-full btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})">Исправить данные</button>`;
+          buttonsHtml += `<button class="btn btn-full" onclick="event.stopPropagation(); openDataModal(${safeId})">Исправить данные</button>`;
         }
         if ((isMgrUI || isEconUI) && stName.includes('корректировк')) {
           buttonsHtml += renderSupplierComparisonActions(item, safeId, isEconUI, isMgrUI);
         }
         if (isMgrUI && stName.includes('загрузка')) {
-          buttonsHtml += `<button class="btn btn-full btn-dark" onclick="event.stopPropagation(); openUploadModal(${safeId})">Загрузить счет</button>`;
+          buttonsHtml += `<button class="btn btn-full" onclick="event.stopPropagation(); openUploadModal(${safeId})">Загрузить счет</button>`;
         }
         if (isEconUI && stName.includes('согласование условий')) {
           buttonsHtml += approvalButtonsCard(item);
@@ -809,7 +809,7 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
       card.dataset.status = cardStatus;
       card.setAttribute('tabindex', '0');
       card.setAttribute('aria-label', `Закупка №${safeId}: ${stage.name || 'Неизвестно'}`);
-      if (cardStatus === 'other') card.style.setProperty('--pc-stage-color', stageColor);
+      card.style.setProperty('--pc-stage-color', stageColor);
       const isFullView = activeTab === 'inbox';
       const safeStageName = escapeHtml(stage.name || 'Неизвестно');
       const actionClass =
@@ -901,99 +901,49 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
   container.appendChild(fragment);
 }
 
-function renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI) {
+function renderTable(container, filtered) {
+  const isAdminUI = currentRole === 'admin';
+  const isEconUI = isAdminUI || currentRole === 'econ';
+  const isMgrUI = isAdminUI || currentRole === 'manager';
   const isHeadUI = isAdminUI || currentRole === 'head';
   const nowMs = Date.now();
-  const tableRole =
-    currentRole === 'admin'
-      ? 'admin'
-      : currentRole === 'econ'
-        ? 'economist'
-        : currentRole === 'manager' || currentRole === 'head'
-          ? 'manager'
-          : 'creator';
-  const roleColumns = {
-    admin: [
-      ['name', 'Название'],
-      ['status', 'Статус'],
-      ['amount', 'Сумма'],
-      ['deadline', 'Срок'],
-      ['direction', 'Раздел / направление'],
-      ['actions', 'Действия'],
-      ['admin', 'Админ'],
-    ],
-    economist: [
-      ['name', 'Название'],
-      ['direction', 'Раздел / направление'],
-      ['description', 'Что нужно закупить'],
-      ['amount', 'Сумма закупки'],
-      ['actions', 'Действие'],
-      ['deadline', 'Срок закупки'],
-      ['status', 'Стадия'],
-      ['invoice', 'Копия счёта'],
-      ['paymentDeadline', 'Срок оплаты'],
-    ],
-    creator: [
-      ['name', 'Название'],
-      ['creator', 'Кем создан'],
-      ['manager', 'Менеджер'],
-      ['actions', 'Действие'],
-      ['status', 'Стадия'],
-      ['description', 'Что нужно закупить'],
-      ['paymentDate', 'Дата оплаты'],
-      ['deadline', 'Срок закупки'],
-    ],
-    manager: [
-      ['name', 'Название'],
-      ['creator', 'Кто создал запрос'],
-      ['manager', 'Менеджер'],
-      ['status', 'Стадия'],
-      ['description', 'Что нужно закупить'],
-      ['paymentDate', 'Дата оплаты'],
-      ['paymentDeadline', 'Крайний срок оплаты'],
-      ['actions', 'Действие'],
-    ],
-  };
-  const columns = roleColumns[tableRole];
-  const headerHtml = columns
-    .map(([key, label]) => {
-      const className =
-        key === 'actions'
-          ? ' class="actions-cell col-actions"'
-          : key === 'admin'
-            ? ' class="actions-cell col-admin"'
-            : ` class="col-${key}"`;
-      return `<th${className}>${label}</th>`;
-    })
-    .join('');
-  container.dataset.role = tableRole;
-  let html = `<table class="data-table data-table--${tableRole}"><thead><tr>${headerHtml}</tr></thead><tbody>`;
+
+  let html = `<div class="table-scroll thin-scroll"><table class="data-table"><thead><tr>
+    <th>Закупка</th>
+    <th>Стадия</th>
+    <th>Что закупить</th>
+    <th class="col-participants">Участники</th>
+    <th>Срок</th>
+    <th class="is-right">Итого</th>
+    <th class="is-right">Действия</th>
+  </tr></thead><tbody>`;
+
   filtered.forEach((item, index) => {
     const safeId = parseInt(item.id, 10);
     const stage = spStages[item.stageId] || { name: 'Неизвестно', color: '#64748b' };
     const stName = String(stage.name || '')
       .toLowerCase()
       .replace(/ё/g, 'е');
-    const isCreator = String(item.createdBy) === String(currentUser.ID);
-    const stageColor =
+    const stageMeta =
       typeof getNovaStageMeta === 'function'
-        ? getNovaStageMeta(item).color
-        : /^#[0-9a-fA-F]{3,8}$/.test(String(stage.color || ''))
-          ? stage.color
-          : '#64748b';
+        ? getNovaStageMeta(item)
+        : { code: 'ST-01', color: stage.color, label: stage.name };
+    const stageColor = stageMeta.color;
+    const isCreator = String(item.createdBy) === String(currentUser.ID);
     const currentTotalAmount = Number(calculateTotalAmount(item)) || 0;
-    const deptName = escapeHtml(getDisplayValue(item, actualFields.dept, 'dept'));
+    const deliveryAmount = parseAmount(item[actualFields.amountDelivery]) || 0;
     const deadlineDisplay = getDeadlineDisplay(item[actualFields.deadlineZakup]);
-    const createdDateDisplay = getDeadlineDisplay(item.createdTime, false);
+    const createdDate = new Date(item.createdTime);
+    const createdDateDisplay = isNaN(createdDate.getTime())
+      ? '—'
+      : createdDate.toLocaleDateString('ru-RU');
     const creatorInfo = getCreatorInfo(item);
     const creatorName = escapeHtml(creatorInfo.name || '—');
-    const creatorDept = escapeHtml(creatorInfo.dept || userDepts[item.createdBy] || '—');
     const managerRaw = item[actualFields.manager];
     const managerIds = Array.isArray(managerRaw) ? managerRaw : managerRaw ? [managerRaw] : [];
-    const managerName = escapeHtml(managerIds.map((id) => userNames[id] || id).join(', ') || '—');
-    const econCommentRaw = cleanText(item[actualFields.comment]);
-    const econComment = escapeHtml(econCommentRaw);
-    const dataSent = isDataAlreadySent(item, stName);
+    const managerName = escapeHtml(
+      managerIds.map((id) => userNames[id] || id).join(', ') || 'Не назначен',
+    );
     const combinedDir = cleanText(resolveCombinedDir(item) || '');
     const combinedDirParts = combinedDir.split(/\s*\/\s*/, 2);
     const sectionValue = getDisplayValue(item, actualFields.section, 'enum');
@@ -1002,37 +952,41 @@ function renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI) {
       sectionValue && sectionValue !== '—' ? sectionValue : combinedDirParts[0] || '—';
     const directionText =
       directionValue && directionValue !== '—' ? directionValue : combinedDirParts[1] || '—';
-    const sectionDirectionText = `<div class="table-direction"><span class="table-direction__section">Раздел · ${escapeHtml(sectionText)}</span><strong class="table-direction__value">${escapeHtml(directionText)}</strong></div>`;
     const description = escapeHtml(getShortDesc(item) || '—');
-    const paymentDateDisplay = getDeadlineDisplay(item[actualFields.paymentDate], false);
-    const paymentDeadlineDisplay = getDeadlineDisplay(item[actualFields.deadlinePay]);
     const invoiceInfo = getFileInfo(item, actualFields.fileInvoice);
-    const invoiceCell = invoiceInfo
+    const invoiceChip = invoiceInfo
       ? invoiceInfo.url && isSafeHttpUrl(invoiceInfo.url)
-        ? `<a class="table-file-link" href="${escapeHtml(invoiceInfo.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(invoiceInfo.name)}</a>`
-        : escapeHtml(invoiceInfo.name)
-      : '—';
+        ? `<a class="row-invoice" href="${escapeHtml(invoiceInfo.url)}" target="_blank" rel="noopener noreferrer" title="Открыть счёт" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>${escapeHtml(invoiceInfo.name)}</span></a>`
+        : `<span class="row-invoice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>${escapeHtml(invoiceInfo.name)}</span></span>`
+      : '';
     const canDelegate = !isAdminUI && isDeptHeadForItem(item);
     const postponeDate = item[actualFields.postponeDate];
     const postponeMs = postponeDate ? new Date(postponeDate).getTime() : NaN;
     const isPostponed = !isNaN(postponeMs) && postponeMs > nowMs;
+    const dataSent = isDataAlreadySent(item, stName);
+    const overdueActive =
+      window.NovaData && window.NovaData.isPurchaseOverdue
+        ? window.NovaData.isPurchaseOverdue(item)
+        : Boolean(item[actualFields.deadlineZakup]) &&
+          new Date(item[actualFields.deadlineZakup]).getTime() < nowMs;
+
     let buttonsHtml = '';
     if (isCreator && stName.includes('создание') && !hasBeenSentToWork(item, stName)) {
-      buttonsHtml += `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_work')">В работу</button>`;
-      buttonsHtml += `<button class="action-icon-btn" title="Редактировать" onclick="event.stopPropagation(); openEditModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
-      buttonsHtml += `<button class="action-icon-btn delete" title="Удалить" onclick="event.stopPropagation(); deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
+      buttonsHtml += `<button class="btn btn-sm" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_work')">В работу</button>`;
+      buttonsHtml += `<button class="action-icon-btn" title="Редактировать" aria-label="Редактировать" onclick="event.stopPropagation(); openEditModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
+      buttonsHtml += `<button class="action-icon-btn delete" title="Удалить" aria-label="Удалить" onclick="event.stopPropagation(); deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
     } else if (isCreator && stName.includes('создание') && hasBeenSentToWork(item, stName)) {
-      buttonsHtml += `<button class="btn btn-sm btn-disabled-state" disabled>✓ Отправлено</button>`;
+      buttonsHtml += `<span class="row-action-state">Отправлено</span>`;
     }
     if (isCreator && isReceiptStage(stName)) {
-      buttonsHtml += `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')">Подтвердить</button>`;
+      buttonsHtml += `<button class="btn btn-sm" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')">Подтвердить</button>`;
     }
     if (isMgrUI || isEconUI || isHeadUI) {
       if (isMgrUI && stName.includes('сбор данных') && !dataSent) {
-        buttonsHtml += `<button class="btn btn-sm btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})">Заполнить</button>`;
+        buttonsHtml += `<button class="btn btn-sm" onclick="event.stopPropagation(); openDataModal(${safeId})">Заполнить</button>`;
       }
       if ((isMgrUI || isHeadUI) && stName.includes('корректировк') && !dataSent) {
-        buttonsHtml += `<button class="btn btn-sm btn-dark" onclick="event.stopPropagation(); openDataModal(${safeId})">Исправить данные</button>`;
+        buttonsHtml += `<button class="btn btn-sm" onclick="event.stopPropagation(); openDataModal(${safeId})">Исправить данные</button>`;
       }
       if ((isMgrUI || isEconUI) && stName.includes('корректировк')) {
         buttonsHtml += renderSupplierComparisonActions(item, safeId, isEconUI, isMgrUI);
@@ -1046,7 +1000,7 @@ function renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI) {
         buttonsHtml += `<button type="button" class="table-action-icon table-action-icon--edit" title="Изменить данные" aria-label="Изменить данные" onclick="event.stopPropagation(); openDataModal(${safeId})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
       }
       if (isMgrUI && stName.includes('загрузка')) {
-        buttonsHtml += `<button class="btn btn-sm btn-dark" onclick="event.stopPropagation(); openUploadModal(${safeId})">Загрузить счет</button>`;
+        buttonsHtml += `<button class="btn btn-sm" onclick="event.stopPropagation(); openUploadModal(${safeId})">Загрузить счет</button>`;
       }
       if (isEconUI && stName.includes('согласование условий')) {
         buttonsHtml += approvalButtonsTable(item);
@@ -1065,39 +1019,69 @@ function renderTable(container, filtered, isAdminUI, isEconUI, isMgrUI) {
     }
     let adminHtml = '';
     if (isAdminUI) {
-      adminHtml += `<button class="action-icon-btn" title="Редактировать" onclick="event.stopPropagation(); openEditModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
-      if (!stName.includes('создание'))
-        adminHtml += `<button class="action-icon-btn" title="Откатить" onclick="event.stopPropagation(); rollbackItem(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg></button>`;
-      if (hasMgrT && !isTerminalStage(stName))
-        adminHtml += `<button class="action-icon-btn" title="Делегировать" onclick="event.stopPropagation(); openDelegateModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>`;
-      adminHtml += `<button class="action-icon-btn delete" title="Удалить" onclick="deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
+      adminHtml += `<button class="action-icon-btn" title="Редактировать" aria-label="Редактировать" onclick="event.stopPropagation(); openEditModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
+      if (!stName.includes('создание')) {
+        adminHtml += `<button class="action-icon-btn" title="Откатить" aria-label="Откатить" onclick="event.stopPropagation(); rollbackItem(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg></button>`;
+      }
+      if (hasMgrT && !isTerminalStage(stName)) {
+        adminHtml += `<button class="action-icon-btn" title="Делегировать" aria-label="Делегировать" onclick="event.stopPropagation(); openDelegateModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>`;
+      }
+      adminHtml += `<button class="action-icon-btn delete" title="Удалить" aria-label="Удалить" onclick="deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
     }
-    const commentIcon = econCommentRaw
-      ? `<span class="comment-icon" title="${econComment}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>`
-      : '';
-    const clockIcon = isPostponed ? CLOCK_ICON : '';
-    const safeStageName = escapeHtml(stage.name || 'Неизвестно');
-    const stageCell = `<span class="note-badge" style="background:${stageColor}">${safeStageName}</span>`;
-    const cells = {
-      name: `<td class="col-name"><button type="button" class="clickable-title table-purchase-name" onclick="openViewModal(${safeId})"><span class="table-purchase-number">Закупка №${safeId}</span><span class="table-purchase-date">от ${createdDateDisplay}</span>${commentIcon || clockIcon ? `<span class="table-purchase-icons">${commentIcon}${clockIcon}</span>` : ''}</button></td>`,
-      status: `<td class="col-status">${stageCell}</td>`,
-      creator: `<td class="col-creator"><div class="text-bold">${creatorName}</div><div class="text-muted-small">${creatorDept}</div></td>`,
-      executor: `<td class="col-executor">${deptName}</td>`,
-      manager: `<td class="col-manager">${managerName}</td>`,
-      amount: `<td class="col-amount"><span class="table-amount-pill">${escapeHtml(formatMoney(currentTotalAmount))}</span></td>`,
-      deadline: `<td class="col-deadline">${deadlineDisplay}</td>`,
-      paymentDate: `<td class="col-payment-date">${paymentDateDisplay}</td>`,
-      paymentDeadline: `<td class="col-payment-deadline">${paymentDeadlineDisplay}</td>`,
-      direction: `<td class="col-direction">${sectionDirectionText}</td>`,
-      description: `<td class="col-description">${description}</td>`,
-      invoice: `<td class="col-invoice">${invoiceCell}</td>`,
-      actions: `<td class="actions-cell col-actions"><div class="btn-group table-action-group">${buttonsHtml || '<span class="text-muted-small">—</span>'}</div></td>`,
-      admin: `<td class="actions-cell col-admin"><div class="btn-group">${adminHtml}</div></td>`,
-    };
-    html += `<tr data-id="${safeId}" style="--i:${index}">${columns
-      .map(([key, label]) => cells[key].replace('<td ', `<td data-label="${escapeHtml(label)}" `))
-      .join('')}</tr>`;
+
+    const progress =
+      window.NovaData && window.NovaData.getStageProgress
+        ? window.NovaData.getStageProgress(item)
+        : 1;
+    const cancelled = /отмен/i.test(String(stage.name || ''));
+    let pips = '';
+    for (let p = 0; p < 8; p += 1) {
+      const color = cancelled
+        ? 'rgba(255,0,0,0.35)'
+        : p < progress
+          ? stageColor
+          : 'rgba(20,20,20,0.1)';
+      pips += `<span style="background:${color}"></span>`;
+    }
+    const selected =
+      typeof activePurchaseId !== 'undefined' && String(activePurchaseId) === String(safeId);
+
+    html += `<tr data-id="${safeId}" class="${selected ? 'is-selected' : ''}" style="--stage-color:${stageColor}" tabindex="0" onclick="openViewModal(${safeId})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openViewModal(${safeId})}">
+      <td class="cell-number" data-label="Закупка">
+        <div class="cell-number__row"><span class="cell-stage-square" style="background:${stageColor}"></span><span class="cell-number__id">№${safeId}</span></div>
+        <div class="cell-number__date">${createdDateDisplay}</div>
+      </td>
+      <td class="cell-stage" data-label="Стадия">
+        <div class="cell-stage__row"><span class="cell-stage__code">${stageMeta.code}</span><span class="cell-stage__name">${escapeHtml(stage.name || '')}</span></div>
+        <div class="stage-pips" aria-hidden="true">${pips}</div>
+      </td>
+      <td class="cell-buy" data-label="Что закупить">
+        <div class="cell-buy__dir"><span>${escapeHtml(sectionText)}</span><span aria-hidden="true">·</span><span>${escapeHtml(directionText)}</span></div>
+        <div class="cell-buy__desc">${description}</div>
+        ${invoiceChip}
+      </td>
+      <td class="cell-people col-participants" data-label="Участники">
+        <div class="cell-people__name">${creatorName}</div>
+        <div class="cell-people__mgr">${managerName}</div>
+      </td>
+      <td class="cell-deadline" data-label="Срок">
+        <span class="cell-deadline__date${overdueActive ? ' is-overdue' : ''}">${deadlineDisplay}</span>
+        ${overdueActive ? '<div class="cell-deadline__tag">Просрочено</div>' : ''}
+      </td>
+      <td class="cell-amount" data-label="Итого">
+        <div class="cell-amount__value">${escapeHtml(formatMoney(currentTotalAmount))}</div>
+        ${deliveryAmount > 0 ? `<div class="cell-amount__delivery">дост. ${escapeHtml(formatMoney(deliveryAmount))}</div>` : ''}
+      </td>
+      <td class="cell-actions" data-label="Действия" onclick="event.stopPropagation()">
+        <div class="row-actions">
+          ${buttonsHtml}
+          <button type="button" class="table-action-icon table-action-icon--details" title="Открыть детали" aria-label="Открыть детали" onclick="event.stopPropagation(); openViewModal(${safeId})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+          ${adminHtml}
+        </div>
+      </td>
+    </tr>`;
   });
-  html += `</tbody></table>`;
+
+  html += `</tbody></table></div>`;
   container.innerHTML = html;
 }

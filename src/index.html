@@ -489,7 +489,7 @@
       <div class="modal create-modal nova-brackets" id="create-modal-content">
         <div class="create-modal__header">
           <div class="create-modal__heading">
-            <p class="create-modal__eyebrow">Смарт-процесс · Закупки</p>
+            <p class="create-modal__eyebrow" id="create-modal-eyebrow">Смарт-процесс · Закупки</p>
             <div class="create-modal__title-row">
               <h2 id="create-modal-title">Создать запрос на закупку</h2>
               <span class="create-modal__sum hidden" id="create-header-sum">0.00 ₽</span>
@@ -586,7 +586,9 @@
                   <button
                     type="button"
                     class="ai-inline__photo"
+                    id="create-ai-paste"
                     onclick="openCreateAiParse('photo')"
+                    title="Вставьте фото из буфера (Ctrl+V) или нажмите, чтобы открыть разбор"
                   >
                     <svg
                       viewBox="0 0 24 24"
@@ -597,12 +599,12 @@
                       stroke-linejoin="round"
                       aria-hidden="true"
                     >
+                      <rect width="8" height="4" x="8" y="2" rx="1" />
                       <path
-                        d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"
+                        d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"
                       />
-                      <circle cx="12" cy="13" r="3" />
                     </svg>
-                    <span>Прикрепить фото / счёт</span>
+                    <span>Вставить фото / счёт · Ctrl+V</span>
                   </button>
                   <div class="ai-inline__link">
                     <svg
@@ -629,11 +631,7 @@
                   <p class="ai-inline__hint" id="create-ai-hint">
                     Загрузите фото спецификации или укажите ссылку
                   </p>
-                  <button
-                    type="button"
-                    class="ai-inline__run nova-rainbow-hover"
-                    onclick="openCreateAiParse('link')"
-                  >
+                  <button type="button" class="ai-inline__run" onclick="openCreateAiParse('link')">
                     <svg
                       viewBox="0 0 24 24"
                       fill="none"
@@ -1487,6 +1485,7 @@
     <script src="src/js/api/url-handler.js" defer></script>
     <script src="src/js/api/cache.js" defer></script>
     <script src="src/js/logic/roles.js" defer></script>
+    <script src="src/js/ui/nova-port/logo.js" defer></script>
     <script src="src/js/ui/nova-port/icons.js" defer></script>
     <script src="src/js/ui/nova-port/data.js" defer></script>
     <script src="src/js/ui/nova-port/modals.js" defer></script>

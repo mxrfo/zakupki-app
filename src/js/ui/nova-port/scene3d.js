@@ -442,6 +442,46 @@
     };
   }
 
+  function attachCapLogo(group) {
+    var s = state.shared;
+    if (!s || !s.capLogoMat) return;
+    var plane = new THREE.Mesh(s.capLogoGeo, s.capLogoMat);
+    plane.rotation.x = -Math.PI / 2;
+    plane.position.set(0, 0.966, 0);
+    group.add(plane);
+  }
+
+  function loadCapLogo() {
+    if (!window.NovaLogo || !state.shared) return;
+    var img = new Image();
+    img.onload = function () {
+      if (state.disposed || !state.shared) return;
+      var canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      var ctx = canvas.getContext('2d');
+      var size = 168;
+      ctx.drawImage(img, (256 - size) / 2, (256 - size) / 2, size, size);
+      var tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = state.shared.maxAnisotropy;
+      state.shared.capLogoTexture = tex;
+      state.shared.capLogoMat = new THREE.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        depthWrite: false,
+        opacity: 0.92,
+      });
+      state.shared.capLogoGeo = new THREE.PlaneGeometry(0.46, 0.46);
+      if (state.cubeMap) {
+        state.cubeMap.forEach(function (cube) {
+          attachCapLogo(cube.group);
+        });
+      }
+    };
+    img.src = window.NovaLogo;
+  }
+
   function requestSignature(item) {
     return [
       item.id,
@@ -585,6 +625,8 @@
       group.add(cubeShadow);
     }
 
+    attachCapLogo(group);
+
     return {
       id: id,
       group: group,
@@ -641,6 +683,10 @@
       return;
     }
     var id = Number(active.dataset.id);
+    var activeItem = state.itemMap ? state.itemMap[String(active.dataset.id)] : null;
+    if (activeItem && window.NovaData) {
+      dock.style.setProperty('--stage-color', window.NovaData.getNovaStageMeta(activeItem).color);
+    }
     var card = active.querySelector('.purchase-card') || active;
     var primaryActions = Array.prototype.slice.call(
       card.querySelectorAll(
@@ -1111,6 +1157,7 @@
       scene.add(warmFill);
 
       buildShared(renderer);
+      loadCapLogo();
 
       var ground = new THREE.Mesh(
         new THREE.PlaneGeometry(24, 12),
@@ -1200,6 +1247,7 @@
         'ledGeo',
         'pedestalGeo',
         'shadowPlaneGeo',
+        'capLogoGeo',
       ].forEach(function (k) {
         if (state.shared[k] && state.shared[k].dispose) state.shared[k].dispose();
       });
@@ -1212,6 +1260,8 @@
         'ledPinkMat',
         'shadowMat',
         'shadowTex',
+        'capLogoMat',
+        'capLogoTexture',
       ].forEach(function (k) {
         if (state.shared[k] && state.shared[k].dispose) state.shared[k].dispose();
       });

@@ -43,8 +43,9 @@
 
 .carousel__item {
   flex: 0 0 100%;
-  max-width: 620px;
-  margin: 0 auto;
+  max-width: none;
+  margin: 0;
+  display: flex;
   scroll-snap-align: center;
   transition: opacity var(--dur-slow) var(--ease-soft);
 }
@@ -243,7 +244,12 @@
 
 .purchase-card {
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: 100%;
+  max-width: 620px;
+  height: 100%;
+  margin: 0 auto;
   border: 1px solid var(--ink);
   background: var(--surface);
   outline: none;
@@ -339,6 +345,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
   background: var(--surface);
 }
 
@@ -545,6 +552,7 @@
   flex-wrap: wrap;
   gap: 6px;
   min-height: 36px;
+  margin-top: auto;
   padding: 6px 20px 10px;
   border-top: 1px solid var(--line);
 }
@@ -605,9 +613,9 @@
 }
 
 .purchase-card__action--question:hover {
-  background: var(--warning-strong);
-  border-color: var(--warning-strong);
-  color: #fff;
+  background: transparent;
+  border-color: var(--pc-stage-color, var(--warning-strong));
+  color: var(--pc-stage-color, var(--warning-strong));
 }
 
 .purchase-card__pill {
