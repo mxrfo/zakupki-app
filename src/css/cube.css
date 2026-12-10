@@ -211,14 +211,12 @@
 .action-dock__btn--rework:hover,
 .action-dock__btn[data-dock="question"]:hover {
   border-color: var(--stage-color, #ea580c);
-  background: rgba(234, 88, 12, 0.15);
   background: color-mix(in srgb, var(--stage-color, #ea580c) 15%, transparent);
   color: var(--ink);
 }
 
 .action-dock__btn--stage:hover {
   border-color: var(--stage-color, var(--ink));
-  background: rgba(20, 20, 20, 0.08);
   background: color-mix(in srgb, var(--stage-color, var(--ink)) 15%, transparent);
   color: var(--ink);
 }

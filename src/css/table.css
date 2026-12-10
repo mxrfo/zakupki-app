@@ -382,14 +382,12 @@
 }
 
 .table-action-icon--question:hover {
-  background: rgba(234, 88, 12, 0.15);
   background: color-mix(in srgb, var(--stage-color, #ea580c) 15%, transparent);
   border-color: var(--stage-color, #ea580c);
   color: var(--ink);
 }
 
 .table-action-icon--download:hover {
-  background: rgba(20, 20, 20, 0.08);
   background: color-mix(in srgb, var(--stage-color, var(--ink)) 15%, transparent);
   border-color: var(--stage-color, var(--ink));
   color: var(--ink);

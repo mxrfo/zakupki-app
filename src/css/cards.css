@@ -668,7 +668,6 @@
 
 .purchase-card__action--question:hover {
   border-color: var(--pc-stage-color, #ea580c);
-  background: rgba(234, 88, 12, 0.15);
   background: color-mix(in srgb, var(--pc-stage-color, #ea580c) 15%, transparent);
   color: var(--ink);
 }
