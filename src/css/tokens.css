@@ -4,9 +4,9 @@
 
 :root {
   /* Поверхности и чернила */
-  --bg: #efece6;
-  --surface: #f5f3ee;
-  --surface-elevated: #faf9f6;
+  --bg: #f7f5f0;
+  --surface: #fcfbf8;
+  --surface-elevated: #ffffff;
   --ink: #141414;
   --ink-dim: rgba(20, 20, 20, 0.66);
   --ink-faint: rgba(20, 20, 20, 0.14);

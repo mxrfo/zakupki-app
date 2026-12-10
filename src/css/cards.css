@@ -744,7 +744,7 @@
   min-height: 320px;
   padding: 40px 20px;
   border: 1px dashed var(--line-strong);
-  background: rgba(245, 243, 238, 0.45);
+  background: rgba(252, 251, 248, 0.5);
 }
 
 .empty-state-icon {
