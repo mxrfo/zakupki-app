@@ -173,7 +173,20 @@ function createZip() {
 
 function ensureThreeBundle() {
   const bundlePath = path.join(ROOT, 'src', 'js', 'vendor', 'three.global.js');
-  if (fs.existsSync(bundlePath)) return;
+  const sources = [
+    'vendor/three/entry.js',
+    'vendor/three/three.module.js',
+    'vendor/three/RoundedBoxGeometry.js',
+    'vendor/three/RoomEnvironment.js',
+  ].map((file) => path.join(ROOT, file));
+  if (fs.existsSync(bundlePath)) {
+    const bundleTime = fs.statSync(bundlePath).mtimeMs;
+    const stale = sources.some(
+      (file) => fs.existsSync(file) && fs.statSync(file).mtimeMs > bundleTime,
+    );
+    if (!stale) return;
+    console.log('♻️ three.global.js устарел, пересобираю…');
+  }
   ensureDir(path.dirname(bundlePath));
   console.log('📦 Собираю IIFE-бандл three…');
   execSync(

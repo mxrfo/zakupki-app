@@ -106,6 +106,16 @@
     userDragYaw: 0,
     userDragPitch: 0,
     spinVelocity: 0,
+    spinYaw: 0,
+    activePointerId: null,
+    raycastList: [],
+    reducedMotion: false,
+    idle: false,
+    lastScreenRefresh: 0,
+    keyLight: null,
+    mutationObserver: null,
+    fenceSync: null,
+    screenRefreshTimer: null,
     lastHoverCheck: 0,
     intentKey: '',
     hintTimer: 0,
@@ -132,6 +142,33 @@
     var mobile = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
     if (cores <= 4 || memory <= 4 || mobile) return 'low';
     return 'high';
+  }
+
+  function prefersReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function dampFactor(delta, rate, reduced) {
+    return reduced ? 1 : 1 - Math.exp(-rate * delta);
+  }
+
+  function screenIntentFor(id) {
+    return id === activeId() ? state.intentKey : '';
+  }
+
+  function resetScreenIntents(previousId, currentId) {
+    [previousId, currentId].forEach(function (id) {
+      if (!id) return;
+      var cassette = state.cassetteMap ? state.cassetteMap.get(id) : null;
+      var item = state.itemMap ? state.itemMap[id] : null;
+      if (cassette && item) updateScreen(cassette, item, '');
+    });
+  }
+
+  function computePixelRatio(w, h, software, shadows, maxRatio) {
+    var budget = software ? 900000 : shadows ? 2600000 : 1400000;
+    var ratio = Math.min(maxRatio, Math.sqrt(budget / Math.max(1, w * h)));
+    return Math.max(0.25, Math.min(ratio, maxRatio));
   }
 
   function listen(target, type, fn, opts) {
@@ -198,6 +235,7 @@
       if (item) state.entries.push({ id: id, item: item });
     }
     syncCassettes();
+    if (activeId() === state.lastActiveId) renderDock();
     state.syncedVersion = state.dataVersion;
   }
 
@@ -464,7 +502,7 @@
     // Срок
     var rawDeadline = item[actualFields.deadlineZakup];
     var deadlineText =
-      typeof getDeadlineDisplay === 'function' ? getDeadlineDisplay(rawDeadline) : '—';
+      typeof getDeadlineDisplay === 'function' ? getDeadlineDisplay(rawDeadline, false) : '—';
     var overdue =
       window.NovaData && window.NovaData.isPurchaseOverdue
         ? window.NovaData.isPurchaseOverdue(item)
@@ -605,7 +643,10 @@
     var ribGap = 0.145;
 
     var ribs = [];
-    for (var x = -halfW + 0.12; x <= halfW - 0.12; x += ribGap) {
+    var ribInset = 0.014;
+    var ribCountX = 18;
+    for (var xi = 0; xi < ribCountX; xi += 1) {
+      var x = -((ribCountX - 1) * ribGap) / 2 + xi * ribGap;
       if (Math.abs(x) > 0.92) {
         ribs.push({
           w: ribW,
@@ -613,7 +654,7 @@
           d: ribDepth,
           x: x,
           y: cy,
-          z: halfD + ribDepth / 2 - 0.004,
+          z: halfD + ribDepth / 2 - ribInset,
         });
       }
       ribs.push({
@@ -622,23 +663,17 @@
         d: ribDepth,
         x: x,
         y: cy,
-        z: -halfD - ribDepth / 2 + 0.004,
+        z: -halfD - ribDepth / 2 + ribInset,
       });
     }
-    for (var z = -halfD + 0.12; z <= halfD - 0.12; z += ribGap) {
+    var ribCountZ = 8;
+    for (var zi = 0; zi < ribCountZ; zi += 1) {
+      var z = -((ribCountZ - 1) * ribGap) / 2 + zi * ribGap;
       ribs.push({
         w: ribDepth,
         h: CONTAINER.H - 0.14,
         d: ribW,
-        x: halfW + ribDepth / 2 - 0.004,
-        y: cy,
-        z: z,
-      });
-      ribs.push({
-        w: ribDepth,
-        h: CONTAINER.H - 0.14,
-        d: ribW,
-        x: -halfW - ribDepth / 2 + 0.004,
+        x: -halfW - ribDepth / 2 + ribInset,
         y: cy,
         z: z,
       });
@@ -649,7 +684,7 @@
         h: ribDepth,
         d: 0.05,
         x: 0,
-        y: CONTAINER.Y + CONTAINER.H + ribDepth / 2 - 0.004,
+        y: CONTAINER.Y + CONTAINER.H + ribDepth / 2 - ribInset,
         z: z,
       });
     });
@@ -695,7 +730,7 @@
           d: 0.1,
           x: halfW + 0.04,
           y: cy + sy * (CONTAINER.H / 2 - 0.2),
-          z: sz * (halfD - 0.05),
+          z: sz * (halfD - 0.15),
         });
       });
     });
@@ -731,6 +766,12 @@
     var container = buildContainerGeometries();
     var markingTex = makeMarkingTexture();
     var cscTex = makeCscTexture();
+    markingTex.anisotropy = maxAnisotropy;
+    cscTex.anisotropy = maxAnisotropy;
+    if (!renderer.capabilities.isWebGL2) {
+      cscTex.minFilter = THREE.LinearFilter;
+      cscTex.generateMipmaps = false;
+    }
     state.shared = {
       maxAnisotropy: maxAnisotropy,
       containerBodyGeo: new THREE.RoundedBoxGeometry(
@@ -792,16 +833,38 @@
   }
 
   function requestSignature(item) {
-    return [
+    var fields = typeof actualFields === 'object' && actualFields ? actualFields : {};
+    var invoiceInfo =
+      typeof getFileInfo === 'function' ? getFileInfo(item, fields.fileInvoice) : null;
+    var meta =
+      typeof window !== 'undefined' &&
+      window.NovaData &&
+      typeof window.NovaData.getNovaStageMeta === 'function'
+        ? window.NovaData.getNovaStageMeta(item)
+        : null;
+    var total = typeof calculateTotalAmount === 'function' ? calculateTotalAmount(item) : 0;
+    return JSON.stringify([
       item.id,
       item.stageId,
-      calculateTotalAmount(item),
-      item[actualFields.section],
-      item[actualFields.direction],
-      item[actualFields.deadlineZakup],
-      item[actualFields.shortDesc],
-      item[actualFields.fileInvoice],
-    ].join('|');
+      total,
+      item[fields.section],
+      item[fields.direction],
+      typeof displayValue === 'function' ? displayValue(item, fields.section, 'enum') : '',
+      typeof displayValue === 'function' ? displayValue(item, fields.direction, 'enum') : '',
+      item[fields.deadlineZakup],
+      item[fields.shortDesc],
+      item[fields.amountProduct],
+      item[fields.amountDelivery],
+      item[fields.fileInvoice],
+      item.title,
+      invoiceInfo ? invoiceInfo.name : '',
+      item[fields.dept],
+      item[fields.manager],
+      item[fields.creator],
+      item.createdBy,
+      typeof departmentForScreen === 'function' ? departmentForScreen(item) : '',
+      meta ? [meta.code, meta.label, meta.shortName, meta.color, meta.text] : null,
+    ]);
   }
 
   function syncCassettes() {
@@ -842,17 +905,15 @@
 
     state.entries.forEach(function (entry) {
       var item = entry.item;
-      var meta = window.NovaData ? window.NovaData.getNovaStageMeta(item) : { color: '#B0B2B5' };
       var signature = requestSignature(item);
       var cassette = state.cassetteMap.get(entry.id);
       if (!cassette) {
-        cassette = createCassette(entry.id, item, meta);
+        cassette = createCassette(entry.id, item);
         state.cassetteMap.set(entry.id, cassette);
         state.scene.add(cassette.group);
       } else if (cassette.signature !== signature) {
         cassette.signature = signature;
-        cassette.targetColor.set(meta.color);
-        updateScreen(cassette, item, '');
+        updateScreen(cassette, item, screenIntentFor(cassette.id));
       }
     });
 
@@ -866,7 +927,7 @@
     var s = state.shared;
     if (!s || !s.logoMat) return;
     var plane = new THREE.Mesh(s.logoGeo, s.logoMat);
-    plane.position.set(-1.0, 0.3, CONTAINER.D / 2 + 0.045);
+    plane.position.set(-1.0, 0.3, CONTAINER.D / 2 + 0.02);
     group.add(plane);
   }
 
@@ -899,7 +960,7 @@
     img.src = window.NovaLogo;
   }
 
-  function createCassette(id, item, meta) {
+  function createCassette(id, item) {
     var s = state.shared;
     var q = state.config;
     var group = new THREE.Group();
@@ -928,10 +989,10 @@
 
     // Трафаретная маркировка и CSC-табличка
     var marking = new THREE.Mesh(s.markingGeo, s.markingMat);
-    marking.position.set(0, CONTAINER.Y + 0.18, front + 0.04);
+    marking.position.set(0, CONTAINER.Y + 0.18, front - 0.005);
     group.add(marking);
     var csc = new THREE.Mesh(s.cscGeo, s.cscMat);
-    csc.position.set(1.02, 0.12, front + 0.045);
+    csc.position.set(1.02, 0.12, front + 0.02);
     group.add(csc);
 
     var bezel = new THREE.Mesh(s.bezelGeo, s.bezelMat);
@@ -943,7 +1004,7 @@
         [-1, 1].forEach(function (sy) {
           var screw = new THREE.Mesh(s.screwGeo, s.screwMat);
           screw.rotation.x = Math.PI / 2;
-          screw.position.set(sx * 0.78, -0.05 + sy * 0.47, front + 0.075);
+          screw.position.set(sx * 0.82, -0.05 + sy * 0.52, front + 0.075);
           group.add(screw);
         });
       });
@@ -1014,6 +1075,9 @@
     if (!indexEl) return;
     if (!active) {
       indexEl.textContent = '00 / 00';
+      clearTimeout(state.hintTimer);
+      state.lastStageCode = null;
+      if (hintEl) hintEl.textContent = 'Нажмите на контейнер для деталей';
       return;
     }
     var list = slides();
@@ -1023,7 +1087,7 @@
     indexEl.textContent =
       String(idx + 1).padStart(2, '0') +
       ' / ' +
-      String(Math.min(list.length, VISIBLE_RANGE * 2 + 1)).padStart(2, '0') +
+      String(list.length).padStart(2, '0') +
       ' · ' +
       meta.label;
     if (hintEl && meta.code !== state.lastStageCode) {
@@ -1031,18 +1095,18 @@
       hintEl.textContent = meta.label;
       clearTimeout(state.hintTimer);
       state.hintTimer = setTimeout(function () {
-        hintEl.textContent = 'Нажмите на кассету для деталей';
+        hintEl.textContent = 'Нажмите на контейнер для деталей';
       }, 2600);
     }
   }
 
   function intentFor(btn) {
     var dock = btn.getAttribute('data-dock');
+    if (!dock) return '';
     if (dock === 'main') {
       if (btn.classList.contains('action-dock__btn--approve')) return 'approve';
       if (btn.classList.contains('action-dock__btn--rework')) return 'rework';
       if (btn.classList.contains('action-dock__btn--danger')) return 'reject';
-      if (btn.classList.contains('action-dock__btn--stage')) return 'invoice';
       return 'edit';
     }
     if (dock === 'question') return 'rework';
@@ -1058,8 +1122,18 @@
     var active = activeSlide();
     if (!dock) return;
     if (!active) {
+      state.intentKey = '';
       dock.innerHTML = '<span class="action-dock__empty">Нет закупок для действий</span>';
+      dock.style.removeProperty('--stage-color');
+      dock.style.removeProperty('--stage-text');
       return;
+    }
+    var focused = null;
+    var focusedEl = document.activeElement;
+    if (focusedEl && focusedEl !== dock && dock.contains(focusedEl)) {
+      focused = focusedEl.hasAttribute('data-admin')
+        ? { admin: focusedEl.getAttribute('data-admin') }
+        : { dock: focusedEl.getAttribute('data-dock') };
     }
     var id = Number(active.dataset.id);
     var activeItem = state.itemMap ? state.itemMap[String(active.dataset.id)] : null;
@@ -1196,7 +1270,7 @@
       );
     }
     utilityButtons.push(
-      '<button class="action-dock__btn action-dock__btn--compact" type="button" data-dock="spin" aria-label="Повернуть кассету на 360 градусов" title="Повернуть кассету на 360°">' +
+      '<button class="action-dock__btn action-dock__btn--compact" type="button" data-dock="spin" aria-label="Повернуть контейнер на 360 градусов" title="Повернуть контейнер на 360°">' +
         window.NovaIcons.icon('rotate-cw', 14) +
         '<span>360°</span></button>',
     );
@@ -1263,9 +1337,19 @@
         setScreenIntent('');
       });
     });
+
+    if (focused) {
+      var selector =
+        focused.admin !== undefined
+          ? '[data-admin="' + focused.admin + '"]'
+          : '[data-dock="' + focused.dock + '"]';
+      var nextFocus = dock.querySelector(selector);
+      if (nextFocus) nextFocus.focus();
+    }
   }
 
   function spinActive() {
+    if (state.reducedMotion) return;
     state.spinVelocity = Math.PI * 2;
   }
 
@@ -1275,8 +1359,8 @@
     if (!state.renderer) return;
     var mount = state.viewportEl;
     if (!mount) return;
-    var w = mount.clientWidth || window.innerWidth;
-    var h = mount.clientHeight || 420;
+    var w = mount.clientWidth;
+    var h = mount.clientHeight;
     if (w <= 0 || h <= 0) return;
     state.width = w;
     state.height = h;
@@ -1286,10 +1370,8 @@
 
     var q = state.config;
     var maxRatio = Math.min(window.devicePixelRatio || 1, q.pixelRatio);
-    var budget = state.software ? 900000 : q.shadows ? 2600000 : 1400000;
-    var ratio = Math.min(maxRatio, Math.sqrt(budget / Math.max(1, w * h)));
-    ratio = Math.max(state.software ? 0.65 : 1, ratio);
-    state.renderer.setPixelRatio(Math.min(ratio, maxRatio));
+    var ratio = computePixelRatio(w, h, state.software, q.shadows, maxRatio);
+    state.renderer.setPixelRatio(ratio);
 
     state.renderer.setSize(w, h);
   }
@@ -1306,6 +1388,8 @@
   function onPointerMove(event) {
     var canvas = state.domEl;
     if (!canvas) return;
+    if (state.activePointerId !== null && event.pointerId !== state.activePointerId) return;
+    requestFrame();
     var rect = canvas.getBoundingClientRect();
     var nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     var ny = -((event.clientY - rect.top) / rect.height) * 2 + 1;
@@ -1324,35 +1408,54 @@
         state.lastHoverCheck = now;
         _vec2.set(nx, ny);
         state.raycaster.setFromCamera(_vec2, state.camera);
-        var hits = state.raycaster.intersectObjects(state.cassetteList, true);
+        var hits = state.raycaster.intersectObjects(state.raycastList, true);
         canvas.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
       }
     }
   }
 
   function onPointerDown(event) {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || state.activePointerId !== null) return;
+    var canvas = state.domEl;
+    state.activePointerId = event.pointerId;
+    if (canvas && canvas.setPointerCapture && event.pointerId !== undefined) {
+      try {
+        canvas.setPointerCapture(event.pointerId);
+      } catch (e) {
+        /* noop */
+      }
+    }
     state.isDragging = true;
     state.dragMoved = false;
     state.dragStartX = event.clientX;
     state.dragStartY = event.clientY;
     state.dragRotY = state.userDragYaw;
     state.dragRotX = state.userDragPitch;
+    requestFrame();
   }
 
   function onPointerUp(event) {
+    if (state.activePointerId !== null && event.pointerId !== state.activePointerId) return;
+    state.activePointerId = null;
     if (!state.isDragging) return;
     state.isDragging = false;
     if (state.dragMoved) return;
     var canvas = state.domEl;
     if (!canvas) return;
     var rect = canvas.getBoundingClientRect();
+    if (
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom
+    )
+      return;
     _vec2.set(
-      ((event.clientX - rect.left) / rect.width) * 2 - 1,
-      -((event.clientY - rect.top) / rect.height) * 2 + 1,
+      Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1)),
+      Math.max(-1, Math.min(1, -((event.clientY - rect.top) / rect.height) * 2 + 1)),
     );
     state.raycaster.setFromCamera(_vec2, state.camera);
-    var hits = state.raycaster.intersectObjects(state.cassetteList, true);
+    var hits = state.raycaster.intersectObjects(state.raycastList, true);
     if (!hits.length) return;
     var obj = hits[0].object;
     while (obj && !obj.userData.requestId) obj = obj.parent;
@@ -1364,8 +1467,15 @@
     if (typeof openViewModal === 'function') openViewModal(Number(clickedId));
   }
 
+  function onPointerCancel(event) {
+    if (state.activePointerId !== null && event.pointerId !== state.activePointerId) return;
+    state.activePointerId = null;
+    state.isDragging = false;
+    state.dragMoved = false;
+  }
+
   function onKeyDown(event) {
-    if (document.body.classList.contains('nova-table-view')) return;
+    if (event.defaultPrevented) return;
     var tag = String((event.target && event.target.tagName) || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
     var viewOpen = document.getElementById('modal-view');
@@ -1374,6 +1484,10 @@
       if (event.key === 'ArrowRight' && window.viewShiftPurchase) window.viewShiftPurchase(1);
       return;
     }
+    if (document.body.classList.contains('nova-table-view')) return;
+    var target = event.target;
+    if (target && target.closest && target.closest('#nova-dock')) return;
+    if (document.body.classList.contains('modal-open')) return;
     if (event.key === 'ArrowLeft') step(-1);
     if (event.key === 'ArrowRight') step(1);
   }
@@ -1382,9 +1496,23 @@
     listen(canvas, 'pointermove', onPointerMove);
     listen(canvas, 'pointerdown', onPointerDown);
     listen(window, 'pointerup', onPointerUp);
+    listen(canvas, 'pointercancel', onPointerCancel);
     listen(document, 'keydown', onKeyDown);
     listen(canvas, 'webglcontextlost', function (e) {
       e.preventDefault();
+      pause();
+    });
+    listen(canvas, 'webglcontextrestored', function () {
+      if (state.cassetteMap) {
+        state.cassetteMap.forEach(function (c) {
+          c.screenTex.needsUpdate = true;
+        });
+      }
+      if (state.shared) {
+        if (state.shared.markingTex) state.shared.markingTex.needsUpdate = true;
+        if (state.shared.cscTex) state.shared.cscTex.needsUpdate = true;
+      }
+      resume();
     });
     listen(canvas, 'pointerleave', function () {
       state.pointer.x = 0;
@@ -1401,10 +1529,12 @@
       return;
     }
     var sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    state.fenceSync = sync;
     gl.flush();
     var poll = function () {
       if (state.disposed) {
         if (sync) gl.deleteSync(sync);
+        state.fenceSync = null;
         return;
       }
       var status = sync ? gl.getSyncParameter(sync, gl.SYNC_STATUS) : gl.SIGNALED;
@@ -1412,22 +1542,53 @@
         state.timeoutId = window.setTimeout(poll, 5);
       } else {
         if (sync) gl.deleteSync(sync);
+        state.fenceSync = null;
         state.timeoutId = window.setTimeout(cb, 80);
       }
     };
     state.timeoutId = window.setTimeout(poll, 5);
   }
 
+  function requestFrame() {
+    state.idle = false;
+    scheduleNext();
+  }
+
+  function scheduleScreenRefresh() {
+    clearTimeout(state.screenRefreshTimer);
+    state.screenRefreshTimer = setTimeout(function () {
+      if (state.disposed) return;
+      requestFrame();
+    }, 60000);
+  }
+
   function scheduleNext() {
-    if (state.disposed || state.scheduled) return;
+    if (state.disposed || state.scheduled || state.idle) return;
     if (state.paused || document.hidden) return;
     state.scheduled = true;
     if (state.software) afterDraw(tick);
     else state.frameId = requestAnimationFrame(tick);
   }
 
+  function stepUserMotion(delta, damp14) {
+    if (!state.isDragging && state.spinVelocity <= 0.01) {
+      state.userDragYaw += (0 - state.userDragYaw) * damp14;
+    }
+    if (!state.isDragging) {
+      state.userDragPitch += (0 - state.userDragPitch) * damp14;
+    }
+    if (state.spinVelocity > 0.01) {
+      var spinStep = Math.min(state.spinVelocity, delta * 9.5);
+      state.spinYaw += spinStep;
+      state.spinVelocity -= spinStep;
+    } else if (state.spinYaw !== 0) {
+      state.spinYaw = 0;
+    }
+  }
+
   function tick() {
     state.scheduled = false;
+    state.idle = false;
     if (state.disposed) return;
     if (state.paused || document.hidden) return;
 
@@ -1436,30 +1597,34 @@
 
     if (state.dataVersion !== state.syncedVersion) syncSceneData();
 
-    var damp75 = 1 - Math.exp(-7.5 * delta);
-    var damp8 = 1 - Math.exp(-8 * delta);
-    var damp5 = 1 - Math.exp(-5 * delta);
-    var damp4 = 1 - Math.exp(-4 * delta);
-    var damp14 = 1 - Math.exp(-14 * delta);
+    var reduced = state.reducedMotion;
+    var damp75 = dampFactor(delta, 7.5, reduced);
+    var damp8 = dampFactor(delta, 8, reduced);
+    var damp5 = dampFactor(delta, 5, reduced);
+    var damp4 = dampFactor(delta, 4, reduced);
+    var damp14 = dampFactor(delta, 14, reduced);
 
     state.pointerSmooth.x += (state.pointer.x - state.pointerSmooth.x) * damp5;
     state.pointerSmooth.y += (state.pointer.y - state.pointerSmooth.y) * damp5;
 
-    if (!state.isDragging) {
-      state.userDragYaw += (0 - state.userDragYaw) * damp14;
-      state.userDragPitch += (0 - state.userDragPitch) * damp14;
-    }
+    stepUserMotion(delta, damp14);
 
-    if (state.spinVelocity > 0.01) {
-      var spinStep = Math.min(state.spinVelocity, delta * 9.5);
-      state.userDragYaw += spinStep;
-      state.spinVelocity -= spinStep;
+    if (elapsed - state.lastScreenRefresh > 60) {
+      state.lastScreenRefresh = elapsed;
+      var refreshSlide = activeSlide();
+      var refreshId = refreshSlide ? String(refreshSlide.dataset.id) : '';
+      var refreshCassette = state.cassetteMap ? state.cassetteMap.get(refreshId) : null;
+      var refreshItem = state.itemMap ? state.itemMap[refreshId] : null;
+      if (refreshCassette && refreshItem)
+        updateScreen(refreshCassette, refreshItem, screenIntentFor(refreshId));
     }
 
     var currentActiveId = activeId();
     if (currentActiveId !== state.lastActiveId) {
+      var previousActiveId = state.lastActiveId;
       state.lastActiveId = currentActiveId;
       state.intentKey = '';
+      resetScreenIntents(previousActiveId, currentActiveId);
       updateStageMeta();
       renderDock();
       if (window.NovaApp) window.NovaApp.updateMetrics();
@@ -1474,6 +1639,8 @@
       }
     }
 
+    var moving = false;
+    state.raycastList = [];
     for (var idx = 0; idx < list.length; idx += 1) {
       var entry = list[idx];
       var cassette = state.cassetteMap.get(entry.id);
@@ -1484,6 +1651,7 @@
       var absOffset = Math.abs(offset);
       cassette.group.visible = absOffset <= VISIBLE_RANGE;
       if (!cassette.group.visible) continue;
+      state.raycastList.push(cassette.group);
 
       var arch = Math.min(1, absOffset);
       var archSmooth = arch * arch * (3 - 2 * arch);
@@ -1495,37 +1663,95 @@
       var sideRotY = Math.max(-0.78, Math.min(0.78, offset * -0.22 - 0.05 * sideSign));
       var targetRotY = sideRotY * archSmooth;
 
-      cassette.currentX += (targetX - cassette.currentX) * damp75;
-      cassette.currentY += (targetY - cassette.currentY) * damp75;
-      cassette.currentZ += (targetZ - cassette.currentZ) * damp75;
-      cassette.currentScale += (targetScale - cassette.currentScale) * damp75;
-      cassette.currentRotY += (targetRotY - cassette.currentRotY) * damp8;
+      var dx = targetX - cassette.currentX;
+      var dy = targetY - cassette.currentY;
+      var dz = targetZ - cassette.currentZ;
+      var dScale = targetScale - cassette.currentScale;
+      var dRot = targetRotY - cassette.currentRotY;
+      if (
+        Math.abs(dx) > 0.002 ||
+        Math.abs(dy) > 0.002 ||
+        Math.abs(dz) > 0.002 ||
+        Math.abs(dScale) > 0.002 ||
+        Math.abs(dRot) > 0.002
+      )
+        moving = true;
+
+      cassette.currentX += dx * damp75;
+      cassette.currentY += dy * damp75;
+      cassette.currentZ += dz * damp75;
+      cassette.currentScale += dScale * damp75;
+      cassette.currentRotY += dRot * damp8;
 
       cassette.group.position.set(cassette.currentX, cassette.currentY, cassette.currentZ);
       cassette.group.scale.setScalar(cassette.currentScale);
-      cassette.group.rotation.y = cassette.currentRotY + (offset === 0 ? state.userDragYaw : 0);
+      cassette.group.rotation.y =
+        cassette.currentRotY + (offset === 0 ? state.userDragYaw + state.spinYaw : 0);
       cassette.group.rotation.x = offset === 0 ? state.userDragPitch : 0;
       cassette.group.rotation.z = 0;
 
       _tmpColor.copy(offset === 0 ? cassette.targetColor : cassette.dimColor);
+      if (
+        Math.abs(cassette.bodyMat.color.r - _tmpColor.r) +
+          Math.abs(cassette.bodyMat.color.g - _tmpColor.g) +
+          Math.abs(cassette.bodyMat.color.b - _tmpColor.b) >
+        0.002
+      )
+        moving = true;
       cassette.bodyMat.color.lerp(_tmpColor, damp8);
     }
 
-    state.camera.position.x += (state.pointerSmooth.x * 0.28 - state.camera.position.x) * damp4;
-    state.camera.position.y +=
-      (1.56 - state.pointerSmooth.y * 0.12 - state.camera.position.y) * damp4;
+    var cameraX = reduced ? 0 : state.pointerSmooth.x * 0.28;
+    var cameraY = 1.56 - (reduced ? 0 : state.pointerSmooth.y * 0.12);
+    if (
+      Math.abs(cameraX - state.camera.position.x) > 0.002 ||
+      Math.abs(cameraY - state.camera.position.y) > 0.002
+    )
+      moving = true;
+    state.camera.position.x += (cameraX - state.camera.position.x) * damp4;
+    state.camera.position.y += (cameraY - state.camera.position.y) * damp4;
     state.camera.lookAt(0, -0.12, 0);
+
+    if (
+      Math.abs(state.pointer.x - state.pointerSmooth.x) > 0.002 ||
+      Math.abs(state.pointer.y - state.pointerSmooth.y) > 0.002 ||
+      state.spinVelocity > 0.01 ||
+      Math.abs(state.spinYaw) > 0.002 ||
+      Math.abs(state.userDragYaw) > 0.002 ||
+      Math.abs(state.userDragPitch) > 0.002
+    )
+      moving = true;
 
     if (state.activeShadow) state.activeShadow.visible = list.length > 0;
 
     state.renderer.render(state.scene, state.camera);
+    if (!moving) {
+      state.idle = true;
+      scheduleScreenRefresh();
+      return;
+    }
     scheduleNext();
+  }
+
+  function releaseFence() {
+    if (!state.fenceSync) return;
+    try {
+      var gl = state.renderer && state.renderer.getContext();
+      if (gl) gl.deleteSync(state.fenceSync);
+    } catch (e) {
+      /* noop */
+    }
+    state.fenceSync = null;
   }
 
   function pause() {
     state.paused = true;
+    state.idle = true;
     cancelAnimationFrame(state.frameId);
     clearTimeout(state.timeoutId);
+    clearTimeout(state.screenRefreshTimer);
+    state.screenRefreshTimer = null;
+    releaseFence();
     state.scheduled = false;
   }
 
@@ -1533,7 +1759,7 @@
     if (state.disposed || !state.available) return;
     state.paused = false;
     if (state.clock) state.clock.getDelta();
-    scheduleNext();
+    requestFrame();
   }
 
   function bindVisibility() {
@@ -1565,11 +1791,88 @@
     document.body.classList.remove('nova-3d-on');
   }
 
+  function bindReducedMotion() {
+    if (!window.matchMedia) return;
+    var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    state.reducedMotion = mq.matches;
+    if (mq.addEventListener) {
+      listen(mq, 'change', function (event) {
+        state.reducedMotion = event.matches;
+        requestFrame();
+      });
+    }
+  }
+
+  function bindDataObserver() {
+    var container = document.getElementById('app-container');
+    if (!container || typeof MutationObserver === 'undefined') return;
+    state.mutationObserver = new MutationObserver(function () {
+      state.dataVersion += 1;
+      requestFrame();
+    });
+    state.mutationObserver.observe(container, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+  }
+
+  function bindFontsRefresh() {
+    if (!document.fonts || !document.fonts.ready) return;
+    document.fonts.ready.then(function () {
+      if (state.disposed || !state.cassetteMap) return;
+      state.cassetteMap.forEach(function (c) {
+        var item = state.itemMap ? state.itemMap[c.id] : null;
+        if (!item) return;
+        drawScreenCanvas(c.screenCanvas, item, screenIntentFor(c.id));
+        c.screenTex.needsUpdate = true;
+      });
+      if (state.shared) {
+        if (state.shared.markingTex) state.shared.markingTex.needsUpdate = true;
+        if (state.shared.cscTex) state.shared.cscTex.needsUpdate = true;
+      }
+      requestFrame();
+    });
+  }
+
   function init() {
-    if (state.ready) return;
+    if (state.ready && !state.disposed) return;
     state.ready = true;
+    state.disposed = false;
+    state.available = false;
+    state.paused = false;
+    state.scheduled = false;
+    state.idle = false;
+    state.syncedVersion = -1;
+    state.lastActiveId = '';
+    state.intentKey = '';
+    state.lastStageCode = null;
+    state.spinVelocity = 0;
+    state.spinYaw = 0;
+    state.userDragYaw = 0;
+    state.userDragPitch = 0;
+    state.pointer.x = 0;
+    state.pointer.y = 0;
+    state.pointerSmooth.x = 0;
+    state.pointerSmooth.y = 0;
+    state.isDragging = false;
+    state.activePointerId = null;
+    state.raycastList = [];
+    state.lastScreenRefresh = 0;
+    state.reducedMotion = prefersReducedMotion();
+
+    var wrap = document.getElementById('nova-scene');
     var canvas = document.getElementById('cubes-canvas');
+    if (!canvas && wrap) {
+      canvas = document.createElement('canvas');
+      canvas.id = 'cubes-canvas';
+      canvas.className = 'stage-canvas';
+      canvas.setAttribute('aria-label', '3D-карусель закупок');
+      wrap.insertBefore(canvas, wrap.firstChild);
+    }
     if (!canvas || typeof THREE === 'undefined') {
+      state.ready = false;
       showFallback();
       return;
     }
@@ -1599,9 +1902,8 @@
       state.scene = scene;
 
       var pmrem = new THREE.PMREMGenerator(renderer);
-      state.envTex = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+      state.envTex = pmrem.fromScene(new THREE.RoomEnvironment(renderer), 0.04).texture;
       scene.environment = state.envTex;
-      scene.environmentIntensity = 1.25;
       pmrem.dispose();
 
       var camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
@@ -1625,6 +1927,7 @@
         keyLight.shadow.bias = -0.0005;
       }
       scene.add(keyLight);
+      state.keyLight = keyLight;
       var fillLight = new THREE.DirectionalLight(0xfff0e2, 0.25);
       fillLight.position.set(3.5, 3.2, 3.8);
       scene.add(fillLight);
@@ -1655,29 +1958,32 @@
       state.raycaster = new THREE.Raycaster();
       state.clock = new THREE.Clock();
       state.domEl = canvas;
-      state.viewportEl = document.getElementById('nova-scene');
+      state.viewportEl = wrap;
       state.available = true;
       document.body.classList.add('nova-3d-on');
 
       resize();
+      listen(window, 'resize', resize);
       if (typeof ResizeObserver !== 'undefined') {
         state.resizeObserver = new ResizeObserver(resize);
-        state.resizeObserver.observe(state.viewportEl);
-      } else {
-        listen(window, 'resize', resize);
+        state.resizeObserver.observe(wrap);
       }
 
       bindPointer(canvas);
       bindVisibility();
+      bindReducedMotion();
+      bindDataObserver();
+      bindFontsRefresh();
       syncSceneData();
       updateStageMeta();
       renderDock();
 
       if (q.shadows) renderer.compile(scene, camera);
+      state.idle = false;
       scheduleNext();
     } catch (e) {
       console.warn('3D-сцена недоступна:', e);
-      state.available = false;
+      dispose();
       showFallback();
     }
   }
@@ -1686,10 +1992,22 @@
 
   function dispose() {
     state.disposed = true;
+    state.ready = false;
+    state.available = false;
+    state.paused = true;
+    state.idle = true;
     cancelAnimationFrame(state.frameId);
     clearTimeout(state.timeoutId);
+    clearTimeout(state.hintTimer);
+    clearTimeout(state.screenRefreshTimer);
+    state.screenRefreshTimer = null;
+    releaseFence();
     state.scheduled = false;
     unlistenAll();
+    if (state.mutationObserver) {
+      state.mutationObserver.disconnect();
+      state.mutationObserver = null;
+    }
     if (state.resizeObserver) {
       state.resizeObserver.disconnect();
       state.resizeObserver = null;
@@ -1705,6 +2023,7 @@
         c.bodyMat.dispose();
       });
       state.cassetteMap.clear();
+      state.cassetteMap = null;
     }
     if (state.shared) {
       [
@@ -1740,16 +2059,48 @@
       });
       state.shared = null;
     }
-    if (state.envTex) state.envTex.dispose();
+    if (state.ground) {
+      if (state.ground.geometry) state.ground.geometry.dispose();
+      if (state.ground.material) state.ground.material.dispose();
+      state.ground = null;
+    }
+    state.activeShadow = null;
+    if (state.keyLight) {
+      if (state.keyLight.shadow && state.keyLight.shadow.map) {
+        state.keyLight.shadow.map.dispose();
+        state.keyLight.shadow.map = null;
+      }
+      state.keyLight = null;
+    }
+    if (state.envTex) {
+      state.envTex.dispose();
+      state.envTex = null;
+    }
     if (state.renderer) {
       state.renderer.dispose();
+      try {
+        if (state.renderer.forceContextLoss) state.renderer.forceContextLoss();
+      } catch (e) {
+        /* noop */
+      }
       state.renderer = null;
     }
     state.scene = null;
     state.camera = null;
-    state.cassetteMap = null;
+    state.clock = null;
+    state.domEl = null;
+    state.viewportEl = null;
+    state.itemMap = null;
     state.cassetteList = [];
     state.entries = [];
+    state.raycastList = [];
+    state.intentKey = '';
+    state.lastActiveId = '';
+    state.lastStageCode = null;
+    state.spinVelocity = 0;
+    state.spinYaw = 0;
+    state.isDragging = false;
+    state.activePointerId = null;
     var canvas = document.getElementById('cubes-canvas');
     if (canvas) canvas.remove();
   }
@@ -1777,6 +2128,7 @@
     resize: resize,
     sync: function () {
       state.dataVersion += 1;
+      requestFrame();
     },
     filterByStage: filterByStage,
     step: step,
@@ -1789,30 +2141,9 @@
   window.filterByStage = filterByStage;
   window.novaStep = step;
 
-  function onReady() {
-    init();
-    var container = document.getElementById('app-container');
-    if (container && typeof MutationObserver !== 'undefined') {
-      new MutationObserver(function () {
-        state.dataVersion += 1;
-      }).observe(container, { childList: true, subtree: true });
-    }
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(function () {
-        if (!state.cassetteMap) return;
-        state.cassetteMap.forEach(function (c) {
-          var item = state.itemMap ? state.itemMap[c.id] : null;
-          if (!item) return;
-          drawScreenCanvas(c.screenCanvas, item, state.intentKey);
-          c.screenTex.needsUpdate = true;
-        });
-      });
-    }
-  }
-
   if (document.readyState === 'complete') {
-    onReady();
+    init();
   } else {
-    document.addEventListener('DOMContentLoaded', onReady);
+    document.addEventListener('DOMContentLoaded', init);
   }
 })();

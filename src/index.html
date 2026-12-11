@@ -344,15 +344,18 @@
           <div class="stage-guides" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="stage-viewport__top">
             <span class="stage-index" id="nova-stage-index">00 / 00</span>
-            <span class="stage-hint" id="nova-stage-hint">Нажмите на куб для деталей</span>
+            <span class="stage-hint" id="nova-stage-hint" role="status"
+              >Нажмите на контейнер для деталей</span
+            >
           </div>
           <div class="stage-canvas-wrap" id="nova-scene">
             <canvas
               id="cubes-canvas"
               class="stage-canvas"
               aria-label="3D-карусель закупок"
+              aria-describedby="nova-stage-hint"
             ></canvas>
-            <div class="webgl-fallback">
+            <div class="webgl-fallback" role="status">
               <div class="webgl-fallback__title">3D WebGL недоступен</div>
               <div class="webgl-fallback__text">
                 Используйте табличный режим для просмотра и управления заявками.
