@@ -587,9 +587,6 @@
     var t = 0.06;
     var fx = CRATE.W / 2 - t / 2;
     var cy = CRATE.Y + CRATE.H / 2;
-    var body = mergeBoxes([
-      { w: CRATE.W - 0.008, h: CRATE.H - 0.008, d: CRATE.D - 0.008, x: 0, y: cy, z: 0 },
-    ]);
     var frameBoxes = [];
     [-1, 1].forEach(function (sx) {
       frameBoxes.push({ w: t, h: CRATE.H, d: t, x: sx * fx, y: cy, z: front + t / 2 });
@@ -602,28 +599,48 @@
       frameBoxes.push({ w: t, h: t, d: CRATE.D, x: fx, y: y, z: 0 });
       frameBoxes.push({ w: t, h: t, d: CRATE.D, x: -fx, y: y, z: 0 });
     });
+    // Настил крышки
+    [-0.3, 0, 0.3].forEach(function (z) {
+      frameBoxes.push({ w: CRATE.W - 0.2, h: 0.012, d: 0.2, x: 0, y: top - 0.002, z: z });
+    });
+
+    // Металлические уголки: тонкие L-пластины на гранях
     var metalBoxes = [];
     [-1, 1].forEach(function (sx) {
       [-1, 1].forEach(function (sy) {
         [-1, 1].forEach(function (sz) {
+          var px = sx * (CRATE.W / 2 - 0.06);
+          var py = cy + sy * (CRATE.H / 2 - 0.06);
+          var pz = sz * (front - 0.06);
+          metalBoxes.push({ w: 0.12, h: 0.12, d: 0.014, x: px, y: py, z: sz * (front + 0.004) });
           metalBoxes.push({
-            w: 0.16,
-            h: 0.16,
-            d: 0.16,
-            x: sx * (CRATE.W / 2),
-            y: sy < 0 ? CRATE.Y + 0.08 : CRATE.Y + CRATE.H - 0.08,
-            z: sz * front,
+            w: 0.014,
+            h: 0.12,
+            d: 0.12,
+            x: sx * (CRATE.W / 2 + 0.004),
+            y: py,
+            z: pz,
           });
+          if (sy > 0) {
+            metalBoxes.push({
+              w: 0.12,
+              h: 0.014,
+              d: 0.12,
+              x: px,
+              y: cy + CRATE.H / 2 + 0.004,
+              z: pz,
+            });
+          }
         });
       });
     });
+
     var strapBoxes = [];
     [-0.55, 0.55].forEach(function (x) {
       strapBoxes.push({ w: 0.09, h: CRATE.H, d: 0.02, x: x, y: cy, z: front + 0.005 });
       strapBoxes.push({ w: 0.09, h: 0.02, d: CRATE.D + 0.02, x: x, y: top + 0.005, z: 0 });
     });
     return {
-      body: body,
       frame: mergeBoxes(frameBoxes),
       metal: mergeBoxes(metalBoxes),
       straps: mergeBoxes(strapBoxes),
@@ -657,7 +674,13 @@
       maxAnisotropy: maxAnisotropy,
       palletDeckGeo: pallet.deck,
       palletFrameGeo: pallet.frame,
-      crateBodyGeo: crate.body,
+      crateBodyGeo: new THREE.RoundedBoxGeometry(
+        CRATE.W - 0.01,
+        CRATE.H - 0.01,
+        CRATE.D - 0.01,
+        3,
+        0.03,
+      ),
       crateFrameGeo: crate.frame,
       crateMetalGeo: crate.metal,
       crateStrapGeo: crate.straps,
@@ -847,7 +870,7 @@
       return mesh;
     };
 
-    addMesh(s.crateBodyGeo, s.crateMat);
+    addMesh(s.crateBodyGeo, s.crateMat).position.y = CRATE.Y + CRATE.H / 2;
     addMesh(s.crateFrameGeo, s.crateFrameMat);
     addMesh(s.crateMetalGeo, s.metalMat);
     addMesh(s.crateStrapGeo, s.strapMat);
