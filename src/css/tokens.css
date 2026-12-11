@@ -4,8 +4,8 @@
 
 :root {
   /* Поверхности и чернила */
-  --bg: #fcfcfb;
-  --surface: #fefefd;
+  --bg: #f7f6f4;
+  --surface: #fbfaf9;
   --surface-elevated: #ffffff;
   --ink: #141414;
   --ink-dim: rgba(20, 20, 20, 0.66);
