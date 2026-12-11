@@ -20,7 +20,7 @@
   var VISIBLE_RANGE = 2;
 
   var PALLET = { W: 2.3, D: 1.5, H: 0.18, Y: 0 };
-  var CRATE = { W: 1.9, D: 1.2, H: 1.5, Y: -0.9286 };
+  var CRATE = { W: 1.9, D: 1.2, H: 1.5, Y: -0.9268 };
 
   var SCREEN_W = 1024;
   var SCREEN_H = 640;
@@ -558,8 +558,9 @@
     var boardH = 0.022;
     var stringerH = 0.136;
     var topY = top - boardH / 2;
-    var midY = PALLET.Y + boardH + stringerH / 2;
+    var midY = PALLET.Y + boardH + stringerH / 2 - 0.002;
     var bottomY = PALLET.Y + boardH / 2;
+    var stringerFullH = stringerH + 0.008;
     var zs = [-0.68, 0, 0.68];
     var topBoards = [];
     for (var i = -3; i <= 3; i += 1) {
@@ -567,7 +568,7 @@
     }
     var frame = zs
       .map(function (z) {
-        return { w: PALLET.W, h: stringerH, d: 0.14, x: 0, y: midY, z: z };
+        return { w: PALLET.W, h: stringerFullH, d: 0.14, x: 0, y: midY, z: z };
       })
       .concat(
         zs.map(function (z) {
@@ -586,7 +587,9 @@
     var t = 0.06;
     var fx = CRATE.W / 2 - t / 2;
     var cy = CRATE.Y + CRATE.H / 2;
-    var body = mergeBoxes([{ w: CRATE.W, h: CRATE.H, d: CRATE.D, x: 0, y: cy, z: 0 }]);
+    var body = mergeBoxes([
+      { w: CRATE.W - 0.008, h: CRATE.H - 0.008, d: CRATE.D - 0.008, x: 0, y: cy, z: 0 },
+    ]);
     var frameBoxes = [];
     [-1, 1].forEach(function (sx) {
       frameBoxes.push({ w: t, h: CRATE.H, d: t, x: sx * fx, y: cy, z: front + t / 2 });
@@ -617,7 +620,7 @@
     var strapBoxes = [];
     [-0.55, 0.55].forEach(function (x) {
       strapBoxes.push({ w: 0.09, h: CRATE.H, d: 0.02, x: x, y: cy, z: front + 0.005 });
-      strapBoxes.push({ w: 0.09, h: 0.02, d: CRATE.D + 0.02, x: x, y: top + 0.03, z: 0 });
+      strapBoxes.push({ w: 0.09, h: 0.02, d: CRATE.D + 0.02, x: x, y: top + 0.005, z: 0 });
     });
     return {
       body: body,
@@ -804,8 +807,6 @@
       canvas.width = 128;
       canvas.height = 128;
       var ctx = canvas.getContext('2d');
-      ctx.fillStyle = 'rgba(255,255,255,0.92)';
-      ctx.fillRect(12, 12, 104, 104);
       var size = 95;
       ctx.drawImage(img, (128 - size) / 2, (128 - size) / 2, size, size);
       var tex = new THREE.CanvasTexture(canvas);
