@@ -488,10 +488,22 @@ test('OLED screws are mounted on bezel outside the display', () => {
       },
     };
   }
-  const crateD = Number(sceneSource.match(/var CRATE_D = ([\d.]+);/)[1]);
+  const constants = {};
+  const readConstant = (name) => {
+    if (name in constants) return constants[name];
+    const match = sceneSource.match(new RegExp(`var ${name} = ([^;]+);`));
+    assert.ok(match, `${name} must exist`);
+    const deps = Object.keys(constants);
+    const value = new Function(...deps, `return (${match[1]});`)(...deps.map((k) => constants[k]));
+    constants[name] = value;
+    return value;
+  };
+  ['PALLET_BASE_Y', 'PALLET_H', 'CRATE_H', 'CRATE_D'].forEach(readConstant);
+  ['CRATE_BOTTOM_Y', 'CRATE_TOP_Y', 'CRATE_TUB_TOP_Y', 'SCREEN_CENTER_Y'].forEach(readConstant);
+  const crateD = constants.CRATE_D;
   const front = crateD / 2;
   const bezelOffset = Number(
-    sceneSource.match(/bezel\.position\.set\(0, -0\.05, front \+ ([\d.]+)\);/)[1],
+    sceneSource.match(/bezel\.position\.set\(0, SCREEN_CENTER_Y, front \+ ([\d.]+)\);/)[1],
   );
   const screwGeoMatch = sceneSource.match(
     /screwGeo: new THREE\.CylinderGeometry\(([\d.]+), [\d.]+, ([\d.]+), \d+\)/,
@@ -504,7 +516,7 @@ test('OLED screws are mounted on bezel outside the display', () => {
   );
   const screwRadius = Number(screwGeoMatch[1]);
   const screwHalfLength = Number(screwGeoMatch[2]) / 2;
-  const screenCenterY = -0.05;
+  const screenCenterY = constants.SCREEN_CENTER_Y;
   const screenHalfW = Number(screenGeoMatch[1]) / 2;
   const screenHalfH = Number(screenGeoMatch[2]) / 2;
   const bezelHalfW = Number(bezelGeoMatch[1]) / 2;
@@ -523,6 +535,7 @@ test('OLED screws are mounted on bezel outside the display', () => {
       },
     },
     front,
+    SCREEN_CENTER_Y: constants.SCREEN_CENTER_Y,
     Math,
   };
   vm.createContext(sandbox);

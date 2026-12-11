@@ -34,6 +34,7 @@
   var CRATE_CENTER_Y = (CRATE_BOTTOM_Y + CRATE_TOP_Y) / 2; // 0.038
   var CRATE_TUB_TOP_Y = CRATE_TOP_Y - 0.08; // 0.598 (линия разъёма откидной крышки)
   var LID_HINGE_Z = -(CRATE_D / 2 + 0.0175); // -0.6875 (задняя ось петель крышки)
+  var SCREEN_CENTER_Y = (CRATE_BOTTOM_Y + CRATE_TUB_TOP_Y) / 2; // -0.002 (центр передней грани)
 
   var STEP_X = 3.55;
   var HERO_SCALE = 1.26;
@@ -1520,7 +1521,7 @@
 
     // 4. Фронтальная OLED-рамка и цифровой экран электронной накладной
     var bezel = new THREE.Mesh(s.bezelGeo, s.bezelMat);
-    bezel.position.set(0, -0.05, front + 0.038);
+    bezel.position.set(0, SCREEN_CENTER_Y, front + 0.038);
     bezel.userData.requestId = id;
     group.add(bezel);
 
@@ -1529,7 +1530,7 @@
         [-1, 1].forEach(function (sy) {
           var screw = new THREE.Mesh(s.screwGeo, s.screwMat);
           screw.rotation.x = Math.PI / 2;
-          screw.position.set(sx * 0.82, -0.05 + sy * 0.52, front + 0.068);
+          screw.position.set(sx * 0.82, SCREEN_CENTER_Y + sy * 0.52, front + 0.068);
           group.add(screw);
         });
       });
@@ -1550,7 +1551,7 @@
 
     var screenMat = new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false });
     var screen = new THREE.Mesh(s.screenGeo, screenMat);
-    screen.position.set(0, -0.05, front + 0.072);
+    screen.position.set(0, SCREEN_CENTER_Y, front + 0.072);
     screen.userData.requestId = id;
     group.add(screen);
 
