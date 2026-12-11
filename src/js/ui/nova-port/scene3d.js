@@ -19,8 +19,8 @@
   var SOFTWARE_RE = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i;
   var VISIBLE_RANGE = 2;
 
-  var PALLET = { W: 2.3, D: 1.5, H: 0.18, Y: 0 };
-  var CRATE = { W: 1.9, D: 1.2, H: 1.5, Y: -0.9268 };
+  var CONTAINER = { W: 2.7, H: 1.45, D: 1.3, Y: -0.9286 };
+  var BRAND_BLUE = '#003594';
 
   var SCREEN_W = 1024;
   var SCREEN_H = 640;
@@ -112,7 +112,6 @@
     lastStageCode: null,
     lastActiveId: '',
     cassetteMap: null,
-    pallet: null,
     activeShadow: null,
     ground: null,
     shared: null,
@@ -553,97 +552,158 @@
     return geo;
   }
 
-  function buildPalletGeometries() {
-    var top = PALLET.Y + PALLET.H;
-    var boardH = 0.022;
-    var stringerH = 0.136;
-    var topY = top - boardH / 2;
-    var midY = PALLET.Y + boardH + stringerH / 2 - 0.002;
-    var bottomY = PALLET.Y + boardH / 2;
-    var stringerFullH = stringerH + 0.008;
-    var zs = [-0.68, 0, 0.68];
-    var topBoards = [];
-    for (var i = -3; i <= 3; i += 1) {
-      topBoards.push({ w: PALLET.W, h: boardH, d: 0.15, x: 0, y: topY, z: i * 0.21 });
-    }
-    var frame = zs
-      .map(function (z) {
-        return { w: PALLET.W, h: stringerFullH, d: 0.14, x: 0, y: midY, z: z };
-      })
-      .concat(
-        zs.map(function (z) {
-          return { w: PALLET.W, h: boardH, d: 0.16, x: 0, y: bottomY, z: z };
-        }),
-      );
-    return {
-      deck: mergeBoxes(topBoards),
-      frame: mergeBoxes(frame),
-    };
+  function makeMarkingTexture() {
+    var canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 128;
+    var ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, 512, 128);
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.font = '700 22px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillText('MAX GROSS 30 480 kg', 8, 30);
+    ctx.fillText('TARE      2 200 kg', 8, 62);
+    ctx.fillText('PAYLOAD  28 280 kg', 8, 94);
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.font = '600 15px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillText('MGW 30480 · ALT-20-DV', 8, 120);
+    var tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
   }
 
-  function buildCrateGeometries() {
-    var top = CRATE.Y + CRATE.H;
-    var front = CRATE.D / 2;
-    var t = 0.06;
-    var fx = CRATE.W / 2 - t / 2;
-    var cy = CRATE.Y + CRATE.H / 2;
-    var frameBoxes = [];
-    [-1, 1].forEach(function (sx) {
-      frameBoxes.push({ w: t, h: CRATE.H, d: t, x: sx * fx, y: cy, z: front + t / 2 });
-      frameBoxes.push({ w: t, h: CRATE.H, d: t, x: sx * fx, y: cy, z: -front - t / 2 });
-    });
-    [-1, 1].forEach(function (sy) {
-      var y = cy + sy * (CRATE.H / 2 - t / 2);
-      frameBoxes.push({ w: CRATE.W, h: t, d: t, x: 0, y: y, z: front + t / 2 });
-      frameBoxes.push({ w: CRATE.W, h: t, d: t, x: 0, y: y, z: -front - t / 2 });
-      frameBoxes.push({ w: t, h: t, d: CRATE.D, x: fx, y: y, z: 0 });
-      frameBoxes.push({ w: t, h: t, d: CRATE.D, x: -fx, y: y, z: 0 });
-    });
-    // Настил крышки
-    [-0.3, 0, 0.3].forEach(function (z) {
-      frameBoxes.push({ w: CRATE.W - 0.2, h: 0.012, d: 0.2, x: 0, y: top - 0.002, z: z });
+  function makeCscTexture() {
+    var canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 160;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#e9edf2';
+    ctx.fillRect(0, 0, 256, 160);
+    ctx.strokeStyle = '#111111';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(4, 4, 248, 152);
+    ctx.fillStyle = '#111111';
+    ctx.font = '700 15px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillText('CSC SAFETY', 12, 26);
+    ctx.fillText('APPROVAL', 12, 44);
+    ctx.font = '500 11px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillText('ALT 20ft · 003594', 12, 66);
+    ctx.fillText('MAX 30 480 kg', 12, 84);
+    ctx.fillText('CSC: RU-ALT-2026', 12, 102);
+    ctx.fillText('VALID UNTIL 2028', 12, 120);
+    ctx.strokeRect(12, 132, 232, 16);
+    var tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  function buildContainerGeometries() {
+    var halfW = CONTAINER.W / 2;
+    var halfD = CONTAINER.D / 2;
+    var cy = CONTAINER.Y + CONTAINER.H / 2;
+    var ribDepth = 0.03;
+    var ribW = 0.06;
+    var ribGap = 0.145;
+
+    var ribs = [];
+    for (var x = -halfW + 0.12; x <= halfW - 0.12; x += ribGap) {
+      if (Math.abs(x) > 0.92) {
+        ribs.push({
+          w: ribW,
+          h: CONTAINER.H - 0.14,
+          d: ribDepth,
+          x: x,
+          y: cy,
+          z: halfD + ribDepth / 2 - 0.004,
+        });
+      }
+      ribs.push({
+        w: ribW,
+        h: CONTAINER.H - 0.14,
+        d: ribDepth,
+        x: x,
+        y: cy,
+        z: -halfD - ribDepth / 2 + 0.004,
+      });
+    }
+    for (var z = -halfD + 0.12; z <= halfD - 0.12; z += ribGap) {
+      ribs.push({
+        w: ribDepth,
+        h: CONTAINER.H - 0.14,
+        d: ribW,
+        x: halfW + ribDepth / 2 - 0.004,
+        y: cy,
+        z: z,
+      });
+      ribs.push({
+        w: ribDepth,
+        h: CONTAINER.H - 0.14,
+        d: ribW,
+        x: -halfW - ribDepth / 2 + 0.004,
+        y: cy,
+        z: z,
+      });
+    }
+    [-0.45, 0, 0.45].forEach(function (z) {
+      ribs.push({
+        w: CONTAINER.W - 0.2,
+        h: ribDepth,
+        d: 0.05,
+        x: 0,
+        y: CONTAINER.Y + CONTAINER.H + ribDepth / 2 - 0.004,
+        z: z,
+      });
     });
 
-    // Металлические уголки: тонкие L-пластины на гранях
-    var metalBoxes = [];
+    var castings = [];
     [-1, 1].forEach(function (sx) {
       [-1, 1].forEach(function (sy) {
         [-1, 1].forEach(function (sz) {
-          var px = sx * (CRATE.W / 2 - 0.06);
-          var py = cy + sy * (CRATE.H / 2 - 0.06);
-          var pz = sz * (front - 0.06);
-          metalBoxes.push({ w: 0.12, h: 0.12, d: 0.014, x: px, y: py, z: sz * (front + 0.004) });
-          metalBoxes.push({
-            w: 0.014,
-            h: 0.12,
-            d: 0.12,
-            x: sx * (CRATE.W / 2 + 0.004),
-            y: py,
-            z: pz,
+          castings.push({
+            w: 0.2,
+            h: 0.16,
+            d: 0.16,
+            x: sx * (halfW - 0.02),
+            y: sy < 0 ? CONTAINER.Y + 0.08 : CONTAINER.Y + CONTAINER.H - 0.08,
+            z: sz * (halfD - 0.02),
           });
-          if (sy > 0) {
-            metalBoxes.push({
-              w: 0.12,
-              h: 0.014,
-              d: 0.12,
-              x: px,
-              y: cy + CRATE.H / 2 + 0.004,
-              z: pz,
-            });
-          }
         });
       });
     });
 
-    var strapBoxes = [];
-    [-0.55, 0.55].forEach(function (x) {
-      strapBoxes.push({ w: 0.09, h: CRATE.H, d: 0.02, x: x, y: cy, z: front + 0.005 });
-      strapBoxes.push({ w: 0.09, h: 0.02, d: CRATE.D + 0.02, x: x, y: top + 0.005, z: 0 });
+    // Двери с запорными штангами на торце +X
+    var doors = [];
+    [-1, 1].forEach(function (sz) {
+      doors.push({
+        w: 0.03,
+        h: CONTAINER.H - 0.24,
+        d: halfD - 0.1,
+        x: halfW + 0.015,
+        y: cy,
+        z: sz * (halfD / 2 - 0.02),
+      });
     });
+    [-0.5, -0.18, 0.18, 0.5].forEach(function (z) {
+      doors.push({ w: 0.03, h: CONTAINER.H - 0.3, d: 0.03, x: halfW + 0.06, y: cy, z: z });
+      doors.push({ w: 0.05, h: 0.05, d: 0.14, x: halfW + 0.06, y: cy - 0.1, z: z });
+      doors.push({ w: 0.04, h: 0.08, d: 0.04, x: halfW + 0.06, y: CONTAINER.Y + 0.22, z: z });
+    });
+    [-1, 1].forEach(function (sy) {
+      [-1, 1].forEach(function (sz) {
+        doors.push({
+          w: 0.04,
+          h: 0.06,
+          d: 0.1,
+          x: halfW + 0.04,
+          y: cy + sy * (CONTAINER.H / 2 - 0.2),
+          z: sz * (halfD - 0.05),
+        });
+      });
+    });
+
     return {
-      frame: mergeBoxes(frameBoxes),
-      metal: mergeBoxes(metalBoxes),
-      straps: mergeBoxes(strapBoxes),
+      ribs: mergeBoxes(ribs),
+      castings: mergeBoxes(castings),
+      doors: mergeBoxes(doors),
     };
   }
 
@@ -668,53 +728,42 @@
     var q = state.config;
     var maxAnisotropy = Math.min(q.aniso, renderer.capabilities.getMaxAnisotropy() || 1);
     var shadowTex = createContactShadowTexture();
-    var pallet = buildPalletGeometries();
-    var crate = buildCrateGeometries();
+    var container = buildContainerGeometries();
+    var markingTex = makeMarkingTexture();
+    var cscTex = makeCscTexture();
     state.shared = {
       maxAnisotropy: maxAnisotropy,
-      palletDeckGeo: pallet.deck,
-      palletFrameGeo: pallet.frame,
-      crateBodyGeo: new THREE.RoundedBoxGeometry(
-        CRATE.W - 0.01,
-        CRATE.H - 0.01,
-        CRATE.D - 0.01,
+      containerBodyGeo: new THREE.RoundedBoxGeometry(
+        CONTAINER.W - 0.02,
+        CONTAINER.H - 0.02,
+        CONTAINER.D - 0.02,
         3,
-        0.03,
+        0.02,
       ),
-      crateFrameGeo: crate.frame,
-      crateMetalGeo: crate.metal,
-      crateStrapGeo: crate.straps,
+      containerRibGeo: container.ribs,
+      containerCastingGeo: container.castings,
+      containerDoorGeo: container.doors,
+      markingGeo: new THREE.PlaneGeometry(1.3, 0.325),
+      cscGeo: new THREE.PlaneGeometry(0.24, 0.15),
+      markingTex: markingTex,
+      cscTex: cscTex,
       shadowTex: shadowTex,
-      woodMat: new THREE.MeshStandardMaterial({
-        color: 0xc8a97a,
-        roughness: 0.82,
-        metalness: 0.02,
-      }),
-      woodDarkMat: new THREE.MeshStandardMaterial({
-        color: 0xa97c4b,
-        roughness: 0.78,
-        metalness: 0.03,
-      }),
-      crateMat: new THREE.MeshStandardMaterial({
-        color: 0xbf9a68,
-        roughness: 0.72,
-        metalness: 0.04,
-      }),
-      crateFrameMat: new THREE.MeshStandardMaterial({
-        color: 0x8f6b3f,
-        roughness: 0.7,
-        metalness: 0.05,
-      }),
-      metalMat: new THREE.MeshStandardMaterial({
-        color: 0x6d737c,
-        roughness: 0.38,
-        metalness: 0.8,
-      }),
-      strapMat: new THREE.MeshStandardMaterial({
-        color: 0x2f3136,
+      castingMat: new THREE.MeshStandardMaterial({
+        color: 0x2b2f36,
         roughness: 0.55,
-        metalness: 0.25,
+        metalness: 0.7,
       }),
+      doorMat: new THREE.MeshStandardMaterial({
+        color: 0x002a75,
+        roughness: 0.5,
+        metalness: 0.55,
+      }),
+      markingMat: new THREE.MeshBasicMaterial({
+        map: markingTex,
+        transparent: true,
+        depthWrite: false,
+      }),
+      cscMat: new THREE.MeshBasicMaterial({ map: cscTex }),
       bezelMat: new THREE.MeshStandardMaterial({
         color: 0x1a1b20,
         roughness: 0.42,
@@ -731,8 +780,8 @@
         opacity: 0.78,
         depthWrite: false,
       }),
-      bezelGeo: new THREE.RoundedBoxGeometry(1.62, 1.0, 0.065, 3, 0.04),
-      screenGeo: new THREE.PlaneGeometry(1.52, 0.92),
+      bezelGeo: new THREE.RoundedBoxGeometry(1.7, 1.08, 0.065, 3, 0.04),
+      screenGeo: new THREE.PlaneGeometry(1.6, 1.0),
       screwGeo: new THREE.CylinderGeometry(0.018, 0.018, 0.012, 10),
       shadowPlaneGeo: (function () {
         var g = new THREE.PlaneGeometry(3.2, 3.2);
@@ -817,7 +866,7 @@
     var s = state.shared;
     if (!s || !s.logoMat) return;
     var plane = new THREE.Mesh(s.logoGeo, s.logoMat);
-    plane.position.set(0, PALLET.H / 2 - 0.005, PALLET.D / 2 + 0.02);
+    plane.position.set(-1.0, 0.3, CONTAINER.D / 2 + 0.045);
     group.add(plane);
   }
 
@@ -841,7 +890,11 @@
         depthWrite: false,
       });
       state.shared.logoGeo = new THREE.PlaneGeometry(0.14, 0.14);
-      if (state.pallet) attachPalletLogo(state.pallet);
+      if (state.cassetteMap) {
+        state.cassetteMap.forEach(function (c) {
+          attachPalletLogo(c.group);
+        });
+      }
     };
     img.src = window.NovaLogo;
   }
@@ -851,14 +904,12 @@
     var q = state.config;
     var group = new THREE.Group();
     group.userData.requestId = id;
-    var stageColor = meta.color;
-    var front = CRATE.D / 2;
-    var top = CRATE.Y + CRATE.H;
+    var front = CONTAINER.D / 2;
 
     var bodyMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(stageColor),
-      roughness: 0.42,
-      metalness: 0.18,
+      color: new THREE.Color(BRAND_BLUE),
+      roughness: 0.45,
+      metalness: 0.55,
     });
 
     var addMesh = function (geo, mat, cast) {
@@ -870,21 +921,21 @@
       return mesh;
     };
 
-    addMesh(s.crateBodyGeo, s.crateMat).position.y = CRATE.Y + CRATE.H / 2;
-    addMesh(s.crateFrameGeo, s.crateFrameMat);
-    addMesh(s.crateMetalGeo, s.metalMat);
-    addMesh(s.crateStrapGeo, s.strapMat);
+    addMesh(s.containerBodyGeo, bodyMat).position.y = CONTAINER.Y + CONTAINER.H / 2;
+    addMesh(s.containerRibGeo, bodyMat);
+    addMesh(s.containerCastingGeo, s.castingMat);
+    addMesh(s.containerDoorGeo, s.doorMat);
 
-    // Пломба контроля вскрытия и полоса стадии.
-    var sealGeo = mergeBoxes([
-      { w: CRATE.W, h: 0.05, d: 0.02, x: 0, y: top - 0.09, z: front + 0.045 },
-      { w: 0.12, h: 0.1, d: 0.04, x: 0, y: CRATE.Y + 0.15, z: front + 0.05 },
-      { w: 0.18, h: 0.03, d: 0.03, x: 0, y: CRATE.Y + 0.21, z: front + 0.05 },
-    ]);
-    addMesh(sealGeo, bodyMat, false);
+    // Трафаретная маркировка и CSC-табличка
+    var marking = new THREE.Mesh(s.markingGeo, s.markingMat);
+    marking.position.set(0, CONTAINER.Y + 0.18, front + 0.04);
+    group.add(marking);
+    var csc = new THREE.Mesh(s.cscGeo, s.cscMat);
+    csc.position.set(1.02, 0.12, front + 0.045);
+    group.add(csc);
 
     var bezel = new THREE.Mesh(s.bezelGeo, s.bezelMat);
-    bezel.position.set(0, -0.05, front + 0.05);
+    bezel.position.set(0, -0.05, front + 0.035);
     group.add(bezel);
 
     if (q.screws) {
@@ -892,7 +943,7 @@
         [-1, 1].forEach(function (sy) {
           var screw = new THREE.Mesh(s.screwGeo, s.screwMat);
           screw.rotation.x = Math.PI / 2;
-          screw.position.set(sx * 0.72, -0.05 + sy * 0.43, front + 0.09);
+          screw.position.set(sx * 0.78, -0.05 + sy * 0.47, front + 0.075);
           group.add(screw);
         });
       });
@@ -913,9 +964,11 @@
 
     var screenMat = new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false });
     var screen = new THREE.Mesh(s.screenGeo, screenMat);
-    screen.position.set(0, -0.05, front + 0.085);
+    screen.position.set(0, -0.05, front + 0.07);
     screen.userData.requestId = id;
     group.add(screen);
+
+    attachPalletLogo(group);
 
     return {
       id: id,
@@ -924,8 +977,8 @@
       screenMat: screenMat,
       screenTex: screenTex,
       screenCanvas: screenCanvas,
-      targetColor: new THREE.Color(stageColor),
-      dimColor: new THREE.Color(stageColor).multiplyScalar(0.45),
+      targetColor: new THREE.Color(BRAND_BLUE),
+      dimColor: new THREE.Color(BRAND_BLUE).multiplyScalar(0.45),
       signature: requestSignature(item),
       currentX: 0,
       currentY: 0,
@@ -1464,7 +1517,6 @@
     state.camera.lookAt(0, -0.12, 0);
 
     if (state.activeShadow) state.activeShadow.visible = list.length > 0;
-    if (state.pallet) state.pallet.visible = list.length > 0;
 
     state.renderer.render(state.scene, state.camera);
     scheduleNext();
@@ -1581,19 +1633,6 @@
       scene.add(rimLight);
 
       buildShared(renderer);
-
-      var palletGroup = new THREE.Group();
-      palletGroup.position.set(0, -1.18, 0.72);
-      var palletDeck = new THREE.Mesh(state.shared.palletDeckGeo, state.shared.woodMat);
-      palletDeck.castShadow = q.shadows;
-      palletDeck.receiveShadow = q.shadows;
-      var palletFrame = new THREE.Mesh(state.shared.palletFrameGeo, state.shared.woodDarkMat);
-      palletFrame.castShadow = q.shadows;
-      palletFrame.receiveShadow = q.shadows;
-      palletGroup.add(palletDeck, palletFrame);
-      scene.add(palletGroup);
-      state.pallet = palletGroup;
-
       loadPalletLogo();
 
       var ground = new THREE.Mesh(
@@ -1601,13 +1640,13 @@
         new THREE.ShadowMaterial({ opacity: 0.14 }),
       );
       ground.rotation.x = -Math.PI / 2;
-      ground.position.y = -1.21;
+      ground.position.y = -1.01;
       ground.receiveShadow = q.shadows;
       scene.add(ground);
       state.ground = ground;
 
       var activeShadow = new THREE.Mesh(state.shared.shadowPlaneGeo, state.shared.shadowMat);
-      activeShadow.position.set(0, -1.195, 0.72);
+      activeShadow.position.set(0, -1.002, 0.72);
       activeShadow.scale.set(1.14, 1.14, 1.14);
       scene.add(activeShadow);
       state.activeShadow = activeShadow;
@@ -1669,12 +1708,12 @@
     }
     if (state.shared) {
       [
-        'palletDeckGeo',
-        'palletFrameGeo',
-        'crateBodyGeo',
-        'crateFrameGeo',
-        'crateMetalGeo',
-        'crateStrapGeo',
+        'containerBodyGeo',
+        'containerRibGeo',
+        'containerCastingGeo',
+        'containerDoorGeo',
+        'markingGeo',
+        'cscGeo',
         'bezelGeo',
         'screenGeo',
         'screwGeo',
@@ -1684,12 +1723,12 @@
         if (state.shared[k] && state.shared[k].dispose) state.shared[k].dispose();
       });
       [
-        'woodMat',
-        'woodDarkMat',
-        'crateMat',
-        'crateFrameMat',
-        'metalMat',
-        'strapMat',
+        'castingMat',
+        'doorMat',
+        'markingMat',
+        'markingTex',
+        'cscMat',
+        'cscTex',
         'bezelMat',
         'screwMat',
         'shadowMat',
