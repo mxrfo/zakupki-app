@@ -25,7 +25,7 @@
   align-items: stretch;
   gap: 0;
   padding: 0 var(--header-pad);
-  background: rgba(246, 245, 242, 0.96);
+  background: rgba(250, 249, 248, 0.96);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
