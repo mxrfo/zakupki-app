@@ -42,18 +42,20 @@
 
 **Files:**
 
-- Modify: `C:\Users\gvardin\Downloads\zakupki-proxy-worker\worker.js` (`collectorPage` client, top-level helpers)
+- Create: `C:\Users\gvardin\Downloads\zakupki-proxy-worker\capture-queue.mjs`
+- Modify: `C:\Users\gvardin\Downloads\zakupki-proxy-worker\worker.js` (`collectorPage` client + import of helpers)
 - Test: `C:\Users\gvardin\Downloads\zakupki-proxy-worker\tests\capture-queue.test.mjs`
 
 **Interfaces:**
 
-- Produces (exported from `worker.js` for tests): `CAPTURE_STORAGE_KEY`, `CAPTURE_QUEUE_LIMIT`, `CAPTURE_TTL_MS`, `normalizeCaptureQueue(list, now)`, `enqueueCaptureToList(list, capture, now)`.
+- Produces (exported from `capture-queue.mjs`): `CAPTURE_STORAGE_KEY`, `CAPTURE_QUEUE_LIMIT`, `CAPTURE_TTL_MS`, `normalizeCaptureQueue(list, now)`, `enqueueCaptureToList(list, capture, now)`.
+- `worker.js` imports these from `./capture-queue.mjs`; tests import the same module. The worker has no `package.json` `type: module`, so a `.mjs` helper is required for Node ESM imports.
 - `normalizeCaptureQueue` keeps valid captures with `id`, `ts`, `sourceUrl`, `product.name`, drops expired (`now - ts > CAPTURE_TTL_MS`), dedupes by `id`, sorts newest first, caps at 20.
 - `enqueueCaptureToList` prepends a normalized capture, dedupes by `id`, applies TTL/cap.
 
 - [ ] **Step 1: Write failing tests** for TTL, cap, dedupe, invalid entries, newest-first.
-- [ ] **Step 2: Run** `node --test tests/capture-queue.test.mjs`; expected FAIL because helpers are not exported.
-- [ ] **Step 3: Implement** constants + pure helpers in `worker.js`, export them alongside `export default`.
+- [ ] **Step 2: Run** `node --test tests/capture-queue.test.mjs`; expected FAIL because `capture-queue.mjs` does not exist.
+- [ ] **Step 3: Implement** `capture-queue.mjs` and import helpers in `worker.js`.
 - [ ] **Step 4: Run** test; expected PASS; `node --check worker.js`.
 - [ ] **Step 5: Wire collector enqueue:** after `showResult(parsed)` in the capture message handler, call a local `enqueueCapture(parsed, d.url)` that reads/writes `localStorage[CAPTURE_STORAGE_KEY]` in try/catch and appends «Сохранено в очередь приложения» to the status. Keep JSON textarea/copy.
 - [ ] **Step 6: Verify generated `/collector`** contains the enqueue call and still contains all auto-scroll lines; save diff vs snapshot.

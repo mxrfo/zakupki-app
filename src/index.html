@@ -756,6 +756,20 @@
                   </svg>
                   Добавить позицию
                 </button>
+                <button
+                  type="button"
+                  class="btn btn-sm"
+                  id="capture-bridge-connect"
+                  onclick="openCaptureBridge()"
+                >
+                  Подключить захват
+                </button>
+                <button type="button" class="btn btn-sm" id="capture-bridge-apply" hidden>
+                  Применить захват (0)
+                </button>
+                <span id="capture-bridge-status" class="capture-bridge-status" aria-live="polite"
+                  >Захват: не подключён · Битрикс24: нет</span
+                >
               </div>
             </div>
             <div class="step-panel" data-step="3">
@@ -1571,6 +1585,7 @@
     <script src="src/js/ui/modals/delegate.js" defer></script>
     <script src="src/js/ui/modals/executor.js" defer></script>
     <script src="src/js/ui/parsers/link-parser.js" defer></script>
+    <script src="src/js/ui/parsers/capture-bridge.js" defer></script>
     <script src="src/js/ui/parsers/ai-parser.js" defer></script>
     <script src="src/js/ui/forms/smart-parse.js" defer></script>
     <script src="src/js/ui/forms/suggestions.js" defer></script>

@@ -26,6 +26,30 @@
   let validationErrors = [];
   let offerSequence = 0;
 
+  const state = {
+    get items() {
+      return typeof items !== 'undefined' ? items : global.items;
+    },
+    get actualFields() {
+      return typeof actualFields !== 'undefined' ? actualFields : global.actualFields;
+    },
+    get fieldDefs() {
+      return typeof fieldDefs !== 'undefined' ? fieldDefs : global.fieldDefs;
+    },
+    get spStages() {
+      return typeof spStages !== 'undefined' ? spStages : global.spStages;
+    },
+    get currentUser() {
+      return typeof currentUser !== 'undefined' ? currentUser : global.currentUser;
+    },
+    get currentRole() {
+      return typeof currentRole !== 'undefined' ? currentRole : global.currentRole;
+    },
+    get ENTITY_TYPE_ID() {
+      return typeof ENTITY_TYPE_ID !== 'undefined' ? ENTITY_TYPE_ID : global.ENTITY_TYPE_ID;
+    },
+  };
+
   function model() {
     return global.SupplierComparison;
   }
@@ -343,7 +367,7 @@
     const shortDesc =
       typeof global.getShortDesc === 'function'
         ? global.getShortDesc(item || {})
-        : item && item[global.actualFields && global.actualFields.shortDesc];
+        : item && item[state.actualFields && state.actualFields.shortDesc];
     purchaseInfo.appendChild(makeElement('h3', 'sc-purchase-title', title));
     if (shortDesc) purchaseInfo.appendChild(makeElement('p', 'sc-purchase-desc', clean(shortDesc)));
     body.appendChild(purchaseInfo);
@@ -515,18 +539,19 @@
   }
 
   function findPurchase(id) {
-    if (typeof global.items === 'undefined' || !Array.isArray(global.items)) return null;
-    return global.items.find((entry) => String(entry.id) === String(id)) || null;
+    const itemsList = state.items;
+    if (typeof itemsList === 'undefined' || !Array.isArray(itemsList)) return null;
+    return itemsList.find((entry) => String(entry.id) === String(id)) || null;
   }
 
   function readMappedComparison(item, id) {
     const sc = model();
-    const actualFields = global.actualFields || {};
+    const actualFields = state.actualFields || {};
     const fieldName = actualFields.supplierComparison;
-    if (!fieldName || !(global.fieldDefs || {})[fieldName]) {
+    if (!fieldName || !(state.fieldDefs || {})[fieldName]) {
       throw new Error('Не настроено CRM-поле supplierComparison в маппинге администратора');
     }
-    const raw = item[fieldName] || '';
+    const raw = sc.normalizeCrmValue(item[fieldName]);
     const result = sc.readSupplierComparison(raw);
     if (!result.ok) throw new Error(result.error);
     if (
@@ -558,11 +583,7 @@
       let comparison = mapped.value;
       if (!comparison) {
         if (selectedMode === 'view') throw new Error('Сохранённое сравнение пока не создано');
-        comparison = sc.createSupplierComparisonTemplate(
-          item,
-          global.actualFields || {},
-          numericId,
-        );
+        comparison = sc.createSupplierComparisonTemplate(item, state.actualFields || {}, numericId);
         comparison.status = 'requested';
       } else if (
         (!comparison.items || !comparison.items.length) &&
@@ -571,7 +592,7 @@
       ) {
         const template = sc.createSupplierComparisonTemplate(
           item,
-          global.actualFields || {},
+          state.actualFields || {},
           numericId,
         );
         comparison = Object.assign({}, comparison, { items: template.items });
@@ -640,7 +661,7 @@
         try {
           global.BX24.callMethod(
             'crm.item.get',
-            { entityTypeId: global.ENTITY_TYPE_ID, id: Number(id) },
+            { entityTypeId: state.ENTITY_TYPE_ID, id: Number(id) },
             resolve,
           );
         } catch (err) {
@@ -666,8 +687,8 @@
 
   async function persistSupplierComparison(id, comparison, options) {
     const sc = model();
-    const actualFields = global.actualFields || {};
-    const fieldDefs = global.fieldDefs || {};
+    const actualFields = state.actualFields || {};
+    const fieldDefs = state.fieldDefs || {};
     const fieldName = actualFields.supplierComparison;
     if (!fieldName || !fieldDefs[fieldName]) {
       throw new Error('Не настроено CRM-поле supplierComparison в маппинге администратора');
@@ -679,7 +700,7 @@
     ) {
       throw new Error('Bitrix24 API недоступен');
     }
-    if (typeof global.ENTITY_TYPE_ID === 'undefined' || !global.ENTITY_TYPE_ID) {
+    if (typeof state.ENTITY_TYPE_ID === 'undefined' || !state.ENTITY_TYPE_ID) {
       throw new Error('ENTITY_TYPE_ID не определён');
     }
     const numericId = Number(id);
@@ -689,7 +710,7 @@
     let proposed = comparison;
     if (opts.checkConflict) {
       const latestItem = await readFreshPurchase(numericId);
-      const latestRaw = latestItem[fieldName] || '';
+      const latestRaw = sc.normalizeCrmValue(latestItem[fieldName]);
       const baselineRaw = opts.baselineRaw || '';
       if (String(latestRaw || '') !== String(baselineRaw || '')) {
         const reconciliation = sc.mergeSupplierComparison(
@@ -713,7 +734,7 @@
           global.BX24.callMethod(
             'crm.item.update',
             {
-              entityTypeId: global.ENTITY_TYPE_ID,
+              entityTypeId: state.ENTITY_TYPE_ID,
               id: numericId,
               fields: { [fieldName]: serialized },
             },
@@ -772,7 +793,7 @@
   function requiredSourceIndices(item) {
     if (!item || typeof model().createSupplierComparisonTemplate !== 'function') return [];
     return model()
-      .createSupplierComparisonTemplate(item, global.actualFields || {}, activeId)
+      .createSupplierComparisonTemplate(item, state.actualFields || {}, activeId)
       .items.map((group) => Number(group.sourceIndex));
   }
 
@@ -891,7 +912,7 @@
         return;
       }
 
-      const managerId = global.currentUser ? parseInt(global.currentUser.ID, 10) || null : null;
+      const managerId = state.currentUser ? parseInt(state.currentUser.ID, 10) || null : null;
       const contentFingerprint = tableFingerprint(current);
       const notificationOk = await notifySupplierComparison(
         recipientId,
@@ -1187,7 +1208,7 @@
       if (typeof global.logAction === 'function') global.logAction(message, 'error');
       return;
     }
-    if (global.currentRole !== 'econ' && global.currentRole !== 'admin') {
+    if (state.currentRole !== 'econ' && state.currentRole !== 'admin') {
       showError('Выбрать поставщиков может экономист или администратор');
       return;
     }
@@ -1221,7 +1242,7 @@
       selectionValidation = [];
 
       const required = model()
-        .createSupplierComparisonTemplate(item, global.actualFields || {}, targetId)
+        .createSupplierComparisonTemplate(item, state.actualFields || {}, targetId)
         .items.map((group) => Number(group.sourceIndex));
       required.forEach((sourceIndex) => {
         const group = selectionComparison.items.find(
@@ -1265,7 +1286,7 @@
     ) {
       throw new Error('Bitrix24 API недоступен');
     }
-    if (typeof global.ENTITY_TYPE_ID === 'undefined' || !global.ENTITY_TYPE_ID) {
+    if (typeof state.ENTITY_TYPE_ID === 'undefined' || !state.ENTITY_TYPE_ID) {
       throw new Error('ENTITY_TYPE_ID не определён');
     }
     let result;
@@ -1274,7 +1295,7 @@
         try {
           global.BX24.callMethod(
             'crm.item.update',
-            { entityTypeId: global.ENTITY_TYPE_ID, id: parseInt(id, 10), fields },
+            { entityTypeId: state.ENTITY_TYPE_ID, id: parseInt(id, 10), fields },
             resolve,
           );
         } catch (err) {
@@ -1355,7 +1376,7 @@
       if (typeof global.logAction === 'function') global.logAction(message, 'error');
       return;
     }
-    if (global.currentRole !== 'econ' && global.currentRole !== 'admin') {
+    if (state.currentRole !== 'econ' && state.currentRole !== 'admin') {
       selectionValidation = ['Недостаточно прав для выбора поставщиков'];
       renderSupplierComparisonSelection();
       return;
@@ -1378,8 +1399,8 @@
         throw new Error('Менеджер ещё не отправил сравнение поставщиков');
       }
       const selectedOffers = collectSupplierComparisonSelections();
-      const mapping = global.actualFields || {};
-      const fieldDefs = global.fieldDefs || {};
+      const mapping = state.actualFields || {};
+      const fieldDefs = state.fieldDefs || {};
       const stageId =
         typeof global.getStageIdByName === 'function'
           ? global.getStageIdByName('согласование условий') ||
@@ -1388,7 +1409,9 @@
       if (!stageId) throw new Error('Не найдена стадия «Согласование условий»');
       const latestItem = await readFreshPurchase(targetId);
       const comparisonField = mapping.supplierComparison;
-      const latestComparisonRaw = comparisonField ? latestItem[comparisonField] || '' : '';
+      const latestComparisonRaw = comparisonField
+        ? model().normalizeCrmValue(latestItem[comparisonField])
+        : '';
       if (String(latestComparisonRaw || '') !== String(selectionOriginalComparisonRaw || '')) {
         throw new Error(
           'Конфликт: сравнение было изменено другим пользователем; обновите страницу',
@@ -1398,9 +1421,9 @@
         throw new Error('Конфликт: стадия закупки уже изменена; выбор не отправлен');
       }
       const stageName = String(
-        (global.spStages &&
-          global.spStages[latestItem.stageId] &&
-          global.spStages[latestItem.stageId].name) ||
+        (state.spStages &&
+          state.spStages[latestItem.stageId] &&
+          state.spStages[latestItem.stageId].name) ||
           '',
       )
         .toLowerCase()
@@ -1450,7 +1473,7 @@
         mapping,
         fieldDefs,
         stageId,
-        global.currentUser ? global.currentUser.ID : null,
+        state.currentUser ? state.currentUser.ID : null,
       );
       item = latestItem;
       // Ensure any invalid selected offer is rejected before any CRM request.
@@ -1544,6 +1567,7 @@
     renderSupplierComparisonModal: renderComparisonModal,
     collectSupplierComparisonFromEditor,
     formatComparisonTotal,
+    findPurchase,
     FOOTER_LABELS,
     MODAL_ID,
   };

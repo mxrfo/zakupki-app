@@ -267,6 +267,10 @@ function openCreateModal() {
 
   populateCreateSection();
   buildItemSuggestions();
+  if (typeof window.setCaptureApplyMode === 'function') window.setCaptureApplyMode('create');
+  if (typeof window.resetCaptureApplyState === 'function') window.resetCaptureApplyState();
+  if (typeof window.applyCaptureQueueToCreateModal === 'function')
+    window.applyCaptureQueueToCreateModal();
   renderEmptyState();
   goCreateStep(1, 'forward');
   document.getElementById('modal-create').style.display = 'flex';
@@ -275,6 +279,7 @@ function openCreateModal() {
 function openEditModal(id) {
   const item = items.find((i) => i.id === id);
   if (!item) return;
+  if (typeof window.setCaptureApplyMode === 'function') window.setCaptureApplyMode('edit');
 
   document.getElementById('create-modal-title').innerText = 'Редактировать закупку';
   const eyebrow = document.getElementById('create-modal-eyebrow');

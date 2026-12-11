@@ -89,7 +89,12 @@ async function readFreshPurchaseForRework(id) {
 }
 
 function sameReworkValue(a, b) {
-  return JSON.stringify(a == null ? null : a) === JSON.stringify(b == null ? null : b);
+  const canon = (value) => {
+    const sc = typeof window !== 'undefined' ? window.SupplierComparison : null;
+    const normalized = sc && sc.normalizeCrmValue ? sc.normalizeCrmValue(value) : value;
+    return JSON.stringify(normalized == null ? null : normalized);
+  };
+  return canon(a) === canon(b);
 }
 
 async function submitAction(e) {

@@ -342,7 +342,21 @@
     return rows;
   }
 
+  function normalizeCrmValue(value) {
+    // crm.item.* возвращает UF-поля массивами даже для одиночных полей:
+    // ["текст"] вместо "текст". Разворачиваем до первого непустого значения.
+    if (Array.isArray(value)) {
+      for (const entry of value) {
+        const normalized = normalizeCrmValue(entry);
+        if (normalized !== '' && normalized !== null && normalized !== undefined) return normalized;
+      }
+      return '';
+    }
+    return value === undefined || value === null ? '' : value;
+  }
+
   function readSupplierComparison(raw) {
+    raw = normalizeCrmValue(raw);
     if (raw === undefined || raw === null || raw === '') return { ok: true, value: null };
     let value = raw;
     if (typeof raw === 'string') {
@@ -657,6 +671,7 @@
     applySupplierComparisonSelection,
     chartRowsForItem,
     readSupplierComparison,
+    normalizeCrmValue,
     parseSupplierComparison,
     serializeSupplierComparison,
     mergeSupplierComparison,

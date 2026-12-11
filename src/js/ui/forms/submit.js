@@ -164,6 +164,7 @@ function submitCreateRequest(e) {
             restoreBtn();
             logAction('Запрос создан ID: ' + newId, 'success');
             showToast('Запрос создан');
+            if (typeof window.clearAppliedCaptures === 'function') window.clearAppliedCaptures();
             closeModal('modal-create');
             invalidateSuggestions();
             loadAllData();

@@ -91,9 +91,12 @@ function readSupplierComparisonForRender(item) {
   ) {
     return null;
   }
-  const reader = window.SupplierComparison && window.SupplierComparison.readSupplierComparison;
-  if (!reader) return null;
-  const result = reader(item[actualFields.supplierComparison]);
+  const sc = window.SupplierComparison;
+  if (!sc || !sc.readSupplierComparison) return null;
+  const raw = sc.normalizeCrmValue
+    ? sc.normalizeCrmValue(item[actualFields.supplierComparison])
+    : item[actualFields.supplierComparison];
+  const result = sc.readSupplierComparison(raw);
   return result && result.ok ? result.value : null;
 }
 
@@ -106,9 +109,13 @@ function hasSavedSupplierComparison(item) {
   ) {
     return false;
   }
-  if (typeof item[actualFields.supplierComparison] === 'string') {
-    if (!item[actualFields.supplierComparison].trim()) return false;
-  }
+  const sc = window.SupplierComparison;
+  const raw =
+    sc && sc.normalizeCrmValue
+      ? sc.normalizeCrmValue(item[actualFields.supplierComparison])
+      : item[actualFields.supplierComparison];
+  if (typeof raw === 'string' && !raw.trim()) return false;
+  if (Array.isArray(raw) && !raw.length) return false;
   // Malformed saved data still exposes View so the user gets an explicit error.
   return true;
 }
