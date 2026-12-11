@@ -276,7 +276,13 @@ ${isPostponed ? `<div class="purchase-modal__postponed">Отложено до: $
     .style.setProperty('--purchase-modal-accent', stageColor);
   updateViewNav(item);
   renderViewActions(item);
-  document.getElementById('modal-view').style.display = 'flex';
+  const viewOverlay = document.getElementById('modal-view');
+  if (typeof openModal === 'function') {
+    const alreadyOpen = viewOverlay && viewOverlay.style.display === 'flex';
+    openModal('modal-view', alreadyOpen ? viewOverlay._opener : document.activeElement);
+  } else if (viewOverlay) {
+    viewOverlay.style.display = 'flex';
+  }
 }
 
 function renderViewActions(item) {

@@ -82,6 +82,12 @@ test('OLED deadline renders plain text instead of HTML badge markup', () => {
     truncate(value) {
       return String(value || '');
     },
+    truncateToWidth(ctx, value) {
+      return String(value || '');
+    },
+    drawFittedText(ctx, value, x, y) {
+      ctx.fillText(value, x, y);
+    },
     fitFont() {},
     wrapText() {
       return [];
@@ -402,6 +408,70 @@ test('active change clears intent on both previous and next screens', () => {
   ]);
 });
 
+test('truncate keeps surrogate pairs intact', () => {
+  const sandbox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(extractFunction(sceneSource, 'truncate', 'truncateToWidth'), sandbox);
+
+  assert.equal(sandbox.truncate('😀😀😀', 2), '😀…');
+  assert.equal(sandbox.truncate('абв', 0), '');
+  assert.equal(sandbox.truncate('абв', 3), 'абв');
+});
+
+test('screen text never exceeds its allotted width', () => {
+  const ctx = { measureText: (text) => ({ width: Array.from(String(text)).length * 10 }) };
+  const sandbox = { ctx };
+  vm.createContext(sandbox);
+  vm.runInContext(extractFunction(sceneSource, 'truncateToWidth', 'displayValue'), sandbox);
+  vm.runInContext(extractFunction(sceneSource, 'wrapText', 'drawFittedText'), sandbox);
+
+  assert.equal(sandbox.truncateToWidth(ctx, 'abcdef', 35), 'ab…');
+  const lines = sandbox.wrapText(ctx, 'aaaaaaaaaa bbb', 50, 2);
+  lines.forEach((line) => assert.ok(ctx.measureText(line).width <= 50, line));
+});
+
+test('intent source keeps another control from clearing it', () => {
+  const focusEl = { id: 'focus', isConnected: true };
+  const hoverEl = { id: 'hover', isConnected: true };
+  const sandbox = {
+    state: { focusEl, hoverEl },
+    intentFor(el) {
+      return el.id;
+    },
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(extractFunction(sceneSource, 'effectiveIntent', 'renderDock'), sandbox);
+
+  assert.equal(sandbox.effectiveIntent(), 'focus');
+  focusEl.isConnected = false;
+  assert.equal(sandbox.effectiveIntent(), 'hover');
+  hoverEl.isConnected = false;
+  assert.equal(sandbox.effectiveIntent(), '');
+});
+
+test('active slide falls back when its item is missing from items', () => {
+  const activated = [];
+  const sandbox = {
+    state: { itemMap: { 2: { id: 2 } } },
+    activeSlide() {
+      return { dataset: { id: '1' } };
+    },
+    slides() {
+      return [{ dataset: { id: '1' } }, { dataset: { id: '2' } }];
+    },
+    activateSlide(id) {
+      activated.push(id);
+    },
+    console: { warn() {} },
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(extractFunction(sceneSource, 'ensureActiveEntry', 'syncSceneData'), sandbox);
+
+  sandbox.ensureActiveEntry();
+
+  assert.deepEqual(activated, ['2']);
+});
+
 test('OLED screws are mounted on bezel outside the display', () => {
   const screws = [];
   function FakeMesh(geometry, material) {
@@ -418,6 +488,31 @@ test('OLED screws are mounted on bezel outside the display', () => {
       },
     };
   }
+  const crateD = Number(sceneSource.match(/var CRATE_D = ([\d.]+);/)[1]);
+  const front = crateD / 2;
+  const bezelOffset = Number(
+    sceneSource.match(/bezel\.position\.set\(0, -0\.05, front \+ ([\d.]+)\);/)[1],
+  );
+  const screwGeoMatch = sceneSource.match(
+    /screwGeo: new THREE\.CylinderGeometry\(([\d.]+), [\d.]+, ([\d.]+), \d+\)/,
+  );
+  const screenGeoMatch = sceneSource.match(
+    /screenGeo: new THREE\.PlaneGeometry\(([\d.]+), ([\d.]+)\)/,
+  );
+  const bezelGeoMatch = sceneSource.match(
+    /bezelGeo: new THREE\.RoundedBoxGeometry\(([\d.]+), ([\d.]+), ([\d.]+), \d+, ([\d.]+)\)/,
+  );
+  const screwRadius = Number(screwGeoMatch[1]);
+  const screwHalfLength = Number(screwGeoMatch[2]) / 2;
+  const screenCenterY = -0.05;
+  const screenHalfW = Number(screenGeoMatch[1]) / 2;
+  const screenHalfH = Number(screenGeoMatch[2]) / 2;
+  const bezelHalfW = Number(bezelGeoMatch[1]) / 2;
+  const bezelHalfH = Number(bezelGeoMatch[2]) / 2;
+  const bezelDepth = Number(bezelGeoMatch[3]);
+  const bezelCornerRadius = Math.min(Number(bezelGeoMatch[4]), bezelDepth / 2);
+  const bezelFrontZ = front + bezelOffset + bezelDepth / 2;
+
   const sandbox = {
     THREE: { Mesh: FakeMesh },
     q: { screws: true },
@@ -427,27 +522,67 @@ test('OLED screws are mounted on bezel outside the display', () => {
         screws.push(mesh);
       },
     },
-    front: 0.65,
+    front,
     Math,
   };
   vm.createContext(sandbox);
   vm.runInContext(extractBracedBlock(sceneSource, 'if (q.screws)'), sandbox);
 
-  const screwRadius = 0.018;
-  const screenCenterY = -0.05;
-  const screenHalfW = 0.8;
-  const screenHalfH = 0.5;
-  const bezelHalfW = 0.85;
-  const bezelHalfH = 0.54;
-
   assert.equal(screws.length, 4);
   for (const screw of screws) {
-    const { x, y } = screw.position;
+    const { x, y, z } = screw.position;
     const dx = Math.abs(x);
     const dy = Math.abs(y - screenCenterY);
     const outsideScreen = dx - screwRadius >= screenHalfW || dy - screwRadius >= screenHalfH;
-    const insideBezel = dx + screwRadius <= bezelHalfW && dy + screwRadius <= bezelHalfH;
+    const innerX = Math.max(0, dx - (bezelHalfW - bezelCornerRadius));
+    const innerY = Math.max(0, dy - (bezelHalfH - bezelCornerRadius));
+    const cornerDistance = Math.hypot(innerX, innerY);
     assert.equal(outsideScreen, true, `screw at ${x},${y} overlaps OLED`);
-    assert.equal(insideBezel, true, `screw at ${x},${y} falls outside bezel`);
+    assert.ok(
+      cornerDistance + screwRadius <= bezelCornerRadius + 1e-9,
+      `screw at ${x},${y} falls outside the rounded bezel`,
+    );
+    assert.ok(z - screwHalfLength < bezelFrontZ, 'screw must be embedded in the bezel');
+    assert.ok(z + screwHalfLength > bezelFrontZ, 'screw must protrude from the bezel');
   }
+});
+
+test('carousel layout keeps every visible box above the floor', () => {
+  const readConstant = (name) => {
+    const match = sceneSource.match(new RegExp(`var ${name} = ([^;]+);`));
+    assert.ok(match, `${name} must exist`);
+    return Number(new Function(`return (${match[1]});`)());
+  };
+  const palletBaseY = readConstant('PALLET_BASE_Y');
+  const heroScale = readConstant('HERO_SCALE');
+  const sideScale = readConstant('SIDE_SCALE');
+  const targetYExpr = sceneSource.match(/var targetY = ([^;]+);/)[1];
+  const targetScaleExpr = sceneSource.match(/var targetScale = Math\.max\(([\s\S]*?)\);/)[1];
+  const targetY = new Function('archSmooth', 'absOffset', `return (${targetYExpr});`);
+  const targetScale = new Function(
+    'archSmooth',
+    'absOffset',
+    'HERO_SCALE',
+    'SIDE_SCALE',
+    `return Math.max(${targetScaleExpr});`,
+  );
+  const floor = -1.01;
+  const tolerance = 0.002;
+
+  [0, 1, 2].forEach((absOffset) => {
+    const arch = Math.min(1, absOffset);
+    const archSmooth = arch * arch * (3 - 2 * arch);
+    const y = targetY(archSmooth, absOffset);
+    const scale = targetScale(archSmooth, absOffset, heroScale, sideScale);
+    const bottom = y + palletBaseY * scale;
+    assert.ok(
+      bottom >= floor - tolerance,
+      `offset ${absOffset} bottom ${bottom} is below the floor`,
+    );
+  });
+
+  assert.ok(
+    Math.abs(targetY(0, 0) + palletBaseY * heroScale - floor) < 0.01,
+    'hero must sit on the floor',
+  );
 });

@@ -1,16 +1,17 @@
 /* global THREE */
 /* ============================================================
-   scene3d.js — 3D-карусель логистических европоддонов с карго-боксом
-   и OLED-экраном (электронная транспортная накладная).
+   scene3d.js — 3D-карусель смарт-паллетов и карго-боксов «Альтернатива»
+   с открывающейся крышкой и OLED-экраном (электронная накладная).
    Реализация в стеке проекта: vanilla JS + Three.js + CSS
    (без React/Tailwind, чтобы сохранить сборку в один index.html).
 
-   - ровно 5 видимых поддонов (VISIBLE_RANGE = 2);
-   - деревянный европоддон, грузовой ящик, металлические уголки,
-     стяжные ленты и пломба контроля вскрытия;
-   - фронтальный OLED 1024×640;
-   - ховер-интенты кнопок дока меняют баннер на экране;
-   - качество адаптируется под слабое железо.
+   - ровно 5 видимых карго-боксов (VISIBLE_RANGE = 2);
+   - усиленный стальной смарт-паллет с рифлёной палубой под активным боксом;
+   - корпус #003594 с полым отсеком, EVA-ложементом, 3 модульными кейсами
+     и откидной крышкой (открывается в детальном просмотре #modal-view);
+   - стальные уголки, нейлоновые стяжки и 3 индустриальных шильда «Альтернатива»;
+   - фронтальный OLED 1024×640 с увеличенным читаемым шрифтом;
+   - сохранены освещение, QUALITY-оптимизация и on-demand idle-рендер.
    ============================================================ */
 
 (function () {
@@ -19,7 +20,24 @@
   var SOFTWARE_RE = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i;
   var VISIBLE_RANGE = 2;
 
-  var CONTAINER = { W: 2.7, H: 1.45, D: 1.3, Y: -0.9286 };
+  // Габариты стального смарт-паллета и открывающегося карго-бокса
+  var PALLET_W = 2.28;
+  var PALLET_D = 1.6;
+  var PALLET_H = 0.2;
+  var PALLET_BASE_Y = -0.802;
+
+  var CRATE_W = 1.98;
+  var CRATE_D = 1.34;
+  var CRATE_H = 1.28;
+  var CRATE_BOTTOM_Y = PALLET_BASE_Y + PALLET_H; // -0.602 (стык вровень с палубой паллета)
+  var CRATE_TOP_Y = CRATE_BOTTOM_Y + CRATE_H; // 0.678
+  var CRATE_CENTER_Y = (CRATE_BOTTOM_Y + CRATE_TOP_Y) / 2; // 0.038
+  var CRATE_TUB_TOP_Y = CRATE_TOP_Y - 0.08; // 0.598 (линия разъёма откидной крышки)
+  var LID_HINGE_Z = -(CRATE_D / 2 + 0.0175); // -0.6875 (задняя ось петель крышки)
+
+  var STEP_X = 3.55;
+  var HERO_SCALE = 1.26;
+  var SIDE_SCALE = 0.8;
   var BRAND_BLUE = '#003594';
 
   var SCREEN_W = 1024;
@@ -107,13 +125,18 @@
     userDragPitch: 0,
     spinVelocity: 0,
     spinYaw: 0,
+    lidAngle: 0,
+    detailLift: 0,
     activePointerId: null,
+    hoverEl: null,
+    focusEl: null,
     raycastList: [],
     reducedMotion: false,
     idle: false,
     lastScreenRefresh: 0,
     keyLight: null,
     mutationObserver: null,
+    modalObserver: null,
     fenceSync: null,
     screenRefreshTimer: null,
     lastHoverCheck: 0,
@@ -122,6 +145,7 @@
     lastStageCode: null,
     lastActiveId: '',
     cassetteMap: null,
+    activePallet: null,
     activeShadow: null,
     ground: null,
     shared: null,
@@ -225,8 +249,21 @@
     return map;
   }
 
+  function ensureActiveEntry() {
+    var active = activeSlide();
+    if (!active || !state.itemMap) return;
+    if (state.itemMap[String(active.dataset.id)]) return;
+    var fallback = slides().find(function (slide) {
+      return state.itemMap[String(slide.dataset.id)];
+    });
+    if (!fallback) return;
+    console.warn('Активная закупка отсутствует в items; переключаюсь на', fallback.dataset.id);
+    activateSlide(String(fallback.dataset.id));
+  }
+
   function syncSceneData() {
     state.itemMap = buildItemMap();
+    ensureActiveEntry();
     var list = slides();
     state.entries = [];
     for (var i = 0; i < list.length; i += 1) {
@@ -260,6 +297,13 @@
     if (arrow && !arrow.disabled) arrow.click();
   }
 
+  function isDetailViewOpen() {
+    var modal = document.getElementById('modal-view');
+    if (!modal) return false;
+    var disp = modal.style.display;
+    return disp === 'flex' || disp === 'block';
+  }
+
   // ── Утилиты подписей ───────────────────────────────────
 
   function money(value) {
@@ -268,8 +312,20 @@
   }
 
   function truncate(str, max) {
-    var s = String(str || '');
-    return s.length > max ? s.slice(0, max - 1) + '…' : s;
+    if (max <= 0) return '';
+    var chars = Array.from(String(str || ''));
+    if (chars.length <= max) return chars.join('');
+    return chars.slice(0, max - 1).join('') + '…';
+  }
+
+  function truncateToWidth(ctx, text, maxW) {
+    var chars = Array.from(String(text || ''));
+    if (ctx.measureText(chars.join('')).width <= maxW) return chars.join('');
+    if (ctx.measureText('…').width > maxW) return '';
+    while (chars.length && ctx.measureText(chars.join('') + '…').width > maxW) {
+      chars.pop();
+    }
+    return chars.join('') + '…';
   }
 
   function displayValue(item, field, kind) {
@@ -294,31 +350,52 @@
   }
 
   function wrapText(ctx, text, maxW, maxLines) {
-    var words = String(text || '').split(/\s+/);
+    var words = String(text || '')
+      .split(/\s+/)
+      .filter(Boolean);
     var lines = [];
     var line = '';
-    for (var i = 0; i < words.length; i += 1) {
-      var test = line ? line + ' ' + words[i] : words[i];
-      if (ctx.measureText(test).width > maxW && line) {
-        lines.push(line);
-        line = words[i];
-        if (lines.length === maxLines - 1) break;
-      } else {
-        line = test;
+    var fits = function (value) {
+      return ctx.measureText(value).width <= maxW;
+    };
+    for (var i = 0; i < words.length && lines.length < maxLines; i += 1) {
+      var word = words[i];
+      var candidate = line ? line + ' ' + word : word;
+      if (fits(candidate)) {
+        line = candidate;
+        continue;
       }
+      if (line) {
+        lines.push(line);
+        line = '';
+        if (lines.length >= maxLines) break;
+      }
+      if (fits(word)) {
+        line = word;
+        continue;
+      }
+      var chars = Array.from(word);
+      var chunk = '';
+      for (var j = 0; j < chars.length; j += 1) {
+        if (!fits(chunk + chars[j]) && chunk) {
+          lines.push(chunk);
+          chunk = '';
+          if (lines.length >= maxLines) break;
+        }
+        chunk += chars[j];
+      }
+      line = chunk;
     }
     if (line && lines.length < maxLines) lines.push(line);
-    if (lines.length === maxLines && words.length) {
-      var consumed = lines.join(' ').split(/\s+/).length;
-      if (consumed < words.length) {
-        var last = lines[maxLines - 1];
-        while (ctx.measureText(last + '…').width > maxW && last.length > 1) {
-          last = last.slice(0, -1);
-        }
-        lines[maxLines - 1] = last + '…';
-      }
+    if (lines.length === maxLines && lines.join(' ').length < words.join(' ').length) {
+      lines[maxLines - 1] = truncateToWidth(ctx, lines[maxLines - 1] + '…', maxW);
     }
     return lines;
+  }
+
+  function drawFittedText(ctx, text, x, y, maxW, size, family, weight, minSize) {
+    fitFont(ctx, text, maxW, size, family, weight, minSize);
+    ctx.fillText(truncateToWidth(ctx, text, maxW), x, y);
   }
 
   // ── OLED-экран ─────────────────────────────────────────
@@ -383,41 +460,38 @@
     ctx.save();
     ctx.scale(scale, scale);
 
-    // Верхняя цветная плашка стадии
+    // Верхняя акцентная полоса стадии (акценты стадий строго на экране)
     ctx.fillStyle = meta.color;
-    ctx.fillRect(0, 0, w, 8);
+    ctx.fillRect(0, 0, w, 12);
 
-    // Тонкая рамка экрана
-    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-    ctx.lineWidth = 2;
+    // Тонкая рамка OLED-панели
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 3;
     ctx.strokeRect(14, 14, w - 28, h - 28);
 
     ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'left';
 
-    // Номер закупки
+    // Номер закупки (увеличенный масштаб)
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 60px ' + mono;
-    ctx.fillText('№' + String(item.id), 52, 82);
+    ctx.font = '800 64px ' + mono;
+    ctx.fillText(truncateToWidth(ctx, '№' + String(item.id), 220), 52, 84);
 
     // Плашка стадии (считается до отдела, чтобы отдел не залезал под неё)
     var stageText = meta.code + ' · ' + String(meta.shortName || meta.label).toUpperCase();
-    ctx.font = '700 24px ' + mono;
-    var pillW = Math.min(360, ctx.measureText(stageText).width + 36);
-    var pillH = 52;
+    ctx.font = '700 26px ' + mono;
+    var pillW = Math.min(390, ctx.measureText(stageText).width + 42);
+    stageText = truncateToWidth(ctx, stageText, pillW - 42);
+    var pillH = 56;
     var pillX = w - 52 - pillW;
-    var pillY = 56;
+    var pillY = 48;
 
     // Реальный отдел
     var dept = departmentForScreen(item).toUpperCase();
     ctx.fillStyle = '#f1f5f9';
-    ctx.font = '700 24px ' + mono;
+    ctx.font = '700 25px ' + mono;
     var deptMax = pillX - 280 - 16;
-    while (ctx.measureText(dept).width > deptMax && dept.length > 4) {
-      dept = dept.slice(0, -2);
-    }
-    if (dept !== departmentForScreen(item).toUpperCase()) dept = dept.replace(/\s+$/, '') + '…';
-    ctx.fillText(dept, 280, 84);
+    ctx.fillText(truncateToWidth(ctx, dept, deptMax), 280, 84);
 
     // Плашка стадии
     ctx.fillStyle = meta.color;
@@ -432,16 +506,21 @@
     // Раздел бейджем и направление
     var section = displayValue(item, actualFields.section, 'enum');
     var direction = displayValue(item, actualFields.direction, 'enum');
-    ctx.font = '500 21px ' + mono;
-    var sectionText = truncate(String(section).toUpperCase(), 22);
-    var badgeW = Math.min(300, ctx.measureText(sectionText).width + 28);
+    ctx.font = '600 22px ' + mono;
+    var sectionText = truncateToWidth(ctx, String(section).toUpperCase(), 282);
+    var badgeW = Math.min(310, ctx.measureText(sectionText).width + 28);
     ctx.strokeStyle = 'rgba(255,255,255,0.24)';
     ctx.lineWidth = 2;
-    ctx.strokeRect(52, 126, badgeW, 40);
-    ctx.fillStyle = '#cbd5e1';
-    ctx.fillText(sectionText, 66, 154);
+    ctx.strokeRect(52, 124, badgeW, 42);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillText(sectionText, 66, 152);
     ctx.font = '600 26px ' + sans;
-    ctx.fillText(truncate(String(direction).toUpperCase(), 34), 52 + badgeW + 18, 156);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillText(
+      truncateToWidth(ctx, String(direction).toUpperCase(), Math.max(0, w - 122 - badgeW)),
+      52 + badgeW + 18,
+      154,
+    );
 
     // Разделитель
     ctx.strokeStyle = 'rgba(255,255,255,0.15)';
@@ -456,34 +535,33 @@
     if (banner) {
       ctx.strokeStyle = banner.tone;
       ctx.lineWidth = 3;
-      ctx.fillStyle = hexToRgba(banner.tone, 0.12);
-      ctx.fillRect(52, 210, w - 104, 160);
-      ctx.strokeRect(52, 210, w - 104, 160);
+      ctx.fillStyle = hexToRgba(banner.tone, 0.14);
+      ctx.fillRect(52, 208, w - 104, 168);
+      ctx.strokeRect(52, 208, w - 104, 168);
       ctx.fillStyle = '#ffffff';
-      fitFont(ctx, banner.title, w - 140, 32, mono, 600, 16);
-      ctx.fillText(banner.title, 72, 274);
+      drawFittedText(ctx, banner.title, 72, 276, w - 140, 34, mono, 700, 16);
       if (banner.sub) {
         ctx.fillStyle = '#cbd5e1';
-        ctx.font = '500 24px ' + sans;
-        ctx.fillText(truncate(banner.sub, 54), 72, 324);
+        ctx.font = '500 25px ' + sans;
+        ctx.fillText(truncateToWidth(ctx, banner.sub, w - 140), 72, 328);
       }
     } else {
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '500 20px ' + mono;
-      ctx.fillText('ЧТО НУЖНО ЗАКУПИТЬ', 52, 202);
+      ctx.font = '600 21px ' + mono;
+      ctx.fillText('ЧТО НУЖНО ЗАКУПИТЬ', 52, 206);
       var desc = typeof getShortDesc === 'function' ? getShortDesc(item) : '';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '600 36px ' + sans;
+      ctx.font = '600 40px ' + sans;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       var lines = wrapText(ctx, desc, w - 104, 3);
-      var lineH = 46;
+      var lineH = 50;
       var bandTop = 230;
-      var bandBottom = 440;
+      var bandBottom = 432;
       var startY =
         lines.length <= 2
           ? Math.round(bandTop + (bandBottom - bandTop - lines.length * lineH) / 2)
-          : 238;
+          : 234;
       var curY = startY;
       lines.forEach(function (line) {
         ctx.fillText(line, 52, curY);
@@ -492,12 +570,19 @@
       ctx.textBaseline = 'alphabetic';
     }
 
+    // Нижний разделитель
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(52, 434);
+    ctx.lineTo(w - 52, 434);
+    ctx.stroke();
+
     // Итоговая сумма
     var total = typeof calculateTotalAmount === 'function' ? calculateTotalAmount(item) : 0;
     var totalText = money(total);
     ctx.fillStyle = '#ffffff';
-    fitFont(ctx, totalText, 540, 74, sans, 700, 30);
-    ctx.fillText(totalText, 52, 516);
+    drawFittedText(ctx, totalText, 52, 524, 560, 78, sans, 700, 32);
 
     // Срок
     var rawDeadline = item[actualFields.deadlineZakup];
@@ -509,19 +594,23 @@
         : rawDeadline && new Date(rawDeadline).getTime() < Date.now();
     ctx.textAlign = 'right';
     ctx.textBaseline = 'top';
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '700 22px ' + mono;
-    ctx.fillText(overdue ? 'ПРОСРОЧЕНО' : 'СРОК ДО', w - 52, 472);
-    ctx.fillStyle = overdue ? '#ff6b6b' : '#e2e8f0';
-    ctx.font = '700 34px ' + mono;
-    ctx.fillText(deadlineText, w - 52, 506);
+    ctx.fillStyle = overdue ? '#ff6b6b' : '#94a3b8';
+    ctx.font = '700 23px ' + mono;
+    ctx.fillText(overdue ? 'ПРОСРОЧЕНО' : 'СРОК ДО', w - 52, 470);
+    ctx.fillStyle = overdue ? '#ff8787' : '#e2e8f0';
+    ctx.font = '700 36px ' + mono;
+    ctx.fillText(truncateToWidth(ctx, deadlineText, 240), w - 52, 506);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
 
     // Подпись электронной накладной
-    ctx.fillStyle = 'rgba(255,255,255,0.42)';
-    ctx.font = '500 15px ' + mono;
-    ctx.fillText('ЭЛЕКТРОННАЯ ТРАНСПОРТНАЯ НАКЛАДНАЯ · ЦИФРОВОЙ ПУТЕВОЙ ЛИСТ', 52, 606);
+    ctx.fillStyle = 'rgba(255,255,255,0.44)';
+    ctx.font = '500 16px ' + mono;
+    ctx.fillText(
+      truncateToWidth(ctx, 'ЭЛЕКТРОННАЯ ТРАНСПОРТНАЯ НАКЛАДНАЯ · ЦИФРОВОЙ ПУТЕВОЙ ЛИСТ', w - 104),
+      52,
+      606,
+    );
 
     // Рубиновый тон при отказе
     if (intentKey === 'reject') {
@@ -550,195 +639,587 @@
     return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
   }
 
-  // ── Геометрия кассеты ─────────────────────────────────
+  // ── Геометрия смарт-паллета и карго-бокса ──────────────
 
-  function mergeBoxes(boxes) {
-    var positions = [];
-    var normals = [];
-    var uvs = [];
-    var indices = [];
-    var offset = 0;
-    var matrix = new THREE.Matrix4();
-    var quat = new THREE.Quaternion();
-    var euler = new THREE.Euler();
-    var scale = new THREE.Vector3(1, 1, 1);
-    var pos = new THREE.Vector3();
-    boxes.forEach(function (b) {
-      var g = new THREE.BoxGeometry(b.w, b.h, b.d);
-      euler.set(b.rx || 0, b.ry || 0, b.rz || 0);
-      quat.setFromEuler(euler);
-      pos.set(b.x || 0, b.y || 0, b.z || 0);
-      matrix.compose(pos, quat, scale);
-      g.applyMatrix4(matrix);
-      var p = g.attributes.position.array;
-      var n = g.attributes.normal.array;
-      var u = g.attributes.uv.array;
-      var ix = g.index.array;
-      for (var i = 0; i < p.length; i += 1) positions.push(p[i]);
-      for (var j = 0; j < n.length; j += 1) normals.push(n[j]);
-      for (var k = 0; k < u.length; k += 1) uvs.push(u[k]);
-      for (var m = 0; m < ix.length; m += 1) indices.push(ix[m] + offset);
-      offset += g.attributes.position.count;
-      g.dispose();
-    });
-    var geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-    geo.setIndex(indices);
-    geo.computeBoundingBox();
-    return geo;
+  function toCompatiblePart(geo, keepUv) {
+    var nonIndexed = geo.index ? geo.toNonIndexed() : geo;
+    if (nonIndexed !== geo) geo.dispose();
+    if (!keepUv && nonIndexed.hasAttribute('uv')) {
+      nonIndexed.deleteAttribute('uv');
+    }
+    if (!nonIndexed.hasAttribute('normal')) {
+      nonIndexed.computeVertexNormals();
+    }
+    return nonIndexed;
   }
 
-  function makeMarkingTexture() {
-    var canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 128;
-    var ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, 512, 128);
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
-    ctx.font = '700 22px "IBM Plex Mono", ui-monospace, monospace';
-    ctx.fillText('MAX GROSS 30 480 kg', 8, 30);
-    ctx.fillText('TARE      2 200 kg', 8, 62);
-    ctx.fillText('PAYLOAD  28 280 kg', 8, 94);
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    ctx.font = '600 15px "IBM Plex Mono", ui-monospace, monospace';
-    ctx.fillText('MGW 30480 · ALT-20-DV', 8, 120);
-    var tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    return tex;
-  }
+  function mergeGeometries(parts, keepUv) {
+    var totalVerts = 0;
+    var i;
+    for (i = 0; i < parts.length; i += 1) {
+      totalVerts += parts[i].attributes.position.count;
+    }
+    var positions = new Float32Array(totalVerts * 3);
+    var normals = new Float32Array(totalVerts * 3);
+    var uvs = keepUv ? new Float32Array(totalVerts * 2) : null;
+    var vertOffset = 0;
 
-  function makeCscTexture() {
-    var canvas = document.createElement('canvas');
-    canvas.width = 256;
-    canvas.height = 160;
-    var ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#e9edf2';
-    ctx.fillRect(0, 0, 256, 160);
-    ctx.strokeStyle = '#111111';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(4, 4, 248, 152);
-    ctx.fillStyle = '#111111';
-    ctx.font = '700 15px "IBM Plex Mono", ui-monospace, monospace';
-    ctx.fillText('CSC SAFETY', 12, 26);
-    ctx.fillText('APPROVAL', 12, 44);
-    ctx.font = '500 11px "IBM Plex Mono", ui-monospace, monospace';
-    ctx.fillText('ALT 20ft · 003594', 12, 66);
-    ctx.fillText('MAX 30 480 kg', 12, 84);
-    ctx.fillText('CSC: RU-ALT-2026', 12, 102);
-    ctx.fillText('VALID UNTIL 2028', 12, 120);
-    ctx.strokeRect(12, 132, 232, 16);
-    var tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    return tex;
-  }
-
-  function buildContainerGeometries() {
-    var halfW = CONTAINER.W / 2;
-    var halfD = CONTAINER.D / 2;
-    var cy = CONTAINER.Y + CONTAINER.H / 2;
-    var ribDepth = 0.03;
-    var ribW = 0.06;
-    var ribGap = 0.145;
-
-    var ribs = [];
-    var ribInset = 0.014;
-    var ribCountX = 18;
-    for (var xi = 0; xi < ribCountX; xi += 1) {
-      var x = -((ribCountX - 1) * ribGap) / 2 + xi * ribGap;
-      if (Math.abs(x) > 0.92) {
-        ribs.push({
-          w: ribW,
-          h: CONTAINER.H - 0.14,
-          d: ribDepth,
-          x: x,
-          y: cy,
-          z: halfD + ribDepth / 2 - ribInset,
-        });
+    for (i = 0; i < parts.length; i += 1) {
+      var part = parts[i];
+      var posArr = part.attributes.position.array;
+      var normArr = part.attributes.normal.array;
+      positions.set(posArr, vertOffset * 3);
+      normals.set(normArr, vertOffset * 3);
+      if (uvs && part.attributes.uv) {
+        uvs.set(part.attributes.uv.array, vertOffset * 2);
       }
-      ribs.push({
-        w: ribW,
-        h: CONTAINER.H - 0.14,
-        d: ribDepth,
-        x: x,
-        y: cy,
-        z: -halfD - ribDepth / 2 + ribInset,
-      });
+      vertOffset += part.attributes.position.count;
+      part.dispose();
     }
-    var ribCountZ = 8;
-    for (var zi = 0; zi < ribCountZ; zi += 1) {
-      var z = -((ribCountZ - 1) * ribGap) / 2 + zi * ribGap;
-      ribs.push({
-        w: ribDepth,
-        h: CONTAINER.H - 0.14,
-        d: ribW,
-        x: -halfW - ribDepth / 2 + ribInset,
-        y: cy,
-        z: z,
-      });
-    }
-    [-0.45, 0, 0.45].forEach(function (z) {
-      ribs.push({
-        w: CONTAINER.W - 0.2,
-        h: ribDepth,
-        d: 0.05,
-        x: 0,
-        y: CONTAINER.Y + CONTAINER.H + ribDepth / 2 - ribInset,
-        z: z,
-      });
-    });
 
-    var castings = [];
+    var merged = new THREE.BufferGeometry();
+    merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    merged.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+    if (uvs) merged.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    merged.computeBoundingBox();
+    merged.computeBoundingSphere();
+    return merged;
+  }
+
+  function buildIndustrialPalletGeometries() {
+    var chassisParts = [];
+    var deckParts = [];
+    var steelParts = [];
+    var brandParts = [];
+
+    // 1. Три продольные стальные полозья-опоры под погрузчик
+    var skidW = 0.22;
+    var skidH = 0.036;
+    var skidY = PALLET_BASE_Y + skidH / 2;
+    var skidXs = [-0.96, 0, 0.96];
+    var xi;
+    var zi;
+
+    for (xi = 0; xi < skidXs.length; xi += 1) {
+      var skid = new THREE.RoundedBoxGeometry(skidW, skidH, PALLET_D, 1, 0.01);
+      skid.translate(skidXs[xi], skidY, 0);
+      chassisParts.push(toCompatiblePart(skid, false));
+    }
+
+    // 2. Девять массивных опорных тумб (4-сторонний захват вилами)
+    var blockW = 0.21;
+    var blockH = 0.096;
+    var blockD = 0.23;
+    var blockY = PALLET_BASE_Y + skidH + blockH / 2;
+    var blockZs = [-0.64, 0, 0.64];
+
+    for (xi = 0; xi < skidXs.length; xi += 1) {
+      for (zi = 0; zi < blockZs.length; zi += 1) {
+        var block = new THREE.RoundedBoxGeometry(blockW, blockH, blockD, 1, 0.014);
+        block.translate(skidXs[xi], blockY, blockZs[zi]);
+        chassisParts.push(toCompatiblePart(block, false));
+      }
+    }
+
+    // 3. Верхняя стальная С-образная периметральная рама платформы
+    var frameH = 0.052;
+    var frameY = PALLET_BASE_Y + skidH + blockH + frameH / 2;
+    var upperFrame = new THREE.RoundedBoxGeometry(
+      PALLET_W + 0.04,
+      frameH,
+      PALLET_D + 0.04,
+      1,
+      0.012,
+    );
+    upperFrame.translate(0, frameY, 0);
+    chassisParts.push(toCompatiblePart(upperFrame, false));
+
+    // 4. Рифлёная антискользящая стальная палуба (верх на CRATE_BOTTOM_Y = -0.602)
+    var deckH = 0.016;
+    var deckY = CRATE_BOTTOM_Y - deckH / 2;
+    var deckPlate = new THREE.RoundedBoxGeometry(PALLET_W - 0.1, deckH, PALLET_D - 0.1, 1, 0.005);
+    deckPlate.translate(0, deckY, 0);
+    deckParts.push(toCompatiblePart(deckPlate, true));
+
+    // 5. Четыре угловых литых замка и ограничительные упоры под бокс
+    var cornerW = 0.22;
+    var cornerH = 0.068;
+    var cornerD = 0.22;
+    var cornerY = frameY + 0.004;
     [-1, 1].forEach(function (sx) {
-      [-1, 1].forEach(function (sy) {
-        [-1, 1].forEach(function (sz) {
-          castings.push({
-            w: 0.2,
-            h: 0.16,
-            d: 0.16,
-            x: sx * (halfW - 0.02),
-            y: sy < 0 ? CONTAINER.Y + 0.08 : CONTAINER.Y + CONTAINER.H - 0.08,
-            z: sz * (halfD - 0.02),
-          });
-        });
+      [-1, 1].forEach(function (sz) {
+        var casting = new THREE.RoundedBoxGeometry(cornerW, cornerH, cornerD, 1, 0.014);
+        casting.translate(sx * (PALLET_W / 2 - 0.08), cornerY, sz * (PALLET_D / 2 - 0.08));
+        steelParts.push(toCompatiblePart(casting, false));
+
+        var lug = new THREE.RoundedBoxGeometry(0.08, 0.026, 0.08, 1, 0.008);
+        lug.translate(
+          sx * (CRATE_W / 2 + 0.065),
+          CRATE_BOTTOM_Y + 0.01,
+          sz * (CRATE_D / 2 + 0.065),
+        );
+        steelParts.push(toCompatiblePart(lug, false));
       });
     });
 
-    // Двери с запорными штангами на торце +X
-    var doors = [];
-    [-1, 1].forEach(function (sz) {
-      doors.push({
-        w: 0.03,
-        h: CONTAINER.H - 0.24,
-        d: halfD - 0.1,
-        x: halfW + 0.015,
-        y: cy,
-        z: sz * (halfD / 2 - 0.02),
-      });
-    });
-    [-0.5, -0.18, 0.18, 0.5].forEach(function (z) {
-      doors.push({ w: 0.03, h: CONTAINER.H - 0.3, d: 0.03, x: halfW + 0.06, y: cy, z: z });
-      doors.push({ w: 0.05, h: 0.05, d: 0.14, x: halfW + 0.06, y: cy - 0.1, z: z });
-      doors.push({ w: 0.04, h: 0.08, d: 0.04, x: halfW + 0.06, y: CONTAINER.Y + 0.22, z: z });
-    });
-    [-1, 1].forEach(function (sy) {
+    // Передние и задние анкерные проушины под стяжки (x = ±0.54)
+    [-0.54, 0.54].forEach(function (x) {
       [-1, 1].forEach(function (sz) {
-        doors.push({
-          w: 0.04,
-          h: 0.06,
-          d: 0.1,
-          x: halfW + 0.04,
-          y: cy + sy * (CONTAINER.H / 2 - 0.2),
-          z: sz * (halfD - 0.15),
-        });
+        var anchor = new THREE.RoundedBoxGeometry(0.11, 0.052, 0.042, 1, 0.01);
+        anchor.translate(x, frameY + 0.004, sz * (PALLET_D / 2 + 0.025));
+        steelParts.push(toCompatiblePart(anchor, false));
       });
+    });
+
+    // 6. Фирменные накладные молдинги #003594 по периметру рамы паллета
+    var railH = 0.018;
+    var railThick = 0.012;
+    [-1, 1].forEach(function (sz) {
+      var fbRail = new THREE.RoundedBoxGeometry(PALLET_W - 0.44, railH, railThick, 1, 0.004);
+      fbRail.translate(0, frameY, sz * (PALLET_D / 2 + 0.022));
+      brandParts.push(toCompatiblePart(fbRail, false));
+    });
+    [-1, 1].forEach(function (sx) {
+      var lrRail = new THREE.RoundedBoxGeometry(railThick, railH, PALLET_D - 0.44, 1, 0.004);
+      lrRail.translate(sx * (PALLET_W / 2 + 0.022), frameY, 0);
+      brandParts.push(toCompatiblePart(lrRail, false));
     });
 
     return {
-      ribs: mergeBoxes(ribs),
-      castings: mergeBoxes(castings),
-      doors: mergeBoxes(doors),
+      chassisGeo: mergeGeometries(chassisParts, false),
+      deckGeo: mergeGeometries(deckParts, true),
+      steelTrimGeo: mergeGeometries(steelParts, false),
+      brandRailGeo: mergeGeometries(brandParts, false),
+    };
+  }
+
+  function buildCargoCrateGeometries() {
+    var tubParts = [];
+    var lidParts = [];
+    var foamParts = [];
+    var lidFoamParts = [];
+    var casesParts = [];
+    var tubHwParts = [];
+    var lidHwParts = [];
+    var tubStrapParts = [];
+    var lidStrapParts = [];
+
+    // 1. Полый нижний карго-отсек (дно + 4 толстые стенки с фасками + силовой воротник)
+    var tubH = CRATE_TUB_TOP_Y - CRATE_BOTTOM_Y; // 1.20
+    var tubCenterY = CRATE_BOTTOM_Y + tubH / 2; // -0.002
+    var wallT = 0.14;
+
+    var bottomFloor = new THREE.RoundedBoxGeometry(CRATE_W, 0.14, CRATE_D, 2, 0.035);
+    bottomFloor.translate(0, CRATE_BOTTOM_Y + 0.07, 0);
+    tubParts.push(toCompatiblePart(bottomFloor, false));
+
+    [-1, 1].forEach(function (sz) {
+      var fbWall = new THREE.RoundedBoxGeometry(CRATE_W, tubH, wallT, 2, 0.035);
+      fbWall.translate(0, tubCenterY, sz * (CRATE_D / 2 - wallT / 2));
+      tubParts.push(toCompatiblePart(fbWall, false));
+    });
+
+    [-1, 1].forEach(function (sx) {
+      var lrWall = new THREE.RoundedBoxGeometry(
+        wallT - 0.002,
+        tubH,
+        CRATE_D - wallT * 1.4,
+        2,
+        0.025,
+      );
+      lrWall.translate(sx * (CRATE_W / 2 - wallT / 2), tubCenterY, 0);
+      tubParts.push(toCompatiblePart(lrWall, false));
+    });
+
+    var baseCollar = new THREE.RoundedBoxGeometry(CRATE_W + 0.035, 0.08, CRATE_D + 0.035, 1, 0.015);
+    baseCollar.translate(0, CRATE_BOTTOM_Y + 0.04, 0);
+    tubParts.push(toCompatiblePart(baseCollar, false));
+
+    // 2. Откидная крышка (в локальной системе координат lidPivot вокруг задней петли)
+    var lidLocalZ = -LID_HINGE_Z; // 0.6875 -> центр в z=0 при закрытой крышке
+    var lidCap = new THREE.RoundedBoxGeometry(CRATE_W, 0.08, CRATE_D, 2, 0.03);
+    lidCap.translate(0, 0.04, lidLocalZ);
+    lidParts.push(toCompatiblePart(lidCap, false));
+
+    var lidRim = new THREE.RoundedBoxGeometry(CRATE_W + 0.035, 0.08, CRATE_D + 0.035, 1, 0.015);
+    lidRim.translate(0, 0.06, lidLocalZ);
+    lidParts.push(toCompatiblePart(lidRim, false));
+
+    // 3. Внутренний ложемент из плотного EVA-пенополимера и 3 модульных кейса
+    var foamBase = new THREE.BoxGeometry(
+      CRATE_W - wallT * 2 + 0.02,
+      0.64,
+      CRATE_D - wallT * 2 + 0.02,
+    );
+    foamBase.translate(0, -0.1, 0);
+    foamParts.push(toCompatiblePart(foamBase, false));
+
+    // Периметральный резиновый уплотнитель по верхнему торцу отсека
+    [-1, 1].forEach(function (sz) {
+      var sealFB = new THREE.BoxGeometry(CRATE_W - 0.22, 0.03, 0.035);
+      sealFB.translate(0, CRATE_TUB_TOP_Y - 0.015, sz * (CRATE_D / 2 - wallT + 0.006));
+      foamParts.push(toCompatiblePart(sealFB, false));
+    });
+    [-1, 1].forEach(function (sx) {
+      var sealLR = new THREE.BoxGeometry(0.035, 0.03, CRATE_D - 0.24);
+      sealLR.translate(sx * (CRATE_W / 2 - wallT + 0.006), CRATE_TUB_TOP_Y - 0.015, 0);
+      foamParts.push(toCompatiblePart(sealLR, false));
+    });
+
+    // Внутренний уплотнитель крышки
+    var lidFoam = new THREE.RoundedBoxGeometry(CRATE_W - 0.28, 0.026, CRATE_D - 0.28, 1, 0.006);
+    lidFoam.translate(0, 0.004, lidLocalZ);
+    lidFoamParts.push(toCompatiblePart(lidFoam, false));
+
+    // Три модульных закупочных кейса внутри открываемого отсека
+    var case1 = new THREE.RoundedBoxGeometry(0.76, 0.34, 0.92, 1, 0.02);
+    case1.translate(-0.41, 0.39, 0);
+    casesParts.push(toCompatiblePart(case1, false));
+
+    var case2 = new THREE.RoundedBoxGeometry(0.76, 0.32, 0.44, 1, 0.02);
+    case2.translate(0.41, 0.38, 0.24);
+    casesParts.push(toCompatiblePart(case2, false));
+
+    var case3 = new THREE.RoundedBoxGeometry(0.76, 0.35, 0.44, 1, 0.02);
+    case3.translate(0.41, 0.395, -0.24);
+    casesParts.push(toCompatiblePart(case3, false));
+
+    // 4. Аккуратные L-образные стальные угловые накладки, разделённые на корпус и крышку
+    var rimHalfW = (CRATE_W + 0.035) / 2; // 1.0075
+    var rimHalfD = (CRATE_D + 0.035) / 2; // 0.6875
+    var topOuterY = CRATE_TOP_Y + 0.02; // 0.698
+    var botOuterY = CRATE_BOTTOM_Y; // -0.602
+
+    var armLen = 0.125; // заканчиваются на 0.8825 — чисто снаружи OLED-рамки (0.85)
+    var flangeH = 0.072;
+    var botPillarH = 0.135;
+    var topPillarH = 0.1; // заканчиваются точно по линии разъёма крышки CRATE_TUB_TOP_Y
+    var cornerW = 0.054;
+    var thick = 0.014;
+
+    [-1, 1].forEach(function (sx) {
+      [-1, 1].forEach(function (sy) {
+        [-1, 1].forEach(function (sz) {
+          var rimBandY = sy > 0 ? topOuterY - flangeH / 2 + thick * 0.45 : botOuterY + flangeH / 2;
+          var pillarH = sy > 0 ? topPillarH : botPillarH;
+          var pillarY = sy > 0 ? topOuterY - pillarH / 2 + thick * 0.45 : botOuterY + pillarH / 2;
+
+          var faceZ = sz * (rimHalfD + thick * 0.45);
+          var faceX = sx * (rimHalfW + thick * 0.45);
+          var yShift = sy > 0 ? -CRATE_TUB_TOP_Y : 0;
+          var zShift = sy > 0 ? lidLocalZ : 0;
+          var targetHw = sy > 0 ? lidHwParts : tubHwParts;
+
+          if (sy > 0) {
+            var capY = topOuterY + thick * 0.45;
+            var capX = new THREE.RoundedBoxGeometry(armLen, thick, cornerW, 1, 0.004);
+            capX.translate(
+              sx * (rimHalfW + thick * 0.45 - armLen / 2),
+              capY + yShift,
+              sz * (rimHalfD + thick * 0.45 - cornerW / 2) + zShift,
+            );
+            targetHw.push(toCompatiblePart(capX, false));
+
+            var capZ = new THREE.RoundedBoxGeometry(cornerW, thick, armLen, 1, 0.004);
+            capZ.translate(
+              sx * (rimHalfW + thick * 0.45 - cornerW / 2),
+              capY + yShift,
+              sz * (rimHalfD + thick * 0.45 - armLen / 2) + zShift,
+            );
+            targetHw.push(toCompatiblePart(capZ, false));
+          }
+
+          var frontRim = new THREE.RoundedBoxGeometry(armLen, flangeH, thick, 1, 0.004);
+          frontRim.translate(
+            sx * (rimHalfW + thick * 0.45 - armLen / 2),
+            rimBandY + yShift,
+            faceZ + zShift,
+          );
+          targetHw.push(toCompatiblePart(frontRim, false));
+
+          var frontPillar = new THREE.RoundedBoxGeometry(cornerW, pillarH, thick, 1, 0.004);
+          frontPillar.translate(
+            sx * (rimHalfW + thick * 0.45 - cornerW / 2),
+            pillarY + yShift,
+            faceZ + zShift,
+          );
+          targetHw.push(toCompatiblePart(frontPillar, false));
+
+          var sideRim = new THREE.RoundedBoxGeometry(thick, flangeH, armLen, 1, 0.004);
+          sideRim.translate(
+            faceX,
+            rimBandY + yShift,
+            sz * (rimHalfD + thick * 0.45 - armLen / 2) + zShift,
+          );
+          targetHw.push(toCompatiblePart(sideRim, false));
+
+          var sidePillar = new THREE.RoundedBoxGeometry(thick, pillarH, cornerW, 1, 0.004);
+          sidePillar.translate(
+            faceX,
+            pillarY + yShift,
+            sz * (rimHalfD + thick * 0.45 - cornerW / 2) + zShift,
+          );
+          targetHw.push(toCompatiblePart(sidePillar, false));
+        });
+      });
+    });
+
+    // Задние натяжители стяжек, петли крышки и передние замки-защёлки
+    var strapXs = [-0.54, 0.54];
+    strapXs.forEach(function (x) {
+      var buckle = new THREE.RoundedBoxGeometry(0.095, 0.13, 0.045, 1, 0.015);
+      buckle.translate(x, CRATE_BOTTOM_Y + 0.36, -(CRATE_D / 2 + 0.036));
+      tubHwParts.push(toCompatiblePart(buckle, false));
+
+      var hingeKnuckle = new THREE.RoundedBoxGeometry(0.09, 0.045, 0.035, 1, 0.01);
+      hingeKnuckle.translate(x, CRATE_TUB_TOP_Y - 0.01, LID_HINGE_Z + 0.0035);
+      tubHwParts.push(toCompatiblePart(hingeKnuckle, false));
+
+      var lidLatch = new THREE.RoundedBoxGeometry(0.088, 0.056, 0.032, 1, 0.008);
+      lidLatch.translate(x, 0.045, lidLocalZ * 2 + 0.012);
+      lidHwParts.push(toCompatiblePart(lidLatch, false));
+    });
+
+    // Металлические ручки на внутренних модульных кейсах
+    [
+      [-0.41, 0, 0.56],
+      [0.41, 0.24, 0.54],
+      [0.41, -0.24, 0.57],
+    ].forEach(function (entry) {
+      var handle = new THREE.RoundedBoxGeometry(0.2, 0.022, 0.04, 1, 0.006);
+      handle.translate(entry[0], entry[2] + 0.006, entry[1]);
+      tubHwParts.push(toCompatiblePart(handle, false));
+    });
+
+    // 5. Нейлоновые грузовые стяжки, аккуратно разделённые по линии разъёма крышки
+    var strapW = 0.055;
+    var strapThick = 0.016;
+    var tubStrapH = CRATE_TUB_TOP_Y - (CRATE_BOTTOM_Y - 0.02); // 1.22
+    var tubStrapY = (CRATE_BOTTOM_Y - 0.02 + CRATE_TUB_TOP_Y) / 2; // -0.012
+    var lidStrapH = CRATE_TOP_Y + 0.02 - CRATE_TUB_TOP_Y; // 0.10
+
+    strapXs.forEach(function (x) {
+      var strapFront = new THREE.BoxGeometry(strapW, tubStrapH, strapThick);
+      strapFront.translate(x, tubStrapY, CRATE_D / 2 + 0.018);
+      tubStrapParts.push(toCompatiblePart(strapFront, false));
+
+      var strapBack = new THREE.BoxGeometry(strapW, tubStrapH, strapThick);
+      strapBack.translate(x, tubStrapY, -(CRATE_D / 2 + 0.018));
+      tubStrapParts.push(toCompatiblePart(strapBack, false));
+
+      var strapBottom = new THREE.BoxGeometry(strapW, strapThick, CRATE_D + 0.055);
+      strapBottom.translate(x, CRATE_BOTTOM_Y - 0.018, 0);
+      tubStrapParts.push(toCompatiblePart(strapBottom, false));
+
+      var lidFrontStrap = new THREE.BoxGeometry(strapW, lidStrapH, strapThick);
+      lidFrontStrap.translate(x, lidStrapH / 2, CRATE_D / 2 + 0.018 + lidLocalZ);
+      lidStrapParts.push(toCompatiblePart(lidFrontStrap, false));
+
+      var backStrapStart = 0.016;
+      var backStrapH = lidStrapH - backStrapStart;
+      var lidBackStrap = new THREE.BoxGeometry(strapW, backStrapH, strapThick);
+      lidBackStrap.translate(
+        x,
+        backStrapStart + backStrapH / 2,
+        -(CRATE_D / 2 + 0.018) + lidLocalZ,
+      );
+      lidStrapParts.push(toCompatiblePart(lidBackStrap, false));
+
+      var strapTop = new THREE.BoxGeometry(strapW, strapThick, CRATE_D + 0.052);
+      strapTop.translate(x, lidStrapH - 0.002, lidLocalZ);
+      lidStrapParts.push(toCompatiblePart(strapTop, false));
+    });
+
+    return {
+      tubGeo: mergeGeometries(tubParts, false),
+      lidGeo: mergeGeometries(lidParts, false),
+      interiorFoamGeo: mergeGeometries(foamParts, false),
+      interiorLidFoamGeo: mergeGeometries(lidFoamParts, false),
+      interiorCasesGeo: mergeGeometries(casesParts, false),
+      tubHardwareGeo: mergeGeometries(tubHwParts, false),
+      lidHardwareGeo: mergeGeometries(lidHwParts, false),
+      tubStrapsGeo: mergeGeometries(tubStrapParts, false),
+      lidStrapsGeo: mergeGeometries(lidStrapParts, false),
+    };
+  }
+
+  function createIndustrialDeckTextures() {
+    var mapCanvas = document.createElement('canvas');
+    mapCanvas.width = 512;
+    mapCanvas.height = 512;
+    var mCtx = mapCanvas.getContext('2d');
+
+    var bumpCanvas = document.createElement('canvas');
+    bumpCanvas.width = 512;
+    bumpCanvas.height = 512;
+    var bCtx = bumpCanvas.getContext('2d');
+
+    if (mCtx && bCtx) {
+      mCtx.fillStyle = '#2d333d';
+      mCtx.fillRect(0, 0, 512, 512);
+
+      bCtx.fillStyle = '#606060';
+      bCtx.fillRect(0, 0, 512, 512);
+
+      mCtx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+      mCtx.lineWidth = 1;
+      for (var y = 0; y < 512; y += 6) {
+        mCtx.beginPath();
+        mCtx.moveTo(0, y);
+        mCtx.lineTo(512, y);
+        mCtx.stroke();
+      }
+
+      var stepPx = 32;
+      for (var row = 0; row < 512 / stepPx; row += 1) {
+        for (var col = 0; col < 512 / stepPx; col += 1) {
+          var cx = col * stepPx + (row % 2) * (stepPx / 2);
+          var cy = row * stepPx + stepPx / 2;
+          var angle = (row + col) % 2 === 0 ? Math.PI / 4 : -Math.PI / 4;
+
+          mCtx.save();
+          mCtx.translate(cx, cy);
+          mCtx.rotate(angle);
+          mCtx.fillStyle = '#47505e';
+          mCtx.fillRect(-7, -2.5, 14, 5);
+          mCtx.restore();
+
+          bCtx.save();
+          bCtx.translate(cx, cy);
+          bCtx.rotate(angle);
+          bCtx.fillStyle = '#e8e8e8';
+          bCtx.fillRect(-7, -2.5, 14, 5);
+          bCtx.restore();
+        }
+      }
+
+      mCtx.fillStyle = '#181c23';
+      mCtx.fillRect(0, 254, 512, 4);
+      mCtx.fillRect(254, 0, 4, 512);
+      bCtx.fillStyle = '#202020';
+      bCtx.fillRect(0, 254, 512, 4);
+      bCtx.fillRect(254, 0, 4, 512);
+    }
+
+    var map = new THREE.CanvasTexture(mapCanvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.wrapS = THREE.RepeatWrapping;
+    map.wrapT = THREE.RepeatWrapping;
+    map.repeat.set(3, 2);
+
+    var bumpMap = new THREE.CanvasTexture(bumpCanvas);
+    bumpMap.wrapS = THREE.RepeatWrapping;
+    bumpMap.wrapT = THREE.RepeatWrapping;
+    bumpMap.repeat.set(3, 2);
+
+    return { map: map, bumpMap: bumpMap };
+  }
+
+  function createAlternativaLogoTexture() {
+    var canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 1024;
+    var tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var loadedImg = null;
+
+    var paint = function (brandImg) {
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      ctx.fillStyle = '#14171f';
+      ctx.fillRect(0, 0, 1024, 1024);
+
+      ctx.strokeStyle = '#738296';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(20, 20, 984, 984);
+
+      ctx.fillStyle = '#f4f2ed';
+      ctx.fillRect(44, 44, 936, 356);
+
+      if (brandImg && brandImg.complete && brandImg.naturalWidth > 0) {
+        ctx.drawImage(brandImg, 398, 72, 228, 228);
+      } else {
+        ctx.strokeStyle = BRAND_BLUE;
+        ctx.lineWidth = 20;
+        ctx.beginPath();
+        ctx.moveTo(512, 92);
+        ctx.lineTo(616, 280);
+        ctx.lineTo(552, 280);
+        ctx.lineTo(512, 204);
+        ctx.lineTo(444, 280);
+        ctx.lineTo(408, 280);
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#141414';
+      ctx.font = '800 64px "IBM Plex Sans", -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText('АЛЬТЕРНАТИВА', 512, 372);
+
+      ctx.fillStyle = BRAND_BLUE;
+      ctx.fillRect(44, 408, 936, 12);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 34px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillText('СИСТЕМА СНАБЖЕНИЯ И ЗАКУПОК', 512, 488);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 44px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillText('КАРГО-БОКС · ГОСТ 2.102', 512, 572);
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(88, 616);
+      ctx.lineTo(936, 616);
+      ctx.stroke();
+
+      ctx.fillStyle = '#e2e8f0';
+      var barY = 660;
+      var barH = 124;
+      var barX = 144;
+      var widths = [
+        8, 16, 6, 24, 12, 8, 20, 8, 28, 12, 16, 8, 24, 8, 12, 20, 8, 16, 28, 12, 8, 20, 8, 16, 8,
+        24, 12, 8, 20, 16, 8, 28, 12,
+      ];
+      for (var bi = 0; bi < widths.length; bi += 1) {
+        ctx.fillRect(barX, barY, widths[bi], barH);
+        barX += widths[bi] + 12;
+        if (barX > 880) break;
+      }
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 36px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillText('ALTR-PROCUREMENT-2026', 512, 848);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '700 32px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillText('ПЛОМБА ПРОВЕРЕНА · ВЕРТИКАЛЬНО', 512, 928);
+
+      tex.needsUpdate = true;
+    };
+
+    paint(null);
+
+    if (typeof Image !== 'undefined' && typeof window !== 'undefined' && window.NovaLogo) {
+      var img = new Image();
+      img.onload = function () {
+        if (state.disposed) return;
+        loadedImg = img;
+        paint(img);
+        requestFrame();
+      };
+      img.src = window.NovaLogo;
+    }
+
+    return {
+      tex: tex,
+      repaint: function () {
+        paint(loadedImg);
+      },
     };
   }
 
@@ -763,52 +1244,110 @@
     var q = state.config;
     var maxAnisotropy = Math.min(q.aniso, renderer.capabilities.getMaxAnisotropy() || 1);
     var shadowTex = createContactShadowTexture();
-    var container = buildContainerGeometries();
-    var markingTex = makeMarkingTexture();
-    var cscTex = makeCscTexture();
-    markingTex.anisotropy = maxAnisotropy;
-    cscTex.anisotropy = maxAnisotropy;
+    var pallet = buildIndustrialPalletGeometries();
+    var crate = buildCargoCrateGeometries();
+    var deckTextures = createIndustrialDeckTextures();
+    var logoResult = createAlternativaLogoTexture();
+
+    deckTextures.map.anisotropy = maxAnisotropy;
+    deckTextures.bumpMap.anisotropy = maxAnisotropy;
+    logoResult.tex.anisotropy = maxAnisotropy;
     if (!renderer.capabilities.isWebGL2) {
-      cscTex.minFilter = THREE.LinearFilter;
-      cscTex.generateMipmaps = false;
+      logoResult.tex.minFilter = THREE.LinearFilter;
+      logoResult.tex.generateMipmaps = false;
     }
+
     state.shared = {
       maxAnisotropy: maxAnisotropy,
-      containerBodyGeo: new THREE.RoundedBoxGeometry(
-        CONTAINER.W - 0.02,
-        CONTAINER.H - 0.02,
-        CONTAINER.D - 0.02,
-        3,
-        0.02,
-      ),
-      containerRibGeo: container.ribs,
-      containerCastingGeo: container.castings,
-      containerDoorGeo: container.doors,
-      markingGeo: new THREE.PlaneGeometry(1.3, 0.325),
-      cscGeo: new THREE.PlaneGeometry(0.24, 0.15),
-      markingTex: markingTex,
-      cscTex: cscTex,
+      // Геометрии стального смарт-паллета
+      palletChassisGeo: pallet.chassisGeo,
+      palletDeckGeo: pallet.deckGeo,
+      palletSteelGeo: pallet.steelTrimGeo,
+      palletBrandGeo: pallet.brandRailGeo,
+      // Геометрии открывающегося карго-бокса
+      tubGeo: crate.tubGeo,
+      lidGeo: crate.lidGeo,
+      interiorFoamGeo: crate.interiorFoamGeo,
+      interiorLidFoamGeo: crate.interiorLidFoamGeo,
+      interiorCasesGeo: crate.interiorCasesGeo,
+      tubHardwareGeo: crate.tubHardwareGeo,
+      lidHardwareGeo: crate.lidHardwareGeo,
+      tubStrapsGeo: crate.tubStrapsGeo,
+      lidStrapsGeo: crate.lidStrapsGeo,
+      logoGeo: new THREE.PlaneGeometry(0.76, 0.76),
+      bezelGeo: new THREE.RoundedBoxGeometry(1.7, 1.08, 0.065, 3, 0.04),
+      screenGeo: new THREE.PlaneGeometry(1.6, 1.0),
+      screwGeo: new THREE.CylinderGeometry(0.013, 0.013, 0.012, 10),
+      shadowPlaneGeo: (function () {
+        var g = new THREE.PlaneGeometry(3.8, 3.2);
+        g.rotateX(-Math.PI / 2);
+        return g;
+      })(),
+      // Текстуры
+      deckTex: deckTextures.map,
+      deckBumpTex: deckTextures.bumpMap,
+      logoTex: logoResult.tex,
+      repaintLogoTex: logoResult.repaint,
       shadowTex: shadowTex,
-      castingMat: new THREE.MeshStandardMaterial({
-        color: 0x2b2f36,
-        roughness: 0.55,
-        metalness: 0.7,
+      // Материалы паллета и фурнитуры (калиброваны под свет гитхаба без пересветов)
+      palletChassisMat: new THREE.MeshStandardMaterial({
+        color: 0x1e222a,
+        roughness: 0.48,
+        metalness: 0.68,
+        envMapIntensity: 0.55,
       }),
-      doorMat: new THREE.MeshStandardMaterial({
-        color: 0x002a75,
-        roughness: 0.5,
-        metalness: 0.55,
-      }),
-      markingMat: new THREE.MeshBasicMaterial({
-        map: markingTex,
-        transparent: true,
-        depthWrite: false,
-      }),
-      cscMat: new THREE.MeshBasicMaterial({ map: cscTex }),
-      bezelMat: new THREE.MeshStandardMaterial({
-        color: 0x1a1b20,
+      palletDeckMat: new THREE.MeshStandardMaterial({
+        map: deckTextures.map,
+        bumpMap: deckTextures.bumpMap,
+        bumpScale: 0.015,
+        color: 0x3b424f,
         roughness: 0.42,
-        metalness: 0.35,
+        metalness: 0.7,
+        envMapIntensity: 0.65,
+      }),
+      palletBrandMat: new THREE.MeshStandardMaterial({
+        color: new THREE.Color(BRAND_BLUE),
+        roughness: 0.44,
+        metalness: 0.25,
+        envMapIntensity: 0.45,
+      }),
+      hardwareMat: new THREE.MeshStandardMaterial({
+        color: 0x8c96a6,
+        roughness: 0.34,
+        metalness: 0.78,
+        envMapIntensity: 0.78,
+      }),
+      strapMat: new THREE.MeshStandardMaterial({
+        color: 0x181a20,
+        roughness: 0.88,
+        metalness: 0.05,
+        envMapIntensity: 0.22,
+      }),
+      foamMat: new THREE.MeshStandardMaterial({
+        color: 0x171a22,
+        roughness: 0.92,
+        metalness: 0.04,
+        envMapIntensity: 0.14,
+      }),
+      casesMat: new THREE.MeshStandardMaterial({
+        color: 0x2f3a4d,
+        roughness: 0.44,
+        metalness: 0.26,
+        envMapIntensity: 0.42,
+      }),
+      logoMat: new THREE.MeshStandardMaterial({
+        map: logoResult.tex,
+        roughness: 0.44,
+        metalness: 0.18,
+        envMapIntensity: 0.38,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+      }),
+      bezelMat: new THREE.MeshStandardMaterial({
+        color: 0x141519,
+        roughness: 0.44,
+        metalness: 0.34,
       }),
       screwMat: new THREE.MeshStandardMaterial({
         color: 0x2a2c31,
@@ -821,14 +1360,6 @@
         opacity: 0.78,
         depthWrite: false,
       }),
-      bezelGeo: new THREE.RoundedBoxGeometry(1.7, 1.08, 0.065, 3, 0.04),
-      screenGeo: new THREE.PlaneGeometry(1.6, 1.0),
-      screwGeo: new THREE.CylinderGeometry(0.018, 0.018, 0.012, 10),
-      shadowPlaneGeo: (function () {
-        var g = new THREE.PlaneGeometry(3.2, 3.2);
-        g.rotateX(-Math.PI / 2);
-        return g;
-      })(),
     };
   }
 
@@ -923,41 +1454,8 @@
     });
   }
 
-  function attachPalletLogo(group) {
-    var s = state.shared;
-    if (!s || !s.logoMat) return;
-    var plane = new THREE.Mesh(s.logoGeo, s.logoMat);
-    plane.position.set(-1.0, 0.3, CONTAINER.D / 2 + 0.02);
-    group.add(plane);
-  }
-
-  function loadPalletLogo() {
-    if (!window.NovaLogo || !state.shared) return;
-    var img = new Image();
-    img.onload = function () {
-      if (state.disposed || !state.shared) return;
-      var canvas = document.createElement('canvas');
-      canvas.width = 128;
-      canvas.height = 128;
-      var ctx = canvas.getContext('2d');
-      var size = 95;
-      ctx.drawImage(img, (128 - size) / 2, (128 - size) / 2, size, size);
-      var tex = new THREE.CanvasTexture(canvas);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      state.shared.logoTexture = tex;
-      state.shared.logoMat = new THREE.MeshBasicMaterial({
-        map: tex,
-        transparent: true,
-        depthWrite: false,
-      });
-      state.shared.logoGeo = new THREE.PlaneGeometry(0.14, 0.14);
-      if (state.cassetteMap) {
-        state.cassetteMap.forEach(function (c) {
-          attachPalletLogo(c.group);
-        });
-      }
-    };
-    img.src = window.NovaLogo;
+  function attachPalletLogo() {
+    /* Логотипы убраны с паллета: шильды «Альтернатива» закреплены на боковых и задней стенках бокса */
   }
 
   function createCassette(id, item) {
@@ -965,38 +1463,65 @@
     var q = state.config;
     var group = new THREE.Group();
     group.userData.requestId = id;
-    var front = CONTAINER.D / 2;
+    var front = CRATE_D / 2; // 0.67
 
+    // Единый фирменный тёмно-синий цвет бокса #003594 (непрозрачный, без заливки цветом стадии)
     var bodyMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color(BRAND_BLUE),
-      roughness: 0.45,
-      metalness: 0.55,
+      roughness: 0.48,
+      metalness: 0.22,
+      envMapIntensity: 0.52,
     });
 
-    var addMesh = function (geo, mat, cast) {
+    var addMesh = function (geo, mat, parent, cast) {
       var mesh = new THREE.Mesh(geo, mat);
       mesh.castShadow = cast !== false && q.shadows;
       mesh.receiveShadow = q.shadows;
       mesh.userData.requestId = id;
-      group.add(mesh);
+      (parent || group).add(mesh);
       return mesh;
     };
 
-    addMesh(s.containerBodyGeo, bodyMat).position.y = CONTAINER.Y + CONTAINER.H / 2;
-    addMesh(s.containerRibGeo, bodyMat);
-    addMesh(s.containerCastingGeo, s.castingMat);
-    addMesh(s.containerDoorGeo, s.doorMat);
+    // 1. Полый нижний карго-бокс, EVA-ложемент, 3 модульных кейса, стяжки и фурнитура
+    addMesh(s.tubGeo, bodyMat, group);
+    addMesh(s.interiorFoamGeo, s.foamMat, group, false);
+    addMesh(s.interiorCasesGeo, s.casesMat, group, false);
+    addMesh(s.tubStrapsGeo, s.strapMat, group);
+    addMesh(s.tubHardwareGeo, s.hardwareMat, group);
 
-    // Трафаретная маркировка и CSC-табличка
-    var marking = new THREE.Mesh(s.markingGeo, s.markingMat);
-    marking.position.set(0, CONTAINER.Y + 0.18, front - 0.005);
-    group.add(marking);
-    var csc = new THREE.Mesh(s.cscGeo, s.cscMat);
-    csc.position.set(1.02, 0.12, front + 0.02);
-    group.add(csc);
+    // 2. Откидная верхняя крышка на задней петлевой оси
+    var lidPivot = new THREE.Group();
+    lidPivot.position.set(0, CRATE_TUB_TOP_Y, LID_HINGE_Z);
+    lidPivot.userData.requestId = id;
+    addMesh(s.lidGeo, bodyMat, lidPivot);
+    addMesh(s.interiorLidFoamGeo, s.foamMat, lidPivot, false);
+    addMesh(s.lidStrapsGeo, s.strapMat, lidPivot);
+    addMesh(s.lidHardwareGeo, s.hardwareMat, lidPivot);
+    group.add(lidPivot);
 
+    // 3. Три индустриальных шильда «Альтернатива» на правой, левой и задней стенках бокса
+    var logoR = new THREE.Mesh(s.logoGeo, s.logoMat);
+    logoR.position.set(CRATE_W / 2 + 0.004, CRATE_CENTER_Y, 0);
+    logoR.rotation.y = Math.PI / 2;
+    logoR.userData.requestId = id;
+    group.add(logoR);
+
+    var logoL = new THREE.Mesh(s.logoGeo, s.logoMat);
+    logoL.position.set(-(CRATE_W / 2 + 0.004), CRATE_CENTER_Y, 0);
+    logoL.rotation.y = -Math.PI / 2;
+    logoL.userData.requestId = id;
+    group.add(logoL);
+
+    var logoB = new THREE.Mesh(s.logoGeo, s.logoMat);
+    logoB.position.set(0, CRATE_CENTER_Y, -(CRATE_D / 2 + 0.004));
+    logoB.rotation.y = Math.PI;
+    logoB.userData.requestId = id;
+    group.add(logoB);
+
+    // 4. Фронтальная OLED-рамка и цифровой экран электронной накладной
     var bezel = new THREE.Mesh(s.bezelGeo, s.bezelMat);
-    bezel.position.set(0, -0.05, front + 0.035);
+    bezel.position.set(0, -0.05, front + 0.038);
+    bezel.userData.requestId = id;
     group.add(bezel);
 
     if (q.screws) {
@@ -1004,7 +1529,7 @@
         [-1, 1].forEach(function (sy) {
           var screw = new THREE.Mesh(s.screwGeo, s.screwMat);
           screw.rotation.x = Math.PI / 2;
-          screw.position.set(sx * 0.82, -0.05 + sy * 0.52, front + 0.075);
+          screw.position.set(sx * 0.82, -0.05 + sy * 0.52, front + 0.068);
           group.add(screw);
         });
       });
@@ -1025,21 +1550,20 @@
 
     var screenMat = new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false });
     var screen = new THREE.Mesh(s.screenGeo, screenMat);
-    screen.position.set(0, -0.05, front + 0.07);
+    screen.position.set(0, -0.05, front + 0.072);
     screen.userData.requestId = id;
     group.add(screen);
-
-    attachPalletLogo(group);
 
     return {
       id: id,
       group: group,
+      lidPivot: lidPivot,
       bodyMat: bodyMat,
       screenMat: screenMat,
       screenTex: screenTex,
       screenCanvas: screenCanvas,
       targetColor: new THREE.Color(BRAND_BLUE),
-      dimColor: new THREE.Color(BRAND_BLUE).multiplyScalar(0.45),
+      dimColor: new THREE.Color(BRAND_BLUE).multiplyScalar(0.76),
       signature: requestSignature(item),
       currentX: 0,
       currentY: 0,
@@ -1117,12 +1641,20 @@
     return 'edit';
   }
 
+  function effectiveIntent() {
+    if (state.focusEl && state.focusEl.isConnected) return intentFor(state.focusEl);
+    if (state.hoverEl && state.hoverEl.isConnected) return intentFor(state.hoverEl);
+    return '';
+  }
+
   function renderDock() {
     var dock = document.getElementById('nova-dock');
     var active = activeSlide();
     if (!dock) return;
     if (!active) {
       state.intentKey = '';
+      state.hoverEl = null;
+      state.focusEl = null;
       dock.innerHTML = '<span class="action-dock__empty">Нет закупок для действий</span>';
       dock.style.removeProperty('--stage-color');
       dock.style.removeProperty('--stage-text');
@@ -1135,7 +1667,7 @@
         ? { admin: focusedEl.getAttribute('data-admin') }
         : { dock: focusedEl.getAttribute('data-dock') };
     }
-    var id = Number(active.dataset.id);
+    var id = active.dataset.id;
     var activeItem = state.itemMap ? state.itemMap[String(active.dataset.id)] : null;
     if (activeItem && window.NovaData) {
       var activeMeta = window.NovaData.getNovaStageMeta(activeItem);
@@ -1160,52 +1692,40 @@
         );
       });
     };
-    var main = actions.find(function (b) {
-      return (
-        !b.classList.contains('delete') &&
-        !b.classList.contains('purchase-card__action--download') &&
-        !b.classList.contains('purchase-card__details-btn')
-      );
-    });
-    var question = byType('question');
-    var reject = byType('reject');
+    var main = byType('primary');
+    var question = byType('warning');
+    var reject = byType('danger');
     var invoice = actions.find(function (b) {
-      return b.classList.contains('purchase-card__action--download');
+      return /счет|счёт|download|инвойс|pdf/i.test(b.textContent);
     });
-    var invoiceLink = card.querySelector('.nova-card__invoice');
-
+    var invoiceLink = active.querySelector('.purchase-card__link');
     var iconFor = function (kind, label) {
-      if (kind === 'approve') return 'check';
-      if (kind === 'rework') return 'circle-alert';
-      if (kind === 'danger') return 'x';
-      if (/заполн|исправ/i.test(label)) return 'edit';
-      if (/загруз|счет|счёт/i.test(label)) return 'upload';
-      if (/сравн/i.test(label)) return 'arrow-down-up';
-      if (/работ/i.test(label)) return 'send';
-      return 'send';
+      if (kind === 'question') return 'rotate-ccw';
+      if (kind === 'reject') return 'x';
+      if (kind === 'invoice') return 'download';
+      var t = String(label || '').toLowerCase();
+      if (/соглас|утверд|одобр/i.test(t)) return 'check';
+      if (/загруз|прикреп|файл/i.test(t)) return 'upload';
+      if (/оплат|счёт|счет/i.test(t)) return 'credit-card';
+      if (/достав/i.test(t)) return 'truck';
+      if (/подтверд/i.test(t)) return 'package-check';
+      if (/отчет|отчёт|провер/i.test(t)) return 'file-check';
+      if (/заполн|исправ/i.test(t)) return 'edit';
+      return 'arrow-right';
     };
+
     var mainButtons = [];
     if (main) {
-      var label =
-        (main.textContent || '').trim() ||
-        main.getAttribute('title') ||
-        main.getAttribute('aria-label') ||
-        'Действие';
-      var code = (main.getAttribute('onclick') || '') + ' ' + (main.className || '');
-      var kind = /reject|отказ/i.test(code)
-        ? 'danger'
-        : /rework|доработ/i.test(code)
+      var kind = main.getAttribute('data-action') || 'main';
+      var label = String(main.textContent || 'Далее').trim();
+      var tone = /соглас|оплат|подтверд|утверд|одобр|получен/i.test(label)
+        ? 'approve'
+        : /исправ.*ошиб/i.test(label)
           ? 'rework'
-          : /approve|send_to_work|confirm|соглас|в работу/i.test(code)
-            ? 'approve'
-            : '';
-      var tone =
-        kind === 'approve'
-          ? 'approve'
-          : kind === 'rework'
-            ? 'rework'
-            : kind === 'danger'
-              ? 'reject'
+          : /откл|отмен/i.test(label)
+            ? 'reject'
+            : main.classList.contains('purchase-card__action--warning')
+              ? 'rework'
               : /заполн|исправ/i.test(label)
                 ? 'info'
                 : /загруз|счет|счёт|сравн/i.test(label)
@@ -1256,7 +1776,9 @@
           escapeHtml(adminLabel) +
           '" aria-label="' +
           escapeHtml(adminLabel) +
-          '">' +
+          '"' +
+          (b.disabled ? ' disabled aria-disabled="true"' : '') +
+          '>' +
           b.innerHTML +
           '</button>',
       );
@@ -1318,23 +1840,27 @@
     dock.querySelectorAll('[data-admin]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var target = adminActions[Number(btn.getAttribute('data-admin'))];
-        if (target) target.click();
+        if (!target || target.disabled) return;
+        target.click();
       });
     });
 
     dock.querySelectorAll('.action-dock__btn').forEach(function (btn) {
-      var key = intentFor(btn);
       btn.addEventListener('pointerenter', function () {
-        setScreenIntent(key);
+        state.hoverEl = btn;
+        setScreenIntent(effectiveIntent());
       });
       btn.addEventListener('pointerleave', function () {
-        setScreenIntent('');
+        if (state.hoverEl === btn) state.hoverEl = null;
+        setScreenIntent(effectiveIntent());
       });
       btn.addEventListener('focus', function () {
-        setScreenIntent(key);
+        state.focusEl = btn;
+        setScreenIntent(effectiveIntent());
       });
       btn.addEventListener('blur', function () {
-        setScreenIntent('');
+        if (state.focusEl === btn) state.focusEl = null;
+        setScreenIntent(effectiveIntent());
       });
     });
 
@@ -1351,6 +1877,7 @@
   function spinActive() {
     if (state.reducedMotion) return;
     state.spinVelocity = Math.PI * 2;
+    requestFrame();
   }
 
   // ── Камера / размеры ──────────────────────────────────
@@ -1374,11 +1901,12 @@
     state.renderer.setPixelRatio(ratio);
 
     state.renderer.setSize(w, h);
+    requestFrame();
   }
 
   function computeCameraZ(w, h) {
     var aspect = Math.max(0.55, w / Math.max(1, h));
-    var baseZ = 6.45;
+    var baseZ = 5.85;
     if (aspect < 1.35) return baseZ * Math.min(1.65, 1.35 / aspect);
     return baseZ;
   }
@@ -1401,7 +1929,7 @@
       var dy = event.clientY - state.dragStartY;
       if (Math.abs(dx) > 4 || Math.abs(dy) > 4) state.dragMoved = true;
       state.userDragYaw = state.dragRotY + dx * 0.008;
-      state.userDragPitch = Math.max(-0.55, Math.min(0.55, state.dragRotX + dy * 0.005));
+      state.userDragPitch = Math.max(-0.36, Math.min(0.36, state.dragRotX + dy * 0.005));
     } else {
       var now = performance.now();
       if (now - state.lastHoverCheck > 45) {
@@ -1464,7 +1992,7 @@
     state.userDragYaw = 0;
     state.userDragPitch = 0;
     activateSlide(clickedId);
-    if (typeof openViewModal === 'function') openViewModal(Number(clickedId));
+    if (typeof openViewModal === 'function') openViewModal(clickedId);
   }
 
   function onPointerCancel(event) {
@@ -1509,8 +2037,9 @@
         });
       }
       if (state.shared) {
-        if (state.shared.markingTex) state.shared.markingTex.needsUpdate = true;
-        if (state.shared.cscTex) state.shared.cscTex.needsUpdate = true;
+        if (state.shared.deckTex) state.shared.deckTex.needsUpdate = true;
+        if (state.shared.deckBumpTex) state.shared.deckBumpTex.needsUpdate = true;
+        if (state.shared.logoTex) state.shared.logoTex.needsUpdate = true;
       }
       resume();
     });
@@ -1639,7 +2168,17 @@
       }
     }
 
+    // Плавное открытие крышки активного карго-бокса при детальном просмотре
+    var detailOpen = isDetailViewOpen() && list.length > 0;
+    var targetLidAngle = detailOpen ? 0.58 : 0;
+    var targetDetailLift = detailOpen ? 1 : 0;
     var moving = false;
+
+    if (Math.abs(targetLidAngle - state.lidAngle) > 0.002) moving = true;
+    if (Math.abs(targetDetailLift - state.detailLift) > 0.002) moving = true;
+    state.lidAngle += (targetLidAngle - state.lidAngle) * damp8;
+    state.detailLift += (targetDetailLift - state.detailLift) * damp75;
+
     state.raycastList = [];
     for (var idx = 0; idx < list.length; idx += 1) {
       var entry = list[idx];
@@ -1655,10 +2194,14 @@
 
       var arch = Math.min(1, absOffset);
       var archSmooth = arch * arch * (3 - 2 * arch);
-      var targetX = offset * 3.16;
-      var targetY = 0.04;
-      var targetZ = 0.72 - archSmooth * 1.05 - Math.pow(Math.max(0, absOffset - 0.35), 1.15) * 0.88;
-      var targetScale = Math.max(0.5, 1.12 - archSmooth * 0.3);
+      var heroWeight = 1 - archSmooth;
+      var targetX = offset * STEP_X;
+      var targetY = archSmooth * 0.1 + Math.max(0, absOffset - 1) * 0.04;
+      var targetZ = 0.72 - archSmooth * 1.12 - Math.pow(Math.max(0, absOffset - 0.35), 1.15) * 0.9;
+      var targetScale = Math.max(
+        0.46,
+        HERO_SCALE - archSmooth * (HERO_SCALE - SIDE_SCALE) - Math.max(0, absOffset - 1) * 0.12,
+      );
       var sideSign = offset === 0 ? 1 : offset > 0 ? 1 : -1;
       var sideRotY = Math.max(-0.78, Math.min(0.78, offset * -0.22 - 0.05 * sideSign));
       var targetRotY = sideRotY * archSmooth;
@@ -1690,6 +2233,11 @@
       cassette.group.rotation.x = offset === 0 ? state.userDragPitch : 0;
       cassette.group.rotation.z = 0;
 
+      if (cassette.lidPivot) {
+        cassette.lidPivot.rotation.x = -state.lidAngle * heroWeight;
+      }
+
+      // 100% непрозрачные боксы #003594 с лёгким приглушением боковых позиций по глубине
       _tmpColor.copy(offset === 0 ? cassette.targetColor : cassette.dimColor);
       if (
         Math.abs(cassette.bodyMat.color.r - _tmpColor.r) +
@@ -1701,8 +2249,14 @@
       cassette.bodyMat.color.lerp(_tmpColor, damp8);
     }
 
+    // Стальной смарт-паллет синхронизирован с активным боксом
+    if (state.activePallet) {
+      state.activePallet.visible = list.length > 0;
+      state.activePallet.rotation.set(state.userDragPitch, state.userDragYaw + state.spinYaw, 0);
+    }
+
     var cameraX = reduced ? 0 : state.pointerSmooth.x * 0.28;
-    var cameraY = 1.56 - (reduced ? 0 : state.pointerSmooth.y * 0.12);
+    var cameraY = 1.32 + state.detailLift * 0.36 - (reduced ? 0 : state.pointerSmooth.y * 0.12);
     if (
       Math.abs(cameraX - state.camera.position.x) > 0.002 ||
       Math.abs(cameraY - state.camera.position.y) > 0.002
@@ -1710,7 +2264,7 @@
       moving = true;
     state.camera.position.x += (cameraX - state.camera.position.x) * damp4;
     state.camera.position.y += (cameraY - state.camera.position.y) * damp4;
-    state.camera.lookAt(0, -0.12, 0);
+    state.camera.lookAt(0, -0.1 + state.detailLift * 0.14, 0);
 
     if (
       Math.abs(state.pointer.x - state.pointerSmooth.x) > 0.002 ||
@@ -1818,6 +2372,18 @@
     });
   }
 
+  function bindModalObserver() {
+    var modal = document.getElementById('modal-view');
+    if (!modal || typeof MutationObserver === 'undefined') return;
+    state.modalObserver = new MutationObserver(function () {
+      requestFrame();
+    });
+    state.modalObserver.observe(modal, {
+      attributes: true,
+      attributeFilter: ['style', 'class'],
+    });
+  }
+
   function bindFontsRefresh() {
     if (!document.fonts || !document.fonts.ready) return;
     document.fonts.ready.then(function () {
@@ -1828,9 +2394,8 @@
         drawScreenCanvas(c.screenCanvas, item, screenIntentFor(c.id));
         c.screenTex.needsUpdate = true;
       });
-      if (state.shared) {
-        if (state.shared.markingTex) state.shared.markingTex.needsUpdate = true;
-        if (state.shared.cscTex) state.shared.cscTex.needsUpdate = true;
+      if (state.shared && typeof state.shared.repaintLogoTex === 'function') {
+        state.shared.repaintLogoTex();
       }
       requestFrame();
     });
@@ -1850,6 +2415,8 @@
     state.lastStageCode = null;
     state.spinVelocity = 0;
     state.spinYaw = 0;
+    state.lidAngle = 0;
+    state.detailLift = 0;
     state.userDragYaw = 0;
     state.userDragPitch = 0;
     state.pointer.x = 0;
@@ -1907,10 +2474,11 @@
       pmrem.dispose();
 
       var camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
-      camera.position.set(0, 1.56, 6.45);
-      camera.lookAt(0, -0.12, 0);
+      camera.position.set(0, 1.32, 5.85);
+      camera.lookAt(0, -0.1, 0);
       state.camera = camera;
 
+      // Студийное освещение из целевого репозитория (высокий контраст и мягкие тени)
       scene.add(new THREE.HemisphereLight(0xfffaf5, 0xc2bab2, 0.55));
       var keyLight = new THREE.DirectionalLight(0xfff5ea, 1.4);
       keyLight.position.set(-3.4, 6.2, 5.4);
@@ -1936,7 +2504,23 @@
       scene.add(rimLight);
 
       buildShared(renderer);
-      loadPalletLogo();
+
+      // Стальной смарт-паллет с рифлёной палубой под активным карго-боксом
+      var activePallet = new THREE.Group();
+      var addPalletPart = function (geo, mat) {
+        var mesh = new THREE.Mesh(geo, mat);
+        mesh.castShadow = q.shadows;
+        mesh.receiveShadow = q.shadows;
+        activePallet.add(mesh);
+      };
+      addPalletPart(state.shared.palletChassisGeo, state.shared.palletChassisMat);
+      addPalletPart(state.shared.palletDeckGeo, state.shared.palletDeckMat);
+      addPalletPart(state.shared.palletSteelGeo, state.shared.hardwareMat);
+      addPalletPart(state.shared.palletBrandGeo, state.shared.palletBrandMat);
+      activePallet.position.set(0, 0, 0.72);
+      activePallet.scale.setScalar(HERO_SCALE);
+      scene.add(activePallet);
+      state.activePallet = activePallet;
 
       var ground = new THREE.Mesh(
         new THREE.PlaneGeometry(24, 12),
@@ -1949,8 +2533,8 @@
       state.ground = ground;
 
       var activeShadow = new THREE.Mesh(state.shared.shadowPlaneGeo, state.shared.shadowMat);
-      activeShadow.position.set(0, -1.002, 0.72);
-      activeShadow.scale.set(1.14, 1.14, 1.14);
+      activeShadow.position.set(0, -1.005, 0.72);
+      activeShadow.scale.set(1.26, 1.26, 1.26);
       scene.add(activeShadow);
       state.activeShadow = activeShadow;
 
@@ -1973,6 +2557,7 @@
       bindVisibility();
       bindReducedMotion();
       bindDataObserver();
+      bindModalObserver();
       bindFontsRefresh();
       syncSceneData();
       updateStageMeta();
@@ -2008,6 +2593,10 @@
       state.mutationObserver.disconnect();
       state.mutationObserver = null;
     }
+    if (state.modalObserver) {
+      state.modalObserver.disconnect();
+      state.modalObserver = null;
+    }
     if (state.resizeObserver) {
       state.resizeObserver.disconnect();
       state.resizeObserver = null;
@@ -2025,14 +2614,25 @@
       state.cassetteMap.clear();
       state.cassetteMap = null;
     }
+    if (state.activePallet) {
+      if (state.scene) state.scene.remove(state.activePallet);
+      state.activePallet = null;
+    }
     if (state.shared) {
       [
-        'containerBodyGeo',
-        'containerRibGeo',
-        'containerCastingGeo',
-        'containerDoorGeo',
-        'markingGeo',
-        'cscGeo',
+        'palletChassisGeo',
+        'palletDeckGeo',
+        'palletSteelGeo',
+        'palletBrandGeo',
+        'tubGeo',
+        'lidGeo',
+        'interiorFoamGeo',
+        'interiorLidFoamGeo',
+        'interiorCasesGeo',
+        'tubHardwareGeo',
+        'lidHardwareGeo',
+        'tubStrapsGeo',
+        'lidStrapsGeo',
         'bezelGeo',
         'screenGeo',
         'screwGeo',
@@ -2042,18 +2642,21 @@
         if (state.shared[k] && state.shared[k].dispose) state.shared[k].dispose();
       });
       [
-        'castingMat',
-        'doorMat',
-        'markingMat',
-        'markingTex',
-        'cscMat',
-        'cscTex',
+        'palletChassisMat',
+        'palletDeckMat',
+        'palletBrandMat',
+        'hardwareMat',
+        'strapMat',
+        'foamMat',
+        'casesMat',
         'bezelMat',
         'screwMat',
         'shadowMat',
         'shadowTex',
+        'deckTex',
+        'deckBumpTex',
         'logoMat',
-        'logoTexture',
+        'logoTex',
       ].forEach(function (k) {
         if (state.shared[k] && state.shared[k].dispose) state.shared[k].dispose();
       });
@@ -2099,6 +2702,8 @@
     state.lastStageCode = null;
     state.spinVelocity = 0;
     state.spinYaw = 0;
+    state.lidAngle = 0;
+    state.detailLift = 0;
     state.isDragging = false;
     state.activePointerId = null;
     var canvas = document.getElementById('cubes-canvas');
