@@ -19,8 +19,8 @@
   var SOFTWARE_RE = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i;
   var VISIBLE_RANGE = 2;
 
-  var PALLET = { W: 2.3, D: 1.5, H: 0.18, Y: -1.0 };
-  var CRATE = { W: 1.9, D: 1.2, H: 1.5, Y: PALLET.Y + PALLET.H };
+  var PALLET = { W: 2.3, D: 1.5, H: 0.18, Y: -0.928 };
+  var CRATE = { W: 1.9, D: 1.2, H: 1.5, Y: PALLET.Y + PALLET.H + 0.005 };
 
   var SCREEN_W = 1024;
   var SCREEN_H = 640;
@@ -112,7 +112,6 @@
     lastStageCode: null,
     lastActiveId: '',
     cassetteMap: null,
-    pedestal: null,
     activeShadow: null,
     ground: null,
     shared: null,
@@ -616,7 +615,7 @@
     });
     var strapBoxes = [];
     [-0.55, 0.55].forEach(function (x) {
-      strapBoxes.push({ w: 0.09, h: CRATE.H + 0.02, d: 0.02, x: x, y: cy, z: front + 0.03 });
+      strapBoxes.push({ w: 0.09, h: CRATE.H + 0.02, d: 0.02, x: x, y: cy, z: front + 0.005 });
       strapBoxes.push({ w: 0.09, h: 0.02, d: CRATE.D + 0.02, x: x, y: top + 0.03, z: 0 });
     });
     return {
@@ -629,15 +628,15 @@
 
   function createContactShadowTexture() {
     var canvas = document.createElement('canvas');
-    canvas.width = 256;
-    canvas.height = 256;
+    canvas.width = 128;
+    canvas.height = 128;
     var ctx = canvas.getContext('2d');
-    var grad = ctx.createRadialGradient(128, 128, 10, 128, 128, 126);
+    var grad = ctx.createRadialGradient(64, 64, 5, 64, 64, 63);
     grad.addColorStop(0, 'rgba(10, 10, 10, 0.58)');
     grad.addColorStop(0.55, 'rgba(10, 10, 10, 0.22)');
     grad.addColorStop(1, 'rgba(10, 10, 10, 0)');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillRect(0, 0, 128, 128);
     var tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
@@ -705,11 +704,6 @@
         opacity: 0.78,
         depthWrite: false,
       }),
-      pedestalMat: new THREE.MeshStandardMaterial({
-        color: 0x262524,
-        roughness: 0.72,
-        metalness: 0.2,
-      }),
       bezelGeo: new THREE.RoundedBoxGeometry(1.62, 1.0, 0.065, 3, 0.04),
       screenGeo: new THREE.PlaneGeometry(1.52, 0.92),
       screwGeo: new THREE.CylinderGeometry(0.018, 0.018, 0.012, 10),
@@ -718,7 +712,6 @@
         g.rotateX(-Math.PI / 2);
         return g;
       })(),
-      pedestalGeo: new THREE.RoundedBoxGeometry(2.08, 0.14, 1.62, 4, 0.05),
     };
   }
 
@@ -797,7 +790,7 @@
     var s = state.shared;
     if (!s || !s.logoMat) return;
     var plane = new THREE.Mesh(s.logoGeo, s.logoMat);
-    plane.position.set(0, PALLET.Y + PALLET.H / 2 - 0.02, PALLET.D / 2 + 0.02);
+    plane.position.set(0, PALLET.Y + PALLET.H / 2 - 0.005, PALLET.D / 2 + 0.02);
     group.add(plane);
   }
 
@@ -807,13 +800,13 @@
     img.onload = function () {
       if (state.disposed || !state.shared) return;
       var canvas = document.createElement('canvas');
-      canvas.width = 256;
-      canvas.height = 256;
+      canvas.width = 128;
+      canvas.height = 128;
       var ctx = canvas.getContext('2d');
       ctx.fillStyle = 'rgba(255,255,255,0.92)';
-      ctx.fillRect(24, 24, 208, 208);
-      var size = 190;
-      ctx.drawImage(img, (256 - size) / 2, (256 - size) / 2, size, size);
+      ctx.fillRect(12, 12, 104, 104);
+      var size = 95;
+      ctx.drawImage(img, (128 - size) / 2, (128 - size) / 2, size, size);
       var tex = new THREE.CanvasTexture(canvas);
       tex.colorSpace = THREE.SRGBColorSpace;
       state.shared.logoTexture = tex;
@@ -822,7 +815,7 @@
         transparent: true,
         depthWrite: false,
       });
-      state.shared.logoGeo = new THREE.PlaneGeometry(0.26, 0.26);
+      state.shared.logoGeo = new THREE.PlaneGeometry(0.14, 0.14);
       if (state.cassetteMap) {
         state.cassetteMap.forEach(function (c) {
           attachPalletLogo(c.group);
@@ -1454,7 +1447,6 @@
       (1.56 - state.pointerSmooth.y * 0.12 - state.camera.position.y) * damp4;
     state.camera.lookAt(0, -0.12, 0);
 
-    if (state.pedestal) state.pedestal.visible = list.length > 0;
     if (state.activeShadow) state.activeShadow.visible = list.length > 0;
 
     state.renderer.render(state.scene, state.camera);
@@ -1579,20 +1571,13 @@
         new THREE.ShadowMaterial({ opacity: 0.14 }),
       );
       ground.rotation.x = -Math.PI / 2;
-      ground.position.y = -1.26;
+      ground.position.y = -1.01;
       ground.receiveShadow = q.shadows;
       scene.add(ground);
       state.ground = ground;
 
-      var pedestal = new THREE.Mesh(state.shared.pedestalGeo, state.shared.pedestalMat);
-      pedestal.position.set(0, -1.07, 0.72);
-      pedestal.receiveShadow = q.shadows;
-      pedestal.castShadow = q.shadows;
-      scene.add(pedestal);
-      state.pedestal = pedestal;
-
       var activeShadow = new THREE.Mesh(state.shared.shadowPlaneGeo, state.shared.shadowMat);
-      activeShadow.position.set(0, -1.24, 0.72);
+      activeShadow.position.set(0, -1.002, 0.72);
       activeShadow.scale.set(1.14, 1.14, 1.14);
       scene.add(activeShadow);
       state.activeShadow = activeShadow;
@@ -1664,7 +1649,6 @@
         'screenGeo',
         'screwGeo',
         'shadowPlaneGeo',
-        'pedestalGeo',
         'logoGeo',
       ].forEach(function (k) {
         if (state.shared[k] && state.shared[k].dispose) state.shared[k].dispose();
@@ -1680,7 +1664,6 @@
         'screwMat',
         'shadowMat',
         'shadowTex',
-        'pedestalMat',
         'logoMat',
         'logoTexture',
       ].forEach(function (k) {
