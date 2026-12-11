@@ -1642,6 +1642,33 @@
     return 'edit';
   }
 
+  function pickDockActions(actions) {
+    var findType = function (type) {
+      return actions.find(function (b) {
+        return b.classList && b.classList.contains('purchase-card__action--' + type);
+      });
+    };
+    var question = findType('question') || findType('warning');
+    var reject = findType('reject') || findType('danger');
+    var isUtility = function (b) {
+      return (
+        b === question ||
+        b === reject ||
+        (b.classList &&
+          (b.classList.contains('delete') ||
+            b.classList.contains('purchase-card__action--download') ||
+            b.classList.contains('purchase-card__details-btn')))
+      );
+    };
+    var main =
+      findType('approve') ||
+      findType('primary') ||
+      actions.find(function (b) {
+        return !isUtility(b);
+      });
+    return { main: main || null, question: question || null, reject: reject || null };
+  }
+
   function effectiveIntent() {
     if (state.focusEl && state.focusEl.isConnected) return intentFor(state.focusEl);
     if (state.hoverEl && state.hoverEl.isConnected) return intentFor(state.hoverEl);
@@ -1685,17 +1712,10 @@
     var actions = primaryActions.filter(function (b) {
       return !b.disabled;
     });
-    var byType = function (type) {
-      return actions.find(function (b) {
-        return (
-          b.classList.contains('purchase-card__action--' + type) ||
-          (b.className || '').indexOf(type) !== -1
-        );
-      });
-    };
-    var main = byType('primary');
-    var question = byType('warning');
-    var reject = byType('danger');
+    var picked = pickDockActions(actions);
+    var main = picked.main;
+    var question = picked.question;
+    var reject = picked.reject;
     var invoice = actions.find(function (b) {
       return /счет|счёт|download|инвойс|pdf/i.test(b.textContent);
     });
@@ -1718,7 +1738,12 @@
     var mainButtons = [];
     if (main) {
       var kind = main.getAttribute('data-action') || 'main';
-      var label = String(main.textContent || 'Далее').trim();
+      var label = String(
+        main.textContent ||
+          main.getAttribute('title') ||
+          main.getAttribute('aria-label') ||
+          'Далее',
+      ).trim();
       var tone = /соглас|оплат|подтверд|утверд|одобр|получен/i.test(label)
         ? 'approve'
         : /исправ.*ошиб/i.test(label)
@@ -1907,7 +1932,7 @@
 
   function computeCameraZ(w, h) {
     var aspect = Math.max(0.55, w / Math.max(1, h));
-    var baseZ = 5.85;
+    var baseZ = 6.45;
     if (aspect < 1.35) return baseZ * Math.min(1.65, 1.35 / aspect);
     return baseZ;
   }

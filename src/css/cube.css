@@ -12,6 +12,11 @@
   z-index: var(--z-overlay);
 }
 
+:where(body:not(.nova-2d-view):not(.nova-table-view)) .stage-viewport {
+  flex: 1 1 auto;
+  height: auto;
+}
+
 .stage-viewport__top {
   position: absolute;
   top: 4px;

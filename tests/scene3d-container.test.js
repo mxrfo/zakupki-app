@@ -472,6 +472,28 @@ test('active slide falls back when its item is missing from items', () => {
   assert.deepEqual(activated, ['2']);
 });
 
+test('dock picks plain main actions and maps question/reject', () => {
+  const el = (classes) => ({ classList: { contains: (name) => classes.includes(name) } });
+  const plain = el(['btn']);
+  const approve = el(['purchase-card__action', 'purchase-card__action--approve']);
+  const question = el(['purchase-card__action', 'purchase-card__action--question']);
+  const reject = el(['purchase-card__action', 'purchase-card__action--reject']);
+  const download = el(['purchase-card__action', 'purchase-card__action--download']);
+  const details = el(['purchase-card__details-btn']);
+  const remove = el(['delete']);
+  const sandbox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(extractFunction(sceneSource, 'pickDockActions', 'effectiveIntent'), sandbox);
+
+  const picked = sandbox.pickDockActions([plain, question, reject, download, details, remove]);
+  assert.equal(picked.main, plain, 'plain main action must not be dropped');
+  assert.equal(picked.question, question);
+  assert.equal(picked.reject, reject);
+
+  assert.equal(sandbox.pickDockActions([plain, approve]).main, approve);
+  assert.equal(sandbox.pickDockActions([download, details, remove]).main, null);
+});
+
 test('OLED screws are mounted on bezel outside the display', () => {
   const screws = [];
   function FakeMesh(geometry, material) {
