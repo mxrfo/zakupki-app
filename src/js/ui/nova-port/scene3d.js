@@ -755,7 +755,6 @@
             state.shared.screenGeo,
             state.shared.screwGeo,
             state.shared.shadowPlaneGeo,
-            state.shared.logoGeo,
           ]
         : [];
       cassette.group.traverse(function (child) {
@@ -849,10 +848,10 @@
     }
 
     // Шильдик СМКА®: одна сторона, с отступом от угла
-    var plateZ = CASSETTE.D / 2 - 0.36;
-    var plateY = 0.36;
-    var plateX = widthAt(plateZ) / 2 + 0.02;
-    var plate = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.16), s.labelMat);
+    var plateZ = CASSETTE.D / 2 - 0.43;
+    var plateY = 0.3;
+    var plateX = widthAt(plateZ) / 2 + 0.06;
+    var plate = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.18), s.labelMat);
     plate.position.set(plateX, plateY, plateZ);
     plate.rotation.y = Math.PI / 2 + SIDE_WALL_ANGLE;
     group.add(plate);
@@ -891,8 +890,6 @@
     screen.position.set(0, 0.0, CASSETTE.D / 2 + 0.085);
     screen.userData.requestId = id;
     group.add(screen);
-
-    attachTopLogo(group);
 
     return {
       id: id,
@@ -1559,7 +1556,6 @@
       scene.add(rimLight);
 
       buildShared(renderer);
-      loadTopLogo();
 
       var ground = new THREE.Mesh(
         new THREE.PlaneGeometry(24, 12),
@@ -1615,45 +1611,7 @@
     }
   }
 
-  // ── Логотип на верхней кромке ─────────────────────────
-
-  function attachTopLogo(group) {
-    var s = state.shared;
-    if (!s || !s.logoMat) return;
-    var plane = new THREE.Mesh(s.logoGeo, s.logoMat);
-    plane.rotation.x = -Math.PI / 2;
-    plane.position.set(0, CASSETTE.Y_MAX + 0.028, CASSETTE.D / 2 - 0.2);
-    group.add(plane);
-  }
-
-  function loadTopLogo() {
-    if (!window.NovaLogo || !state.shared) return;
-    var img = new Image();
-    img.onload = function () {
-      if (state.disposed || !state.shared) return;
-      var canvas = document.createElement('canvas');
-      canvas.width = 256;
-      canvas.height = 256;
-      var ctx = canvas.getContext('2d');
-      var size = 180;
-      ctx.drawImage(img, (256 - size) / 2, (256 - size) / 2, size, size);
-      var tex = new THREE.CanvasTexture(canvas);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      state.shared.logoTexture = tex;
-      state.shared.logoMat = new THREE.MeshBasicMaterial({
-        map: tex,
-        transparent: true,
-        depthWrite: false,
-      });
-      state.shared.logoGeo = new THREE.PlaneGeometry(0.24, 0.24);
-      if (state.cassetteMap) {
-        state.cassetteMap.forEach(function (c) {
-          attachTopLogo(c.group);
-        });
-      }
-    };
-    img.src = window.NovaLogo;
-  }
+  // ── Освобождение ресурсов ──────────────────────────────
 
   function dispose() {
     state.disposed = true;
@@ -1686,7 +1644,6 @@
         'screwGeo',
         'shadowPlaneGeo',
         'pedestalGeo',
-        'logoGeo',
       ].forEach(function (k) {
         if (state.shared[k] && state.shared[k].dispose) state.shared[k].dispose();
       });
@@ -1700,8 +1657,6 @@
         'shadowMat',
         'shadowTex',
         'pedestalMat',
-        'logoMat',
-        'logoTexture',
       ].forEach(function (k) {
         if (state.shared[k] && state.shared[k].dispose) state.shared[k].dispose();
       });
