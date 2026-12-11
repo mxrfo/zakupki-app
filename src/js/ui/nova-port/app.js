@@ -662,12 +662,35 @@
         var menu = trigger.closest('.row-menu');
         var list = menu.querySelector('.row-menu__list');
         var open = list.hidden;
+        if (open) {
+          var rect = trigger.getBoundingClientRect();
+          list.style.position = 'fixed';
+          list.style.top = Math.round(rect.bottom + 4) + 'px';
+          list.style.right = Math.round(window.innerWidth - rect.right) + 'px';
+          list.style.left = 'auto';
+        } else {
+          list.style.position = '';
+          list.style.top = '';
+          list.style.right = '';
+          list.style.left = '';
+        }
         list.hidden = !open;
         menu.classList.toggle('is-open', open);
         trigger.setAttribute('aria-expanded', String(open));
       },
       true,
     );
+    var closeMenus = function () {
+      document.querySelectorAll('.row-menu.is-open').forEach(function (menu) {
+        menu.classList.remove('is-open');
+        var list = menu.querySelector('.row-menu__list');
+        if (list) list.hidden = true;
+        var t = menu.querySelector('.row-menu__trigger');
+        if (t) t.setAttribute('aria-expanded', 'false');
+      });
+    };
+    window.addEventListener('scroll', closeMenus, true);
+    window.addEventListener('resize', closeMenus);
   }
 
   function init() {

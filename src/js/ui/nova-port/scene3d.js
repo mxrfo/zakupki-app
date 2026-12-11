@@ -544,9 +544,9 @@
     var geo = new THREE.ExtrudeGeometry(shape, {
       depth: CASSETTE.H,
       bevelEnabled: true,
-      bevelThickness: 0.02,
-      bevelSize: 0.015,
-      bevelSegments: 3,
+      bevelThickness: 0.03,
+      bevelSize: 0.035,
+      bevelSegments: 4,
       steps: 1,
       curveSegments: 1,
     });

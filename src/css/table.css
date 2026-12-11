@@ -282,6 +282,11 @@
 .cell-actions {
   text-align: right;
   white-space: nowrap;
+  padding-right: 16px;
+}
+
+.data-table thead th:last-child {
+  padding-right: 16px;
 }
 
 .row-actions {
