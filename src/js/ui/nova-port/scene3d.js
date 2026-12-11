@@ -19,8 +19,8 @@
   var SOFTWARE_RE = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i;
   var VISIBLE_RANGE = 2;
 
-  var PALLET = { W: 2.3, D: 1.5, H: 0.18, Y: -0.928 };
-  var CRATE = { W: 1.9, D: 1.2, H: 1.5, Y: PALLET.Y + PALLET.H + 0.005 };
+  var PALLET = { W: 2.3, D: 1.5, H: 0.18, Y: 0 };
+  var CRATE = { W: 1.9, D: 1.2, H: 1.5, Y: -0.9286 };
 
   var SCREEN_W = 1024;
   var SCREEN_H = 640;
@@ -112,6 +112,7 @@
     lastStageCode: null,
     lastActiveId: '',
     cassetteMap: null,
+    pallet: null,
     activeShadow: null,
     ground: null,
     shared: null,
@@ -607,7 +608,7 @@
             h: 0.16,
             d: 0.16,
             x: sx * (CRATE.W / 2),
-            y: cy + sy * (CRATE.H / 2),
+            y: sy < 0 ? CRATE.Y + 0.08 : CRATE.Y + CRATE.H - 0.08,
             z: sz * front,
           });
         });
@@ -615,7 +616,7 @@
     });
     var strapBoxes = [];
     [-0.55, 0.55].forEach(function (x) {
-      strapBoxes.push({ w: 0.09, h: CRATE.H + 0.02, d: 0.02, x: x, y: cy, z: front + 0.005 });
+      strapBoxes.push({ w: 0.09, h: CRATE.H, d: 0.02, x: x, y: cy, z: front + 0.005 });
       strapBoxes.push({ w: 0.09, h: 0.02, d: CRATE.D + 0.02, x: x, y: top + 0.03, z: 0 });
     });
     return {
@@ -790,7 +791,7 @@
     var s = state.shared;
     if (!s || !s.logoMat) return;
     var plane = new THREE.Mesh(s.logoGeo, s.logoMat);
-    plane.position.set(0, PALLET.Y + PALLET.H / 2 - 0.005, PALLET.D / 2 + 0.02);
+    plane.position.set(0, PALLET.H / 2 - 0.005, PALLET.D / 2 + 0.02);
     group.add(plane);
   }
 
@@ -816,11 +817,7 @@
         depthWrite: false,
       });
       state.shared.logoGeo = new THREE.PlaneGeometry(0.14, 0.14);
-      if (state.cassetteMap) {
-        state.cassetteMap.forEach(function (c) {
-          attachPalletLogo(c.group);
-        });
-      }
+      if (state.pallet) attachPalletLogo(state.pallet);
     };
     img.src = window.NovaLogo;
   }
@@ -849,8 +846,6 @@
       return mesh;
     };
 
-    addMesh(s.palletDeckGeo, s.woodMat);
-    addMesh(s.palletFrameGeo, s.woodDarkMat);
     addMesh(s.crateBodyGeo, s.crateMat);
     addMesh(s.crateFrameGeo, s.crateFrameMat);
     addMesh(s.crateMetalGeo, s.metalMat);
@@ -897,8 +892,6 @@
     screen.position.set(0, -0.05, front + 0.085);
     screen.userData.requestId = id;
     group.add(screen);
-
-    attachPalletLogo(group);
 
     return {
       id: id,
@@ -1418,7 +1411,7 @@
       var arch = Math.min(1, absOffset);
       var archSmooth = arch * arch * (3 - 2 * arch);
       var targetX = offset * 3.16;
-      var targetY = 0.04 + arch * 0.12;
+      var targetY = 0.04;
       var targetZ = 0.72 - archSmooth * 1.05 - Math.pow(Math.max(0, absOffset - 0.35), 1.15) * 0.88;
       var targetScale = Math.max(0.5, 1.12 - archSmooth * 0.3);
       var sideSign = offset === 0 ? 1 : offset > 0 ? 1 : -1;
@@ -1434,8 +1427,7 @@
       cassette.group.position.set(cassette.currentX, cassette.currentY, cassette.currentZ);
       cassette.group.scale.setScalar(cassette.currentScale);
       cassette.group.rotation.y = cassette.currentRotY + (offset === 0 ? state.userDragYaw : 0);
-      cassette.group.rotation.x =
-        offset === 0 ? -state.pointerSmooth.y * 0.1 + state.userDragPitch : 0;
+      cassette.group.rotation.x = offset === 0 ? state.userDragPitch : 0;
       cassette.group.rotation.z = 0;
 
       _tmpColor.copy(offset === 0 ? cassette.targetColor : cassette.dimColor);
@@ -1448,6 +1440,7 @@
     state.camera.lookAt(0, -0.12, 0);
 
     if (state.activeShadow) state.activeShadow.visible = list.length > 0;
+    if (state.pallet) state.pallet.visible = list.length > 0;
 
     state.renderer.render(state.scene, state.camera);
     scheduleNext();
@@ -1564,6 +1557,19 @@
       scene.add(rimLight);
 
       buildShared(renderer);
+
+      var palletGroup = new THREE.Group();
+      palletGroup.position.set(0, -1.18, 0.72);
+      var palletDeck = new THREE.Mesh(state.shared.palletDeckGeo, state.shared.woodMat);
+      palletDeck.castShadow = q.shadows;
+      palletDeck.receiveShadow = q.shadows;
+      var palletFrame = new THREE.Mesh(state.shared.palletFrameGeo, state.shared.woodDarkMat);
+      palletFrame.castShadow = q.shadows;
+      palletFrame.receiveShadow = q.shadows;
+      palletGroup.add(palletDeck, palletFrame);
+      scene.add(palletGroup);
+      state.pallet = palletGroup;
+
       loadPalletLogo();
 
       var ground = new THREE.Mesh(
@@ -1571,13 +1577,13 @@
         new THREE.ShadowMaterial({ opacity: 0.14 }),
       );
       ground.rotation.x = -Math.PI / 2;
-      ground.position.y = -1.01;
+      ground.position.y = -1.21;
       ground.receiveShadow = q.shadows;
       scene.add(ground);
       state.ground = ground;
 
       var activeShadow = new THREE.Mesh(state.shared.shadowPlaneGeo, state.shared.shadowMat);
-      activeShadow.position.set(0, -1.002, 0.72);
+      activeShadow.position.set(0, -1.195, 0.72);
       activeShadow.scale.set(1.14, 1.14, 1.14);
       scene.add(activeShadow);
       state.activeShadow = activeShadow;

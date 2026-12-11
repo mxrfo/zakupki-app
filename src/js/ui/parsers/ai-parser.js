@@ -4,9 +4,11 @@
   'use strict';
   var AI_TIMEOUT_MS = 45000;
   var PARSE_TIMEOUT_MS = 7000;
-  var AI_MAX_DIM = 800;
+  var AI_MAX_DIM = 640;
   var AI_JPEG_QUALITY = 0.85;
-  var AI_MAX_PAYLOAD_KB = 16;
+  // Корпоративный прокси режет запросы больше ~12 КБ, поэтому держим
+  // urlencoded-тело /ai с запасом: 7 КБ base64 + служебные поля.
+  var AI_MAX_PAYLOAD_KB = 7;
   var ICON_LINK =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
   var ICON_AI =
@@ -138,6 +140,13 @@
       '<label class="ai-label" for="ai-url-input">Ссылка на товар</label>' +
       '<input type="url" id="ai-url-input" class="ai-input" placeholder="https://...">' +
       '</div>' +
+      '<div class="ai-field">' +
+      '<label class="ai-label" for="ai-capture-json">Данные со страницы (из окна захвата)</label>' +
+      '<div style="display:flex;gap:8px;align-items:center;">' +
+      '<input type="text" id="ai-capture-json" class="ai-input" style="flex:1;" placeholder=\'JSON: {"name":"...","price":123}\'>' +
+      '<button type="button" class="btn" onclick="pasteCaptureJson()">Вставить</button>' +
+      '</div>' +
+      '</div>' +
       '<div class="ai-field ai-field--mode">' +
       '<div class="ai-radio-group">' +
       '<label class="ai-radio"><input type="radio" name="ai-parse-mode" value="ai"> <span>С помощью ИИ</span></label>' +
@@ -200,6 +209,15 @@
     if (urlInput) {
       urlInput.addEventListener('input', function () {
         if (!_aiFile && urlInput.value.trim()) selectParseMode('standard');
+      });
+    }
+    var captureInput = document.getElementById('ai-capture-json');
+    if (captureInput) {
+      captureInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          applyCaptureJson(captureInput.value);
+        }
       });
     }
   }
@@ -418,6 +436,8 @@
     var url = input ? input.value.trim() : '';
     window._aiParseTarget = { root: root, input: input };
     document.getElementById('ai-url-input').value = url;
+    var captureInput = document.getElementById('ai-capture-json');
+    if (captureInput) captureInput.value = '';
     clearAiFile();
     setStatus('', 'none');
     document.getElementById('ai-parse-btn-text').innerText = 'Просканировать';
@@ -502,6 +522,73 @@
       if (p2) window.calculateRowTotal(p2);
     }
   }
+
+  // ============================================================
+  // Данные из букмарклета-захвата: компактный JSON со страницы
+  // товара (разбирается локально в окне /collector, сюда не грузится
+  // тяжёлый HTML, поэтому лимит корпоративного прокси не мешает).
+  // ============================================================
+  function applyCaptureJson(text) {
+    text = String(text || '').trim();
+    if (!text) return;
+    var data;
+    try {
+      data = JSON.parse(text);
+    } catch (e) {
+      setStatus('Это не JSON - вставь данные из окна захвата', 'err');
+      return;
+    }
+    var target = window._aiParseTarget;
+    if (!target) {
+      setStatus('Сначала добавь ссылку на товар', 'err');
+      return;
+    }
+    var input = document.getElementById('ai-capture-json');
+    if (input) input.value = text;
+
+    applyParsed(target.root, data || {});
+
+    var noteEl = target.root.tagName === 'TR' ? null : target.root.querySelector('.det-note');
+    if (noteEl) {
+      var parts = [];
+      if (data.characteristics && typeof data.characteristics === 'object') {
+        parts.push(
+          'Характеристики: ' +
+            Object.keys(data.characteristics)
+              .map(function (k) {
+                return k + ': ' + data.characteristics[k];
+              })
+              .join('; '),
+        );
+      }
+      if (data.description && !String(noteEl.value || '').trim()) {
+        parts.push(String(data.description));
+      }
+      if (parts.length) {
+        var extra = parts.join(' | ').slice(0, 300);
+        noteEl.value = String(noteEl.value || '').trim() ? noteEl.value + '; ' + extra : extra;
+        noteEl.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+    setStatus('Данные со страницы применены', 'ok');
+    if (typeof window.showToast === 'function')
+      window.showToast('Данные со страницы применены', 'success');
+  }
+
+  window.pasteCaptureJson = function () {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(
+        function (text) {
+          applyCaptureJson(text);
+        },
+        function () {
+          setStatus('Браузер не дал доступ к буферу - вставь JSON в поле вручную', 'err');
+        },
+      );
+    } else {
+      setStatus('Вставь JSON в поле вручную и нажми Enter', 'err');
+    }
+  };
 
   function fetchWithTimeout(url, options, ms) {
     var ctrl = new AbortController();
