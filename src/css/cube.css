@@ -216,8 +216,8 @@
 }
 
 .action-dock__btn[data-dock="question"] {
-  border-color: var(--stage-color, #ea580c);
-  color: var(--stage-color, #ea580c);
+  border-color: var(--line-strong);
+  color: var(--ink);
 }
 
 .action-dock__btn--rework:hover,

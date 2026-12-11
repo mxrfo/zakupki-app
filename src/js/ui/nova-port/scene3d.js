@@ -7,7 +7,7 @@
    - ровно 5 видимых кассет (VISIBLE_RANGE = 2);
    - трапециевидный корпус, 6 ячеек, гофрированная насадка, шильдики;
    - фронтальный OLED 1024×640 с двухбуферным кроссфейдом;
-   - ховер-интенты кнопок дока меняют баннер и LED-бар;
+   - ховер-интенты кнопок дока меняют баннер на экране;
    - качество адаптируется под слабое железо.
    ============================================================ */
 
@@ -136,7 +136,6 @@
 
   var _vec2 = new THREE.Vector2();
   var _tmpColor = new THREE.Color();
-  var _intentColor = new THREE.Color();
 
   function detectQuality(software) {
     if (software) return 'software';
@@ -714,7 +713,6 @@
         metalness: 0.2,
       }),
       bezelGeo: new THREE.RoundedBoxGeometry(1.66, 1.04, 0.065, 3, 0.04),
-      ledGeo: new THREE.RoundedBoxGeometry(1.56, 0.036, 0.04, 2, 0.015),
       screenGeo: new THREE.PlaneGeometry(1.56, 0.96),
       screwGeo: new THREE.CylinderGeometry(0.018, 0.018, 0.012, 10),
       shadowPlaneGeo: (function () {
@@ -754,7 +752,6 @@
             state.shared.bodyGeo,
             state.shared.packingGeo,
             state.shared.bezelGeo,
-            state.shared.ledGeo,
             state.shared.screenGeo,
             state.shared.screwGeo,
             state.shared.shadowPlaneGeo,
@@ -801,7 +798,6 @@
         cassette.signature = signature;
         cassette.targetColor.set(meta.color);
         updateScreen(cassette, item, '');
-        updateLed(cassette, item, '');
       }
     });
 
@@ -823,8 +819,6 @@
       roughness: 0.28,
       metalness: 0.36,
       envMapIntensity: 1.05,
-      transparent: true,
-      opacity: 1,
     });
     var body = new THREE.Mesh(s.bodyGeo, bodyMat);
     body.castShadow = q.shadows;
@@ -854,30 +848,19 @@
       group.add(packing);
     }
 
-    // Шильдики СМКА® на наклонных стенках
-    [1, -1].forEach(function (side) {
-      var plate = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.16), s.labelMat);
-      var halfW = (CASSETTE.W_FRONT + CASSETTE.W_BACK) / 4;
-      plate.position.set(side * (halfW + 0.02), 0.08, 0);
-      plate.rotation.y = side * (Math.PI / 2 + SIDE_WALL_ANGLE);
-      group.add(plate);
-    });
+    // Шильдик СМКА®: одна сторона, с отступом от угла
+    var plateZ = CASSETTE.D / 2 - 0.36;
+    var plateY = 0.36;
+    var plateX = widthAt(plateZ) / 2 + 0.02;
+    var plate = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.16), s.labelMat);
+    plate.position.set(plateX, plateY, plateZ);
+    plate.rotation.y = Math.PI / 2 + SIDE_WALL_ANGLE;
+    group.add(plate);
 
     // OLED-панель
     var bezel = new THREE.Mesh(s.bezelGeo, s.bezelMat);
     bezel.position.set(0, 0.0, CASSETTE.D / 2 + 0.05);
     group.add(bezel);
-
-    var ledMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(stageColor),
-      emissive: new THREE.Color(stageColor),
-      emissiveIntensity: 1.4,
-      roughness: 0.3,
-      metalness: 0.2,
-    });
-    var led = new THREE.Mesh(s.ledGeo, ledMat);
-    led.position.set(0, 0.47, CASSETTE.D / 2 + 0.09);
-    group.add(led);
 
     if (q.screws) {
       [-1, 1].forEach(function (sx) {
@@ -918,7 +901,6 @@
       screenMat: screenMat,
       screenTex: screenTex,
       screenCanvas: screenCanvas,
-      ledMat: ledMat,
       targetColor: new THREE.Color(stageColor),
       dimColor: new THREE.Color(stageColor).multiplyScalar(0.45),
       signature: requestSignature(item),
@@ -935,15 +917,6 @@
     cassette.screenTex.needsUpdate = true;
   }
 
-  function updateLed(cassette, item, intentKey) {
-    var color = INTENT_COLORS[intentKey];
-    if (!color && window.NovaData) color = window.NovaData.getNovaStageMeta(item).color;
-    if (!color) color = '#B0B2B5';
-    _intentColor.set(color);
-    cassette.ledMat.color.copy(_intentColor);
-    cassette.ledMat.emissive.copy(_intentColor);
-  }
-
   function setScreenIntent(intentKey) {
     if (intentKey === state.intentKey) return;
     state.intentKey = intentKey;
@@ -954,7 +927,6 @@
     var item = state.itemMap ? state.itemMap[id] : null;
     if (!cassette || !item) return;
     updateScreen(cassette, item, intentKey);
-    updateLed(cassette, item, intentKey);
   }
 
   // ── Оверлеи ────────────────────────────────────────────
@@ -1414,9 +1386,6 @@
       state.intentKey = '';
       updateStageMeta();
       renderDock();
-      var freshCassette = state.cassetteMap.get(currentActiveId);
-      var freshItem = state.itemMap ? state.itemMap[currentActiveId] : null;
-      if (freshCassette && freshItem) updateLed(freshCassette, freshItem, '');
       if (window.NovaApp) window.NovaApp.updateMetrics();
     }
 
@@ -1465,7 +1434,6 @@
 
       _tmpColor.copy(offset === 0 ? cassette.targetColor : cassette.dimColor);
       cassette.bodyMat.color.lerp(_tmpColor, damp8);
-      cassette.bodyMat.opacity = offset === 0 ? 1 : 0.55;
     }
 
     state.camera.position.x += (state.pointerSmooth.x * 0.28 - state.camera.position.x) * damp4;
@@ -1705,7 +1673,6 @@
       state.cassetteMap.forEach(function (c) {
         c.screenMat.dispose();
         c.screenTex.dispose();
-        c.ledMat.dispose();
         c.bodyMat.dispose();
       });
       state.cassetteMap.clear();
@@ -1715,7 +1682,6 @@
         'bodyGeo',
         'packingGeo',
         'bezelGeo',
-        'ledGeo',
         'screenGeo',
         'screwGeo',
         'shadowPlaneGeo',
