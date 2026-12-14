@@ -179,6 +179,13 @@ function purchaseActionFlags(item, ctx) {
   );
 
   // manager в «Все» не получает менеджерских кнопок; head получает их именно в «Все».
+  // В «Мои запросы» workflow-кнопки (заполнить, исправить, сравнить, счёт,
+  // согласование, доставка) остаются только админу: остальные работают с ними
+  // во «Входящих», а в «Моих» видят лишь действия создателя.
+  const workflowAllowed =
+    isAdmin ||
+    (isManager && tab !== 'all' && tab !== 'my_requests') ||
+    ((isHead || isEcon) && tab !== 'my_requests');
   const canFillData =
     isAdmin || (isManager && tab !== 'all') || (isHead && (tab === 'all' || tab === ''));
   const canUploadInvoice = isAdmin || (isManager && tab !== 'all') || isHead;
@@ -187,12 +194,19 @@ function purchaseActionFlags(item, ctx) {
     sendToWork:
       isCreator && isCreation && (tab === '' || tab === 'my_requests') && !hasBeenSentToWork,
     confirmReceipt: (isCreator || isAdmin) && deliveryAssigned && isDeliveryStage,
-    fillData: canFillData && isCollection,
-    uploadInvoice: canUploadInvoice && isInvoiceUpload,
-    approveTerms: isEconRole && isTermsApproval,
-    processInvoice: isEconRole && isInvoiceProcessing,
+    fillData: workflowAllowed && canFillData && isCollection,
+    uploadInvoice: workflowAllowed && canUploadInvoice && isInvoiceUpload,
+    approveTerms: workflowAllowed && isEconRole && isTermsApproval,
+    processInvoice: workflowAllowed && isEconRole && isInvoiceProcessing,
     manageDelivery:
-      (isAdmin || (isManager && tab !== 'all') || isHead) && isDeliveryStage && paymentConfirmed,
+      workflowAllowed &&
+      (isAdmin || (isManager && tab !== 'all') || isHead) &&
+      isDeliveryStage &&
+      paymentConfirmed,
+    correctData:
+      workflowAllowed && (isAdmin || isManager || isHead) && stageName.includes('корректировк'),
+    compareSuppliers:
+      workflowAllowed && (isManager || isEconRole) && stageName.includes('корректировк'),
     deliveryAssigned,
   };
 }
@@ -1112,10 +1126,10 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
         if (actionFlags.fillData && !dataSent) {
           buttonsHtml += `<button type="button" class="btn purchase-card__btn--info" onclick="event.stopPropagation(); openDataModal(${safeId})">${novaBtnIcon('edit', 'purchase-card__btn-icon--info')}<span>Заполнить</span></button>`;
         }
-        if ((isMgrUI || isHeadUI) && stName.includes('корректировк') && !dataSent) {
+        if (actionFlags.correctData && !dataSent) {
           buttonsHtml += `<button type="button" class="btn purchase-card__btn--rework" onclick="event.stopPropagation(); openDataModal(${safeId})">${novaBtnIcon('rotate-ccw', 'purchase-card__btn-icon--rework')}<span>Исправить данные</span></button>`;
         }
-        if ((isMgrUI || isEconUI) && stName.includes('корректировк')) {
+        if (actionFlags.compareSuppliers) {
           buttonsHtml += renderSupplierComparisonActions(item, safeId, isEconUI, isMgrUI);
         }
         if (actionFlags.uploadInvoice) {
@@ -1470,10 +1484,10 @@ function renderTable(container, filtered) {
       if (actionFlags.fillData && !dataSent) {
         buttonsHtml += `<button class="btn btn-sm" onclick="event.stopPropagation(); openDataModal(${safeId})">Заполнить</button>`;
       }
-      if ((isMgrUI || isHeadUI) && stName.includes('корректировк') && !dataSent) {
+      if (actionFlags.correctData && !dataSent) {
         buttonsHtml += `<button class="btn btn-sm" onclick="event.stopPropagation(); openDataModal(${safeId})">Исправить данные</button>`;
       }
-      if ((isMgrUI || isEconUI) && stName.includes('корректировк')) {
+      if (actionFlags.compareSuppliers) {
         buttonsHtml += renderSupplierComparisonActions(item, safeId, isEconUI, isMgrUI);
       }
       if (

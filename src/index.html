@@ -570,6 +570,15 @@
               </div>
             </div>
             <div class="step-panel" data-step="2">
+              <div class="create-field">
+                <label for="create-short-desc">Краткое описание (что нужно закупить) *</label>
+                <input
+                  type="text"
+                  id="create-short-desc"
+                  required
+                  placeholder="Например: оборудование и комплектующие для участка №3"
+                />
+              </div>
               <details class="ai-inline">
                 <summary class="ai-inline__head">
                   <span class="ai-inline__title">
@@ -672,15 +681,6 @@
                   </div>
                 </div>
               </details>
-              <div class="create-field">
-                <label for="create-short-desc">Краткое описание (что нужно закупить) *</label>
-                <input
-                  type="text"
-                  id="create-short-desc"
-                  required
-                  placeholder="Например: оборудование и комплектующие для участка №3"
-                />
-              </div>
               <div class="position-list-header">
                 <span class="position-list-title"
                   >Позиции закупки · <b id="create-pos-count">0</b></span
@@ -770,13 +770,19 @@
                   <span class="capture-bridge-label">Код:</span>
                   <code id="capture-bridge-code" class="capture-bridge-code">--------</code>
                   <button type="button" class="btn btn-sm" id="capture-bridge-copy">
-                    Копировать
+                    Скопировать
                   </button>
                   <button type="button" class="btn btn-sm" id="capture-bridge-refresh">
                     Обновить
                   </button>
-                  <button type="button" class="btn btn-sm" id="capture-bridge-clear">
-                    Очистить
+                  <button
+                    type="button"
+                    class="capture-bridge-setup-toggle"
+                    id="capture-bridge-setup-toggle"
+                    aria-expanded="false"
+                    aria-controls="capture-bridge-setup"
+                  >
+                    Настроить захват
                   </button>
                   <button type="button" class="btn btn-sm" id="capture-bridge-apply" hidden>
                     Применить захват (0)
@@ -784,6 +790,33 @@
                   <span id="capture-bridge-status" class="capture-bridge-status" aria-live="polite"
                     >Синхронизация: не выполнялась</span
                   >
+                  <div class="capture-bridge-setup" id="capture-bridge-setup" hidden>
+                    <input
+                      type="text"
+                      id="capture-bridge-code-input"
+                      class="capture-bridge-code-input"
+                      maxlength="8"
+                      placeholder="AB2CDE34"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                    <button type="button" class="btn btn-sm" id="capture-bridge-code-save">
+                      Сохранить код
+                    </button>
+                    <a
+                      id="capture-bridge-bookmarklet"
+                      class="capture-bridge-bookmarklet"
+                      href="#"
+                      draggable="true"
+                      >Закладка: Захватить</a
+                    >
+                    <button type="button" class="btn btn-sm" id="capture-bridge-clear">
+                      Очистить
+                    </button>
+                    <p class="capture-bridge-setup-hint">
+                      Перетащите ссылку на панель закладок или скопируйте её адрес.
+                    </p>
+                  </div>
                 </span>
               </div>
             </div>

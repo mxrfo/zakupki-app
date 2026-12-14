@@ -26,6 +26,9 @@
   var _relayCodePersistWarned = false;
   var _tabId = '';
 
+  var _bookmarkletHref = '';
+  var _bookmarkletLoadPromise = null;
+
   var _appliedCaptureIds = Object.create(null);
   var _captureApplyMode = 'create';
 
@@ -1210,6 +1213,180 @@
     }
   }
 
+  function _getBookmarkletAnchor() {
+    try {
+      if (typeof document === 'undefined' || typeof document.getElementById !== 'function')
+        return null;
+      return document.getElementById('capture-bridge-bookmarklet');
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function _applyBookmarkletHref(href) {
+    try {
+      var a = _getBookmarkletAnchor();
+      if (!a) return;
+      if (typeof a.setAttribute === 'function') a.setAttribute('href', href || '#');
+      else a.href = href || '#';
+    } catch (e) {}
+  }
+
+  function ensureBookmarkletHref() {
+    try {
+      if (_bookmarkletHref) {
+        _applyBookmarkletHref(_bookmarkletHref);
+        return Promise.resolve(_bookmarkletHref);
+      }
+      if (_bookmarkletLoadPromise) return _bookmarkletLoadPromise;
+      _bookmarkletLoadPromise = fetch(CAPTURE_BRIDGE_ORIGIN + '/bookmarklet', {
+        method: 'GET',
+      })
+        .then(function (response) {
+          if (!response || !response.ok) throw new Error('bookmarklet http');
+          return response.json().catch(function () {
+            return null;
+          });
+        })
+        .then(function (data) {
+          var href =
+            data && data.ok === true && typeof data.bookmarklet === 'string'
+              ? String(data.bookmarklet)
+              : '';
+          if (href.indexOf('javascript:') !== 0) throw new Error('bookmarklet invalid');
+          _bookmarkletHref = href;
+          _applyBookmarkletHref(_bookmarkletHref);
+          return _bookmarkletHref;
+        })
+        .catch(function () {
+          _applyBookmarkletHref('#');
+          return '';
+        })
+        .then(
+          function (result) {
+            _bookmarkletLoadPromise = null;
+            return result;
+          },
+          function () {
+            _bookmarkletLoadPromise = null;
+            _applyBookmarkletHref('#');
+            return '';
+          },
+        );
+      return _bookmarkletLoadPromise;
+    } catch (e) {
+      _bookmarkletLoadPromise = null;
+      _applyBookmarkletHref('#');
+      return Promise.resolve('');
+    }
+  }
+
+  function toggleCaptureSetup() {
+    try {
+      var panel =
+        typeof document !== 'undefined' ? document.getElementById('capture-bridge-setup') : null;
+      var toggle =
+        typeof document !== 'undefined'
+          ? document.getElementById('capture-bridge-setup-toggle')
+          : null;
+      if (!panel) return false;
+      var willOpen = !!panel.hidden;
+      panel.hidden = !willOpen;
+      if (toggle && typeof toggle.setAttribute === 'function') {
+        toggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      }
+      if (willOpen) {
+        try {
+          var input = document.getElementById('capture-bridge-code-input');
+          var code = ensureRelayCode();
+          if (input && !input.value && code) input.value = code;
+        } catch (e2) {}
+        ensureBookmarkletHref();
+      }
+      return willOpen;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function handleSaveRelayCode() {
+    try {
+      var input =
+        typeof document !== 'undefined'
+          ? document.getElementById('capture-bridge-code-input')
+          : null;
+      var raw = input && typeof input.value === 'string' ? input.value : '';
+      var code = raw.trim().toUpperCase();
+      if (!_isValidRelayCode(code)) {
+        if (typeof showToast === 'function') {
+          showToast('Код должен содержать 8 символов (A-Z, 2-9).', 'error');
+        }
+        return false;
+      }
+
+      var current = '';
+      try {
+        current = ensureRelayCode();
+      } catch (e0) {
+        current = _relayCode || '';
+      }
+
+      if (current === code) {
+        try {
+          if (input) input.value = code;
+        } catch (e1) {}
+        updateCaptureBridgeStatus();
+        if (typeof showToast === 'function') {
+          showToast('Код уже используется.', 'success');
+        }
+        return true;
+      }
+
+      var queue = getAppCaptureQueue();
+      if (Array.isArray(queue) && queue.length > 0) {
+        var confirmed = false;
+        try {
+          if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
+            confirmed = !!window.confirm(
+              'Заменить код? Захваты для старого кода перестанут приходить.',
+            );
+          } else if (typeof confirm === 'function') {
+            confirmed = !!confirm('Заменить код? Захваты для старого кода перестанут приходить.');
+          } else {
+            confirmed = false;
+          }
+        } catch (e2) {
+          confirmed = false;
+        }
+        if (!confirmed) return false;
+      }
+
+      var persisted = _safeSetStorage(RELAY_CODE_KEY, code);
+      if (!persisted) {
+        if (typeof showToast === 'function') {
+          showToast('Не удалось сохранить код.', 'error');
+        }
+        return false;
+      }
+
+      _relayCode = code;
+      _relayCodePersistWarned = false;
+      _setSyncState('', 'Синхронизация: не выполнялась');
+      try {
+        if (input) input.value = code;
+      } catch (e3) {}
+      updateCaptureBridgeStatus();
+      if (typeof showToast === 'function') {
+        showToast('Код сохранён', 'success');
+      }
+      return true;
+    } catch (e) {
+      if (typeof showToast === 'function') {
+        showToast('Не удалось сохранить код.', 'error');
+      }
+      return false;
+    }
+  }
   function _initCaptureBridge() {
     try {
       ensureRelayCode();
@@ -1235,6 +1412,28 @@
           handleClearClick();
         });
       }
+
+      var setupToggle = document.getElementById('capture-bridge-setup-toggle');
+      if (setupToggle && typeof setupToggle.addEventListener === 'function') {
+        setupToggle.addEventListener('click', function () {
+          toggleCaptureSetup();
+        });
+      }
+      var codeSaveBtn = document.getElementById('capture-bridge-code-save');
+      if (codeSaveBtn && typeof codeSaveBtn.addEventListener === 'function') {
+        codeSaveBtn.addEventListener('click', function () {
+          handleSaveRelayCode();
+        });
+      }
+      var codeInput = document.getElementById('capture-bridge-code-input');
+      if (codeInput && typeof codeInput.addEventListener === 'function') {
+        codeInput.addEventListener('keydown', function (e) {
+          if (e && e.key === 'Enter') {
+            e.preventDefault();
+            handleSaveRelayCode();
+          }
+        });
+      }
       var modalCreate = document.getElementById('modal-create');
       if (modalCreate && typeof modalCreate.addEventListener === 'function') {
         modalCreate.addEventListener('click', _handleCreateModalClick);
@@ -1248,6 +1447,7 @@
       if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
         window.addEventListener('focus', _handleWindowFocus);
       }
+      ensureBookmarkletHref();
       if (_isDocumentVisible()) {
         _startRelayPolling();
         pullRelayCaptures();
@@ -1288,6 +1488,9 @@
   window.clearAllCaptures = clearAllCaptures;
   window.handleClearClick = handleClearClick;
   window.handleRefreshClick = handleRefreshClick;
+  window.toggleCaptureSetup = toggleCaptureSetup;
+  window.handleSaveRelayCode = handleSaveRelayCode;
+  window.ensureBookmarkletHref = ensureBookmarkletHref;
 
   if (typeof document !== 'undefined' && document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', _initCaptureBridge);

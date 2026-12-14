@@ -51,6 +51,11 @@ function loadBridge(overrides = {}) {
       'capture-bridge-copy': makeEl(),
       'capture-bridge-refresh': makeEl(),
       'capture-bridge': makeEl(),
+      'capture-bridge-setup-toggle': makeEl(),
+      'capture-bridge-setup': makeEl({ hidden: true }),
+      'capture-bridge-code-input': makeEl(),
+      'capture-bridge-code-save': makeEl(),
+      'capture-bridge-bookmarklet': makeEl(),
     },
     overrides.elements || {},
   );
@@ -1878,4 +1883,147 @@ test('handleRefreshClick: failure shows error toast and error status and reenabl
   assert.ok(env.toasts.some((t) => t.type === 'error' && t.msg === 'Ошибка синхронизации'));
   assert.equal(env.elements['capture-bridge'].getAttribute('data-state'), 'error');
   assert.equal(btn.disabled, false);
+});
+
+test('toggleCaptureSetup toggles hidden and aria-expanded and prefill+bookmarklet on open', async () => {
+  const fetchCalls = [];
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
+    fetch: async (url) => {
+      fetchCalls.push(String(url));
+      if (String(url).endsWith('/bookmarklet')) {
+        return {
+          ok: true,
+          json: async () => ({ ok: true, bookmarklet: "javascript:(function(){alert('x')})()" }),
+        };
+      }
+      return { ok: true, json: async () => ({ captures: [] }) };
+    },
+  });
+  await flush();
+
+  const panel = env.elements['capture-bridge-setup'];
+  const toggle = env.elements['capture-bridge-setup-toggle'];
+  const input = env.elements['capture-bridge-code-input'];
+  const link = env.elements['capture-bridge-bookmarklet'];
+
+  // init fetches bookmarklet once
+  const bookmarkletCallsInit = fetchCalls.filter((u) => u.endsWith('/bookmarklet')).length;
+  assert.equal(bookmarkletCallsInit, 1);
+  assert.equal(link.getAttribute('href'), "javascript:(function(){alert('x')})()");
+
+  // panel is hidden initially
+  assert.equal(panel.hidden, true);
+
+  // open
+  const opened = env.sandbox.toggleCaptureSetup();
+  assert.equal(opened, true);
+  assert.equal(panel.hidden, false);
+  assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+  assert.equal(input.value, 'ABCD2345');
+
+  // open again should not refetch (cached)
+  env.sandbox.toggleCaptureSetup(); // close
+  env.sandbox.toggleCaptureSetup(); // open
+  const bookmarkletCallsAfter = fetchCalls.filter((u) => u.endsWith('/bookmarklet')).length;
+  assert.equal(bookmarkletCallsAfter, 1);
+
+  // close
+  const opened2 = env.sandbox.toggleCaptureSetup();
+  assert.equal(opened2, false);
+  assert.equal(panel.hidden, true);
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+});
+
+test('handleSaveRelayCode rejects invalid code with toast and does not store', () => {
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
+  });
+  env.elements['capture-bridge-code-input'].value = 'abc';
+  const ok = env.sandbox.handleSaveRelayCode();
+  assert.equal(ok, false);
+  assert.equal(env.store.get('zakupki.relay.code.v1'), 'ABCD2345');
+  assert.ok(env.toasts.some((t) => t.type === 'error' && /8 символов/.test(t.msg)));
+});
+
+test('handleSaveRelayCode saves valid trimmed uppercase code, resets relay code and updates status', () => {
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
+  });
+  env.elements['capture-bridge-code-input'].value = '  ab2cde34  ';
+  const ok = env.sandbox.handleSaveRelayCode();
+  assert.equal(ok, true);
+  assert.equal(env.store.get('zakupki.relay.code.v1'), 'AB2CDE34');
+  assert.equal(env.elements['capture-bridge-code'].textContent, 'AB2CDE34');
+  assert.ok(env.toasts.some((t) => t.type === 'success' && /Код сохранён/.test(t.msg)));
+  assert.match(env.elements['capture-bridge-status'].textContent, /не выполнялась/);
+});
+
+test('handleSaveRelayCode confirms when queue non-empty; cancel keeps old code', () => {
+  const now = 1_700_000_000_000;
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: {
+      'zakupki.relay.code.v1': 'ABCD2345',
+      'zakupki.app.captures.v1': JSON.stringify([validCapture({ id: 'cap-1', ts: now })]),
+    },
+  });
+  env.sandbox.Date.now = () => now;
+  let asked = '';
+  env.sandbox.confirm = (msg) => {
+    asked = String(msg);
+    return false;
+  };
+  env.sandbox.window.confirm = env.sandbox.confirm;
+  env.elements['capture-bridge-code-input'].value = 'ZZZZ2222';
+  const ok = env.sandbox.handleSaveRelayCode();
+  assert.equal(ok, false);
+  assert.match(asked, /Заменить код/);
+  assert.equal(env.store.get('zakupki.relay.code.v1'), 'ABCD2345');
+});
+
+test('handleSaveRelayCode confirms when queue non-empty; accept persists new code', () => {
+  const now = 1_700_000_000_000;
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: {
+      'zakupki.relay.code.v1': 'ABCD2345',
+      'zakupki.app.captures.v1': JSON.stringify([validCapture({ id: 'cap-1', ts: now })]),
+    },
+  });
+  env.sandbox.Date.now = () => now;
+  env.sandbox.confirm = () => true;
+  env.sandbox.window.confirm = env.sandbox.confirm;
+  env.elements['capture-bridge-code-input'].value = 'ZZZZ2222';
+  const ok = env.sandbox.handleSaveRelayCode();
+  assert.equal(ok, true);
+  assert.equal(env.store.get('zakupki.relay.code.v1'), 'ZZZZ2222');
+  assert.equal(env.elements['capture-bridge-code'].textContent, 'ZZZZ2222');
+});
+
+test('ensureBookmarkletHref keeps # on fetch error (no poll refetch, retry only on explicit call)', async () => {
+  const fetchCalls = [];
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
+    fetch: async (url) => {
+      fetchCalls.push(String(url));
+      if (String(url).endsWith('/bookmarklet')) {
+        return { ok: false, status: 500, json: async () => ({}) };
+      }
+      return { ok: true, json: async () => ({ captures: [] }) };
+    },
+  });
+  await flush();
+  const link = env.elements['capture-bridge-bookmarklet'];
+  assert.equal(link.getAttribute('href'), '#');
+  const count = fetchCalls.filter((u) => u.endsWith('/bookmarklet')).length;
+  assert.equal(count, 1);
+  // no extra fetch from polling tick (no polling happened, but ensure no implicit refetch)
+  await flush();
+  const countAfterFlush = fetchCalls.filter((u) => u.endsWith('/bookmarklet')).length;
+  assert.equal(countAfterFlush, 1);
 });

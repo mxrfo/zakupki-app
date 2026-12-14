@@ -140,7 +140,7 @@ function replaceCssLink(html, css) {
 
 function removeApplicationJsScripts(html) {
   const sourceScriptPattern =
-    /<script\b(?=[^>]*\bsrc\s*=\s*["']src\/js\/)[^>]*\bsrc\s*=\s*["']src\/js\/[^"']+\.js(?:\?[^"']*)?["'][^>]*>\s*<\/script>/gi;
+    /<script\b(?=[^>]*\bsrc\s*=\s*["']src\/(?:js|vendor)\/)[^>]*\bsrc\s*=\s*["']src\/(?:js|vendor)\/[^"']+\.js(?:\?[^"']*)?["'][^>]*>\s*<\/script>/gi;
   return html.replace(sourceScriptPattern, (match) => {
     if (
       match.includes('bx24-standalone.js') &&

@@ -316,6 +316,37 @@ test('delivery badge appears once term and place are saved', () => {
   );
 });
 
+test('my requests hides workflow stage actions from a manager', () => {
+  const rules = loadRules();
+  const ctx = { ...makeCtx('manager', 'Корректировка данных'), tab: 'my_requests' };
+  const flags = rules.purchaseActionFlags(makeItem(), ctx);
+  [
+    'fillData',
+    'uploadInvoice',
+    'approveTerms',
+    'processInvoice',
+    'manageDelivery',
+    'correctData',
+    'compareSuppliers',
+  ].forEach((name) => assert.equal(flags[name], false, name));
+});
+
+test('my requests keeps workflow stage actions for admin', () => {
+  const rules = loadRules();
+  const ctx = { ...makeCtx('admin', 'Корректировка данных'), tab: 'my_requests' };
+  const flags = rules.purchaseActionFlags(makeItem(), ctx);
+  assert.equal(flags.correctData, true);
+  assert.equal(flags.compareSuppliers, true);
+});
+
+test('manager in all requests keeps no workflow actions', () => {
+  const rules = loadRules();
+  const ctx = { ...makeCtx('manager', 'Корректировка данных'), tab: 'all' };
+  const flags = rules.purchaseActionFlags(makeItem(), ctx);
+  assert.equal(flags.correctData, false);
+  assert.equal(flags.compareSuppliers, false);
+});
+
 test('head in all requests gets manager actions for own department', () => {
   const rules = loadRules();
   const headCtx = { ...makeCtx('head', 'Сбор данных'), tab: 'all' };
