@@ -748,6 +748,65 @@
   align-items: center;
   gap: 8px;
   padding-top: 8px;
+  flex-wrap: wrap;
+}
+
+.capture-bridge {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.capture-bridge-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-dim);
+}
+
+.capture-bridge-code {
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-btn);
+  background: var(--surface-elevated);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  letter-spacing: 0.08em;
+}
+
+.capture-bridge-status {
+  flex-basis: 100%;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ink-dim);
+}
+
+.capture-bridge[data-state="error"] .capture-bridge-status {
+  color: var(--danger);
+}
+
+.capture-bridge[data-state="ok"] .capture-bridge-status {
+  color: var(--success);
+}
+
+.capture-bridge[data-state="warn"] .capture-bridge-status {
+  color: var(--warning-strong);
+}
+
+@media (max-width: 720px) {
+  .capture-bridge {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .capture-bridge-status {
+    text-align: left;
+  }
 }
 
 .position-nav {

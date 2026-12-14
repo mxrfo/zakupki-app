@@ -766,20 +766,22 @@
                   </svg>
                   Добавить позицию
                 </button>
-                <button
-                  type="button"
-                  class="btn btn-sm"
-                  id="capture-bridge-connect"
-                  onclick="openCaptureBridge()"
-                >
-                  Подключить захват
-                </button>
-                <button type="button" class="btn btn-sm" id="capture-bridge-apply" hidden>
-                  Применить захват (0)
-                </button>
-                <span id="capture-bridge-status" class="capture-bridge-status" aria-live="polite"
-                  >Захват: не подключён · Битрикс24: нет</span
-                >
+                <span class="capture-bridge">
+                  <span class="capture-bridge-label">Код:</span>
+                  <code id="capture-bridge-code" class="capture-bridge-code">--------</code>
+                  <button type="button" class="btn btn-sm" id="capture-bridge-copy">
+                    Копировать
+                  </button>
+                  <button type="button" class="btn btn-sm" id="capture-bridge-refresh">
+                    Обновить
+                  </button>
+                  <button type="button" class="btn btn-sm" id="capture-bridge-apply" hidden>
+                    Применить захват (0)
+                  </button>
+                  <span id="capture-bridge-status" class="capture-bridge-status" aria-live="polite"
+                    >Синхронизация: не выполнялась</span
+                  >
+                </span>
               </div>
             </div>
             <div class="step-panel" data-step="3">
@@ -1564,7 +1566,7 @@
       </div>
     </div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <script src="src/js/vendor/three.global.js" defer></script>
+    <script src="src/vendor/three.global.js" defer></script>
     <script src="src/js/core/pure-utils.js" defer></script>
     <script src="src/js/core/supplier-comparison.js" defer></script>
     <script src="src/js/core/config.js" defer></script>
@@ -1613,7 +1615,6 @@
     <script src="src/js/logic/settings/absence.js" defer></script>
     <script src="src/js/logic/settings/bot.js" defer></script>
     <script src="src/js/logic/actions.js" defer></script>
-    <script src="src/js/core/bx24-standalone.js" defer></script>
     <script src="src/js/core/init.js" defer></script>
   </body>
 </html>

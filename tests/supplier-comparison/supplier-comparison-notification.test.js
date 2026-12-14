@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(require.resolve('../src/js/api/notifications.js'), 'utf8');
+const source = fs.readFileSync(require.resolve('../../src/js/api/notifications.js'), 'utf8');
 
 function loadNotifications(calls) {
   const sandbox = {

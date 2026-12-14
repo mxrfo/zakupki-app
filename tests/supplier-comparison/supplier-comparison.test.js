@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const sc = require('../src/js/core/supplier-comparison.js');
+const sc = require('../../src/js/core/supplier-comparison.js');
 
 test('offer total uses VAT-inclusive unit price times quantity', () => {
   assert.equal(sc.offerTotal({ price: '69 600', qty: 1 }), 69600);
@@ -370,7 +370,7 @@ test('supplier selection requires every existing source and output mapping', () 
 });
 
 test('supplier comparison modal exposes safe renderers and total formatting', () => {
-  const modal = require('../src/js/ui/modals/supplier-comparison.js');
+  const modal = require('../../src/js/ui/modals/supplier-comparison.js');
   assert.equal(typeof modal.renderSupplierComparisonTable, 'function');
   assert.equal(typeof modal.renderSupplierComparisonCharts, 'function');
   assert.equal(typeof modal.formatComparisonTotal, 'function');

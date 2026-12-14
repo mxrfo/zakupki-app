@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const sceneSource = fs.readFileSync(
-  path.join(__dirname, '..', 'src', 'js', 'ui', 'nova-port', 'scene3d.js'),
+  path.join(__dirname, '..', '..', 'src', 'js', 'ui', 'nova-port', 'scene3d.js'),
   'utf8',
 );
 
@@ -207,7 +207,7 @@ test('syncCassettes preserves active intent when re-rendering changed data', () 
 
 test('screen signature tracks invoice name changes inside file objects', () => {
   const utilsSource = fs.readFileSync(
-    path.join(__dirname, '..', 'src', 'js', 'core', 'utils.js'),
+    path.join(__dirname, '..', '..', 'src', 'js', 'core', 'utils.js'),
     'utf8',
   );
   const sandbox = {

@@ -51,7 +51,7 @@ const INCLUDED_DOTFILES = new Set([
   '.prettierrc',
   '.stylelintrc',
 ]);
-const EXCLUDED_DIRS = new Set(['.git', 'backup_before_refactor', 'dist', 'node_modules']);
+const EXCLUDED_DIRS = new Set(['.git', '.superpowers', 'dist', 'node_modules']);
 const EXCLUDED_FILES = new Set(['css-audit-report.md', 'used-classes.txt']);
 const CONTEXT_RELATIVE_PATH = path.join('docs', 'PROJECT_CONTEXT.md');
 
@@ -62,7 +62,6 @@ function isIncludedFile(filePath) {
 
   if (relativePath === CONTEXT_RELATIVE_PATH) return false;
   if (parts[0] === 'docs' && parts[1] === 'context-chunks') return false;
-  if (parts[0] === 'backup' && relativePath !== path.join('backup', 'styles.css')) return false;
   if (EXCLUDED_FILES.has(name)) return false;
   if (INCLUDED_DOTFILES.has(name)) return true;
   return INCLUDED_EXTENSIONS.has(path.extname(name).toLowerCase());
@@ -146,7 +145,6 @@ function makeProjectOverview(fileCount, sourceBytes, inventory) {
 | src/js/ui/parsers/ | Разбор данных по ссылке и анализ изображений/данных с помощью внешнего Worker. |
 | src/css/ | Слои base/layout/components/forms/modals/animations/responsive; styles.css задаёт порядок каскада. |
 | scripts/build.js | Production build: раскрытие CSS imports, конкатенация JS, подстановка build ID, ZIP. |
-| scripts/audit-css.js | Аудитор переноса CSS; зависит от backup/styles.css, исследует текущие CSS/JS и собранный HTML. |
 
 ### Важные архитектурные особенности
 
@@ -187,20 +185,19 @@ function makeProjectOverview(fileCount, sourceBytes, inventory) {
 | npm run watch / npm run start | Nodemon пересобирает приложение при изменениях в src/js и src/css. |
 | npm run lint:js / npm run lint:css | ESLint для JavaScript / Stylelint для CSS. |
 | npm run lint | Запускает CSS и JS lint. |
-| npm run audit:css | Требует backup/styles.css; записывает css-audit-report.md. |
-| npm run check | Lint + CSS audit; может завершиться ошибкой без исходного backup CSS или при нарушениях. |
+| npm run check | Проверка форматирования и линтеры (Stylelint + ESLint). |
 | npm run clean | Использует rm -rf dist; может быть несовместимо с Windows PowerShell. |
 | npm run release | clean → build → check; учитывайте ограничения clean/check выше. |
 | npm run split -- <file> [lines] | Разбивает файл на текстовые части. |
 
-Автотестового раннера и команды npm test нет. Build ID берётся из Git HEAD (fallback dev); сборщик ищет объявление APP_BUILD_ID в config. Аудит CSS не является тестовым раннером.
+Команды npm test нет намеренно; тесты запускаются напрямую: node --test tests. Build ID берётся из Git HEAD (fallback dev); сборщик ищет объявление APP_BUILD_ID в config.
 
 ## Внешние зависимости и отсутствующие части
 
 - BX24 SDK загружается с https://api.bitrix24.com/api/v1/. CRM, пользователи, задачи, placement, настройки и бот используются через интерфейсы Битрикс24.
 - Ссылочный/AI-парсер обращается к Worker, адрес которого указан в HTML/JS. **Worker, его secrets, rate limits и server-side validation отсутствуют в checkout.** Выводы о Worker нельзя подтвердить этим репозиторием.
 - Нет собственного backend, схемы/миграций БД, Docker/IaC, CI workflow и тестового каталога (согласно текущей структуре).
-- dist/, ZIP-релизы, node_modules/ и legacy-копии backup/ не включаются. Эталонный backup/styles.css включается и в контекст, и в репозиторий: он требуется CSS-аудитору.
+- dist/, ZIP-релизы, node_modules/ и .superpowers/ не включаются.
 
 ## Сохранённые аудиторские заметки — гипотезы для перепроверки
 

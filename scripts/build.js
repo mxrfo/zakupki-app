@@ -59,7 +59,7 @@ function getApplicationJsFiles(html) {
 
   while ((match = scriptPattern.exec(html))) {
     const scriptPath = match[2].split('?')[0];
-    if (scriptPath.startsWith('src/js/')) {
+    if (scriptPath.startsWith('src/js/') || scriptPath.startsWith('src/vendor/')) {
       if (
         scriptPath === 'src/js/core/bx24-standalone.js' &&
         !fs.existsSync(path.join(ROOT, scriptPath))
@@ -186,12 +186,12 @@ function createZip() {
 }
 
 function ensureThreeBundle() {
-  const bundlePath = path.join(ROOT, 'src', 'js', 'vendor', 'three.global.js');
+  const bundlePath = path.join(ROOT, 'src', 'vendor', 'three.global.js');
   const sources = [
-    'vendor/three/entry.js',
-    'vendor/three/three.module.js',
-    'vendor/three/RoundedBoxGeometry.js',
-    'vendor/three/RoomEnvironment.js',
+    'src/vendor/three/entry.js',
+    'src/vendor/three/three.module.js',
+    'src/vendor/three/RoundedBoxGeometry.js',
+    'src/vendor/three/RoomEnvironment.js',
   ].map((file) => path.join(ROOT, file));
   if (fs.existsSync(bundlePath)) {
     const bundleTime = fs.statSync(bundlePath).mtimeMs;
@@ -204,8 +204,8 @@ function ensureThreeBundle() {
   ensureDir(path.dirname(bundlePath));
   console.log('📦 Собираю IIFE-бандл three…');
   execSync(
-    'npx esbuild vendor/three/entry.js --bundle --minify --format=iife --global-name=THREE ' +
-      '--alias:three=./vendor/three/three.module.js --outfile=src/js/vendor/three.global.js',
+    'npx esbuild src/vendor/three/entry.js --bundle --minify --format=iife --global-name=THREE ' +
+      '--alias:three=./src/vendor/three/three.module.js --outfile=src/vendor/three.global.js',
     { cwd: ROOT, stdio: 'inherit' },
   );
 }

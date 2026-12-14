@@ -10,6 +10,7 @@ const vm = require('node:vm');
 const MODAL_PATH = path.join(
   __dirname,
   '..',
+  '..',
   'src',
   'js',
   'ui',

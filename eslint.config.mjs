@@ -226,7 +226,7 @@ export default defineConfig([
   // Основное приложение — браузерная среда
   {
     files: ['**/*.{js,mjs,cjs}'],
-    ignores: ['scripts/**', 'src/js/vendor/**', 'server.js'],
+    ignores: ['scripts/**', 'src/vendor/**'],
     plugins: { js },
     extends: ['js/recommended'],
     languageOptions: {
@@ -243,7 +243,7 @@ export default defineConfig([
 
   // Служебные скрипты — Node.js
   {
-    files: ['scripts/**/*.{js,mjs,cjs}', 'server.js'],
+    files: ['scripts/**/*.{js,mjs,cjs}'],
     plugins: { js },
     extends: ['js/recommended'],
     languageOptions: {

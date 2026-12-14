@@ -4,11 +4,11 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const bridgeSource = fs.readFileSync(
-  require.resolve('../src/js/ui/parsers/capture-bridge.js'),
+  require.resolve('../../src/js/ui/parsers/capture-bridge.js'),
   'utf8',
 );
-const wizardSource = fs.readFileSync(require.resolve('../src/js/ui/forms/wizard.js'), 'utf8');
-const submitSource = fs.readFileSync(require.resolve('../src/js/ui/forms/submit.js'), 'utf8');
+const wizardSource = fs.readFileSync(require.resolve('../../src/js/ui/forms/wizard.js'), 'utf8');
+const submitSource = fs.readFileSync(require.resolve('../../src/js/ui/forms/submit.js'), 'utf8');
 
 function makeEl(initial = {}) {
   return {
@@ -126,6 +126,10 @@ function loadBridgeHarness(overrides = {}) {
     crypto: {
       randomUUID() {
         return '11111111-1111-4111-8111-111111111111';
+      },
+      getRandomValues(arr) {
+        for (let i = 0; i < arr.length; i++) arr[i] = (i * 7 + 3) % 256;
+        return arr;
       },
     },
     showToast: (msg, type) => toasts.push({ msg, type }),
@@ -806,4 +810,52 @@ test('wizard wiring: openEditModal sets edit mode (no create apply)', () => {
   sandbox.openEditModal(5);
 
   assert.deepEqual(calls, [['mode', 'edit']]);
+});
+
+test('status shows queue before apply and applied count after apply; button hides', () => {
+  const { sandbox, elements } = loadBridgeHarness();
+  sandbox.saveAppCaptureQueue([
+    validCapture({ id: 'cap-a', ts: NOW - 100 }),
+    validCapture({ id: 'cap-b', ts: NOW - 200 }),
+  ]);
+
+  sandbox.resetCaptureApplyState();
+  sandbox.updateCaptureBridgeStatus();
+  assert.equal(
+    elements['capture-bridge-status'].textContent,
+    'Синхронизация: не выполнялась · в очереди: 2',
+  );
+  assert.equal(elements['capture-bridge-apply'].hidden, false);
+  assert.equal(elements['capture-bridge-apply'].textContent, 'Применить захват (2)');
+
+  sandbox.applyPendingCaptureOnButton();
+
+  assert.equal(
+    elements['capture-bridge-status'].textContent,
+    'Синхронизация: не выполнялась · применено: 2 · в очереди: 2',
+  );
+  assert.equal(elements['capture-bridge-apply'].hidden, true);
+});
+
+test('status shows partial apply with total queue count (K=1,U=2,N=3)', () => {
+  const { sandbox, elements } = loadBridgeHarness();
+  sandbox.saveAppCaptureQueue([validCapture({ id: 'cap-a', ts: NOW - 100 })]);
+
+  sandbox.resetCaptureApplyState();
+  sandbox.applyPendingCaptureOnButton();
+
+  // add two more captures after first was applied
+  sandbox.saveAppCaptureQueue([
+    validCapture({ id: 'cap-c', ts: NOW - 300 }),
+    validCapture({ id: 'cap-b', ts: NOW - 200 }),
+    validCapture({ id: 'cap-a', ts: NOW - 100 }),
+  ]);
+  sandbox.updateCaptureBridgeStatus();
+
+  assert.equal(
+    elements['capture-bridge-status'].textContent,
+    'Синхронизация: не выполнялась · применено: 1 · в очереди: 3',
+  );
+  assert.equal(elements['capture-bridge-apply'].hidden, false);
+  assert.equal(elements['capture-bridge-apply'].textContent, 'Применить захват (2)');
 });

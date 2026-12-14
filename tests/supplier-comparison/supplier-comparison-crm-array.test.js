@@ -2,7 +2,7 @@
 // поэтому поле сравнения поставщиков приходит как ["{json}"].
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const sc = require('../src/js/core/supplier-comparison.js');
+const sc = require('../../src/js/core/supplier-comparison.js');
 
 test('normalizeCrmValue разворачивает массивы Bitrix и пустые значения', () => {
   assert.equal(sc.normalizeCrmValue(['{"version":1}']), '{"version":1}');

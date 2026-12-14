@@ -4,7 +4,7 @@
 
 Separate technical pilot «Входящие — Карточки» for ООО «СМК «Альтернатива»». Current design v2 remains unchanged beside `pilot-tech`.
 
-**Edit only `pilot-tech.html` + `src/css/design-tech.css`.** Do not edit `pilot-card.html`, `src/css/design-v2.css`, `docs/DESIGN.md`, app source, tests, config, or unrelated user changes. No commit/push/reset/checkout/clean/revert.
+**Edit only `pilot-tech.html` + `src/css/design-tech.css`.** Do not edit `pilot-card.html`, `src/css/design-v2.css`, `docs/design/DESIGN.md`, app source, tests, config, or unrelated user changes. No commit/push/reset/checkout/clean/revert.
 
 Root `C:\Users\gvardin\Downloads\zakupki-app`. Use `read`, `edit`, `write`, `grep`, `glob` for Cyrillic. No PowerShell `Get-Content` / `Set-Content`. No PowerShell `&&`.
 

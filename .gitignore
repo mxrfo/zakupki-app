@@ -1,14 +1,10 @@
 node_modules/
 dist/
-/backup/*
-!/backup/styles.css
-backup_before_refactor/
 used-classes.txt
 *.log
 .DS_Store
 /docs/context-chunks/
-/css-audit-report.md
-src/js/vendor/three.global.js
+src/vendor/three.global.js
 .env
 .env.*
 !.env.example
@@ -24,3 +20,6 @@ src/js/core/bx24-standalone.js
 coverage/
 .nyc_output/
 test-results/
+
+# Скрытый scratch-каталог агентов
+.superpowers/

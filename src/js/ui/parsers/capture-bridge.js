@@ -1,17 +1,28 @@
-// js/ui/parsers/capture-bridge.js — мост захвата товаров из букмарклета в очередь приложения.
+﻿'use strict';
+// js/ui/parsers/capture-bridge.js — relay client for marketplace captures (Bitrix24 desktop safe).
 
 (function () {
   'use strict';
 
   var CAPTURE_BRIDGE_ORIGIN = 'https://zakupki-proxy.artemgvardin1.workers.dev';
-  var CAPTURE_STORAGE_KEY = 'zakupki.captures.v1'; // worker origin
+  var CAPTURE_STORAGE_KEY = 'zakupki.captures.v1'; // legacy/worker origin key (kept for compat)
   var APP_CAPTURE_STORAGE_KEY = 'zakupki.app.captures.v1';
-  var CAPTURE_BRIDGE_TOKEN_KEY = 'zakupki.bridge.token.v1';
+  var RELAY_CODE_KEY = 'zakupki.relay.code.v1';
+  var RELAY_POLL_MS = 5000;
+  var RELAY_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  var RELAY_CODE_LENGTH = 8;
   var CAPTURE_QUEUE_LIMIT = 20;
   var CAPTURE_TTL_MS = 24 * 60 * 60 * 1000;
 
-  var _captureBridgePopup = null;
-  var _bridgeReady = false;
+  var _relayCode = '';
+  var _relayPullInFlight = false;
+  var _relayPollTimer = null;
+  var _relayLastSync = 'Синхронизация: не выполнялась';
+  var _relaySyncState = '';
+  var _relayCodePersistWarned = false;
+
+  var _appliedCaptureIds = Object.create(null);
+  var _captureApplyMode = 'create';
 
   function _now() {
     return Date.now();
@@ -103,6 +114,8 @@
       return null;
     }
 
+    var priceDiscounted = _normalizePrice(product.priceDiscounted);
+
     return {
       id: id,
       ts: ts,
@@ -110,7 +123,9 @@
       product: {
         name: name,
         price: price,
+        priceDiscounted: priceDiscounted,
         supplier: _toText(product.supplier),
+        marketplace: _toText(product.marketplace),
         article: _toText(product.article),
         description: _toText(product.description),
         characteristics: _normalizeCharacteristics(product.characteristics),
@@ -171,7 +186,8 @@
     var normalized = normalizeAppCapture(capture);
     if (!normalized) return null;
     var product = normalized.product;
-    var parts = [];
+    var note = '';
+    var priceDiscounted = product.priceDiscounted;
     var characteristics = product.characteristics || {};
     var keys = Object.keys(characteristics).filter(function (k) {
       return (
@@ -180,79 +196,42 @@
         String(characteristics[k]).trim() !== ''
       );
     });
-    if (keys.length > 0) {
-      parts.push(
-        'Характеристики: ' +
-          keys
-            .map(function (k) {
-              return k + ': ' + String(characteristics[k]).trim();
-            })
-            .join('; '),
-      );
-    }
     var description = _toText(product.description);
-    if (description) {
-      parts.push(description);
+
+    if (
+      typeof priceDiscounted === 'number' &&
+      Number.isFinite(priceDiscounted) &&
+      priceDiscounted > 0
+    ) {
+      note = 'Цена со скидкой: ' + priceDiscounted + ' ₽';
+    } else if (keys.length > 0) {
+      note =
+        'Характеристики: ' +
+        keys
+          .map(function (k) {
+            return k + ': ' + String(characteristics[k]).trim();
+          })
+          .join('; ');
+    } else if (description) {
+      note = description;
     }
-    var note = parts.length ? parts.join(' | ').slice(0, 300) : '';
+
+    if (note.length > 300) {
+      note = note.slice(0, 300);
+    }
+
+    var supplier = _toText(product.marketplace) || _toText(product.supplier) || '';
 
     return {
       name: product.name || '',
       price: product.price,
       qty: 1,
-      supplier: product.supplier || '',
+      supplier: supplier,
       article: product.article || '',
       link: normalized.sourceUrl || '',
       note: note,
     };
   }
-
-  function _getBridgeToken() {
-    try {
-      var existing = _safeGetStorage(CAPTURE_BRIDGE_TOKEN_KEY);
-      if (existing && typeof existing === 'string' && existing.trim()) return existing.trim();
-      return '';
-    } catch (e) {
-      return '';
-    }
-  }
-
-  function _getOrCreateBridgeToken() {
-    try {
-      var existing = _getBridgeToken();
-      if (existing) return existing;
-      var token = '';
-      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
-        token = window.crypto.randomUUID();
-      } else if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
-        var bytes = new Uint8Array(16);
-        window.crypto.getRandomValues(bytes);
-        var hex = '';
-        for (var bi = 0; bi < bytes.length; bi++) {
-          var h = bytes[bi].toString(16);
-          hex += h.length === 1 ? '0' + h : h;
-        }
-        token = 'cb_' + hex;
-      } else {
-        token = 'cb_' + _now() + '_' + Math.random().toString(16).slice(2);
-      }
-      if (!token) return '';
-      var ok = _safeSetStorage(CAPTURE_BRIDGE_TOKEN_KEY, token);
-      if (!ok) return '';
-      return token;
-    } catch (e) {
-      return '';
-    }
-  }
-
-  function _syncBridgeReadyState() {
-    if (_captureBridgePopup && _captureBridgePopup.closed) {
-      _bridgeReady = false;
-    }
-  }
-
-  var _appliedCaptureIds = Object.create(null);
-  var _captureApplyMode = 'create';
 
   function setCaptureApplyMode(mode) {
     _captureApplyMode = mode === 'edit' ? 'edit' : mode === 'create' ? 'create' : '';
@@ -333,10 +312,6 @@
       if (appliedCount > 0 && typeof showToast === 'function') {
         showToast('Добавлено позиций из захвата: ' + appliedCount, 'success');
       }
-      var applyBtn = document.getElementById('capture-bridge-apply');
-      if (appliedCount === 0 && applyBtn) {
-        applyBtn.hidden = true;
-      }
       updateCaptureBridgeStatus();
       return appliedCount;
     } catch (e) {
@@ -391,36 +366,338 @@
     }
   }
 
+  function _generateRelayCode() {
+    var out = '';
+    var alphabet = RELAY_CODE_ALPHABET;
+    var len = RELAY_CODE_LENGTH;
+    try {
+      var c =
+        typeof crypto !== 'undefined' && crypto
+          ? crypto
+          : typeof window !== 'undefined' && window.crypto
+            ? window.crypto
+            : null;
+      if (c && typeof c.getRandomValues === 'function') {
+        var bytes = new Uint8Array(len);
+        c.getRandomValues(bytes);
+        for (var i = 0; i < len; i++) {
+          out += alphabet.charAt(bytes[i] % alphabet.length);
+        }
+        return out;
+      }
+    } catch (e) {
+      // fall through
+    }
+    // No Math.random fallback (brief forbids). Crypto unavailable => error.
+    return '';
+  }
+
+  function _isValidRelayCode(code) {
+    return typeof code === 'string' && /^[A-Z2-9]{8}$/.test(code);
+  }
+
+  function ensureRelayCode() {
+    try {
+      if (_isValidRelayCode(_relayCode)) return _relayCode;
+    } catch (e) {}
+
+    try {
+      var existing = _safeGetStorage(RELAY_CODE_KEY);
+      if (_isValidRelayCode(existing)) {
+        _relayCode = existing;
+        return _relayCode;
+      }
+    } catch (e) {
+      // ignore read failure and try to generate
+    }
+
+    var code = _generateRelayCode();
+    if (!_isValidRelayCode(code)) {
+      _relayCode = '';
+      _setSyncState('error', 'Синхронизация: ошибка');
+      if (typeof showToast === 'function') {
+        showToast('Не удалось создать код синхронизации.', 'error');
+      }
+      updateCaptureBridgeStatus();
+      return _relayCode;
+    }
+
+    var persisted = _safeSetStorage(RELAY_CODE_KEY, code);
+    if (!persisted) {
+      // Do not claim saved; keep stable display code; warn once.
+      _relayCode = code;
+      _setSyncState('error', 'Синхронизация: ошибка');
+      if (!_relayCodePersistWarned && typeof showToast === 'function') {
+        _relayCodePersistWarned = true;
+        showToast('Не удалось сохранить код синхронизации. Скопируйте его вручную.', 'error');
+      } else {
+        _relayCodePersistWarned = true;
+      }
+      updateCaptureBridgeStatus();
+      return _relayCode;
+    }
+
+    _relayCode = code;
+    return _relayCode;
+  }
+
+  function copyRelayCode() {
+    try {
+      var code = ensureRelayCode();
+      if (!code) {
+        if (typeof showToast === 'function') {
+          showToast('Код синхронизации недоступен.', 'error');
+        }
+        return Promise.resolve(false);
+      }
+      if (
+        typeof navigator !== 'undefined' &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === 'function'
+      ) {
+        return navigator.clipboard
+          .writeText(code)
+          .then(function () {
+            if (typeof showToast === 'function') {
+              showToast('Код скопирован', 'success');
+            }
+            return true;
+          })
+          .catch(function () {
+            return _copyRelayCodeFallback(code);
+          });
+      }
+      return Promise.resolve(_copyRelayCodeFallback(code));
+    } catch (e) {
+      return Promise.resolve(_copyRelayCodeFallback(_relayCode || ''));
+    }
+  }
+
+  function _copyRelayCodeFallback(code) {
+    try {
+      var el = document.getElementById('capture-bridge-code');
+      if (el && typeof el.focus === 'function') {
+        el.focus();
+      }
+      if (el && typeof window !== 'undefined' && typeof window.getSelection === 'function') {
+        var range;
+        var selection = window.getSelection();
+        if (selection && typeof document.createRange === 'function') {
+          range = document.createRange();
+          range.selectNodeContents(el);
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+      }
+      if (typeof showToast === 'function') {
+        showToast('Не удалось скопировать автоматически. Скопируйте код вручную.', 'error');
+      }
+      return false;
+    } catch (e) {
+      if (typeof showToast === 'function') {
+        showToast('Не удалось скопировать код. Скопируйте его вручную.', 'error');
+      }
+      return false;
+    }
+  }
+
+  function _setSyncState(state, message) {
+    _relaySyncState = state || '';
+    _relayLastSync = message || '';
+  }
+
+  function pullRelayCaptures() {
+    try {
+      if (_relayPullInFlight) return Promise.resolve(null);
+      _relayPullInFlight = true;
+      var code = ensureRelayCode();
+      if (!_isValidRelayCode(code)) {
+        _setSyncState('error', 'Синхронизация: ошибка');
+        _relayPullInFlight = false;
+        updateCaptureBridgeStatus();
+        return Promise.resolve(null);
+      }
+
+      return fetch(CAPTURE_BRIDGE_ORIGIN + '/relay/pull', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: code }),
+      })
+        .then(function (response) {
+          if (!response || !response.ok) {
+            _setSyncState('error', 'Синхронизация: ошибка');
+            updateCaptureBridgeStatus();
+            return null;
+          }
+          return response
+            .json()
+            .catch(function () {
+              return null;
+            })
+            .then(function (data) {
+              if (!data || !Array.isArray(data.captures)) {
+                _setSyncState('error', 'Синхронизация: ошибка');
+                updateCaptureBridgeStatus();
+                return null;
+              }
+
+              var incoming = data.captures;
+              var existingQueue = getAppCaptureQueue();
+              var existingIds = Object.create(null);
+              for (var i = 0; i < existingQueue.length; i++) {
+                if (existingQueue[i] && existingQueue[i].id)
+                  existingIds[existingQueue[i].id] = true;
+              }
+
+              var normalizedIncoming = [];
+              var normalizedIncomingIds = Object.create(null);
+              for (var j = 0; j < incoming.length; j++) {
+                var normalized = normalizeAppCapture(incoming[j]);
+                if (!normalized) continue;
+                if (normalizedIncomingIds[normalized.id]) continue;
+                normalizedIncomingIds[normalized.id] = true;
+                normalizedIncoming.push(normalized);
+              }
+
+              var merged = existingQueue.slice();
+              for (var k = 0; k < normalizedIncoming.length; k++) {
+                merged.push(normalizedIncoming[k]);
+              }
+              var saved = saveAppCaptureQueue(merged);
+              if (!Array.isArray(saved)) {
+                _setSyncState('error', 'Синхронизация: ошибка');
+                if (typeof showToast === 'function') {
+                  showToast('Не удалось сохранить захваты из синхронизации.', 'error');
+                }
+                updateCaptureBridgeStatus();
+                return null;
+              }
+
+              var savedIds = Object.create(null);
+              for (var s = 0; s < saved.length; s++) {
+                if (saved[s] && saved[s].id) savedIds[saved[s].id] = true;
+              }
+
+              var idsToAck = [];
+              for (var n = 0; n < normalizedIncoming.length; n++) {
+                var nid = normalizedIncoming[n].id;
+                if (savedIds[nid]) idsToAck.push(nid);
+              }
+
+              var newCount = 0;
+              for (var m = 0; m < normalizedIncoming.length; m++) {
+                var mid = normalizedIncoming[m].id;
+                if (!existingIds[mid] && savedIds[mid]) newCount++;
+              }
+
+              var finishOk = function () {
+                _setSyncState('ok', 'Синхронизация: ок');
+                if (newCount > 0 && typeof showToast === 'function') {
+                  showToast('Получено новых захватов: ' + newCount, 'success');
+                }
+                updateCaptureBridgeStatus();
+                return saved;
+              };
+
+              if (idsToAck.length === 0) {
+                return finishOk();
+              }
+
+              return fetch(CAPTURE_BRIDGE_ORIGIN + '/relay/ack', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: code, ids: idsToAck }),
+              })
+                .then(function (ackResponse) {
+                  if (!ackResponse || !ackResponse.ok) {
+                    _setSyncState('warning', 'Синхронизация: предупреждение (ack)');
+                    updateCaptureBridgeStatus();
+                    return saved;
+                  }
+                  return finishOk();
+                })
+                .catch(function () {
+                  _setSyncState('warning', 'Синхронизация: предупреждение (ack)');
+                  updateCaptureBridgeStatus();
+                  return saved;
+                });
+            });
+        })
+        .catch(function () {
+          _setSyncState('error', 'Синхронизация: ошибка');
+          updateCaptureBridgeStatus();
+          return null;
+        })
+        .then(
+          function (result) {
+            _relayPullInFlight = false;
+            return result;
+          },
+          function (err) {
+            _relayPullInFlight = false;
+            _setSyncState('error', 'Синхронизация: ошибка');
+            updateCaptureBridgeStatus();
+            return null;
+          },
+        );
+    } catch (e) {
+      _relayPullInFlight = false;
+      _setSyncState('error', 'Синхронизация: ошибка');
+      updateCaptureBridgeStatus();
+      return Promise.resolve(null);
+    }
+  }
+
   function updateCaptureBridgeStatus() {
     try {
-      _syncBridgeReadyState();
+      var code = _relayCode || '';
+      if (!code) {
+        try {
+          var stored = _safeGetStorage(RELAY_CODE_KEY);
+          if (_isValidRelayCode(stored)) code = stored;
+        } catch (e) {}
+      }
+      var bridgeEl =
+        typeof document !== 'undefined' && typeof document.querySelector === 'function'
+          ? document.querySelector('.capture-bridge')
+          : null;
+      var codeEl = document.getElementById('capture-bridge-code');
       var statusEl = document.getElementById('capture-bridge-status');
       var applyBtn = document.getElementById('capture-bridge-apply');
       var queue = getAppCaptureQueue();
-      var count = queue.length;
+      var total = queue.length;
       var unapplied = 0;
+      var applied = 0;
       for (var i = 0; i < queue.length; i++) {
-        if (!_isCaptureApplied(queue[i] && queue[i].id)) unapplied++;
-      }
-      var popupOpen = !!(_captureBridgePopup && !_captureBridgePopup.closed);
-      var popupClosed = !!(_captureBridgePopup && _captureBridgePopup.closed);
-
-      var captureText;
-      if (popupOpen && _bridgeReady) {
-        captureText = 'Захват: подключён и в очереди ' + count;
-      } else if (popupClosed) {
-        captureText = 'Захват: окно закрыто';
-      } else {
-        captureText = 'Захват: не подключён';
+        if (_isCaptureApplied(queue[i] && queue[i].id)) applied++;
+        else unapplied++;
       }
 
-      var b24Text =
-        'Битрикс24: ' + (typeof b24Ready !== 'undefined' && b24Ready ? 'подключён' : 'нет');
-      var fullText = captureText + ' · ' + b24Text;
+      if (codeEl) {
+        codeEl.textContent = code || '--------';
+        if (typeof codeEl.setAttribute === 'function') {
+          codeEl.setAttribute('data-code', code || '');
+        }
+      }
 
       if (statusEl) {
-        statusEl.textContent = fullText;
+        var syncText = _relayLastSync || 'не синхронизировано';
+        if (applied > 0) {
+          statusEl.textContent = syncText + ' · применено: ' + applied + ' · в очереди: ' + total;
+        } else {
+          statusEl.textContent = syncText + ' · в очереди: ' + total;
+        }
       }
+
+      if (bridgeEl && typeof bridgeEl.setAttribute === 'function') {
+        var state = _relaySyncState || '';
+        if (state === 'error' || state === 'warning' || state === 'ok') {
+          bridgeEl.setAttribute('data-state', state === 'warning' ? 'warn' : state);
+        } else {
+          bridgeEl.removeAttribute('data-state');
+        }
+      }
+
       if (applyBtn) {
         var showApply = _captureApplyMode !== 'edit' && unapplied > 0;
         applyBtn.hidden = !showApply;
@@ -432,170 +709,130 @@
     }
   }
 
-  function handleCaptureBridgeMessage(event) {
+  function _isDocumentVisible() {
     try {
-      if (!event || event.origin !== CAPTURE_BRIDGE_ORIGIN) return;
-      if (_captureBridgePopup && event.source !== _captureBridgePopup) return;
-      var data = event.data;
-      if (!_isPlainObject(data)) return;
-
-      var type = data.type;
-      if (type !== 'zakupki-capture' && type !== 'zakupki-bridge-ready') return;
-
-      var token = _toText(data.token);
-      var expectedToken = _getBridgeToken();
-      if (!token || !expectedToken || token !== expectedToken) return;
-
-      if (type === 'zakupki-bridge-ready') {
-        _bridgeReady = true;
-        updateCaptureBridgeStatus();
-        return { ok: true, type: type };
-      }
-
-      var normalized = normalizeAppCapture(data.capture);
-      if (!normalized) return;
-
-      var queue = getAppCaptureQueue();
-      var alreadyQueued = false;
-      for (var qi = 0; qi < queue.length; qi++) {
-        if (queue[qi] && queue[qi].id === normalized.id) {
-          alreadyQueued = true;
-          break;
-        }
-      }
-      queue.push(normalized);
-      var saved = saveAppCaptureQueue(queue);
-      if (!Array.isArray(saved)) {
-        if (typeof showToast === 'function') {
-          showToast(
-            'Не удалось сохранить захват. Освободите место или вставьте JSON вручную.',
-            'error',
-          );
-        }
-        updateCaptureBridgeStatus();
-        return null;
-      }
-
-      var savedHasId = false;
-      for (var si = 0; si < saved.length; si++) {
-        if (saved[si] && saved[si].id === normalized.id) {
-          savedHasId = true;
-          break;
-        }
-      }
-      if (!savedHasId) {
-        console.warn('[capture-bridge] capture dropped after normalization, no ack', normalized.id);
-        if (typeof showToast === 'function') {
-          showToast(
-            'Захват не сохранён (устарел или очередь заполнена). Попробуйте ещё раз.',
-            'error',
-          );
-        }
-        updateCaptureBridgeStatus();
-        return null;
-      }
-
-      try {
-        if (event.source && typeof event.source.postMessage === 'function') {
-          event.source.postMessage(
-            { type: 'zakupki-ack', token: expectedToken, ids: [normalized.id] },
-            CAPTURE_BRIDGE_ORIGIN,
-          );
-        }
-      } catch (e) {
-        console.debug('[capture-bridge] ack failed', e);
-      }
-
-      updateCaptureBridgeStatus();
-      if (!alreadyQueued && typeof showToast === 'function') {
-        showToast('Товар захвачен: ' + (normalized.product.name || 'без названия'), 'success');
-      }
-      return saved;
+      return typeof document !== 'undefined' && document.visibilityState === 'visible';
     } catch (e) {
-      console.debug('[capture-bridge] message ignored', e);
-      return;
+      return false;
+    }
+  }
+
+  function _stopRelayPolling() {
+    if (_relayPollTimer !== null) {
+      try {
+        clearInterval(_relayPollTimer);
+      } catch (e) {}
+      _relayPollTimer = null;
+    }
+  }
+
+  function _startRelayPolling() {
+    try {
+      if (!_isDocumentVisible()) return;
+      if (_relayPollTimer !== null) return;
+      _relayPollTimer = setInterval(function () {
+        if (!_isDocumentVisible()) {
+          _stopRelayPolling();
+          return;
+        }
+        pullRelayCaptures();
+      }, RELAY_POLL_MS);
+    } catch (e) {
+      // no throw
+    }
+  }
+
+  function refreshCaptureRelay() {
+    try {
+      ensureRelayCode();
+      updateCaptureBridgeStatus();
+      return pullRelayCaptures();
+    } catch (e) {
+      return Promise.resolve(null);
     }
   }
 
   function openCaptureBridge() {
+    return refreshCaptureRelay();
+  }
+
+  function _handleVisibilityChange() {
     try {
-      var token = _getOrCreateBridgeToken();
-      if (!token) {
-        _bridgeReady = false;
-        if (typeof showToast === 'function') {
-          showToast('Не удалось сохранить токен моста. Вставьте JSON вручную.', 'error');
-        }
-        updateCaptureBridgeStatus();
-        return null;
+      if (_isDocumentVisible()) {
+        _startRelayPolling();
+        pullRelayCaptures();
+      } else {
+        _stopRelayPolling();
       }
-
-      if (_captureBridgePopup && !_captureBridgePopup.closed) {
-        try {
-          _captureBridgePopup.focus();
-        } catch (e) {}
-        try {
-          _captureBridgePopup.postMessage(
-            { type: 'zakupki-bridge-ping', token: token },
-            CAPTURE_BRIDGE_ORIGIN,
-          );
-        } catch (e) {}
-        updateCaptureBridgeStatus();
-        return _captureBridgePopup;
-      }
-
-      _bridgeReady = false;
-      var url = CAPTURE_BRIDGE_ORIGIN + '/bridge#token=' + encodeURIComponent(token);
-      var popup = window.open(url, 'zakupki-capture-bridge', 'width=440,height=320');
-      _captureBridgePopup = popup;
-
-      if (!popup) {
-        if (typeof showToast === 'function') {
-          showToast(
-            'Окно захвата заблокировано браузером. Разрешите всплывающие окна или вставьте JSON вручную.',
-            'error',
-          );
-        }
-      }
-
-      updateCaptureBridgeStatus();
-      return popup;
     } catch (e) {
-      _bridgeReady = false;
-      if (typeof showToast === 'function') {
-        showToast('Не удалось открыть окно захвата. Вставьте JSON вручную.', 'error');
-      }
-      updateCaptureBridgeStatus();
-      return null;
+      // no throw
     }
   }
 
-  function _handleWindowMessage(event) {
-    handleCaptureBridgeMessage(event);
+  function _handleWindowFocus() {
+    try {
+      if (_isDocumentVisible()) {
+        pullRelayCaptures();
+      }
+    } catch (e) {
+      // no throw
+    }
   }
 
   function _initCaptureBridge() {
     try {
-      window.addEventListener('message', _handleWindowMessage);
-      window.addEventListener('focus', updateCaptureBridgeStatus);
+      ensureRelayCode();
       var applyBtn = document.getElementById('capture-bridge-apply');
       if (applyBtn && typeof applyBtn.addEventListener === 'function') {
         applyBtn.addEventListener('click', applyPendingCaptureOnButton);
       }
+      var copyBtn = document.getElementById('capture-bridge-copy');
+      if (copyBtn && typeof copyBtn.addEventListener === 'function') {
+        copyBtn.addEventListener('click', function () {
+          copyRelayCode();
+        });
+      }
+      var refreshBtn = document.getElementById('capture-bridge-refresh');
+      if (refreshBtn && typeof refreshBtn.addEventListener === 'function') {
+        refreshBtn.addEventListener('click', function () {
+          refreshCaptureRelay();
+        });
+      }
+      if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        document.addEventListener('visibilitychange', _handleVisibilityChange);
+      }
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('focus', _handleWindowFocus);
+      }
+      if (_isDocumentVisible()) {
+        _startRelayPolling();
+        pullRelayCaptures();
+      } else {
+        updateCaptureBridgeStatus();
+      }
     } catch (e) {
       console.debug('[capture-bridge] init failed', e);
+      try {
+        updateCaptureBridgeStatus();
+      } catch (e2) {}
     }
-    updateCaptureBridgeStatus();
   }
 
   window.CAPTURE_BRIDGE_ORIGIN = CAPTURE_BRIDGE_ORIGIN;
   window.CAPTURE_STORAGE_KEY = CAPTURE_STORAGE_KEY;
   window.APP_CAPTURE_STORAGE_KEY = APP_CAPTURE_STORAGE_KEY;
-  window.CAPTURE_BRIDGE_TOKEN_KEY = CAPTURE_BRIDGE_TOKEN_KEY;
+  window.RELAY_CODE_KEY = RELAY_CODE_KEY;
+  window.RELAY_POLL_MS = RELAY_POLL_MS;
+  window.RELAY_CODE_ALPHABET = RELAY_CODE_ALPHABET;
+  window.RELAY_CODE_LENGTH = RELAY_CODE_LENGTH;
   window.getAppCaptureQueue = getAppCaptureQueue;
   window.saveAppCaptureQueue = saveAppCaptureQueue;
   window.normalizeAppCapture = normalizeAppCapture;
   window.captureToPositionData = captureToPositionData;
-  window.handleCaptureBridgeMessage = handleCaptureBridgeMessage;
+  window.ensureRelayCode = ensureRelayCode;
+  window.copyRelayCode = copyRelayCode;
+  window.pullRelayCaptures = pullRelayCaptures;
+  window.refreshCaptureRelay = refreshCaptureRelay;
   window.openCaptureBridge = openCaptureBridge;
   window.updateCaptureBridgeStatus = updateCaptureBridgeStatus;
   window.setCaptureApplyMode = setCaptureApplyMode;
@@ -604,7 +841,7 @@
   window.applyPendingCaptureOnButton = applyPendingCaptureOnButton;
   window.clearAppliedCaptures = clearAppliedCaptures;
 
-  if (document.readyState === 'loading') {
+  if (typeof document !== 'undefined' && document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', _initCaptureBridge);
   } else {
     _initCaptureBridge();

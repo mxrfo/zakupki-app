@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const sc = require('../src/js/core/supplier-comparison.js');
-const modal = require('../src/js/ui/modals/supplier-comparison.js');
+const sc = require('../../src/js/core/supplier-comparison.js');
+const modal = require('../../src/js/ui/modals/supplier-comparison.js');
 
 const actualFields = {
   detailName: 'detailName',
