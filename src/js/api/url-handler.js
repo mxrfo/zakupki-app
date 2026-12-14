@@ -49,7 +49,7 @@ function handleUrlParams() {
     if (found) {
       if (tab) {
         try {
-          if (typeof switchTab === 'function') switchTab(tab);
+          if (typeof switchTab === 'function') switchTab(tab, true);
         } catch (e) {}
       }
       if (action === 'fill') openDataModal(id);

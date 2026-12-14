@@ -112,7 +112,8 @@
   transition:
     background-color var(--dur-base) ease,
     color var(--dur-base) ease,
-    border-color var(--dur-base) ease;
+    border-color var(--dur-base) ease,
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .btn-close svg {
@@ -124,6 +125,10 @@
   background: var(--ink);
   color: var(--bg);
   border-color: var(--ink);
+}
+
+.btn-close:active {
+  transform: scale(0.98);
 }
 
 .modal-body {
@@ -434,11 +439,11 @@
 
 .create-deadline-shortcut {
   height: 26px;
-  padding: 0 6px;
+  padding: 0 7px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-btn);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--ink-dim);
@@ -446,13 +451,18 @@
   transition:
     border-color var(--dur-base) ease,
     color var(--dur-base) ease,
-    background-color var(--dur-base) ease;
+    background-color var(--dur-base) ease,
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .create-deadline-shortcut:hover {
   border-color: var(--ink);
-  color: var(--ink);
-  background: rgba(20, 20, 20, 0.04);
+  color: var(--bg);
+  background: var(--ink);
+}
+
+.create-deadline-shortcut:active {
+  transform: scale(0.98);
 }
 
 .ai-inline {
@@ -520,7 +530,7 @@
 
 .ai-inline__tag {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--ink-dim);
@@ -563,8 +573,9 @@
 }
 
 .ai-inline__photo:hover {
+  border-style: solid;
   border-color: var(--ink);
-  background: var(--surface-elevated);
+  background: rgba(20, 20, 20, 0.04);
 }
 
 .ai-inline__link {
@@ -611,13 +622,28 @@
   height: 32px;
   padding: 0 14px;
   border: 1px solid var(--ink);
-  border-radius: 2px;
+  border-radius: var(--radius-btn);
   background: var(--surface-elevated);
+  color: var(--ink);
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  transition:
+    background-color var(--dur-base) ease,
+    color var(--dur-base) ease,
+    border-color var(--dur-base) ease,
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.ai-inline__run:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.ai-inline__run:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .ai-inline__run svg {
@@ -653,10 +679,6 @@
   border-color: var(--line-strong);
 }
 
-.position-list-header .btn:hover {
-  border-color: var(--ink);
-}
-
 .position-list-actions {
   display: flex;
   align-items: center;
@@ -679,7 +701,8 @@
   transition:
     border-color var(--dur-base) ease,
     background-color var(--dur-base) ease,
-    color var(--dur-base) ease;
+    color var(--dur-base) ease,
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .position-tool svg {
@@ -692,6 +715,10 @@
   border-color: var(--ink);
   background: var(--ink);
   color: var(--bg);
+}
+
+.position-tool:active {
+  transform: scale(0.98);
 }
 
 .position-tool.is-collapsed svg {
@@ -748,13 +775,18 @@
   transition:
     border-color var(--dur-base) ease,
     background-color var(--dur-base) ease,
-    color var(--dur-base) ease;
+    color var(--dur-base) ease,
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .position-nav__btn:hover {
   border-color: var(--ink);
   background: var(--ink);
   color: var(--bg);
+}
+
+.position-nav__btn:active {
+  transform: scale(0.98);
 }
 
 .position-nav__label {
@@ -804,7 +836,7 @@
 
 .review-head__hint {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--ink-dim);
@@ -826,14 +858,14 @@
   flex-direction: column;
   gap: 2px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--ink-dim);
 }
 
 .review-total small {
-  font-size: 8px;
+  font-size: var(--text-2xs);
 }
 
 .review-total strong {
@@ -859,7 +891,7 @@
 
 .review-label {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--ink-dim);
@@ -953,7 +985,7 @@
 }
 
 .pos-card .form-group > label {
-  font-size: 9px;
+  font-size: var(--text-2xs);
 }
 
 .pos-body {
@@ -1030,14 +1062,25 @@
   align-items: center;
   justify-content: center;
   color: var(--ink-dim);
+  border: 1px solid transparent;
   border-radius: var(--radius-btn);
   font-size: 16px;
   line-height: 1;
+  transition:
+    background-color var(--dur-base) ease,
+    border-color var(--dur-base) ease,
+    color var(--dur-base) ease,
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .pos-del:hover {
-  background: var(--danger);
-  color: #fff;
+  background: rgba(220, 38, 38, 0.12);
+  border-color: #dc2626;
+  color: #b91c1c;
+}
+
+.pos-del:active {
+  transform: scale(0.98);
 }
 
 .pos-main {
@@ -1377,7 +1420,7 @@
   padding: 6px 8px;
   text-align: left;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1474,14 +1517,24 @@
   justify-content: center;
   width: 24px;
   height: 24px;
-  color: var(--danger);
-  border: 1px solid rgba(214, 40, 40, 0.35);
+  color: #dc2626;
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-btn);
+  transition:
+    background-color var(--dur-base) ease,
+    border-color var(--dur-base) ease,
+    color var(--dur-base) ease,
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .btn-remove-row:hover {
-  background: var(--danger);
-  color: #fff;
+  background: rgba(220, 38, 38, 0.12);
+  border-color: #dc2626;
+  color: #b91c1c;
+}
+
+.btn-remove-row:active {
+  transform: scale(0.98);
 }
 
 .admin-section {
@@ -1527,8 +1580,9 @@
 }
 
 .file-upload-label:hover {
+  border-style: solid;
   border-color: var(--ink);
-  background: var(--surface-elevated);
+  background: rgba(20, 20, 20, 0.04);
 }
 
 .file-upload-label svg {
@@ -1732,13 +1786,18 @@
   transition:
     border-color var(--dur-base) ease,
     background-color var(--dur-base) ease,
-    color var(--dur-base) ease;
+    color var(--dur-base) ease,
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .btn-icon-link:hover:not(:disabled) {
   border-color: var(--ink);
   background: var(--ink);
   color: var(--bg);
+}
+
+.btn-icon-link:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .btn-icon-link:disabled {
@@ -1754,8 +1813,8 @@
 .btn-icon-link svg,
 .btn-link-save svg,
 .btn-link-action svg {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
 }
 
 /* ── Подсказки ─────────────────────────────────────── */
@@ -1883,7 +1942,7 @@
   padding: 5px 7px;
   text-align: left;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1923,7 +1982,7 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-btn);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   white-space: nowrap;
@@ -1983,7 +2042,7 @@
 .sc-chart-row__meta {
   grid-column: 1 / -1;
   color: var(--ink-dim);
-  font-size: 9px;
+  font-size: var(--text-2xs);
 }
 
 .sc-chart-bar {

@@ -56,12 +56,66 @@
   }
 }
 
+@keyframes novaViewIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes novaTabIn {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .anim-fade-in {
   animation: fadeIn var(--dur-slow) var(--ease-soft) both;
 }
 
 .anim-slide-up {
   animation: slideUp var(--dur-slow) var(--ease-out) both;
+}
+
+.stage-viewport,
+.workspace > .purchase-carousel,
+.workspace > .table-view,
+.workspace > .notes-grid {
+  transition:
+    opacity 130ms var(--ease-soft),
+    transform 150ms var(--ease-out);
+}
+
+.stage-viewport.is-surface-leaving,
+.workspace > .purchase-carousel.is-surface-leaving,
+.workspace > .table-view.is-surface-leaving,
+.workspace > .notes-grid.is-surface-leaving {
+  opacity: 0;
+  transform: translateY(6px) scale(0.992);
+  pointer-events: none;
+}
+
+.stage-viewport.is-view-entering,
+.workspace > .purchase-carousel.is-view-entering,
+.workspace > .table-view.is-view-entering,
+.workspace > .notes-grid.is-view-entering {
+  animation: novaViewIn 260ms var(--ease-out) both;
+}
+
+.stage-viewport.is-tab-entering,
+.workspace > .purchase-carousel.is-tab-entering,
+.workspace > .table-view.is-tab-entering,
+.workspace > .notes-grid.is-tab-entering {
+  animation: novaTabIn 220ms var(--ease-out) both;
 }
 
 .is-loading {

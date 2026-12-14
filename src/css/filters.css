@@ -7,9 +7,9 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 
 /* ── Группа стадий ──────────────────────────────────────── */
@@ -216,7 +216,7 @@
   border-radius: var(--radius-btn);
   overflow: hidden;
   background: var(--surface);
-  margin-left: auto;
+  margin-left: 0;
 }
 
 .view-switch__btn {
@@ -239,8 +239,8 @@
   border-left: 1px solid var(--line-strong);
 }
 
-.view-switch__btn:hover {
-  background: rgba(20, 20, 20, 0.05);
+.view-switch__btn:hover:not(.active) {
+  background: rgba(20, 20, 20, 0.06);
 }
 
 .view-switch__btn.active {
@@ -249,8 +249,8 @@
 }
 
 .view-switch__btn svg {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
 }
 
 @media (min-width: 640px) {

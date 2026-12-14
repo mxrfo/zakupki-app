@@ -70,9 +70,8 @@
   --pc-stage-color: var(--st-01);
 
   /* Типографика */
-  --font-display:
-    "Schibsted Grotesk", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: "IBM Plex Sans", "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Шкала размеров */

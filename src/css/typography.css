@@ -70,7 +70,7 @@ kbd {
 }
 
 .font-display {
-  font-family: "Schibsted Grotesk", "IBM Plex Sans", sans-serif;
+  font-family: var(--font-display);
 }
 
 .font-mono-tech {

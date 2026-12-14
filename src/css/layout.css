@@ -91,8 +91,23 @@
   white-space: nowrap;
   transition:
     color var(--dur-base) ease,
-    border-color var(--dur-base) ease,
     background-color var(--dur-base) ease;
+}
+
+.nav-item::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 0;
+  transition:
+    transform 220ms var(--ease-out),
+    opacity 180ms ease;
 }
 
 .nav-item:hover {
@@ -103,7 +118,11 @@
 .nav-item.active {
   color: var(--ink);
   font-weight: 500;
-  border-bottom-color: var(--ink);
+}
+
+.nav-item.active::after {
+  transform: scaleX(1);
+  opacity: 1;
 }
 
 .user-name {
@@ -165,6 +184,10 @@
   letter-spacing: 0.05em;
   white-space: nowrap;
   color: var(--ink-dim);
+  transition:
+    background-color var(--dur-base) ease,
+    color var(--dur-base) ease,
+    border-color var(--dur-base) ease;
 }
 
 .tab-chip.active {
@@ -218,7 +241,8 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 4px 6px;
-  padding-bottom: 6px;
+  margin-left: auto;
+  padding-bottom: 0;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   text-transform: uppercase;
@@ -608,10 +632,17 @@ body:not(.nova-table-view):not(.nova-2d-view) .stage-guides {
   }
 }
 
+@media (min-width: 768px) and (max-width: 1279px) {
+  .site-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+}
+
 @media (min-width: 1280px) {
   .site-header {
     display: grid;
-    grid-template-columns: minmax(200px, 17%) 1fr minmax(192px, 17%);
+    grid-template-columns: minmax(210px, 17%) 1fr minmax(210px, 17%);
     padding: 0;
     gap: 0;
   }
@@ -636,8 +667,18 @@ body:not(.nova-table-view):not(.nova-2d-view) .stage-guides {
 
 @media (min-width: 1536px) {
   .workspace {
-    padding-left: 10%;
-    padding-right: 10%;
+    padding-left: clamp(40px, 5vw, 72px);
+    padding-right: clamp(40px, 5vw, 72px);
+  }
+  .workspace > section,
+  .workspace > .notes-grid,
+  .workspace > .table-view,
+  .workspace > .purchase-carousel,
+  .workspace > .site-footer {
+    width: 100%;
+    max-width: 1440px;
+    margin-left: auto;
+    margin-right: auto;
   }
 }
 

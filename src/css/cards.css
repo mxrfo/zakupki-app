@@ -23,9 +23,10 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  max-width: 780px;
+  width: 100%;
+  max-width: 100%;
   margin: 0 auto;
-  padding: 0 8px;
+  padding: 0;
 }
 
 .carousel__viewport {
@@ -48,17 +49,34 @@
   padding: 6px 0 10px;
 }
 
-.carousel__item {
+.carousel__track.is-snapping .carousel__item,
+.carousel__track.is-snapping .carousel__clone {
+  transition: none;
+}
+
+.carousel__item,
+.carousel__clone {
   flex: 0 0 100%;
   max-width: none;
   margin: 0;
   display: flex;
   scroll-snap-align: center;
-  transition: opacity var(--dur-slow) var(--ease-soft);
+  transition:
+    opacity 300ms var(--ease-soft),
+    transform 340ms var(--ease-out);
 }
 
-.carousel__item:not(.is-active) {
+.carousel__item:not(.is-active),
+.carousel__clone:not(.is-active) {
   opacity: 0.45;
+  transform: scale(0.94);
+  cursor: pointer;
+}
+
+.carousel__item.is-active,
+.carousel__clone.is-active {
+  opacity: 1;
+  transform: none;
 }
 
 .carousel-arrow {
@@ -84,6 +102,10 @@
   background: var(--ink);
   color: var(--bg);
   border-color: var(--ink);
+}
+
+.carousel-arrow:active {
+  transform: translateY(-50%) scale(0.96);
 }
 
 .carousel-arrow:disabled {
@@ -178,36 +200,72 @@
 .carousel__quick {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   flex-wrap: nowrap;
   justify-content: center;
+  width: 100%;
   max-width: 620px;
+  margin: 12px auto 2px;
   overflow: hidden;
 }
 
 .carousel__quick-gap {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--ink-dim);
   padding: 0 2px;
+}
+
+.carousel__quick-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-btn);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  transition:
+    border-color var(--dur-base) ease,
+    background-color var(--dur-base) ease,
+    color var(--dur-base) ease;
+}
+
+.carousel__quick-nav:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.carousel__quick-nav:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .carousel__quick-chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-width: 30px;
-  height: 22px;
-  padding: 0 6px;
-  border: 1px solid var(--line);
+  min-width: 34px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-btn);
+  background: var(--surface);
   font-family: var(--font-mono);
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
   color: var(--ink-dim);
+  white-space: nowrap;
   transition:
     border-color var(--dur-base) ease,
     color var(--dur-base) ease,
-    background-color var(--dur-base) ease;
+    background-color var(--dur-base) ease,
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-base) ease;
 }
 
 .carousel__quick-chip:hover {
@@ -219,6 +277,8 @@
   background: var(--ink);
   border-color: var(--ink);
   color: var(--bg);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(20, 20, 20, 0.14);
 }
 
 .carousel__quick-dot {
@@ -243,8 +303,8 @@
 }
 
 .carousel__mobile-nav .btn svg {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
 }
 
 @media (max-width: 639px) {
@@ -269,6 +329,10 @@
   transition:
     box-shadow var(--dur-base) ease,
     transform var(--dur-base) var(--ease-out);
+}
+
+.purchase-card.is-menu-open {
+  z-index: 25;
 }
 
 .purchase-card:hover {
@@ -521,6 +585,7 @@
 
 .nova-card__invoice:hover {
   border-color: var(--ink);
+  background: rgba(20, 20, 20, 0.04);
 }
 
 .nova-card__timeline {
@@ -562,19 +627,25 @@
   z-index: 2;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px;
-  min-height: 36px;
+  min-height: 56px;
   margin-top: auto;
-  padding: 6px 20px 10px;
+  padding: 10px 20px;
   border-top: 1px solid var(--line);
 }
 
-.purchase-card__actions .btn {
+.purchase-card__actions .btn,
+.purchase-card__actions .btn-sm {
   height: 36px;
-  padding: 0 14px;
+  padding: 0 12px;
+  border-color: var(--line-strong);
   font-size: 11px;
   letter-spacing: 0.04em;
+}
+
+.purchase-card__actions .btn svg {
+  color: currentColor;
 }
 
 .purchase-card__admin-actions {
@@ -588,36 +659,108 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .purchase-card__actions-admin {
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-left: auto;
+  flex: none;
+  margin-left: 0;
+}
+
+.purchase-card__actions-admin .row-menu__list {
+  top: auto;
+  bottom: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+}
+
+.purchase-card__more-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-btn);
+  background: transparent;
+  color: var(--ink);
+  transition:
+    background-color var(--dur-base) ease,
+    color var(--dur-base) ease,
+    border-color var(--dur-base) ease,
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.purchase-card__more-btn svg {
+  width: 14px;
+  height: 14px;
+  color: currentColor;
+}
+
+.purchase-card__more-btn:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.purchase-card__more-btn:hover svg {
+  color: var(--bg);
 }
 
 .purchase-card__actions-details {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex: none;
 }
 
-.purchase-card__actions .btn {
-  border-color: var(--line-strong);
+.purchase-card__actions.is-compact-icons .btn,
+.purchase-card__actions.is-compact-icons .purchase-card__action,
+.purchase-card__actions.is-compact-icons .purchase-card__details-btn {
+  width: 36px;
+  min-width: 36px;
+  padding: 0;
 }
 
-.purchase-card__action--approve {
+.purchase-card__actions.is-compact-icons .btn span,
+.purchase-card__actions.is-compact-icons .purchase-card__action span,
+.purchase-card__actions.is-compact-icons .purchase-card__details-btn span {
+  display: none;
+}
+
+.purchase-card__btn-icon--info,
+.purchase-card__actions .purchase-card__btn--info svg {
+  color: #2563eb;
+}
+
+.purchase-card__actions .purchase-card__btn--stage {
+  border-color: color-mix(in srgb, var(--pc-stage-color, var(--ink)) 62%, var(--line-strong));
+  background: color-mix(in srgb, var(--pc-stage-color, var(--ink)) 14%, var(--surface));
+  color: var(--ink);
+}
+
+.purchase-card__btn-icon--stage,
+.purchase-card__actions .purchase-card__btn--stage svg {
+  color: color-mix(in srgb, var(--pc-stage-color, var(--ink)) 78%, var(--ink));
+}
+
+.purchase-card__btn-icon--approve,
+.purchase-card__actions .purchase-card__btn--approve svg {
   color: #16a34a;
 }
 
-.purchase-card__action--question {
-  color: var(--pc-stage-color, var(--warning));
+.purchase-card__btn-icon--rework,
+.purchase-card__actions .purchase-card__btn--rework svg {
+  color: var(--st-correction, #ff6d00);
 }
 
-.purchase-card__action--reject {
-  border-color: var(--line-strong);
+.purchase-card__actions .purchase-card__btn--danger svg {
   color: #dc2626;
 }
 
@@ -625,6 +768,60 @@
   border-color: var(--ink);
   background: var(--ink);
   color: var(--bg);
+}
+
+.purchase-card__actions .btn:hover svg {
+  color: var(--bg);
+}
+
+.purchase-card__actions .purchase-card__btn--info:hover {
+  border-color: #2563eb;
+  background: rgba(37, 99, 235, 0.12);
+  color: #1e3a8a;
+}
+
+.purchase-card__actions .purchase-card__btn--info:hover svg {
+  color: #1e3a8a;
+}
+
+.purchase-card__actions .purchase-card__btn--stage:hover {
+  border-color: color-mix(in srgb, var(--pc-stage-color, var(--ink)) 82%, var(--ink));
+  background: color-mix(in srgb, var(--pc-stage-color, var(--ink)) 24%, var(--surface));
+  color: var(--ink);
+}
+
+.purchase-card__actions .purchase-card__btn--stage:hover svg {
+  color: color-mix(in srgb, var(--pc-stage-color, var(--ink)) 90%, var(--ink));
+}
+
+.purchase-card__actions .purchase-card__btn--approve:hover {
+  border-color: #16a34a;
+  background: rgba(22, 163, 74, 0.14);
+  color: #14532d;
+}
+
+.purchase-card__actions .purchase-card__btn--approve:hover svg {
+  color: #14532d;
+}
+
+.purchase-card__actions .purchase-card__btn--rework:hover {
+  border-color: var(--st-correction, #ff6d00);
+  background: rgba(255, 109, 0, 0.14);
+  color: #9a3412;
+}
+
+.purchase-card__actions .purchase-card__btn--rework:hover svg {
+  color: #9a3412;
+}
+
+.purchase-card__actions .purchase-card__btn--danger:hover {
+  border-color: #dc2626;
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+}
+
+.purchase-card__actions .purchase-card__btn--danger:hover svg {
+  color: #b91c1c;
 }
 
 .purchase-card__actions-admin .action-icon-btn {
@@ -636,24 +833,49 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
+  gap: 6px;
+  width: auto;
+  min-width: 36px;
   height: 36px;
+  padding: 0 12px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-btn);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
   transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    border-color 150ms ease,
-    transform 150ms ease;
-}
-
-.purchase-card__action:hover {
-  transform: translateY(-1px);
+    background-color var(--dur-base) ease,
+    color var(--dur-base) ease,
+    border-color var(--dur-base) ease,
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .purchase-card__action svg {
   width: 14px;
   height: 14px;
+  flex: none;
+  color: currentColor;
+}
+
+.purchase-card__action--info svg {
+  color: #2563eb;
+}
+
+.purchase-card__action--approve svg {
+  color: #16a34a;
+}
+
+.purchase-card__action--question svg {
+  color: var(--st-correction, #ff6d00);
+}
+
+.purchase-card__action--reject svg {
+  color: #dc2626;
 }
 
 .purchase-card__action:hover {
@@ -662,22 +884,52 @@
   color: var(--bg);
 }
 
+.purchase-card__action:hover svg {
+  color: var(--bg);
+}
+
+.purchase-card__action:active {
+  transform: scale(0.98);
+}
+
+.purchase-card__action--info:hover {
+  background: rgba(37, 99, 235, 0.12);
+  border-color: #2563eb;
+  color: #1e3a8a;
+}
+
+.purchase-card__action--info:hover svg {
+  color: #1e3a8a;
+}
+
 .purchase-card__action--approve:hover {
-  background: rgba(22, 163, 74, 0.15);
+  background: rgba(22, 163, 74, 0.14);
   border-color: #16a34a;
   color: #14532d;
 }
 
+.purchase-card__action--approve:hover svg {
+  color: #14532d;
+}
+
 .purchase-card__action--reject:hover {
-  background: rgba(220, 38, 38, 0.1);
+  background: rgba(220, 38, 38, 0.12);
   border-color: #dc2626;
-  color: #dc2626;
+  color: #b91c1c;
+}
+
+.purchase-card__action--reject:hover svg {
+  color: #b91c1c;
 }
 
 .purchase-card__action--question:hover {
-  border-color: var(--pc-stage-color, #ea580c);
-  background: color-mix(in srgb, var(--pc-stage-color, #ea580c) 15%, transparent);
-  color: var(--ink);
+  border-color: var(--st-correction, #ff6d00);
+  background: rgba(255, 109, 0, 0.14);
+  color: #9a3412;
+}
+
+.purchase-card__action--question:hover svg {
+  color: #9a3412;
 }
 
 .purchase-card__pill {
@@ -729,12 +981,14 @@
   transition:
     background-color var(--dur-base) ease,
     color var(--dur-base) ease,
-    border-color var(--dur-base) ease;
+    border-color var(--dur-base) ease,
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .action-icon-btn svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
+  color: currentColor;
 }
 
 .action-icon-btn:hover {
@@ -743,10 +997,40 @@
   color: var(--bg);
 }
 
+.action-icon-btn:hover svg {
+  color: var(--bg);
+}
+
+.action-icon-btn:active {
+  transform: scale(0.98);
+}
+
+.action-icon-btn.info svg {
+  color: #2563eb;
+}
+
+.action-icon-btn.info:hover {
+  background: rgba(37, 99, 235, 0.12);
+  border-color: #2563eb;
+  color: #1e3a8a;
+}
+
+.action-icon-btn.info:hover svg {
+  color: #1e3a8a;
+}
+
+.action-icon-btn.delete svg {
+  color: #dc2626;
+}
+
 .action-icon-btn.delete:hover {
-  background: var(--danger);
-  border-color: var(--danger);
-  color: #fff;
+  background: rgba(220, 38, 38, 0.12);
+  border-color: #dc2626;
+  color: #b91c1c;
+}
+
+.action-icon-btn.delete:hover svg {
+  color: #b91c1c;
 }
 
 .btn-load-more {
@@ -810,11 +1094,25 @@
 
 /* ── Скрытие карточной ленты в 3D ─────────────────────── */
 
+:where(body:not(.nova-table-view):not(.nova-2d-view)) .notes-grid:not(.is-empty) {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin-top: 0;
+  pointer-events: none;
+  z-index: var(--z-dock);
+}
+
 :where(body:not(.nova-table-view):not(.nova-2d-view)) .purchase-carousel:not(.is-empty) {
   position: absolute;
   left: 0;
   right: 0;
   top: 0;
+  height: 0;
+  max-height: 0;
+  margin-top: 0;
+  overflow: hidden;
   visibility: hidden;
   pointer-events: none;
   z-index: -1;
@@ -825,7 +1123,7 @@
     padding: 24px;
   }
   .purchase-card__actions {
-    padding: 8px 24px 12px;
+    padding: 10px 24px;
   }
   .nova-card__comment {
     margin: 0 24px 16px;
@@ -835,11 +1133,44 @@
   }
 }
 
+@media (min-width: 768px) {
+  .carousel__viewport {
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 56px,
+      #000 calc(100% - 56px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 56px,
+      #000 calc(100% - 56px),
+      transparent 100%
+    );
+  }
+  .carousel__track {
+    gap: 28px;
+  }
+  .carousel__item,
+  .carousel__clone {
+    flex: 0 0 min(620px, calc(100% - 136px));
+  }
+  .carousel-arrow--prev {
+    left: max(8px, calc(50% - 310px - 60px));
+  }
+  .carousel-arrow--next {
+    right: max(8px, calc(50% - 310px - 60px));
+  }
+}
+
 @media (max-width: 639px) {
   .carousel-arrow {
     display: none;
   }
-  .carousel__item {
+  .carousel__item,
+  .carousel__clone {
     max-width: 100%;
   }
   .nova-card__metrics {

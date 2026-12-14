@@ -179,7 +179,7 @@
   gap: 6px;
   height: var(--control-h-lg);
   padding: 0 14px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-btn);
   background: transparent;
   color: var(--ink);
@@ -191,18 +191,19 @@
   white-space: nowrap;
   transition:
     background-color var(--dur-base) ease,
+    border-color var(--dur-base) ease,
     color var(--dur-base) ease,
-    transform var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-base) ease;
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .btn:hover {
+  border-color: var(--ink);
   background: var(--ink);
   color: var(--bg);
 }
 
 .btn:active {
-  transform: scale(0.985);
+  transform: scale(0.98);
 }
 
 .btn:disabled,
@@ -213,74 +214,110 @@
 }
 
 .btn-primary {
+  border-color: var(--ink);
   background: var(--ink);
   color: var(--bg);
 }
 
 .btn-primary:hover {
+  border-color: #2b2b2b;
   background: #2b2b2b;
   color: var(--bg);
 }
 
 .btn-dark {
+  border-color: var(--ink);
   background: transparent;
   color: var(--ink);
 }
 
 .btn-dark:hover {
+  border-color: var(--ink);
   background: var(--ink);
   color: var(--bg);
 }
 
+.btn-info {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.btn-info:hover {
+  background: rgba(37, 99, 235, 0.12);
+  border-color: #2563eb;
+  color: #1e3a8a;
+}
+
 .btn-danger {
-  border-color: #dc2626;
-  color: #dc2626;
+  border-color: var(--line-strong);
+  color: var(--ink);
 }
 
 .btn-danger:hover {
-  background: rgba(220, 38, 38, 0.1);
+  background: rgba(220, 38, 38, 0.12);
   border-color: #dc2626;
-  color: #dc2626;
+  color: #b91c1c;
 }
 
 .btn-success {
-  border-color: #16a34a;
-  color: #14532d;
+  border-color: var(--line-strong);
+  color: var(--ink);
 }
 
 .btn-success:hover {
-  background: rgba(22, 163, 74, 0.15);
+  background: rgba(22, 163, 74, 0.14);
   border-color: #16a34a;
   color: #14532d;
 }
 
 .btn-warning {
-  border-color: var(--stage-color, #ea580c);
+  border-color: var(--line-strong);
   color: var(--ink);
 }
 
 .btn-warning:hover {
-  background: color-mix(in srgb, var(--stage-color, #ea580c) 15%, transparent);
-  border-color: var(--stage-color, #ea580c);
-  color: var(--ink);
+  background: rgba(255, 109, 0, 0.14);
+  border-color: var(--st-correction, #ff6d00);
+  color: #9a3412;
 }
 
 .btn svg {
   width: 14px;
   height: 14px;
   flex: none;
+  color: currentColor;
 }
 
-.btn-success svg {
+.btn.btn-info svg {
+  color: #2563eb;
+}
+
+.btn.btn-info:hover svg {
+  color: #1e3a8a;
+}
+
+.btn.btn-success svg {
   color: #16a34a;
 }
 
-.btn-danger svg {
+.btn.btn-success:hover svg {
+  color: #14532d;
+}
+
+.btn.btn-danger svg {
   color: #dc2626;
 }
 
-.btn-warning svg {
-  color: var(--stage-color, #ea580c);
+.btn.btn-danger:hover svg {
+  color: #b91c1c;
+}
+
+.btn.btn-warning svg {
+  color: var(--st-correction, #ff6d00);
+}
+
+.btn.btn-warning:hover svg {
+  color: #9a3412;
 }
 
 .btn-sm {
@@ -589,4 +626,61 @@ input[type="file"].link-hidden {
 
 .nova-rainbow-static::before {
   opacity: 1;
+}
+
+/* ── Статус дедлайна (таблица, карточка, drawer) ──────── */
+
+.deadline-badge {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  vertical-align: middle;
+}
+
+.deadline-badge__icon {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: var(--warning-title);
+}
+
+.deadline-badge__date {
+  font-variant-numeric: tabular-nums;
+}
+
+.deadline-badge__tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: var(--radius-btn);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.deadline-badge--soon .deadline-badge__date {
+  color: var(--warning-title);
+  font-weight: 500;
+}
+
+.deadline-badge--soon .deadline-badge__tag {
+  background: rgba(255, 109, 0, 0.12);
+  border: 1px solid rgba(217, 91, 0, 0.32);
+  color: var(--warning-title);
+}
+
+.deadline-badge--overdue .deadline-badge__date {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.deadline-badge--overdue .deadline-badge__tag {
+  background: rgba(214, 40, 40, 0.1);
+  border: 1px solid rgba(214, 40, 40, 0.28);
+  color: var(--danger);
 }

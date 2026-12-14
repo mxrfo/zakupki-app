@@ -178,6 +178,7 @@ const projectGlobals = {
   renderGrid: 'readonly',
   renderTable: 'readonly',
   getPurchaseCardStatus: 'readonly',
+  isTerminalStage: 'readonly',
   switchTab: 'readonly',
   onSearchChange: 'readonly',
   changeSort: 'readonly',
@@ -225,7 +226,7 @@ export default defineConfig([
   // Основное приложение — браузерная среда
   {
     files: ['**/*.{js,mjs,cjs}'],
-    ignores: ['scripts/**', 'src/js/vendor/**'],
+    ignores: ['scripts/**', 'src/js/vendor/**', 'server.js'],
     plugins: { js },
     extends: ['js/recommended'],
     languageOptions: {
@@ -242,7 +243,7 @@ export default defineConfig([
 
   // Служебные скрипты — Node.js
   {
-    files: ['scripts/**/*.{js,mjs,cjs}'],
+    files: ['scripts/**/*.{js,mjs,cjs}', 'server.js'],
     plugins: { js },
     extends: ['js/recommended'],
     languageOptions: {

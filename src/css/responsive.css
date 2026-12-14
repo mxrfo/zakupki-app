@@ -25,7 +25,7 @@
     gap: 8px;
   }
   .stage-viewport {
-    min-height: 420px;
+    min-height: 240px;
   }
 }
 
@@ -35,19 +35,13 @@
     padding-left: 40px;
     padding-right: 40px;
   }
-  .carousel-arrow--prev {
-    left: -56px;
-  }
-  .carousel-arrow--next {
-    right: -56px;
-  }
 }
 
 /* 2xl ≥ 1536 */
 @media (min-width: 1536px) {
   .workspace {
-    padding-left: 10%;
-    padding-right: 10%;
+    padding-left: clamp(40px, 5vw, 72px);
+    padding-right: clamp(40px, 5vw, 72px);
   }
 }
 
@@ -57,16 +51,16 @@
     min-height: 48px;
   }
   .stage-viewport {
-    min-height: 320px;
-    height: clamp(320px, 46vh, 440px);
+    min-height: 240px;
     margin-top: 8px;
   }
   .workspace__metrics {
+    margin-left: 0;
     padding-bottom: 0;
   }
   .filters {
-    margin-top: 8px;
-    padding-top: 8px;
+    margin-top: 0;
+    padding-top: 0;
   }
   .action-dock {
     max-width: 100%;
@@ -97,8 +91,11 @@
     padding: 0 6px;
   }
   .stage-swatch {
-    width: 14px;
-    height: 14px;
+    width: 20px;
+    height: 20px;
+  }
+  .stage-swatch::before {
+    inset: 3px;
   }
   .nova-card__amount-value {
     font-size: var(--text-xl);
@@ -107,7 +104,7 @@
     font-size: var(--text-lg);
   }
   .carousel__indicator {
-    font-size: 9px;
+    font-size: 10px;
   }
 }
 

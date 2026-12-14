@@ -5,16 +5,28 @@
 .stage-viewport {
   position: relative;
   margin-top: 12px;
-  min-height: 380px;
-  height: clamp(380px, 56vh, 620px);
+  min-height: 240px;
+  height: clamp(320px, 56vh, 620px);
   display: flex;
   flex-direction: column;
   z-index: var(--z-overlay);
 }
 
 :where(body:not(.nova-2d-view):not(.nova-table-view)) .stage-viewport {
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  min-height: 220px;
   height: auto;
+}
+
+:where(body:not(.nova-2d-view):not(.nova-table-view):not(.nova-empty)) .app-shell {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+:where(body:not(.nova-2d-view):not(.nova-table-view):not(.nova-empty)) .workspace {
+  min-height: 0;
+  overflow: hidden;
 }
 
 .stage-viewport__top {
@@ -53,15 +65,18 @@
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .stage-canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  touch-action: pan-y;
+  touch-action: none;
   cursor: grab;
 }
 
@@ -130,7 +145,7 @@
   gap: 6px;
   width: fit-content;
   max-width: 100%;
-  margin: 0 auto;
+  margin: 4px auto 8px;
   padding: 6px;
   border: 1px solid var(--line-strong);
   background: var(--surface);
@@ -160,9 +175,18 @@
 
 .action-dock__utility,
 .action-dock__admin {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
+}
+
+.action-dock__menu-list {
+  top: auto;
+  bottom: calc(100% + 6px);
+  right: 0;
+  left: auto;
+  z-index: 30;
 }
 
 .action-dock__divider {
@@ -180,7 +204,7 @@
   height: 36px;
   padding: 0 14px;
   border: 1px solid var(--line-strong);
-  border-radius: 2px;
+  border-radius: var(--radius-btn);
   background: var(--surface);
   color: var(--ink);
   font-family: var(--font-mono);
@@ -191,59 +215,115 @@
   letter-spacing: 0.04em;
   white-space: nowrap;
   transition:
-    color 150ms ease,
-    background-color 150ms ease,
-    border-color 150ms ease,
-    transform 150ms ease;
+    color var(--dur-base) ease,
+    background-color var(--dur-base) ease,
+    border-color var(--dur-base) ease,
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.action-dock__btn svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: currentColor;
 }
 
 .action-dock__btn:hover {
-  transform: translateY(-1px);
   border-color: var(--ink);
-  background: rgba(20, 20, 20, 0.06);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.action-dock__btn:hover svg {
+  color: var(--bg);
+}
+
+.action-dock__btn:active {
+  transform: scale(0.98);
 }
 
 .action-dock__main .action-dock__btn {
   min-width: 136px;
 }
 
+.action-dock__btn--approve svg {
+  color: #16a34a;
+}
+
 .action-dock__btn--approve:hover {
   border-color: #16a34a;
-  background: rgba(22, 163, 74, 0.15);
+  background: rgba(22, 163, 74, 0.14);
   color: #14532d;
+}
+
+.action-dock__btn--approve:hover svg {
+  color: #14532d;
+}
+
+.action-dock__btn--info svg {
+  color: #2563eb;
 }
 
 .action-dock__btn--info:hover {
   border-color: #2563eb;
-  background: rgba(37, 99, 235, 0.15);
+  background: rgba(37, 99, 235, 0.12);
   color: #1e3a8a;
 }
 
-.action-dock__btn[data-dock="question"] {
-  border-color: var(--line-strong);
+.action-dock__btn--info:hover svg {
+  color: #1e3a8a;
+}
+
+.action-dock__btn--stage {
+  border-color: color-mix(in srgb, var(--stage-color, var(--ink)) 62%, var(--line-strong));
+  background: color-mix(in srgb, var(--stage-color, var(--ink)) 14%, var(--surface));
   color: var(--ink);
+}
+
+.action-dock__btn--stage svg,
+.action-dock__icon--stage {
+  color: color-mix(in srgb, var(--stage-color, var(--ink)) 88%, var(--ink));
+}
+
+.action-dock__btn--stage:hover {
+  border-color: color-mix(in srgb, var(--stage-color, var(--ink)) 82%, var(--ink));
+  background: color-mix(in srgb, var(--stage-color, var(--ink)) 24%, var(--surface));
+  color: var(--ink);
+}
+
+.action-dock__btn--stage:hover svg {
+  color: color-mix(in srgb, var(--stage-color, var(--ink)) 95%, var(--ink));
+}
+
+.action-dock__btn--rework svg,
+.action-dock__btn[data-dock="question"] svg {
+  color: var(--st-correction, #ff6d00);
 }
 
 .action-dock__btn--rework:hover,
 .action-dock__btn[data-dock="question"]:hover {
-  border-color: var(--stage-color, #ea580c);
-  background: color-mix(in srgb, var(--stage-color, #ea580c) 15%, transparent);
-  color: var(--ink);
+  border-color: var(--st-correction, #ff6d00);
+  background: rgba(255, 109, 0, 0.14);
+  color: #9a3412;
+}
+
+.action-dock__btn--rework:hover svg,
+.action-dock__btn[data-dock="question"]:hover svg {
+  color: #9a3412;
 }
 
 .action-dock__utility .action-dock__btn {
-  color: var(--ink-dim);
+  color: var(--ink);
 }
 
 .action-dock__utility .action-dock__btn:hover {
-  color: var(--ink);
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
 }
 
-.action-dock__btn--stage:hover {
-  border-color: var(--stage-color, var(--ink));
-  background: color-mix(in srgb, var(--stage-color, var(--ink)) 15%, transparent);
-  color: var(--ink);
+.action-dock__utility .action-dock__btn:hover svg {
+  color: var(--bg);
 }
 
 .action-dock__btn--danger {
@@ -251,10 +331,18 @@
   color: var(--ink);
 }
 
+.action-dock__btn--danger svg {
+  color: #dc2626;
+}
+
 .action-dock__btn--danger:hover {
   border-color: #dc2626;
-  background: rgba(220, 38, 38, 0.1);
-  color: #dc2626;
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+}
+
+.action-dock__btn--danger:hover svg {
+  color: #b91c1c;
 }
 
 .action-dock__btn--icon {
@@ -268,11 +356,6 @@
   padding: 0 12px;
 }
 
-.action-dock__btn svg {
-  width: 14px;
-  height: 14px;
-}
-
 .action-dock__icon--approve {
   color: #16a34a;
 }
@@ -282,11 +365,7 @@
 }
 
 .action-dock__icon--rework {
-  color: var(--stage-color, #ea580c);
-}
-
-.action-dock__icon--stage {
-  color: var(--stage-color, var(--ink));
+  color: var(--st-correction, #ff6d00);
 }
 
 .action-dock__icon--info {
@@ -349,8 +428,7 @@ body.nova-table-view .stage-viewport {
 
 @media (max-width: 767px) {
   .stage-viewport {
-    min-height: 320px;
-    height: clamp(320px, 48vh, 460px);
+    min-height: 220px;
   }
   .stage-arrow {
     width: 32px;
@@ -367,5 +445,19 @@ body.nova-table-view .stage-viewport {
   .action-dock__btn {
     padding: 0 8px;
     font-size: 10px;
+  }
+}
+
+@media (max-height: 500px) {
+  :where(body:not(.nova-2d-view):not(.nova-table-view):not(.nova-empty)) .app-shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  :where(body:not(.nova-2d-view):not(.nova-table-view):not(.nova-empty)) .workspace {
+    overflow: visible;
+  }
+  .stage-viewport {
+    min-height: 280px;
   }
 }

@@ -5,6 +5,7 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
+    "dev": "node server.js",
     "build": "node scripts/build.js",
     "watch": "npx nodemon --watch src/js --watch src/css --ext js,css,html -x \"node scripts/build.js\"",
     "lint:css": "stylelint \"src/css/**/*.css\"",
@@ -19,7 +20,7 @@
     "check": "npm run format:check && npm run lint",
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "release": "npm run clean && npm run build && npm run check",
-    "start": "npm run watch",
+    "start": "node server.js",
     "split": "node scripts/split-file.js",
     "context:update": "node scripts/update-project-context.js",
     "context:watch": "nodemon --watch . --ignore .git/** --ignore node_modules/** --ignore dist/** --ignore backup/** --ignore backup_before_refactor/** --ignore docs/PROJECT_CONTEXT.md --ignore docs/PROJECT_CONTEXT.md.tmp --ignore docs/context-chunks/** --ignore css-audit-report.md --ignore used-classes.txt --ext js,mjs,cjs,css,html,json,md,mdx,txt,yml,yaml,svg,ts,tsx,jsx,xml,py,sh,ps1,sql,ini,bat,cmd,go,rs,java,c,cpp,h --delay 500ms --exec \"npm run context:update && npm run context:split\"",
@@ -37,7 +38,8 @@
     "stylelint-config-standard": "^36.0.1"
   },
   "dependencies": {
-    "buffer": "^6.0.3"
+    "buffer": "^6.0.3",
+    "express": "^5.3.0"
   },
   "overrides": {
     "glob": "^14.0.2",

@@ -235,8 +235,8 @@
 
 .cell-people__mgr {
   margin-top: 4px;
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
   color: var(--ink-dim);
   white-space: nowrap;
 }
@@ -317,16 +317,6 @@
   white-space: nowrap;
 }
 
-.row-actions .btn::before {
-  content: "✓";
-  color: var(--success);
-  font-weight: 600;
-}
-
-.row-actions .btn:hover::before {
-  color: var(--bg);
-}
-
 .row-actions .btn:hover {
   background: var(--ink);
   color: var(--bg);
@@ -343,18 +333,20 @@
   flex: none;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-btn);
-  background: var(--bg);
+  background: var(--surface);
   color: var(--ink);
   transition:
     background-color var(--dur-base) ease,
     color var(--dur-base) ease,
-    border-color var(--dur-base) ease;
+    border-color var(--dur-base) ease,
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .table-action-icon svg,
 .row-actions .action-icon-btn svg {
   width: 14px;
   height: 14px;
+  color: currentColor;
 }
 
 .table-action-icon:hover,
@@ -364,12 +356,39 @@
   color: var(--bg);
 }
 
+.table-action-icon:active,
+.row-actions .action-icon-btn:active {
+  transform: scale(0.98);
+}
+
+.table-action-icon--info {
+  color: #2563eb;
+}
+
+.table-action-icon--info:hover {
+  background: rgba(37, 99, 235, 0.12);
+  border-color: #2563eb;
+  color: #1e3a8a;
+}
+
+.table-action-icon--stage {
+  border-color: color-mix(in srgb, var(--stage-color, var(--ink)) 62%, var(--line-strong));
+  background: color-mix(in srgb, var(--stage-color, var(--ink)) 14%, var(--surface));
+  color: color-mix(in srgb, var(--stage-color, var(--ink)) 88%, var(--ink));
+}
+
+.table-action-icon--stage:hover {
+  border-color: color-mix(in srgb, var(--stage-color, var(--ink)) 82%, var(--ink));
+  background: color-mix(in srgb, var(--stage-color, var(--ink)) 24%, var(--surface));
+  color: color-mix(in srgb, var(--stage-color, var(--ink)) 95%, var(--ink));
+}
+
 .table-action-icon--approve {
   color: #16a34a;
 }
 
 .table-action-icon--approve:hover {
-  background: rgba(22, 163, 74, 0.15);
+  background: rgba(22, 163, 74, 0.14);
   border-color: #16a34a;
   color: #14532d;
 }
@@ -380,30 +399,26 @@
 }
 
 .table-action-icon--question {
-  color: var(--stage-color, var(--warning));
+  color: var(--st-correction, #ff6d00);
 }
 
 .table-action-icon--reject:hover,
 .row-actions .action-icon-btn.delete:hover {
-  background: rgba(220, 38, 38, 0.1);
+  background: rgba(220, 38, 38, 0.12);
   border-color: #dc2626;
-  color: #dc2626;
+  color: #b91c1c;
 }
 
 .table-action-icon--question:hover {
-  background: color-mix(in srgb, var(--stage-color, #ea580c) 15%, transparent);
-  border-color: var(--stage-color, #ea580c);
-  color: var(--ink);
+  background: rgba(255, 109, 0, 0.14);
+  border-color: var(--st-correction, #ff6d00);
+  color: #9a3412;
 }
 
-.table-action-icon--download:hover {
-  background: color-mix(in srgb, var(--stage-color, var(--ink)) 15%, transparent);
-  border-color: var(--stage-color, var(--ink));
-  color: var(--ink);
-}
-
+.table-action-icon--download:hover,
 .table-action-icon--details:hover {
   background: var(--ink);
+  border-color: var(--ink);
   color: var(--bg);
 }
 
@@ -441,10 +456,6 @@
 
 .row-menu__list[hidden] {
   display: none;
-}
-
-.row-menu__list .table-action-icon {
-  background: var(--surface);
 }
 
 /* ── Адаптив ─────────────────────────────────────────── */
@@ -506,6 +517,10 @@
 .table-page:hover:not(:disabled):not(.is-active) {
   border-color: var(--ink);
   background: rgba(20, 20, 20, 0.06);
+}
+
+.table-page:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .table-page.is-active {

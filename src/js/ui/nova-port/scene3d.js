@@ -145,9 +145,11 @@
     hintTimer: 0,
     lastStageCode: null,
     lastActiveId: '',
+    carouselPos: -1,
+    carouselLen: 0,
+    lastStepDir: 0,
     cassetteMap: null,
     activePallet: null,
-    activeShadow: null,
     ground: null,
     shared: null,
     resizeObserver: null,
@@ -288,11 +290,13 @@
       return String(s.dataset.id) === String(id);
     });
     if (index < 0) return;
+    state.lastStepDir = 0;
     var dots = document.querySelectorAll('#app-container .carousel-dot');
     if (dots[index]) dots[index].click();
   }
 
   function step(direction) {
+    state.lastStepDir = direction > 0 ? 1 : -1;
     var selector = direction < 0 ? '.carousel-arrow--prev' : '.carousel-arrow--next';
     var arrow = document.querySelector(selector);
     if (arrow && !arrow.disabled) arrow.click();
@@ -413,6 +417,27 @@
         tone: window.NovaData.getNovaStageMeta(item).color,
       };
     }
+    if (intentKey.indexOf('custom:') === 0) {
+      var parts = intentKey.split(':');
+      var toneKey = parts[1];
+      var labelText = parts.slice(2).join(':');
+      var meta = window.NovaData ? window.NovaData.getNovaStageMeta(item) : { color: '#003594' };
+      var color =
+        toneKey === 'approve'
+          ? '#16a34a'
+          : toneKey === 'rework'
+            ? '#ff6d00'
+            : toneKey === 'reject'
+              ? '#dc2626'
+              : toneKey === 'stage'
+                ? meta.color
+                : '#2563eb';
+      return {
+        title: labelText.toUpperCase(),
+        sub: '',
+        tone: color,
+      };
+    }
     if (INTENT_TEXT[intentKey]) {
       return {
         title: INTENT_TEXT[intentKey],
@@ -440,6 +465,62 @@
       dept = userDepts[currentUser.ID] || '';
     }
     return dept && dept !== '—' ? String(dept) : 'ОТДЕЛ НЕ УКАЗАН';
+  }
+
+  function resolveScreenPrimaryAction(item) {
+    if (typeof document === 'undefined') return null;
+    var scope = document.querySelector(
+      `#app-container .carousel__item[data-id="${item.id}"] .purchase-card`,
+    );
+    if (!scope) return null;
+    var mainBtn = scope.querySelector(
+      '.purchase-card__actions-main button, .purchase-card__actions-main a',
+    );
+    if (!mainBtn) return null;
+    var label = (
+      mainBtn.textContent ||
+      mainBtn.title ||
+      mainBtn.getAttribute('aria-label') ||
+      ''
+    ).trim();
+    if (!label) return null;
+    var meta = window.NovaData
+      ? window.NovaData.getNovaStageMeta(item)
+      : { color: '#003594', text: '#fff' };
+    var tone = 'info';
+    if (
+      /оплат|соглас|утверд|одобр|выбрат/i.test(label) ||
+      mainBtn.classList.contains('purchase-card__action--approve')
+    )
+      tone = 'approve';
+    else if (
+      /доработ|коррект|исправ/i.test(label) ||
+      mainBtn.classList.contains('purchase-card__btn--rework')
+    )
+      tone = 'rework';
+    else if (
+      /откл|отказ|отмен|удал/i.test(label) ||
+      mainBtn.classList.contains('purchase-card__action--reject')
+    )
+      tone = 'reject';
+    else if (
+      /загруз|заполн|подтверд/i.test(label) ||
+      mainBtn.classList.contains('purchase-card__btn--stage')
+    )
+      tone = 'stage';
+
+    var color =
+      tone === 'approve'
+        ? '#16a34a'
+        : tone === 'rework'
+          ? '#ff6d00'
+          : tone === 'reject'
+            ? '#dc2626'
+            : tone === 'stage'
+              ? meta.color
+              : '#2563eb';
+    var textColor = tone === 'stage' ? meta.text : '#ffffff';
+    return { label: label.toUpperCase(), color: color, textColor: textColor };
   }
 
   function drawScreenCanvas(canvas, item, intentKey) {
@@ -550,6 +631,23 @@
       ctx.fillStyle = '#94a3b8';
       ctx.font = '600 21px ' + mono;
       ctx.fillText('ЧТО НУЖНО ЗАКУПИТЬ', 52, 206);
+      var actionChip =
+        typeof resolveScreenPrimaryAction === 'function' ? resolveScreenPrimaryAction(item) : null;
+      if (actionChip) {
+        ctx.font = '700 16px ' + mono;
+        var chipW = ctx.measureText(actionChip.label).width + 24;
+        var chipH = 32;
+        var chipX = w - 52 - chipW;
+        var chipY = 188;
+        ctx.fillStyle = actionChip.color;
+        ctx.fillRect(chipX, chipY, chipW, chipH);
+        ctx.fillStyle = actionChip.textColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(actionChip.label, chipX + chipW / 2, chipY + chipH / 2 + 1);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+      }
       var desc = typeof getShortDesc === 'function' ? getShortDesc(item) : '';
       ctx.fillStyle = '#ffffff';
       ctx.font = '600 40px ' + sans;
@@ -1280,7 +1378,7 @@
       screenGeo: new THREE.PlaneGeometry(1.6, 1.0),
       screwGeo: new THREE.CylinderGeometry(0.013, 0.013, 0.012, 10),
       shadowPlaneGeo: (function () {
-        var g = new THREE.PlaneGeometry(3.8, 3.2);
+        var g = new THREE.PlaneGeometry(3.6, 2.7);
         g.rotateX(-Math.PI / 2);
         return g;
       })(),
@@ -1408,6 +1506,7 @@
     state.cassetteMap.forEach(function (cassette, id) {
       if (next[id]) return;
       state.scene.remove(cassette.group);
+      if (cassette.shadow) state.scene.remove(cassette.shadow);
       var shared = state.shared || {};
       var sharedGeos = Object.keys(shared)
         .map(function (k) {
@@ -1443,6 +1542,7 @@
         cassette = createCassette(entry.id, item);
         state.cassetteMap.set(entry.id, cassette);
         state.scene.add(cassette.group);
+        if (cassette.shadow) state.scene.add(cassette.shadow);
       } else if (cassette.signature !== signature) {
         cassette.signature = signature;
         updateScreen(cassette, item, screenIntentFor(cassette.id));
@@ -1555,9 +1655,14 @@
     screen.userData.requestId = id;
     group.add(screen);
 
+    var shadow = new THREE.Mesh(s.shadowPlaneGeo, s.shadowMat);
+    shadow.position.set(0, -1.005, 0);
+    shadow.raycast = function () {};
+
     return {
       id: id,
       group: group,
+      shadow: shadow,
       lidPivot: lidPivot,
       bodyMat: bodyMat,
       screenMat: screenMat,
@@ -1627,19 +1732,38 @@
 
   function intentFor(btn) {
     var dock = btn.getAttribute('data-dock');
-    if (!dock) return '';
-    if (dock === 'main') {
-      if (btn.classList.contains('action-dock__btn--approve')) return 'approve';
-      if (btn.classList.contains('action-dock__btn--rework')) return 'rework';
-      if (btn.classList.contains('action-dock__btn--danger')) return 'reject';
-      return 'edit';
-    }
-    if (dock === 'question') return 'rework';
-    if (dock === 'reject') return 'reject';
     if (dock === 'invoice') return 'invoice';
     if (dock === 'spin') return 'spin';
     if (dock === 'details') return 'details';
-    return 'edit';
+    var label = (
+      btn.textContent ||
+      btn.getAttribute('title') ||
+      btn.getAttribute('aria-label') ||
+      ''
+    ).trim();
+    if (!label) return '';
+    var tone = 'info';
+    if (
+      btn.classList.contains('action-dock__btn--approve') ||
+      /оплат|соглас|утверд|одобр|выбрат/i.test(label)
+    )
+      tone = 'approve';
+    else if (
+      btn.classList.contains('action-dock__btn--rework') ||
+      /доработ|коррект|исправ/i.test(label)
+    )
+      tone = 'rework';
+    else if (
+      btn.classList.contains('action-dock__btn--danger') ||
+      /откл|отказ|отмен|удал/i.test(label)
+    )
+      tone = 'reject';
+    else if (
+      btn.classList.contains('action-dock__btn--stage') ||
+      /загруз|заполн|подтверд|в работу/i.test(label)
+    )
+      tone = 'stage';
+    return 'custom:' + tone + ':' + label;
   }
 
   function pickDockActions(actions) {
@@ -1707,7 +1831,9 @@
       card.querySelectorAll('.purchase-card__actions-main button, .purchase-card__actions-main a'),
     );
     var adminActions = Array.prototype.slice.call(
-      card.querySelectorAll('.purchase-card__actions-admin .action-icon-btn'),
+      card.querySelectorAll(
+        '.purchase-card__actions-admin .action-icon-btn:not(.row-menu__trigger)',
+      ),
     );
     var actions = primaryActions.filter(function (b) {
       return !b.disabled;
@@ -1717,9 +1843,12 @@
     var question = picked.question;
     var reject = picked.reject;
     var invoice = actions.find(function (b) {
-      return /счет|счёт|download|инвойс|pdf/i.test(b.textContent);
+      return (
+        (b.classList && b.classList.contains('purchase-card__action--download')) ||
+        /счет|счёт|download|инвойс|pdf/i.test(b.textContent)
+      );
     });
-    var invoiceLink = active.querySelector('.purchase-card__link');
+    var invoiceLink = active.querySelector('.nova-card__invoice, .purchase-card__link');
     var iconFor = function (kind, label) {
       if (kind === 'question') return 'rotate-ccw';
       if (kind === 'reject') return 'x';
@@ -1744,19 +1873,18 @@
           main.getAttribute('aria-label') ||
           'Далее',
       ).trim();
-      var tone = /соглас|оплат|подтверд|утверд|одобр|получен/i.test(label)
+      var tone = /оплат|соглас|утверд|одобр|выбрат/i.test(label)
         ? 'approve'
-        : /исправ.*ошиб/i.test(label)
+        : /доработ|коррект|исправ/i.test(label) ||
+            main.classList.contains('purchase-card__action--warning') ||
+            main.classList.contains('purchase-card__btn--rework')
           ? 'rework'
-          : /откл|отмен/i.test(label)
+          : /откл|отказ|отмен|удал/i.test(label)
             ? 'reject'
-            : main.classList.contains('purchase-card__action--warning')
-              ? 'rework'
-              : /заполн|исправ/i.test(label)
-                ? 'info'
-                : /загруз|счет|счёт|сравн/i.test(label)
-                  ? 'stage'
-                  : '';
+            : /загруз|заполн|подтверд/i.test(label) ||
+                main.classList.contains('purchase-card__btn--stage')
+              ? 'stage'
+              : 'info';
       var kindClass =
         tone === 'approve'
           ? ' action-dock__btn--approve'
@@ -1779,7 +1907,7 @@
     }
     if (question) {
       mainButtons.push(
-        '<button class="action-dock__btn" type="button" data-dock="question">' +
+        '<button class="action-dock__btn action-dock__btn--rework" type="button" data-dock="question">' +
           window.NovaIcons.icon('rotate-ccw', 14, 'action-dock__icon action-dock__icon--rework') +
           'Доработка</button>',
       );
@@ -1795,8 +1923,11 @@
     var adminButtons = [];
     adminActions.forEach(function (b, i) {
       var adminLabel = b.getAttribute('aria-label') || b.title || 'Действие';
+      var isDelete = b.classList && b.classList.contains('delete');
       adminButtons.push(
-        '<button class="action-dock__btn action-dock__btn--icon" type="button" data-admin="' +
+        '<button class="action-dock__btn action-dock__btn--icon' +
+          (isDelete ? ' action-dock__btn--danger' : '') +
+          '" type="button" data-admin="' +
           i +
           '" title="' +
           escapeHtml(adminLabel) +
@@ -1809,19 +1940,19 @@
           '</button>',
       );
     });
+    var adminMenuHtml = adminButtons.length
+      ? '<div class="action-dock__admin"><div class="row-menu"><button type="button" class="action-dock__btn action-dock__btn--icon row-menu__trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Дополнительные действия" title="Дополнительные действия" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button><div class="row-menu__list action-dock__menu-list" role="menu" hidden>' +
+        adminButtons.join('') +
+        '</div></div></div>'
+      : '';
     var utilityButtons = [];
     if (invoice || invoiceLink) {
       utilityButtons.push(
-        '<button class="action-dock__btn action-dock__btn--stage" type="button" data-dock="invoice">' +
-          window.NovaIcons.icon('download', 14, 'action-dock__icon action-dock__icon--stage') +
+        '<button class="action-dock__btn" type="button" data-dock="invoice">' +
+          window.NovaIcons.icon('download', 14) +
           'Счёт</button>',
       );
     }
-    utilityButtons.push(
-      '<button class="action-dock__btn action-dock__btn--compact" type="button" data-dock="spin" aria-label="Повернуть контейнер на 360 градусов" title="Повернуть контейнер на 360°">' +
-        window.NovaIcons.icon('rotate-cw', 14) +
-        '<span>360°</span></button>',
-    );
     utilityButtons.push(
       '<button class="action-dock__btn" type="button" data-dock="details">' +
         window.NovaIcons.icon('panel-right', 14) +
@@ -1836,9 +1967,7 @@
       '<div class="action-dock__utility">' +
       utilityButtons.join('') +
       '</div>' +
-      (adminButtons.length
-        ? '<div class="action-dock__admin">' + adminButtons.join('') + '</div>'
-        : '') +
+      adminMenuHtml +
       '</div>';
 
     dock.querySelectorAll('[data-dock]').forEach(function (btn) {
@@ -1926,13 +2055,13 @@
     var ratio = computePixelRatio(w, h, state.software, q.shadows, maxRatio);
     state.renderer.setPixelRatio(ratio);
 
-    state.renderer.setSize(w, h);
+    state.renderer.setSize(w, h, false);
     requestFrame();
   }
 
   function computeCameraZ(w, h) {
     var aspect = Math.max(0.55, w / Math.max(1, h));
-    var baseZ = 6.45;
+    var baseZ = 6.76;
     if (aspect < 1.35) return baseZ * Math.min(1.65, 1.35 / aspect);
     return baseZ;
   }
@@ -2046,11 +2175,27 @@
     if (event.key === 'ArrowRight') step(1);
   }
 
+  var _lastWheelAt = 0;
+
+  function onWheel(event) {
+    if (document.body.classList.contains('nova-2d-view')) return;
+    if (document.body.classList.contains('nova-table-view')) return;
+    if (document.body.classList.contains('modal-open')) return;
+    var delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    if (Math.abs(delta) < 1) return;
+    event.preventDefault();
+    var now = Date.now();
+    if (now - _lastWheelAt < 260) return;
+    _lastWheelAt = now;
+    step(delta > 0 ? 1 : -1);
+  }
+
   function bindPointer(canvas) {
     listen(canvas, 'pointermove', onPointerMove);
     listen(canvas, 'pointerdown', onPointerDown);
     listen(window, 'pointerup', onPointerUp);
     listen(canvas, 'pointercancel', onPointerCancel);
+    listen(canvas, 'wheel', onWheel, { passive: false });
     listen(document, 'keydown', onKeyDown);
     listen(canvas, 'webglcontextlost', function (e) {
       e.preventDefault();
@@ -2205,16 +2350,45 @@
     state.lidAngle += (targetLidAngle - state.lidAngle) * damp8;
     state.detailLift += (targetDetailLift - state.detailLift) * damp75;
 
+    var damp7 = dampFactor(delta, 7, reduced);
+
+    if (list.length === 0) {
+      state.carouselPos = -1;
+      state.carouselLen = 0;
+      state.lastStepDir = 0;
+    } else if (state.carouselPos < 0 || state.carouselLen !== list.length) {
+      state.carouselPos = activeIdx;
+      state.carouselLen = list.length;
+      state.lastStepDir = 0;
+    } else {
+      var posDiff = activeIdx - state.carouselPos;
+      if (posDiff > list.length / 2) posDiff -= list.length;
+      if (posDiff < -list.length / 2) posDiff += list.length;
+      if (list.length === 2 && Math.abs(Math.abs(posDiff) - 1) < 0.05 && state.lastStepDir) {
+        posDiff = state.lastStepDir;
+      }
+      if (Math.abs(posDiff) > 0.0008) {
+        state.carouselPos =
+          (((state.carouselPos + posDiff * damp7) % list.length) + list.length) % list.length;
+        moving = true;
+      } else {
+        state.carouselPos = activeIdx;
+        state.lastStepDir = 0;
+      }
+    }
+
+    var activeOffset = list.length ? state.carouselPos : 0;
     state.raycastList = [];
     for (var idx = 0; idx < list.length; idx += 1) {
       var entry = list[idx];
       var cassette = state.cassetteMap.get(entry.id);
       if (!cassette) continue;
-      var offset = idx - activeIdx;
+      var offset = idx - activeOffset;
       if (offset > list.length / 2) offset -= list.length;
       if (offset < -list.length / 2) offset += list.length;
       var absOffset = Math.abs(offset);
-      cassette.group.visible = absOffset <= VISIBLE_RANGE;
+      var wasVisible = cassette.group.visible;
+      cassette.group.visible = absOffset <= VISIBLE_RANGE + 0.15;
       if (!cassette.group.visible) continue;
       state.raycastList.push(cassette.group);
 
@@ -2222,7 +2396,7 @@
       var archSmooth = arch * arch * (3 - 2 * arch);
       var heroWeight = 1 - archSmooth;
       var targetX = offset * STEP_X;
-      var targetY = archSmooth * 0.1 + Math.max(0, absOffset - 1) * 0.04;
+      var targetY = -0.52892 * archSmooth - 0.07224 * Math.max(0, absOffset - 1);
       var targetZ = 0.72 - archSmooth * 1.12 - Math.pow(Math.max(0, absOffset - 0.35), 1.15) * 0.9;
       var targetScale = Math.max(
         0.46,
@@ -2232,39 +2406,50 @@
       var sideRotY = Math.max(-0.78, Math.min(0.78, offset * -0.22 - 0.05 * sideSign));
       var targetRotY = sideRotY * archSmooth;
 
-      var dx = targetX - cassette.currentX;
-      var dy = targetY - cassette.currentY;
-      var dz = targetZ - cassette.currentZ;
-      var dScale = targetScale - cassette.currentScale;
-      var dRot = targetRotY - cassette.currentRotY;
+      if (!wasVisible || Math.abs(targetX - cassette.currentX) > STEP_X * 1.6) {
+        cassette.currentX = targetX;
+        cassette.currentY = targetY;
+        cassette.currentZ = targetZ;
+        cassette.currentScale = targetScale;
+        cassette.currentRotY = targetRotY;
+      } else {
+        cassette.currentX += (targetX - cassette.currentX) * damp14;
+        cassette.currentY += (targetY - cassette.currentY) * damp14;
+        cassette.currentZ += (targetZ - cassette.currentZ) * damp14;
+        cassette.currentScale += (targetScale - cassette.currentScale) * damp14;
+        cassette.currentRotY += (targetRotY - cassette.currentRotY) * damp14;
+      }
       if (
-        Math.abs(dx) > 0.002 ||
-        Math.abs(dy) > 0.002 ||
-        Math.abs(dz) > 0.002 ||
-        Math.abs(dScale) > 0.002 ||
-        Math.abs(dRot) > 0.002
+        Math.abs(targetX - cassette.currentX) > 0.002 ||
+        Math.abs(targetY - cassette.currentY) > 0.002 ||
+        Math.abs(targetZ - cassette.currentZ) > 0.002 ||
+        Math.abs(targetScale - cassette.currentScale) > 0.002 ||
+        Math.abs(targetRotY - cassette.currentRotY) > 0.002
       )
         moving = true;
-
-      cassette.currentX += dx * damp75;
-      cassette.currentY += dy * damp75;
-      cassette.currentZ += dz * damp75;
-      cassette.currentScale += dScale * damp75;
-      cassette.currentRotY += dRot * damp8;
 
       cassette.group.position.set(cassette.currentX, cassette.currentY, cassette.currentZ);
       cassette.group.scale.setScalar(cassette.currentScale);
       cassette.group.rotation.y =
-        cassette.currentRotY + (offset === 0 ? state.userDragYaw + state.spinYaw : 0);
-      cassette.group.rotation.x = offset === 0 ? state.userDragPitch : 0;
+        cassette.currentRotY + (state.userDragYaw + state.spinYaw) * heroWeight;
+      cassette.group.rotation.x = state.userDragPitch * heroWeight;
       cassette.group.rotation.z = 0;
+
+      if (cassette.shadow) {
+        cassette.shadow.visible = cassette.group.visible && list.length > 0;
+        if (cassette.shadow.visible) {
+          cassette.shadow.position.set(cassette.currentX, -1.005, cassette.currentZ);
+          cassette.shadow.scale.setScalar(cassette.currentScale);
+          cassette.shadow.rotation.y = cassette.group.rotation.y;
+        }
+      }
 
       if (cassette.lidPivot) {
         cassette.lidPivot.rotation.x = -state.lidAngle * heroWeight;
       }
 
       // 100% непрозрачные боксы #003594 с лёгким приглушением боковых позиций по глубине
-      _tmpColor.copy(offset === 0 ? cassette.targetColor : cassette.dimColor);
+      _tmpColor.copy(cassette.dimColor).lerp(cassette.targetColor, heroWeight);
       if (
         Math.abs(cassette.bodyMat.color.r - _tmpColor.r) +
           Math.abs(cassette.bodyMat.color.g - _tmpColor.g) +
@@ -2275,7 +2460,13 @@
       cassette.bodyMat.color.lerp(_tmpColor, damp8);
     }
 
-    // Стальной смарт-паллет синхронизирован с активным боксом
+    if (state.cassetteMap) {
+      state.cassetteMap.forEach(function (c) {
+        if (c.shadow && !c.group.visible) c.shadow.visible = false;
+      });
+    }
+
+    // Единственный стальной смарт-паллет под центральным активным карго-боксом
     if (state.activePallet) {
       state.activePallet.visible = list.length > 0;
       state.activePallet.rotation.set(state.userDragPitch, state.userDragYaw + state.spinYaw, 0);
@@ -2301,8 +2492,6 @@
       Math.abs(state.userDragPitch) > 0.002
     )
       moving = true;
-
-    if (state.activeShadow) state.activeShadow.visible = list.length > 0;
 
     state.renderer.render(state.scene, state.camera);
     if (!moving) {
@@ -2437,6 +2626,9 @@
     state.idle = false;
     state.syncedVersion = -1;
     state.lastActiveId = '';
+    state.carouselPos = -1;
+    state.carouselLen = 0;
+    state.lastStepDir = 0;
     state.intentKey = '';
     state.lastStageCode = null;
     state.spinVelocity = 0;
@@ -2500,8 +2692,8 @@
       pmrem.dispose();
 
       var camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
-      camera.position.set(0, 1.32, 5.85);
-      camera.lookAt(0, -0.1, 0);
+      camera.position.set(0, 1.44, 6.76);
+      camera.lookAt(0, -0.27, 0);
       state.camera = camera;
 
       // Студийное освещение из целевого репозитория (высокий контраст и мягкие тени)
@@ -2531,7 +2723,7 @@
 
       buildShared(renderer);
 
-      // Стальной смарт-паллет с рифлёной палубой под активным карго-боксом
+      // Единственный стальной смарт-паллет с рифлёной палубой под активным карго-боксом
       var activePallet = new THREE.Group();
       var addPalletPart = function (geo, mat) {
         var mesh = new THREE.Mesh(geo, mat);
@@ -2557,12 +2749,6 @@
       ground.receiveShadow = q.shadows;
       scene.add(ground);
       state.ground = ground;
-
-      var activeShadow = new THREE.Mesh(state.shared.shadowPlaneGeo, state.shared.shadowMat);
-      activeShadow.position.set(0, -1.005, 0.72);
-      activeShadow.scale.set(1.26, 1.26, 1.26);
-      scene.add(activeShadow);
-      state.activeShadow = activeShadow;
 
       state.cassetteMap = new Map();
       state.raycaster = new THREE.Raycaster();
@@ -2633,6 +2819,7 @@
     }
     if (state.cassetteMap) {
       state.cassetteMap.forEach(function (c) {
+        if (c.shadow && state.scene) state.scene.remove(c.shadow);
         c.screenMat.dispose();
         c.screenTex.dispose();
         c.bodyMat.dispose();
@@ -2693,7 +2880,6 @@
       if (state.ground.material) state.ground.material.dispose();
       state.ground = null;
     }
-    state.activeShadow = null;
     if (state.keyLight) {
       if (state.keyLight.shadow && state.keyLight.shadow.map) {
         state.keyLight.shadow.map.dispose();
@@ -2725,6 +2911,9 @@
     state.raycastList = [];
     state.intentKey = '';
     state.lastActiveId = '';
+    state.carouselPos = -1;
+    state.carouselLen = 0;
+    state.lastStepDir = 0;
     state.lastStageCode = null;
     state.spinVelocity = 0;
     state.spinYaw = 0;

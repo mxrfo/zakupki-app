@@ -12,3 +12,15 @@ src/js/vendor/three.global.js
 .env
 .env.*
 !.env.example
+
+# AI Studio, локальный сервер и мок для автономного предпросмотра
+metadata.json
+server.js
+bun.lock
+src/js/core/bx24-standalone.js
+.aistudio/
+
+# Тестовые отчёты и временные файлы
+coverage/
+.nyc_output/
+test-results/

@@ -4,19 +4,28 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f7f6f4" />
+    <title>АЛЬТЕРНАТИВА — Закупки</title>
     <meta
       name="description"
-      content="АЛЬТЕРНАТИВА · Закупки — управление заявками на закупку в Битрикс24: 3D-карусель стадий, согласование, счета и расчёт."
+      content="Управление заявками на закупку в Битрикс24: 3D-карусель стадий, согласование, счета и расчёт."
+    />
+    <meta property="og:title" content="АЛЬТЕРНАТИВА — Закупки" />
+    <meta
+      property="og:description"
+      content="Управление заявками на закупку в Битрикс24: 3D-карусель стадий, согласование, счета и расчёт."
     />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self' https://api.bitrix24.com https://*.bitrix24.ru; script-src 'self' 'unsafe-inline' https://api.bitrix24.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://*.bitrix24.ru https://zakupki-proxy.artemgvardin1.workers.dev; font-src 'self' data:; frame-src https://*.bitrix24.ru;"
+      content="default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; connect-src 'self' https: wss: ws: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; font-src 'self' data: https:; frame-src 'self' https:;"
     />
-    <title>АЛЬТЕРНАТИВА — Закупки</title>
     <script>
       // SDK портала нужен только внутри фрейма Битрикс24.
       // Вне портала не загружаем его, чтобы не было ошибки инициализации.
-      if (window.self !== window.top) {
+      var isBitrixContext =
+        /[?&](DOMAIN|APP_SID|AUTH_ID)=/i.test(window.location.search) ||
+        /[#&](DOMAIN|APP_SID|AUTH_ID)=/i.test(window.location.hash) ||
+        /bitrix24\./i.test(document.referrer || '');
+      if (window.self !== window.top && isBitrixContext) {
         document.write('<script src="https://api.bitrix24.com/api/v1/"><' + '/script>');
       }
     </script>
@@ -185,12 +194,7 @@
       </nav>
 
       <main class="workspace" id="main-content" tabindex="-1">
-        <section class="workspace__head">
-          <div class="headline-box nova-headline-box">
-            <h1 class="headline" id="app-screen-title">Мои запросы</h1>
-          </div>
-          <div class="workspace__metrics" id="nova-metrics" aria-live="polite">00 зап. · 0 ₽</div>
-        </section>
+        <h1 class="sr-only" id="app-screen-title">Мои запросы</h1>
 
         <section class="filters" aria-label="Фильтры и сортировка">
           <div
@@ -261,6 +265,7 @@
             <option value="deadline_asc">Срок ↑</option>
             <option value="date_desc">Новые</option>
           </select>
+          <div class="workspace__metrics" id="nova-metrics" aria-live="polite">00 зап. · 0 ₽</div>
           <div class="view-switch" role="group" aria-label="Режим отображения">
             <button
               class="view-switch__btn active"
@@ -426,6 +431,11 @@
           <div class="purchase-modal__heading">
             <h2 id="view-title">Детали закупки</h2>
             <span class="purchase-modal__status" id="view-status"></span>
+            <div
+              class="purchase-modal__progress purchase-modal__progress--header"
+              id="view-stage-progress"
+              aria-hidden="true"
+            ></div>
           </div>
           <button
             class="btn-close purchase-modal__close"
@@ -1603,6 +1613,7 @@
     <script src="src/js/logic/settings/absence.js" defer></script>
     <script src="src/js/logic/settings/bot.js" defer></script>
     <script src="src/js/logic/actions.js" defer></script>
+    <script src="src/js/core/bx24-standalone.js" defer></script>
     <script src="src/js/core/init.js" defer></script>
   </body>
 </html>

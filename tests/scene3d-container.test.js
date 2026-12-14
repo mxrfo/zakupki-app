@@ -583,12 +583,18 @@ test('OLED screws are mounted on bezel outside the display', () => {
 });
 
 test('carousel layout keeps every visible box above the floor', () => {
-  const readConstant = (name) => {
+  const readConstant = (name, scope = {}) => {
     const match = sceneSource.match(new RegExp(`var ${name} = ([^;]+);`));
     assert.ok(match, `${name} must exist`);
-    return Number(new Function(`return (${match[1]});`)());
+    const keys = Object.keys(scope);
+    return Number(new Function(...keys, `return (${match[1]});`)(...keys.map((k) => scope[k])));
   };
   const palletBaseY = readConstant('PALLET_BASE_Y');
+  const palletH = readConstant('PALLET_H');
+  const crateBottomY = readConstant('CRATE_BOTTOM_Y', {
+    PALLET_BASE_Y: palletBaseY,
+    PALLET_H: palletH,
+  });
   const heroScale = readConstant('HERO_SCALE');
   const sideScale = readConstant('SIDE_SCALE');
   const targetYExpr = sceneSource.match(/var targetY = ([^;]+);/)[1];
@@ -609,7 +615,8 @@ test('carousel layout keeps every visible box above the floor', () => {
     const archSmooth = arch * arch * (3 - 2 * arch);
     const y = targetY(archSmooth, absOffset);
     const scale = targetScale(archSmooth, absOffset, heroScale, sideScale);
-    const bottom = y + palletBaseY * scale;
+    const localBottom = absOffset === 0 ? palletBaseY : crateBottomY;
+    const bottom = y + localBottom * scale;
     assert.ok(
       bottom >= floor - tolerance,
       `offset ${absOffset} bottom ${bottom} is below the floor`,
