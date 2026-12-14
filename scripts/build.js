@@ -60,6 +60,12 @@ function getApplicationJsFiles(html) {
   while ((match = scriptPattern.exec(html))) {
     const scriptPath = match[2].split('?')[0];
     if (scriptPath.startsWith('src/js/')) {
+      if (
+        scriptPath === 'src/js/core/bx24-standalone.js' &&
+        !fs.existsSync(path.join(ROOT, scriptPath))
+      ) {
+        continue;
+      }
       if (!scriptPath.endsWith('.js')) {
         throw new Error(`Неподдерживаемый путь JS-модуля: ${match[2]}`);
       }
@@ -135,7 +141,15 @@ function replaceCssLink(html, css) {
 function removeApplicationJsScripts(html) {
   const sourceScriptPattern =
     /<script\b(?=[^>]*\bsrc\s*=\s*["']src\/js\/)[^>]*\bsrc\s*=\s*["']src\/js\/[^"']+\.js(?:\?[^"']*)?["'][^>]*>\s*<\/script>/gi;
-  return html.replace(sourceScriptPattern, '');
+  return html.replace(sourceScriptPattern, (match) => {
+    if (
+      match.includes('bx24-standalone.js') &&
+      !fs.existsSync(path.join(ROOT, 'src/js/core/bx24-standalone.js'))
+    ) {
+      return '';
+    }
+    return '';
+  });
 }
 
 function injectApplicationJs(html, js) {
@@ -219,7 +233,10 @@ async function build() {
   const jsFiles = getApplicationJsFiles(html);
   for (const file of jsFiles) {
     const fullPath = path.join(ROOT, file);
-    if (!fs.existsSync(fullPath)) throw new Error(`Обязательный JS-файл не найден: ${file}`);
+    if (!fs.existsSync(fullPath)) {
+      if (file === 'src/js/core/bx24-standalone.js') continue;
+      throw new Error(`Обязательный JS-файл не найден: ${file}`);
+    }
     let content = fs.readFileSync(fullPath, 'utf8');
     if (file === BUILD_ID_FILE) {
       content = injectBuildId(content, buildId);
