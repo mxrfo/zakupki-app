@@ -423,6 +423,24 @@ input[type="file"].link-hidden {
   pointer-events: none;
 }
 
+/* Поле даты: клик в любом месте открывает нативный календарь.
+   Нативный индикатор растянут на всё поле и прозрачен (opacity: 0),
+   поэтому клик по тексту попадает в индикатор, а не в сегмент даты.
+   Открытие делает сам Chromium — showPicker() в iframe Битрикс24
+   может быть запрещён, CSS-подход работает и там. */
+input[type="date"] {
+  position: relative;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
 .form-group {
   display: flex;
   flex-direction: column;

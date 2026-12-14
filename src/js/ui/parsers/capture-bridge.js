@@ -13,13 +13,18 @@
   var RELAY_CODE_LENGTH = 8;
   var CAPTURE_QUEUE_LIMIT = 20;
   var CAPTURE_TTL_MS = 24 * 60 * 60 * 1000;
+  var RELAY_TAB_KEY = 'zakupki.capture.tab.v1';
+  var RESERVATIONS_KEY = 'zakupki.capture.reservations.v1';
+  var RESERVATION_TTL_MS = 10 * 60 * 1000;
 
   var _relayCode = '';
   var _relayPullInFlight = false;
+  var _relayManualRefresh = false;
   var _relayPollTimer = null;
   var _relayLastSync = 'Синхронизация: не выполнялась';
   var _relaySyncState = '';
   var _relayCodePersistWarned = false;
+  var _tabId = '';
 
   var _appliedCaptureIds = Object.create(null);
   var _captureApplyMode = 'create';
@@ -40,6 +45,181 @@
     try {
       localStorage.setItem(key, value);
       return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function _safeGetSessionStorage(key) {
+    try {
+      if (typeof sessionStorage === 'undefined' || !sessionStorage) return null;
+      return sessionStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function _safeSetSessionStorage(key, value) {
+    try {
+      if (typeof sessionStorage === 'undefined' || !sessionStorage) return false;
+      sessionStorage.setItem(key, value);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function _randomHex(bytesCount) {
+    var c =
+      typeof crypto !== 'undefined' && crypto
+        ? crypto
+        : typeof window !== 'undefined' && window.crypto
+          ? window.crypto
+          : null;
+    if (c && typeof c.getRandomValues === 'function') {
+      var bytes = new Uint8Array(bytesCount);
+      c.getRandomValues(bytes);
+      var out = '';
+      for (var i = 0; i < bytes.length; i++) {
+        var h = bytes[i].toString(16);
+        out += h.length === 1 ? '0' + h : h;
+      }
+      return out;
+    }
+    // Fallback (crypto unavailable): predictable but stable per call.
+    return String(_now()) + '-' + String(bytesCount);
+  }
+
+  function _ensureTabId() {
+    try {
+      if (_tabId) return _tabId;
+      var existing = _safeGetSessionStorage(RELAY_TAB_KEY);
+      if (typeof existing === 'string' && existing.trim()) {
+        _tabId = existing.trim();
+        return _tabId;
+      }
+      var id = 'tab-' + _randomHex(8);
+      _tabId = id;
+      _safeSetSessionStorage(RELAY_TAB_KEY, id);
+      return _tabId;
+    } catch (e) {
+      if (!_tabId) _tabId = 'tab-fallback';
+      return _tabId;
+    }
+  }
+
+  function _isValidReservationEntry(entry) {
+    return (
+      _isPlainObject(entry) &&
+      typeof entry.tab === 'string' &&
+      entry.tab.trim() !== '' &&
+      typeof entry.at === 'number' &&
+      Number.isFinite(entry.at) &&
+      entry.at > 0
+    );
+  }
+
+  function _pruneReservations(map, now) {
+    var out = Object.create(null);
+    if (!_isPlainObject(map)) return out;
+    var keys = Object.keys(map);
+    for (var i = 0; i < keys.length; i++) {
+      var id = keys[i];
+      var entry = map[id];
+      if (!_isValidReservationEntry(entry)) continue;
+      if (now - entry.at > RESERVATION_TTL_MS) continue;
+      out[id] = { tab: String(entry.tab), at: entry.at };
+    }
+    return out;
+  }
+
+  function _readReservations() {
+    try {
+      var raw = _safeGetStorage(RESERVATIONS_KEY);
+      if (!raw) return Object.create(null);
+      var parsed = JSON.parse(raw);
+      var pruned = _pruneReservations(parsed, _now());
+      // Best-effort persist pruned state (ignore failures).
+      try {
+        var rawPruned = JSON.stringify(pruned);
+        if (raw !== rawPruned) _safeSetStorage(RESERVATIONS_KEY, rawPruned);
+      } catch (e2) {}
+      return pruned;
+    } catch (e) {
+      return Object.create(null);
+    }
+  }
+
+  function _writeReservations(map) {
+    try {
+      var pruned = _pruneReservations(map, _now());
+      _safeSetStorage(RESERVATIONS_KEY, JSON.stringify(pruned));
+      return pruned;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function _isReservedByOther(id) {
+    try {
+      if (!id) return false;
+      var tabId = _ensureTabId();
+      var map = _readReservations();
+      var entry = map[id];
+      if (!_isValidReservationEntry(entry)) return false;
+      return entry.tab !== tabId;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function _reserveCapture(id) {
+    try {
+      if (!id) return false;
+      var tabId = _ensureTabId();
+      var map = _readReservations();
+      var entry = map[id];
+      if (_isValidReservationEntry(entry) && entry.tab !== tabId) return false;
+      map[id] = { tab: tabId, at: _now() };
+      _writeReservations(map);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function _releaseCapture(id) {
+    try {
+      if (!id) return false;
+      var tabId = _ensureTabId();
+      var map = _readReservations();
+      var entry = map[id];
+      if (!_isValidReservationEntry(entry)) return false;
+      if (entry.tab !== tabId) return false;
+      delete map[id];
+      _writeReservations(map);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function _releaseTabReservations() {
+    try {
+      var tabId = _ensureTabId();
+      var map = _readReservations();
+      var changed = false;
+      var keys = Object.keys(map);
+      for (var i = 0; i < keys.length; i++) {
+        var id = keys[i];
+        var entry = map[id];
+        if (_isValidReservationEntry(entry) && entry.tab === tabId) {
+          delete map[id];
+          changed = true;
+        }
+      }
+      if (changed) _writeReservations(map);
+      return changed;
     } catch (e) {
       return false;
     }
@@ -239,6 +419,11 @@
   }
 
   function resetCaptureApplyState() {
+    try {
+      _releaseTabReservations();
+    } catch (e) {
+      // ignore reservation cleanup failures
+    }
     _appliedCaptureIds = Object.create(null);
   }
 
@@ -256,9 +441,12 @@
     for (var i = 0; i < queue.length; i++) {
       var capture = queue[i];
       if (!capture || !capture.id || _isCaptureApplied(capture.id)) continue;
+      if (_isReservedByOther(capture.id)) continue;
       var mapped = captureToPositionData(capture);
       if (!mapped) continue;
       if (typeof addDetailRow !== 'function') continue;
+      // Reserve before applying; if another tab won the race, skip.
+      if (!_reserveCapture(capture.id)) continue;
       addDetailRow(mapped);
       var container = document.getElementById('purchase-items-container');
       var card =
@@ -321,11 +509,123 @@
     }
   }
 
+  function clearCaptureIds(ids) {
+    try {
+      var list = Array.isArray(ids) ? ids : [];
+      var wanted = Object.create(null);
+      var hasWanted = false;
+      for (var i = 0; i < list.length; i++) {
+        var raw = list[i];
+        var id = typeof raw === 'string' ? raw.trim() : String(raw || '').trim();
+        if (!id) continue;
+        wanted[id] = true;
+        hasWanted = true;
+      }
+      if (!hasWanted) return 0;
+
+      var queue = getAppCaptureQueue();
+      var next = [];
+      var removedIds = [];
+      for (var j = 0; j < queue.length; j++) {
+        var item = queue[j];
+        if (item && wanted[item.id]) {
+          removedIds.push(String(item.id));
+        } else {
+          next.push(item);
+        }
+      }
+      if (removedIds.length === 0) {
+        updateCaptureBridgeStatus();
+        return 0;
+      }
+
+      var saved = saveAppCaptureQueue(next);
+      if (!Array.isArray(saved)) {
+        if (typeof showToast === 'function') {
+          showToast('Не удалось очистить очередь захватов.', 'error');
+        }
+        updateCaptureBridgeStatus();
+        return 0;
+      }
+
+      for (var r = 0; r < removedIds.length; r++) {
+        try {
+          _releaseCapture(removedIds[r]);
+        } catch (e2) {}
+      }
+      updateCaptureBridgeStatus();
+      return removedIds.length;
+    } catch (e) {
+      console.debug('[capture-bridge] clear ids failed', e);
+      try {
+        updateCaptureBridgeStatus();
+      } catch (e2) {}
+      return 0;
+    }
+  }
+
+  function clearAllCaptures() {
+    try {
+      var queue = getAppCaptureQueue();
+      var ids = [];
+      for (var i = 0; i < queue.length; i++) {
+        if (queue[i] && queue[i].id) ids.push(String(queue[i].id));
+      }
+      var saved = saveAppCaptureQueue([]);
+      if (!Array.isArray(saved)) {
+        if (typeof showToast === 'function') {
+          showToast('Не удалось очистить очередь захватов.', 'error');
+        }
+        updateCaptureBridgeStatus();
+        return false;
+      }
+      for (var j = 0; j < ids.length; j++) {
+        try {
+          _releaseCapture(ids[j]);
+        } catch (e2) {}
+      }
+      try {
+        _releaseTabReservations();
+      } catch (e3) {}
+      _appliedCaptureIds = Object.create(null);
+      updateCaptureBridgeStatus();
+      if (typeof showToast === 'function') {
+        showToast('Очередь захватов очищена.', 'success');
+      }
+      return true;
+    } catch (e) {
+      console.debug('[capture-bridge] clear all failed', e);
+      if (typeof showToast === 'function') {
+        showToast('Не удалось очистить очередь захватов.', 'error');
+      }
+      try {
+        updateCaptureBridgeStatus();
+      } catch (e2) {}
+      return false;
+    }
+  }
+
+  function handleClearClick() {
+    try {
+      if (typeof window === 'undefined' || typeof window.confirm !== 'function') {
+        return false;
+      }
+      var ok = !!window.confirm('Очистить очередь захватов?');
+      if (!ok) return false;
+      return clearAllCaptures();
+    } catch (e) {
+      if (typeof showToast === 'function') {
+        showToast('Не удалось очистить очередь захватов.', 'error');
+      }
+      return false;
+    }
+  }
+
   function clearAppliedCaptures() {
     try {
       var container = document.getElementById('purchase-items-container');
       if (!container || typeof container.querySelectorAll !== 'function') return 0;
-      var present = Object.create(null);
+      var ids = [];
       var rows = container.querySelectorAll('[data-capture-id]');
       for (var i = 0; i < rows.length; i++) {
         var row = rows[i];
@@ -334,32 +634,9 @@
         else if (row && typeof row.getAttribute === 'function')
           id = String(row.getAttribute('data-capture-id') || '');
         id = id.trim();
-        if (id) present[id] = true;
+        if (id) ids.push(id);
       }
-      var hasPresent = false;
-      for (var k in present) {
-        if (Object.prototype.hasOwnProperty.call(present, k)) {
-          hasPresent = true;
-          break;
-        }
-      }
-      if (!hasPresent) return 0;
-      var queue = getAppCaptureQueue();
-      var next = [];
-      var removed = 0;
-      for (var j = 0; j < queue.length; j++) {
-        var item = queue[j];
-        if (item && present[item.id]) {
-          removed++;
-        } else {
-          next.push(item);
-        }
-      }
-      if (removed === 0) return 0;
-      var saved = saveAppCaptureQueue(next);
-      if (!Array.isArray(saved)) return 0;
-      updateCaptureBridgeStatus();
-      return removed;
+      return clearCaptureIds(ids);
     } catch (e) {
       console.debug('[capture-bridge] clear failed', e);
       return 0;
@@ -446,7 +723,7 @@
       var code = ensureRelayCode();
       if (!code) {
         if (typeof showToast === 'function') {
-          showToast('Код синхронизации недоступен.', 'error');
+          showToast('Не удалось скопировать. Код: ' + String(code || ''), 'error');
         }
         return Promise.resolve(false);
       }
@@ -469,35 +746,74 @@
       }
       return Promise.resolve(_copyRelayCodeFallback(code));
     } catch (e) {
-      return Promise.resolve(_copyRelayCodeFallback(_relayCode || ''));
+      try {
+        return Promise.resolve(_copyRelayCodeFallback(_relayCode || ''));
+      } catch (e2) {
+        if (typeof showToast === 'function') {
+          showToast('Не удалось скопировать. Код: ' + String(_relayCode || ''), 'error');
+        }
+        return Promise.resolve(false);
+      }
     }
   }
 
   function _copyRelayCodeFallback(code) {
+    var textarea = null;
     try {
-      var el = document.getElementById('capture-bridge-code');
-      if (el && typeof el.focus === 'function') {
-        el.focus();
-      }
-      if (el && typeof window !== 'undefined' && typeof window.getSelection === 'function') {
-        var range;
-        var selection = window.getSelection();
-        if (selection && typeof document.createRange === 'function') {
-          range = document.createRange();
-          range.selectNodeContents(el);
-          selection.removeAllRanges();
-          selection.addRange(range);
+      if (
+        typeof document === 'undefined' ||
+        !document.body ||
+        typeof document.createElement !== 'function'
+      ) {
+        if (typeof showToast === 'function') {
+          showToast('Не удалось скопировать. Код: ' + String(code || ''), 'error');
         }
+        return false;
+      }
+      textarea = document.createElement('textarea');
+      textarea.value = String(code || '');
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      textarea.style.top = '0';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      if (typeof textarea.select === 'function') {
+        textarea.select();
+      }
+      var ok = false;
+      try {
+        ok = typeof document.execCommand === 'function' ? !!document.execCommand('copy') : false;
+      } catch (copyErr) {
+        ok = false;
+      }
+      if (ok) {
+        if (typeof showToast === 'function') {
+          showToast('Код скопирован', 'success');
+        }
+        return true;
       }
       if (typeof showToast === 'function') {
-        showToast('Не удалось скопировать автоматически. Скопируйте код вручную.', 'error');
+        showToast('Не удалось скопировать. Код: ' + String(code || ''), 'error');
       }
       return false;
     } catch (e) {
       if (typeof showToast === 'function') {
-        showToast('Не удалось скопировать код. Скопируйте его вручную.', 'error');
+        showToast('Не удалось скопировать. Код: ' + String(code || ''), 'error');
       }
       return false;
+    } finally {
+      try {
+        if (
+          textarea &&
+          textarea.parentNode &&
+          typeof textarea.parentNode.removeChild === 'function'
+        ) {
+          textarea.parentNode.removeChild(textarea);
+        } else if (textarea && typeof textarea.remove === 'function') {
+          textarea.remove();
+        }
+      } catch (removeErr) {}
     }
   }
 
@@ -592,10 +908,13 @@
 
               var finishOk = function () {
                 _setSyncState('ok', 'Синхронизация: ок');
-                if (newCount > 0 && typeof showToast === 'function') {
+                if (!_relayManualRefresh && newCount > 0 && typeof showToast === 'function') {
                   showToast('Получено новых захватов: ' + newCount, 'success');
                 }
                 updateCaptureBridgeStatus();
+                try {
+                  saved.newCount = newCount;
+                } catch (eNewCount) {}
                 return saved;
               };
 
@@ -612,6 +931,9 @@
                   if (!ackResponse || !ackResponse.ok) {
                     _setSyncState('warning', 'Синхронизация: предупреждение (ack)');
                     updateCaptureBridgeStatus();
+                    try {
+                      saved.newCount = newCount;
+                    } catch (eNewCount2) {}
                     return saved;
                   }
                   return finishOk();
@@ -619,6 +941,9 @@
                 .catch(function () {
                   _setSyncState('warning', 'Синхронизация: предупреждение (ack)');
                   updateCaptureBridgeStatus();
+                  try {
+                    saved.newCount = newCount;
+                  } catch (eNewCount3) {}
                   return saved;
                 });
             });
@@ -669,8 +994,12 @@
       var unapplied = 0;
       var applied = 0;
       for (var i = 0; i < queue.length; i++) {
-        if (_isCaptureApplied(queue[i] && queue[i].id)) applied++;
-        else unapplied++;
+        var cid = queue[i] && queue[i].id;
+        if (_isCaptureApplied(cid)) {
+          applied++;
+        } else if (!_isReservedByOther(cid)) {
+          unapplied++;
+        }
       }
 
       if (codeEl) {
@@ -742,6 +1071,68 @@
     }
   }
 
+  function handleRefreshClick() {
+    var btn =
+      typeof document !== 'undefined' && document && typeof document.getElementById === 'function'
+        ? document.getElementById('capture-bridge-refresh')
+        : null;
+    try {
+      if (_relayPullInFlight) {
+        _setSyncState('', 'Синхронизация уже выполняется');
+        updateCaptureBridgeStatus();
+        return Promise.resolve(null);
+      }
+      if (btn) btn.disabled = true;
+      _setSyncState('', 'Синхронизация: выполняется...');
+      updateCaptureBridgeStatus();
+
+      _relayManualRefresh = true;
+      return Promise.resolve(refreshCaptureRelay())
+        .then(function (result) {
+          if (Array.isArray(result)) {
+            var count =
+              result && typeof result.newCount === 'number' && Number.isFinite(result.newCount)
+                ? result.newCount
+                : 0;
+            if (typeof showToast === 'function') {
+              showToast('Новых захватов: ' + count, 'success');
+            }
+            updateCaptureBridgeStatus();
+            return result;
+          }
+          _setSyncState('error', 'Синхронизация: ошибка');
+          updateCaptureBridgeStatus();
+          if (typeof showToast === 'function') {
+            showToast('Ошибка синхронизации', 'error');
+          }
+          return result;
+        })
+        .catch(function () {
+          _setSyncState('error', 'Синхронизация: ошибка');
+          updateCaptureBridgeStatus();
+          if (typeof showToast === 'function') {
+            showToast('Ошибка синхронизации', 'error');
+          }
+          return null;
+        })
+        .finally(function () {
+          _relayManualRefresh = false;
+          if (btn) btn.disabled = false;
+        });
+    } catch (e) {
+      _relayManualRefresh = false;
+      if (btn) btn.disabled = false;
+      _setSyncState('error', 'Синхронизация: ошибка');
+      try {
+        updateCaptureBridgeStatus();
+      } catch (e2) {}
+      if (typeof showToast === 'function') {
+        showToast('Ошибка синхронизации', 'error');
+      }
+      return Promise.resolve(null);
+    }
+  }
+
   function refreshCaptureRelay() {
     try {
       ensureRelayCode();
@@ -779,6 +1170,46 @@
     }
   }
 
+  function _isModalCancelControl(target) {
+    try {
+      if (!target || typeof target.closest !== 'function') return false;
+      var btn = target.closest('button, [role="button"], a');
+      if (!btn) return false;
+      if (
+        btn.classList &&
+        typeof btn.classList.contains === 'function' &&
+        btn.classList.contains('btn-close')
+      ) {
+        return true;
+      }
+      var text = '';
+      if (typeof btn.textContent === 'string') text = btn.textContent.trim();
+      if (text === 'Отмена' || text === 'Отменить') return true;
+      return false;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function _handleCreateModalClick(event) {
+    try {
+      var target = event ? event.target : null;
+      if (_isModalCancelControl(target)) {
+        _releaseTabReservations();
+      }
+    } catch (e) {
+      // no throw
+    }
+  }
+
+  function _handleBeforeUnload() {
+    try {
+      _releaseTabReservations();
+    } catch (e) {
+      // no throw
+    }
+  }
+
   function _initCaptureBridge() {
     try {
       ensureRelayCode();
@@ -795,8 +1226,21 @@
       var refreshBtn = document.getElementById('capture-bridge-refresh');
       if (refreshBtn && typeof refreshBtn.addEventListener === 'function') {
         refreshBtn.addEventListener('click', function () {
-          refreshCaptureRelay();
+          handleRefreshClick();
         });
+      }
+      var clearBtn = document.getElementById('capture-bridge-clear');
+      if (clearBtn && typeof clearBtn.addEventListener === 'function') {
+        clearBtn.addEventListener('click', function () {
+          handleClearClick();
+        });
+      }
+      var modalCreate = document.getElementById('modal-create');
+      if (modalCreate && typeof modalCreate.addEventListener === 'function') {
+        modalCreate.addEventListener('click', _handleCreateModalClick);
+      }
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('beforeunload', _handleBeforeUnload);
       }
       if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
         document.addEventListener('visibilitychange', _handleVisibilityChange);
@@ -840,6 +1284,10 @@
   window.applyCaptureQueueToCreateModal = applyCaptureQueueToCreateModal;
   window.applyPendingCaptureOnButton = applyPendingCaptureOnButton;
   window.clearAppliedCaptures = clearAppliedCaptures;
+  window.clearCaptureIds = clearCaptureIds;
+  window.clearAllCaptures = clearAllCaptures;
+  window.handleClearClick = handleClearClick;
+  window.handleRefreshClick = handleRefreshClick;
 
   if (typeof document !== 'undefined' && document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', _initCaptureBridge);

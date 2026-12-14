@@ -1,0 +1,724 @@
+/* ============================================================
+   supplier-comparison.css — сравнение поставщиков Nova
+   Скоуп: .supplier-comparison-modal / .supplier-comparison-selection-modal
+   ============================================================ */
+
+/* ── Слои и каркас ─────────────────────────────────────── */
+
+.supplier-comparison-selection-modal {
+  z-index: calc(var(--z-modal) + 2);
+}
+
+.supplier-comparison-modal .modal,
+.supplier-comparison-selection-modal .modal {
+  max-width: var(--container-5xl);
+  border-color: var(--ink);
+}
+
+.supplier-comparison-modal .modal-header,
+.supplier-comparison-selection-modal .modal-header {
+  align-items: center;
+}
+
+.supplier-comparison-modal .btn-close,
+.supplier-comparison-selection-modal .btn-close {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.supplier-comparison__body {
+  gap: 16px;
+}
+
+/* ── Шапка закупки и инструкции ────────────────────────── */
+
+.sc-purchase-info {
+  border-left: 2px solid var(--ink);
+  background: var(--surface);
+}
+
+.sc-purchase-title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.sc-instructions {
+  padding-left: 10px;
+  border-left: 2px solid var(--line-strong);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--ink-dim);
+}
+
+.sc-validation:empty {
+  display: none;
+}
+
+/* ── Таблица вариантов ────────────────────────────────── */
+
+.sc-table-wrap {
+  max-height: min(48vh, 420px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  background: var(--surface-elevated);
+}
+
+.sc-table {
+  min-width: 760px;
+}
+
+.sc-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.sc-table td {
+  vertical-align: middle;
+  background: var(--surface-elevated);
+}
+
+.sc-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--ink) 3%, var(--surface-elevated));
+}
+
+.sc-table tbody tr.is-invalid td {
+  background: color-mix(in srgb, var(--danger) 4%, var(--surface-elevated));
+}
+
+.sc-table input,
+.sc-table select {
+  min-height: 28px;
+}
+
+.supplier-comparison-modal .sc-add,
+.supplier-comparison-modal .sc-remove {
+  height: 28px;
+  padding: 0 10px;
+  font-size: var(--text-2xs);
+}
+
+.supplier-comparison-modal .sc-add {
+  align-self: flex-start;
+}
+
+.sc-total-cell {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.sc-total-cell__value {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.sc-total-cell__note {
+  display: block;
+  font-size: var(--text-2xs);
+  font-weight: 400;
+  color: var(--danger);
+}
+
+.sc-total-cell__note:empty {
+  display: none;
+}
+
+/* ── Сводка по позициям ───────────────────────────────── */
+
+.sc-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.sc-total__main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sc-total__label {
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-dim);
+}
+
+.sc-total .sc-total__value {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.sc-total__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: var(--text-xs);
+  color: var(--ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-total__potential {
+  color: var(--success);
+}
+
+.sc-total__minimum {
+  color: var(--ink);
+}
+
+/* ── Графики ──────────────────────────────────────────── */
+
+.sc-chart-region {
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.sc-chart-region .sc-chart {
+  max-height: none;
+  overflow: visible;
+}
+
+.sc-chart {
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.sc-chart:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.sc-chart__title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-dim);
+}
+
+.sc-chart__index {
+  color: var(--ink-dim);
+}
+
+.sc-chart__name {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.sc-verdict {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  padding: 4px 8px;
+  border-left: 2px solid var(--line-strong);
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink);
+}
+
+.sc-verdict--best {
+  border-left-color: var(--success);
+  background: var(--ai-success-bg);
+  color: var(--ai-success-text);
+}
+
+.sc-verdict--invalid {
+  border-left-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 6%, transparent);
+  color: var(--danger);
+}
+
+.sc-coverage {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sc-coverage__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-dim);
+}
+
+.sc-coverage__value {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-coverage__track {
+  height: 4px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  overflow: hidden;
+}
+
+.sc-coverage__fill {
+  width: 100%;
+  height: 100%;
+  background: var(--ink);
+  transform: scaleX(var(--sc-scale, 0));
+  transform-origin: left center;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.sc-coverage__reasons {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ink-dim);
+}
+
+/* ── Строки графика ──────────────────────────────────── */
+
+.sc-chart-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sc-chart-row {
+  display: grid;
+  grid-template-columns: minmax(88px, 1.1fr) minmax(0, 2.4fr) minmax(72px, auto) minmax(88px, auto);
+  grid-template-areas:
+    "label bar value delta"
+    "meta meta meta meta";
+  align-items: center;
+  gap: 4px 10px;
+  padding: 5px 6px;
+  border: 1px solid transparent;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-chart-row--min {
+  border-color: var(--ai-success-border);
+  background: var(--ai-success-bg);
+}
+
+.sc-chart-row--selected {
+  border-color: var(--ink);
+}
+
+.sc-chart-row--min.sc-chart-row--selected {
+  border-color: var(--success);
+}
+
+.sc-chart-row--invalid {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  color: var(--ink-dim);
+}
+
+.sc-chart-row__label {
+  grid-area: label;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sc-chart-bar {
+  grid-area: bar;
+  position: relative;
+  height: 10px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  overflow: hidden;
+}
+
+.sc-chart-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform: scaleX(var(--sc-scale, 0));
+  transform-origin: left center;
+  transition: transform var(--dur-slow) var(--ease-out);
+  animation: sc-bar-in var(--dur-slow) var(--ease-out);
+}
+
+@keyframes sc-bar-in {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(var(--sc-scale, 0));
+  }
+}
+
+.sc-chart-fill--min {
+  background: var(--success);
+}
+
+.sc-chart-fill--selected {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.sc-chart-fill--invalid {
+  display: none;
+}
+
+.sc-chart-bar__min {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: calc(var(--sc-min-scale, 0) * 100%);
+  border-left: 1px dashed var(--line-strong);
+}
+
+.sc-chart-row--invalid .sc-chart-bar {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ink) 14%, transparent) 0 2px,
+    transparent 2px 7px
+  );
+}
+
+.sc-chart-row--zero .sc-chart-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--warning);
+}
+
+.sc-chart-row__value {
+  grid-area: value;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.sc-chart-row__delta {
+  grid-area: delta;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--ink-dim);
+}
+
+.sc-chart-row__delta--min {
+  color: var(--success);
+  font-weight: 500;
+}
+
+.sc-chart-row__delta--muted {
+  opacity: 0.5;
+}
+
+.sc-chart-row__meta {
+  grid-area: meta;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  color: var(--ink-dim);
+}
+
+/* ── Бейджи и договор ────────────────────────────────── */
+
+.sc-badge {
+  gap: 4px;
+}
+
+.sc-badge--best::before,
+.sc-badge--invalid::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.sc-badge--single {
+  border-color: var(--line-strong);
+  color: var(--ink-dim);
+}
+
+.sc-badge--same {
+  border-style: dashed;
+  color: var(--ink-dim);
+}
+
+.sc-badge--invalid {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 6%, transparent);
+  color: var(--danger);
+}
+
+.sc-contract {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--ink-dim);
+}
+
+.sc-contract::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+}
+
+.sc-contract--yes {
+  border-color: var(--ai-success-border);
+  background: var(--ai-success-bg);
+  color: var(--ai-success-text);
+}
+
+.sc-contract--yes::before {
+  background: var(--success);
+  border-color: var(--success);
+}
+
+/* ── Dot-plot для 5+ вариантов ────────────────────────── */
+
+.sc-dotplot {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 2px 0 4px;
+}
+
+.sc-dotplot__track {
+  position: relative;
+  height: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sc-dotplot__dot {
+  position: absolute;
+  top: calc(50% + (var(--sc-stack, 1) - 1) * 4px);
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: var(--ink-dim);
+  transform: translateY(-50%);
+}
+
+.sc-dotplot__dot--min {
+  background: var(--success);
+}
+
+.sc-dotplot__dot--selected {
+  z-index: 1;
+  background: var(--ink);
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 3px var(--ink);
+}
+
+.sc-dotplot__min-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-left: 1px dashed var(--line-strong);
+}
+
+.sc-dotplot__axis {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ink-dim);
+}
+
+/* ── Группы позиций ──────────────────────────────────── */
+
+.sc-group {
+  gap: 10px;
+}
+
+.sc-group__title {
+  margin: 0;
+  font-size: inherit;
+  letter-spacing: 0;
+}
+
+.sc-group__toggle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  padding: 2px 0;
+  text-align: left;
+}
+
+.sc-group__index {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-dim);
+}
+
+.sc-group__toggle-mark {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  line-height: 1;
+  color: var(--ink-dim);
+}
+
+.sc-group__toggle:hover .sc-group__toggle-mark,
+.sc-group__toggle:hover .sc-group__index {
+  color: var(--ink);
+}
+
+.sc-group__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ── Движение ────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-chart-fill,
+  .sc-coverage__fill {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* ── Мобильная раскладка (без вложенного скролла) ─────── */
+
+@media (max-width: 639px) {
+  .supplier-comparison-modal .modal-body,
+  .supplier-comparison-selection-modal .modal-body {
+    padding: 12px;
+  }
+
+  .supplier-comparison-modal .modal-footer .btn {
+    flex: 1 1 auto;
+  }
+
+  .sc-table-wrap {
+    max-height: none;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+  }
+
+  .sc-table {
+    display: block;
+    min-width: 0;
+  }
+
+  .sc-table thead {
+    display: none;
+  }
+
+  .sc-table tbody,
+  .sc-table tr {
+    display: block;
+  }
+
+  .sc-table tr {
+    margin-bottom: 8px;
+    padding: 8px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-elevated);
+  }
+
+  .sc-table td {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    border-bottom: 1px dashed var(--line);
+    background: transparent;
+  }
+
+  .sc-table td::before {
+    content: attr(data-label);
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-dim);
+  }
+
+  .sc-table td:last-child {
+    border-bottom: 0;
+  }
+
+  .sc-total-cell {
+    text-align: left;
+  }
+
+  .sc-chart-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "label value"
+      "bar bar"
+      "delta delta"
+      "meta meta";
+  }
+
+  .sc-chart-row__delta {
+    text-align: left;
+  }
+
+  .sc-chart-region {
+    padding: 8px;
+  }
+
+  .sc-total {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

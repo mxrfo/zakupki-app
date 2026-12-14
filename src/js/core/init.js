@@ -147,10 +147,12 @@ function autoMapInitFields() {
   const fd = window.fieldDefs || {};
   const mapping = settings.mapping || {};
   let changed = false;
-  if (!Object.prototype.hasOwnProperty.call(mapping, 'paymentDate')) {
-    mapping.paymentDate = '';
-    changed = true;
-  }
+  ['paymentDate', 'deliveryDate', 'deliveryPlace'].forEach((key) => {
+    if (!Object.prototype.hasOwnProperty.call(mapping, key)) {
+      mapping[key] = '';
+      changed = true;
+    }
+  });
   const searchTerms = {
     comment: ['комментарий', 'comment'],
     detailPrice: ['цена за 1', 'цена за единицу', 'price'],
@@ -164,6 +166,8 @@ function autoMapInitFields() {
     postponeDate: ['дата отложения', 'отложен'],
     creator: ['кто создал', 'создал запрос', 'автор запроса'],
     paymentDate: ['дата оплаты'],
+    deliveryDate: ['дата доставки', 'срок доставки'],
+    deliveryPlace: ['адрес доставки', 'место доставки'],
   };
 
   const codeExists = (code) =>
@@ -627,6 +631,14 @@ function applyActualFieldsFromMapping() {
   if (!codeExists(actualFields.paymentDate)) {
     const f = findByTitle(['дата оплаты']);
     if (f) actualFields.paymentDate = f;
+  }
+  if (!codeExists(actualFields.deliveryDate)) {
+    const f = findByTitle(['дата доставки', 'срок доставки']);
+    if (f) actualFields.deliveryDate = f;
+  }
+  if (!codeExists(actualFields.deliveryPlace)) {
+    const f = findByTitle(['адрес доставки', 'место доставки']);
+    if (f) actualFields.deliveryPlace = f;
   }
   if (!codeExists(actualFields.creator)) {
     const f = findByTitle(['кто создал', 'создал запрос', 'автор запроса']);

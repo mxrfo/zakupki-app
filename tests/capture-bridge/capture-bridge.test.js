@@ -35,7 +35,9 @@ function makeEl(initial = {}) {
 }
 
 function loadBridge(overrides = {}) {
-  const store = new Map(Object.entries(overrides.storage || {}));
+  const store = overrides.store || new Map(Object.entries(overrides.storage || {}));
+  const sessionStore =
+    overrides.sessionStore || new Map(Object.entries(overrides.sessionStorage || {}));
   const toasts = [];
   const listeners = { window: {}, document: {} };
   const fetchCalls = [];
@@ -67,9 +69,37 @@ function loadBridge(overrides = {}) {
       store.delete(key);
     },
   };
+  const sessionStorage = {
+    getItem(key) {
+      if (overrides.throwOnSessionGetItemKey === key) throw new Error('session getItem failed');
+      return sessionStore.has(key) ? sessionStore.get(key) : null;
+    },
+    setItem(key, value) {
+      if (overrides.throwOnSessionSetItemKey === key) throw new Error('session setItem failed');
+      sessionStore.set(key, String(value));
+    },
+    removeItem(key) {
+      sessionStore.delete(key);
+    },
+  };
+  const body = {
+    children: [],
+    appendChild(node) {
+      this.children.push(node);
+      node.parentNode = this;
+      return node;
+    },
+    removeChild(node) {
+      const i = this.children.indexOf(node);
+      if (i >= 0) this.children.splice(i, 1);
+      node.parentNode = null;
+      return node;
+    },
+  };
   const document = {
     readyState: overrides.readyState || 'complete',
     visibilityState: overrides.visibilityState || 'visible',
+    body,
     getElementById(id) {
       return Object.prototype.hasOwnProperty.call(elements, id) ? elements[id] : null;
     },
@@ -86,6 +116,38 @@ function loadBridge(overrides = {}) {
       if (sel === '.capture-bridge') return elements['capture-bridge'] || null;
       return null;
     },
+    createElement(tag) {
+      const el = {
+        tagName: String(tag || '').toUpperCase(),
+        value: '',
+        style: {},
+        attrs: {},
+        parentNode: null,
+        setAttribute(name, value) {
+          this.attrs[name] = value;
+        },
+        getAttribute(name) {
+          return Object.prototype.hasOwnProperty.call(this.attrs, name) ? this.attrs[name] : null;
+        },
+        removeAttribute(name) {
+          delete this.attrs[name];
+        },
+        select() {
+          this._selected = true;
+        },
+        remove() {
+          if (this.parentNode && typeof this.parentNode.removeChild === 'function') {
+            this.parentNode.removeChild(this);
+          }
+        },
+      };
+      (document._createdElements ||= []).push(el);
+      return el;
+    },
+    execCommand(cmd) {
+      if (typeof overrides.execCommand === 'function') return overrides.execCommand(cmd, document);
+      return false;
+    },
   };
   const selection = {
     ranges: [],
@@ -100,6 +162,7 @@ function loadBridge(overrides = {}) {
     window: {},
     document,
     localStorage,
+    sessionStorage,
     navigator: {
       clipboard: overrides.clipboard || null,
     },
@@ -138,6 +201,7 @@ function loadBridge(overrides = {}) {
   };
   sandbox.window = sandbox;
   sandbox.window.localStorage = localStorage;
+  sandbox.window.sessionStorage = sessionStorage;
   sandbox.window.document = document;
   sandbox.window.showToast = sandbox.showToast;
   sandbox.window.crypto = sandbox.crypto;
@@ -162,12 +226,14 @@ function loadBridge(overrides = {}) {
   return {
     sandbox,
     store,
+    sessionStore,
     toasts,
     elements,
     fetchCalls,
     timers,
     listeners,
     localStorage,
+    sessionStorage,
     document,
     dispatchWindow,
     dispatchDocument,
@@ -622,9 +688,9 @@ test('polling starts only when visible; hidden clears; visible/focus triggers im
   assert.ok(afterFocus >= beforeFocus + 1);
 });
 
-test('apply button count/hidden state; copy failure fallback', async () => {
+test('apply button count/hidden state', async () => {
   const now = 1_700_000_000_000;
-  const { sandbox, elements, toasts } = loadBridge({
+  const { sandbox, elements } = loadBridge({
     visibilityState: 'hidden',
     storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
   });
@@ -634,27 +700,10 @@ test('apply button count/hidden state; copy failure fallback', async () => {
   assert.equal(elements['capture-bridge-apply'].hidden, false);
   assert.match(elements['capture-bridge-apply'].textContent, /Применить захват \(1\)/);
 
-  // mark applied by using apply mode internals via applyCaptureQueueToCreateModal flow
   sandbox.resetCaptureApplyState();
   sandbox.setCaptureApplyMode('edit');
   sandbox.updateCaptureBridgeStatus();
   assert.equal(elements['capture-bridge-apply'].hidden, true);
-
-  // copy failure fallback
-  const env2 = loadBridge({
-    visibilityState: 'hidden',
-    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
-    clipboard: {
-      writeText: async () => {
-        throw new Error('denied');
-      },
-    },
-  });
-  const result = await env2.sandbox.copyRelayCode();
-  assert.equal(result, false);
-  assert.ok(env2.toasts.some((t) => t.type === 'error' && /вручн/i.test(t.msg)));
-  // selection/focus fallback attempted
-  assert.equal(env2.elements['capture-bridge-code'].focusCalls >= 1, true);
 });
 
 test('no window.open/postMessage references remain in the module', () => {
@@ -919,8 +968,12 @@ test('updateCaptureBridgeStatus sets data-state (error/warn/ok/empty)', async ()
     storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
     fetch: async (url) => {
       if (String(url).endsWith('/relay/pull'))
-        return { ok: true, json: async () => ({ captures: [validCapture({ id: 'cap-w', ts: now })] }) };
-      if (String(url).endsWith('/relay/ack')) return { ok: false, status: 500, json: async () => ({}) };
+        return {
+          ok: true,
+          json: async () => ({ captures: [validCapture({ id: 'cap-w', ts: now })] }),
+        };
+      if (String(url).endsWith('/relay/ack'))
+        return { ok: false, status: 500, json: async () => ({}) };
       return { ok: false, json: async () => ({}) };
     },
   });
@@ -933,10 +986,896 @@ test('updateCaptureBridgeStatus sets data-state (error/warn/ok/empty)', async ()
     visibilityState: 'hidden',
     storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
     fetch: async (url) => {
-      if (String(url).endsWith('/relay/pull')) return { ok: true, json: async () => ({ captures: [] }) };
+      if (String(url).endsWith('/relay/pull'))
+        return { ok: true, json: async () => ({ captures: [] }) };
       return { ok: true, json: async () => ({ ok: true }) };
     },
   });
   await okEnv.sandbox.pullRelayCaptures();
   assert.equal(okEnv.elements['capture-bridge'].getAttribute('data-state'), 'ok');
+});
+
+function makeModal() {
+  const listeners = {};
+  return {
+    addEventListener(name, fn) {
+      (listeners[name] ||= []).push(fn);
+    },
+    dispatchClick(target) {
+      (listeners.click || []).forEach((fn) => fn({ target }));
+    },
+  };
+}
+
+function makeButton(attrs = {}) {
+  return {
+    className: attrs.className || '',
+    textContent: attrs.textContent || '',
+    classList: {
+      contains(n) {
+        return String(this._c || '')
+          .split(/\s+/)
+          .includes(n);
+      },
+      _c: attrs.className || '',
+    },
+    closest(sel) {
+      // very small selector support for tests
+      const parts = String(sel)
+        .split(',')
+        .map((s) => s.trim());
+      for (const part of parts) {
+        if (
+          part === 'button' ||
+          part === '[role="button"]' ||
+          part === 'a' ||
+          part === 'button, [role="button"], a'
+        )
+          return this;
+      }
+      return null;
+    },
+  };
+}
+
+test('reservations: tab A applies, tab B cannot apply same capture; B status shows total and U excludes it', () => {
+  const now = 1_700_000_000_000;
+  const sharedStore = new Map();
+  const cap = validCapture({ id: 'cap-r1', ts: now });
+
+  const envA = loadBridge({
+    store: sharedStore,
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-a' },
+    visibilityState: 'hidden',
+  });
+  envA.sandbox.Date.now = () => now;
+  envA.sandbox.saveAppCaptureQueue([cap]);
+  envA.sandbox.resetCaptureApplyState();
+  const addedA = [];
+  envA.sandbox.addDetailRow = (data) => {
+    addedA.push(data);
+    return { dataset: {} };
+  };
+  envA.sandbox.applyCaptureQueueToCreateModal();
+  assert.equal(addedA.length, 1);
+
+  const envB = loadBridge({
+    store: sharedStore,
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-b' },
+    visibilityState: 'hidden',
+  });
+  envB.sandbox.Date.now = () => now;
+  const addedB = [];
+  envB.sandbox.addDetailRow = (data) => {
+    addedB.push(data);
+    return { dataset: {} };
+  };
+  envB.sandbox.resetCaptureApplyState();
+  const appliedB = envB.sandbox.applyCaptureQueueToCreateModal();
+  assert.equal(appliedB, 0);
+  assert.equal(addedB.length, 0);
+  // U excludes reserved capture
+  assert.equal(envB.elements['capture-bridge-apply'].hidden, true);
+  // status shows total
+  assert.match(envB.elements['capture-bridge-status'].textContent, /очереди: 1/);
+});
+
+test('reservations: after A releases (reset), B can apply', () => {
+  const now = 1_700_000_000_000;
+  const sharedStore = new Map();
+  const cap = validCapture({ id: 'cap-r2', ts: now });
+
+  const envA = loadBridge({
+    store: sharedStore,
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-a' },
+    visibilityState: 'hidden',
+  });
+  envA.sandbox.Date.now = () => now;
+  envA.sandbox.saveAppCaptureQueue([cap]);
+  envA.sandbox.resetCaptureApplyState();
+  envA.sandbox.addDetailRow = () => ({ dataset: {} });
+  envA.sandbox.applyCaptureQueueToCreateModal();
+
+  // release via reset (simulates reopen/cancel flow in same tab)
+  envA.sandbox.resetCaptureApplyState();
+
+  const envB = loadBridge({
+    store: sharedStore,
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-b' },
+    visibilityState: 'hidden',
+  });
+  envB.sandbox.Date.now = () => now;
+  const addedB = [];
+  envB.sandbox.addDetailRow = (data) => {
+    addedB.push(data);
+    return { dataset: {} };
+  };
+  envB.sandbox.resetCaptureApplyState();
+  envB.sandbox.applyCaptureQueueToCreateModal();
+  assert.equal(addedB.length, 1);
+});
+
+test('reservations: expired reservation is pruned so B can apply', () => {
+  const now = 1_700_000_000_000;
+  const sharedStore = new Map();
+  sharedStore.set(
+    'zakupki.app.captures.v1',
+    JSON.stringify([validCapture({ id: 'cap-r3', ts: now })]),
+  );
+  sharedStore.set(
+    'zakupki.capture.reservations.v1',
+    JSON.stringify({
+      'cap-r3': { tab: 'tab-a', at: now - (10 * 60 * 1000 + 1) },
+    }),
+  );
+
+  const envB = loadBridge({
+    store: sharedStore,
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-b' },
+    visibilityState: 'hidden',
+  });
+  envB.sandbox.Date.now = () => now;
+  const addedB = [];
+  envB.sandbox.addDetailRow = (data) => {
+    addedB.push(data);
+    return { dataset: {} };
+  };
+  envB.sandbox.resetCaptureApplyState();
+  envB.sandbox.applyCaptureQueueToCreateModal();
+  assert.equal(addedB.length, 1);
+});
+
+test('reservations: successful create clear removes queue and reservation, neither tab re-applies', () => {
+  const now = 1_700_000_000_000;
+  const sharedStore = new Map();
+  const cap = validCapture({ id: 'cap-r4', ts: now });
+
+  // Tab A applies
+  const envA = loadBridge({
+    store: sharedStore,
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-a' },
+    visibilityState: 'hidden',
+  });
+  envA.sandbox.Date.now = () => now;
+  envA.sandbox.saveAppCaptureQueue([cap]);
+  envA.sandbox.resetCaptureApplyState();
+  envA.sandbox.addDetailRow = () => ({ dataset: {} });
+  envA.sandbox.applyCaptureQueueToCreateModal();
+
+  // Simulate DOM has the applied row so clearAppliedCaptures can find it
+  const containerA = (envA.elements['purchase-items-container'] = {
+    querySelectorAll(sel) {
+      if (sel === '[data-capture-id]') return [{ dataset: { captureId: 'cap-r4' } }];
+      return [];
+    },
+  });
+  // also wire getElementById to return it (our harness already uses elements map)
+  envA.document.getElementById = (id) => {
+    if (id === 'purchase-items-container') return containerA;
+    return Object.prototype.hasOwnProperty.call(envA.elements, id) ? envA.elements[id] : null;
+  };
+  // need sandbox.document to see it too
+  envA.sandbox.document.getElementById = envA.document.getElementById;
+
+  const cleared = envA.sandbox.clearAppliedCaptures();
+  assert.equal(cleared, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(envA.sandbox.getAppCaptureQueue())), []);
+
+  // Reservation for cap-r4 should be gone
+  const reservations = JSON.parse(sharedStore.get('zakupki.capture.reservations.v1') || '{}');
+  assert.equal(reservations['cap-r4'], undefined);
+
+  // Tab A cannot re-apply (queue empty)
+  const addedA2 = [];
+  envA.sandbox.addDetailRow = (d) => {
+    addedA2.push(d);
+    return { dataset: {} };
+  };
+  envA.sandbox.resetCaptureApplyState();
+  envA.sandbox.applyCaptureQueueToCreateModal();
+  assert.equal(addedA2.length, 0);
+
+  // Tab B cannot re-apply (queue empty)
+  const envB = loadBridge({
+    store: sharedStore,
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-b' },
+    visibilityState: 'hidden',
+  });
+  envB.sandbox.Date.now = () => now;
+  const addedB = [];
+  envB.sandbox.addDetailRow = (d) => {
+    addedB.push(d);
+    return { dataset: {} };
+  };
+  envB.sandbox.resetCaptureApplyState();
+  envB.sandbox.applyCaptureQueueToCreateModal();
+  assert.equal(addedB.length, 0);
+});
+
+test('reservations: same tab reopen after cancel re-applies', () => {
+  const now = 1_700_000_000_000;
+  const sharedStore = new Map();
+  const cap = validCapture({ id: 'cap-r5', ts: now });
+
+  const envA = loadBridge({
+    store: sharedStore,
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-a' },
+    visibilityState: 'hidden',
+  });
+  envA.sandbox.Date.now = () => now;
+  envA.sandbox.saveAppCaptureQueue([cap]);
+
+  // first open
+  envA.sandbox.resetCaptureApplyState();
+  const added = [];
+  envA.sandbox.addDetailRow = (d) => {
+    added.push(d);
+    return { dataset: {} };
+  };
+  envA.sandbox.applyCaptureQueueToCreateModal();
+  assert.equal(added.length, 1);
+
+  // cancel/reopen: reset (which releases reservations) then apply
+  envA.sandbox.resetCaptureApplyState();
+  envA.sandbox.applyCaptureQueueToCreateModal();
+  assert.equal(added.length, 2);
+});
+
+test('reservations: storage throw in reservation read/write does not break apply/status', () => {
+  const now = 1_700_000_000_000;
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    throwOnGetItemKey: 'zakupki.capture.reservations.v1',
+    throwOnSetItemKey: 'zakupki.capture.reservations.v1',
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-a' },
+  });
+  env.sandbox.Date.now = () => now;
+  env.sandbox.saveAppCaptureQueue([validCapture({ id: 'cap-r6', ts: now })]);
+
+  const added = [];
+  env.sandbox.addDetailRow = (d) => {
+    added.push(d);
+    return { dataset: {} };
+  };
+
+  assert.doesNotThrow(() => env.sandbox.resetCaptureApplyState());
+  assert.doesNotThrow(() => env.sandbox.applyCaptureQueueToCreateModal());
+  assert.equal(added.length, 1); // apply still works (reservation failure is non-fatal)
+
+  assert.doesNotThrow(() => env.sandbox.updateCaptureBridgeStatus());
+  assert.match(env.elements['capture-bridge-status'].textContent, /очереди: 1/);
+});
+
+function makeClickableButton(attrs = {}) {
+  const className = String(attrs.className || '');
+  const classes = new Set(className.split(/\s+/).filter(Boolean));
+  const btn = {
+    textContent: attrs.textContent || '',
+    classList: {
+      contains(n) {
+        return classes.has(n);
+      },
+    },
+    closest(sel) {
+      const parts = String(sel)
+        .split(',')
+        .map((s) => s.trim());
+      const isButton =
+        parts.includes('button') || parts.includes('[role="button"]') || parts.includes('a');
+      return isButton ? btn : null;
+    },
+  };
+  return btn;
+}
+
+function makeModalEl() {
+  const listeners = {};
+  return {
+    addEventListener(name, fn) {
+      (listeners[name] ||= []).push(fn);
+    },
+    dispatch(name, event) {
+      (listeners[name] || []).forEach((fn) => fn(event));
+    },
+  };
+}
+
+test('cancel control literals are real UTF-8 Cyrillic (not question marks)', () => {
+  const src = fs.readFileSync(require.resolve('../../src/js/ui/parsers/capture-bridge.js'), 'utf8');
+  assert.ok(src.includes("text === 'Отмена'"));
+  assert.ok(src.includes("text === 'Отменить'"));
+  assert.ok(!src.includes("text === '??????'"));
+  // byte-level: 'Отмена' starts with Cyrillic О (U+041E) = D0 9E in UTF-8
+  const buf = fs.readFileSync(require.resolve('../../src/js/ui/parsers/capture-bridge.js'));
+  const needle = Buffer.from("text === 'Отмена'", 'utf8');
+  assert.ok(buf.indexOf(needle) !== -1);
+  assert.equal(needle[10], 0xd0);
+  assert.equal(needle[11], 0x9e);
+});
+
+test('reservations: footer Отмена click releases tab reservations (other tab can apply)', () => {
+  const now = 1_700_000_000_000;
+  const sharedStore = new Map();
+  const cap = validCapture({ id: 'cap-cancel-1', ts: now });
+  const modalA = makeModalEl();
+
+  const envA = loadBridge({
+    store: sharedStore,
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-a' },
+    visibilityState: 'hidden',
+    elements: { 'modal-create': modalA },
+  });
+  envA.sandbox.Date.now = () => now;
+  envA.sandbox.saveAppCaptureQueue([cap]);
+  envA.sandbox.resetCaptureApplyState();
+  envA.sandbox.addDetailRow = () => ({ dataset: {} });
+  envA.sandbox.applyCaptureQueueToCreateModal();
+  assert.equal(
+    JSON.parse(sharedStore.get('zakupki.capture.reservations.v1') || '{}')['cap-cancel-1'].tab,
+    'tab-a',
+  );
+
+  // Click real footer cancel button (no .btn-close class)
+  const cancelBtn = makeClickableButton({ className: 'btn', textContent: 'Отмена' });
+  modalA.dispatch('click', { target: cancelBtn });
+
+  const reservations = JSON.parse(sharedStore.get('zakupki.capture.reservations.v1') || '{}');
+  assert.equal(reservations['cap-cancel-1'], undefined);
+
+  const envB = loadBridge({
+    store: sharedStore,
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-b' },
+    visibilityState: 'hidden',
+  });
+  envB.sandbox.Date.now = () => now;
+  const addedB = [];
+  envB.sandbox.addDetailRow = (d) => {
+    addedB.push(d);
+    return { dataset: {} };
+  };
+  envB.sandbox.resetCaptureApplyState();
+  envB.sandbox.applyCaptureQueueToCreateModal();
+  assert.equal(addedB.length, 1);
+});
+
+test('reservations: .btn-close click (including SVG child target) releases tab reservations', () => {
+  const now = 1_700_000_000_000;
+  const sharedStore = new Map();
+  const cap = validCapture({ id: 'cap-close-1', ts: now });
+  const modalA = makeModalEl();
+
+  const envA = loadBridge({
+    store: sharedStore,
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-a' },
+    visibilityState: 'hidden',
+    elements: { 'modal-create': modalA },
+  });
+  envA.sandbox.Date.now = () => now;
+  envA.sandbox.saveAppCaptureQueue([cap]);
+  envA.sandbox.resetCaptureApplyState();
+  envA.sandbox.addDetailRow = () => ({ dataset: {} });
+  envA.sandbox.applyCaptureQueueToCreateModal();
+
+  // Simulate click on an SVG child inside the close button
+  const closeBtn = makeClickableButton({ className: 'btn-close', textContent: '' });
+  const svgChild = {
+    closest(sel) {
+      return closeBtn.closest(sel);
+    },
+  };
+  modalA.dispatch('click', { target: svgChild });
+
+  const reservations = JSON.parse(sharedStore.get('zakupki.capture.reservations.v1') || '{}');
+  assert.equal(reservations['cap-close-1'], undefined);
+
+  const envB = loadBridge({
+    store: sharedStore,
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-b' },
+    visibilityState: 'hidden',
+  });
+  envB.sandbox.Date.now = () => now;
+  const addedB = [];
+  envB.sandbox.addDetailRow = (d) => {
+    addedB.push(d);
+    return { dataset: {} };
+  };
+  envB.sandbox.resetCaptureApplyState();
+  envB.sandbox.applyCaptureQueueToCreateModal();
+  assert.equal(addedB.length, 1);
+});
+
+test('reservations: non-cancel click inside modal does NOT release reservations', () => {
+  const now = 1_700_000_000_000;
+  const sharedStore = new Map();
+  const cap = validCapture({ id: 'cap-nocancel-1', ts: now });
+  const modalA = makeModalEl();
+
+  const envA = loadBridge({
+    store: sharedStore,
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-a' },
+    visibilityState: 'hidden',
+    elements: { 'modal-create': modalA },
+  });
+  envA.sandbox.Date.now = () => now;
+  envA.sandbox.saveAppCaptureQueue([cap]);
+  envA.sandbox.resetCaptureApplyState();
+  envA.sandbox.addDetailRow = () => ({ dataset: {} });
+  envA.sandbox.applyCaptureQueueToCreateModal();
+
+  const saveBtn = makeClickableButton({ className: 'btn btn-primary', textContent: 'Сохранить' });
+  modalA.dispatch('click', { target: saveBtn });
+
+  const reservations = JSON.parse(sharedStore.get('zakupki.capture.reservations.v1') || '{}');
+  assert.equal(reservations['cap-nocancel-1'].tab, 'tab-a');
+
+  // B still blocked
+  const envB = loadBridge({
+    store: sharedStore,
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-b' },
+    visibilityState: 'hidden',
+  });
+  envB.sandbox.Date.now = () => now;
+  const addedB = [];
+  envB.sandbox.addDetailRow = (d) => {
+    addedB.push(d);
+    return { dataset: {} };
+  };
+  envB.sandbox.resetCaptureApplyState();
+  envB.sandbox.applyCaptureQueueToCreateModal();
+  assert.equal(addedB.length, 0);
+});
+
+test('reservations: beforeunload releases tab reservations (other tab can apply)', () => {
+  const now = 1_700_000_000_000;
+  const sharedStore = new Map();
+  const cap = validCapture({ id: 'cap-unload-1', ts: now });
+
+  const envA = loadBridge({
+    store: sharedStore,
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-a' },
+    visibilityState: 'hidden',
+  });
+  envA.sandbox.Date.now = () => now;
+  envA.sandbox.saveAppCaptureQueue([cap]);
+  envA.sandbox.resetCaptureApplyState();
+  envA.sandbox.addDetailRow = () => ({ dataset: {} });
+  envA.sandbox.applyCaptureQueueToCreateModal();
+  assert.ok(JSON.parse(sharedStore.get('zakupki.capture.reservations.v1') || '{}')['cap-unload-1']);
+
+  envA.dispatchWindow('beforeunload');
+
+  const reservations = JSON.parse(sharedStore.get('zakupki.capture.reservations.v1') || '{}');
+  assert.equal(reservations['cap-unload-1'], undefined);
+
+  const envB = loadBridge({
+    store: sharedStore,
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-b' },
+    visibilityState: 'hidden',
+  });
+  envB.sandbox.Date.now = () => now;
+  const addedB = [];
+  envB.sandbox.addDetailRow = (d) => {
+    addedB.push(d);
+    return { dataset: {} };
+  };
+  envB.sandbox.resetCaptureApplyState();
+  envB.sandbox.applyCaptureQueueToCreateModal();
+  assert.equal(addedB.length, 1);
+});
+
+test('copy: clipboard success shows success toast', async () => {
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
+    clipboard: { writeText: async () => undefined },
+  });
+  const result = await env.sandbox.copyRelayCode();
+  assert.equal(result, true);
+  assert.deepEqual(env.toasts, [{ msg: 'Код скопирован', type: 'success' }]);
+});
+
+test('copy: clipboard rejection falls back to execCommand success', async () => {
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
+    clipboard: {
+      writeText: async () => {
+        throw new Error('denied');
+      },
+    },
+    execCommand: () => true,
+  });
+  const result = await env.sandbox.copyRelayCode();
+  assert.equal(result, true);
+  assert.deepEqual(env.toasts, [{ msg: 'Код скопирован', type: 'success' }]);
+  assert.equal(env.document.body.children.length, 0);
+  assert.equal(env.document._createdElements.length, 1);
+  assert.equal(env.document._createdElements[0].value, 'ABCD2345');
+  assert.equal(env.document._createdElements[0]._selected, true);
+});
+
+test('copy: clipboard rejection + execCommand false shows honest error with code and cleans up textarea', async () => {
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
+    clipboard: {
+      writeText: async () => {
+        throw new Error('denied');
+      },
+    },
+    execCommand: () => false,
+  });
+  const result = await env.sandbox.copyRelayCode();
+  assert.equal(result, false);
+  assert.deepEqual(env.toasts, [{ msg: 'Не удалось скопировать. Код: ABCD2345', type: 'error' }]);
+  assert.equal(env.document.body.children.length, 0);
+});
+
+test('copy: clipboard rejection + execCommand throw shows honest error with code and cleans up textarea', async () => {
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
+    clipboard: {
+      writeText: async () => {
+        throw new Error('denied');
+      },
+    },
+    execCommand: () => {
+      throw new Error('boom');
+    },
+  });
+  const result = await env.sandbox.copyRelayCode();
+  assert.equal(result, false);
+  assert.deepEqual(env.toasts, [{ msg: 'Не удалось скопировать. Код: ABCD2345', type: 'error' }]);
+  assert.equal(env.document.body.children.length, 0);
+});
+
+test('copy: no clipboard API uses execCommand fallback', async () => {
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
+    clipboard: null,
+    execCommand: () => true,
+  });
+  const result = await env.sandbox.copyRelayCode();
+  assert.equal(result, true);
+  assert.deepEqual(env.toasts, [{ msg: 'Код скопирован', type: 'success' }]);
+  assert.equal(env.document.body.children.length, 0);
+});
+
+test('clearCaptureIds removes only submitted ids even if DOM rows are gone', () => {
+  const now = 1_700_000_000_000;
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: {
+      'zakupki.app.captures.v1': JSON.stringify([
+        validCapture({ id: 'cap-a', ts: now - 100 }),
+        validCapture({ id: 'cap-b', ts: now - 200 }),
+        validCapture({ id: 'cap-c', ts: now - 300 }),
+      ]),
+      'zakupki.capture.reservations.v1': JSON.stringify({
+        'cap-a': { tab: 'tab-1', at: now },
+        'cap-b': { tab: 'tab-1', at: now },
+        'cap-c': { tab: 'tab-1', at: now },
+      }),
+    },
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-1' },
+  });
+  env.sandbox.Date.now = () => now;
+
+  const removed = env.sandbox.clearCaptureIds(['cap-a', 'cap-c']);
+  assert.equal(removed, 2);
+  assert.deepEqual(JSON.parse(JSON.stringify(env.sandbox.getAppCaptureQueue().map((x) => x.id))), [
+    'cap-b',
+  ]);
+  const reservations = JSON.parse(env.store.get('zakupki.capture.reservations.v1') || '{}');
+  assert.equal(reservations['cap-a'], undefined);
+  assert.equal(reservations['cap-c'], undefined);
+  assert.equal(reservations['cap-b'].tab, 'tab-1');
+});
+
+test('clearCaptureIds save failure keeps queue and shows error', () => {
+  const now = 1_700_000_000_000;
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: {
+      'zakupki.app.captures.v1': JSON.stringify([validCapture({ id: 'cap-a', ts: now })]),
+    },
+  });
+  env.sandbox.Date.now = () => now;
+  env.sandbox.localStorage.setItem = () => {
+    throw new Error('Quota exceeded');
+  };
+  // also patch window/localStorage reference used by _safeSetStorage
+  env.localStorage.setItem = () => {
+    throw new Error('Quota exceeded');
+  };
+
+  const removed = env.sandbox.clearCaptureIds(['cap-a']);
+  assert.equal(removed, 0);
+  assert.deepEqual(JSON.parse(JSON.stringify(env.sandbox.getAppCaptureQueue().map((x) => x.id))), [
+    'cap-a',
+  ]);
+  assert.ok(
+    env.toasts.some(
+      (t) => t.type === 'error' && /Не удалось очистить очередь захватов/.test(t.msg),
+    ),
+  );
+});
+
+test('clearAllCaptures empties queue and releases this tab reservations', () => {
+  const now = 1_700_000_000_000;
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: {
+      'zakupki.app.captures.v1': JSON.stringify([
+        validCapture({ id: 'cap-a', ts: now - 100 }),
+        validCapture({ id: 'cap-b', ts: now - 200 }),
+      ]),
+      'zakupki.capture.reservations.v1': JSON.stringify({
+        'cap-a': { tab: 'tab-1', at: now },
+        'cap-b': { tab: 'tab-2', at: now },
+      }),
+    },
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-1' },
+  });
+  env.sandbox.Date.now = () => now;
+
+  const ok = env.sandbox.clearAllCaptures();
+  assert.equal(ok, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(env.sandbox.getAppCaptureQueue())), []);
+  const reservations = JSON.parse(env.store.get('zakupki.capture.reservations.v1') || '{}');
+  assert.equal(reservations['cap-a'], undefined);
+  // other tab reservation should remain pruned/kept (not this tab's) - clearAll clears queue and this tab's reservations
+  assert.equal(reservations['cap-b'].tab, 'tab-2');
+  assert.ok(env.toasts.some((t) => t.type === 'success' && /Очередь захватов очищена/.test(t.msg)));
+});
+
+test('handleClearClick: confirm unavailable aborts (does not clear)', () => {
+  const now = 1_700_000_000_000;
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: {
+      'zakupki.app.captures.v1': JSON.stringify([validCapture({ id: 'cap-a', ts: now })]),
+    },
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-1' },
+  });
+  env.sandbox.Date.now = () => now;
+  delete env.sandbox.confirm;
+  delete env.sandbox.window.confirm;
+
+  const result = env.sandbox.handleClearClick();
+  assert.equal(result, false);
+  assert.deepEqual(JSON.parse(JSON.stringify(env.sandbox.getAppCaptureQueue().map((x) => x.id))), [
+    'cap-a',
+  ]);
+  assert.equal(
+    env.toasts.some((t) => /Очередь захватов очищена/.test(t.msg)),
+    false,
+  );
+});
+
+test('handleClearClick: confirm cancel aborts, confirm accept clears and resets applied map', () => {
+  const now = 1_700_000_000_000;
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: {
+      'zakupki.app.captures.v1': JSON.stringify([validCapture({ id: 'cap-a', ts: now })]),
+    },
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-1' },
+  });
+  env.sandbox.Date.now = () => now;
+
+  // simulate applied state
+  env.sandbox.resetCaptureApplyState();
+  env.sandbox.setCaptureApplyMode('create');
+  const added = [];
+  env.sandbox.addDetailRow = (d) => {
+    added.push(d);
+    return { dataset: {} };
+  };
+  env.sandbox.applyCaptureQueueToCreateModal();
+  assert.equal(added.length, 1);
+
+  // cancel
+  env.sandbox.confirm = () => false;
+  env.sandbox.window.confirm = env.sandbox.confirm;
+  const canceled = env.sandbox.handleClearClick();
+  assert.equal(canceled, false);
+  assert.deepEqual(JSON.parse(JSON.stringify(env.sandbox.getAppCaptureQueue().map((x) => x.id))), [
+    'cap-a',
+  ]);
+
+  // accept (clears queue + reservations + applied map)
+  let confirmCalls = 0;
+  env.sandbox.confirm = () => {
+    confirmCalls += 1;
+    return true;
+  };
+  env.sandbox.window.confirm = env.sandbox.confirm;
+  const accepted = env.sandbox.handleClearClick();
+  assert.equal(accepted, true);
+  assert.equal(confirmCalls, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(env.sandbox.getAppCaptureQueue())), []);
+  const reservations = JSON.parse(env.store.get('zakupki.capture.reservations.v1') || '{}');
+  assert.equal(reservations['cap-a'], undefined);
+
+  // applied-map reset proof: same capture id re-queued should apply without resetCaptureApplyState()
+  env.sandbox.saveAppCaptureQueue([validCapture({ id: 'cap-a', ts: now })]);
+  env.sandbox.setCaptureApplyMode('create');
+  const appliedCount = env.sandbox.applyPendingCaptureOnButton();
+  assert.equal(appliedCount, 1);
+  assert.equal(added.length, 2);
+});
+
+test('handleRefreshClick: in-flight shows already updating and returns without second pull', async () => {
+  const now = 1_700_000_000_000;
+  const fetchCalls = [];
+  let resolvePull;
+  const pullPromise = new Promise((resolve) => {
+    resolvePull = resolve;
+  });
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
+    fetch: async (url, opts) => {
+      fetchCalls.push({ url, opts: JSON.parse(JSON.stringify(opts || {})) });
+      if (String(url).endsWith('/relay/pull')) return pullPromise;
+      return { ok: true, json: async () => ({ ok: true }) };
+    },
+  });
+  env.sandbox.Date.now = () => now;
+  const btn = env.elements['capture-bridge-refresh'];
+  btn.disabled = false;
+
+  const p1 = env.sandbox.handleRefreshClick();
+  await flush();
+  assert.equal(btn.disabled, true);
+  const p2 = env.sandbox.handleRefreshClick();
+  assert.equal(fetchCalls.filter((c) => String(c.url).endsWith('/relay/pull')).length, 1);
+  assert.match(env.elements['capture-bridge-status'].textContent, /Синхронизация уже выполняется/);
+
+  resolvePull({ ok: true, json: async () => ({ captures: [] }) });
+  await Promise.all([p1, p2, flush()]);
+  assert.equal(btn.disabled, false);
+});
+
+test('handleRefreshClick: success shows new count toast (0) and ok status', async () => {
+  const now = 1_700_000_000_000;
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
+    fetch: async (url) => {
+      if (String(url).endsWith('/relay/pull'))
+        return { ok: true, json: async () => ({ captures: [] }) };
+      return { ok: true, json: async () => ({ ok: true }) };
+    },
+  });
+  env.sandbox.Date.now = () => now;
+  const btn = env.elements['capture-bridge-refresh'];
+  btn.disabled = false;
+
+  const result = await env.sandbox.handleRefreshClick();
+  assert.ok(Array.isArray(result));
+  assert.equal(result.newCount, 0);
+  assert.ok(env.toasts.some((t) => t.type === 'success' && t.msg === 'Новых захватов: 0'));
+  assert.equal(env.elements['capture-bridge'].getAttribute('data-state'), 'ok');
+  assert.equal(btn.disabled, false);
+});
+
+test('handleRefreshClick: queue non-empty but 0 new captures toasts 0 (not total)', async () => {
+  const now = 1_700_000_000_000;
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: {
+      'zakupki.relay.code.v1': 'ABCD2345',
+      'zakupki.app.captures.v1': JSON.stringify([
+        validCapture({ id: 'cap-old-1', ts: now - 1000 }),
+        validCapture({ id: 'cap-old-2', ts: now - 2000 }),
+      ]),
+    },
+    fetch: async (url) => {
+      if (String(url).endsWith('/relay/pull')) {
+        return {
+          ok: true,
+          json: async () => ({
+            captures: [validCapture({ id: 'cap-old-1', ts: now - 1000 })],
+          }),
+        };
+      }
+      if (String(url).endsWith('/relay/ack')) return { ok: true, json: async () => ({ ok: true }) };
+      return { ok: false, json: async () => ({}) };
+    },
+  });
+  env.sandbox.Date.now = () => now;
+  const btn = env.elements['capture-bridge-refresh'];
+  btn.disabled = false;
+
+  const result = await env.sandbox.handleRefreshClick();
+  assert.ok(Array.isArray(result));
+  assert.equal(result.newCount, 0);
+  assert.deepEqual(JSON.parse(JSON.stringify(env.sandbox.getAppCaptureQueue().map((x) => x.id))), [
+    'cap-old-1',
+    'cap-old-2',
+  ]);
+  assert.ok(env.toasts.some((t) => t.type === 'success' && t.msg === 'Новых захватов: 0'));
+  assert.equal(
+    env.toasts.some((t) => t.type === 'success' && t.msg === 'Новых захватов: 2'),
+    false,
+  );
+  assert.equal(env.elements['capture-bridge'].getAttribute('data-state'), 'ok');
+  assert.equal(btn.disabled, false);
+});
+
+test('handleRefreshClick: success shows new count toast (N) and ok status', async () => {
+  const now = 1_700_000_000_000;
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
+    fetch: async (url) => {
+      if (String(url).endsWith('/relay/pull')) {
+        return {
+          ok: true,
+          json: async () => ({
+            captures: [
+              validCapture({ id: 'cap-1', ts: now }),
+              validCapture({ id: 'cap-2', ts: now - 1 }),
+            ],
+          }),
+        };
+      }
+      if (String(url).endsWith('/relay/ack')) return { ok: true, json: async () => ({ ok: true }) };
+      return { ok: false, json: async () => ({}) };
+    },
+  });
+  env.sandbox.Date.now = () => now;
+  const btn = env.elements['capture-bridge-refresh'];
+  btn.disabled = false;
+
+  const result = await env.sandbox.handleRefreshClick();
+  assert.ok(Array.isArray(result));
+  assert.equal(result.newCount, 2);
+  assert.ok(env.toasts.some((t) => t.type === 'success' && t.msg === 'Новых захватов: 2'));
+  assert.equal(env.elements['capture-bridge'].getAttribute('data-state'), 'ok');
+  assert.equal(btn.disabled, false);
+});
+
+test('handleRefreshClick: failure shows error toast and error status and reenables button', async () => {
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
+    fetch: async (url) => {
+      if (String(url).endsWith('/relay/pull'))
+        return { ok: false, status: 500, json: async () => ({}) };
+      return { ok: false, json: async () => ({}) };
+    },
+  });
+  const btn = env.elements['capture-bridge-refresh'];
+  btn.disabled = false;
+
+  const result = await env.sandbox.handleRefreshClick();
+  assert.equal(result, null);
+  assert.ok(env.toasts.some((t) => t.type === 'error' && t.msg === 'Ошибка синхронизации'));
+  assert.equal(env.elements['capture-bridge'].getAttribute('data-state'), 'error');
+  assert.equal(btn.disabled, false);
 });

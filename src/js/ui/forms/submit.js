@@ -149,6 +149,24 @@ function submitCreateRequest(e) {
     fields.xmlId = isTestMode
       ? 'TEST_APP_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8)
       : 'APP_PURCHASE_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+
+    const captureIdsToClear = [];
+    try {
+      const capRows = document.querySelectorAll('#purchase-items-container [data-capture-id]');
+      for (let ci = 0; ci < capRows.length; ci++) {
+        const row = capRows[ci];
+        let cid = '';
+        if (row && row.dataset && row.dataset.captureId) cid = String(row.dataset.captureId);
+        else if (row && typeof row.getAttribute === 'function')
+          cid = String(row.getAttribute('data-capture-id') || '');
+        cid = cid.trim();
+        if (cid) captureIdsToClear.push(cid);
+      }
+    } catch (eCap) {
+      // ignore capture id collection failure
+    }
+    window.__captureIdsToClear = captureIdsToClear.slice();
+
     BX24.callMethod('crm.item.add', { entityTypeId: ENTITY_TYPE_ID, fields: fields }, (res) => {
       if (res.error()) {
         logAction('Ошибка создания: ' + getApiErrorMessage(res), 'error');
@@ -157,6 +175,15 @@ function submitCreateRequest(e) {
       } else {
         const newId = res.data().item.id;
         const finalTitle = `Закупка №${newId} отделом ${shortDept} от ${dateStr}`;
+        try {
+          if (typeof window.clearCaptureIds === 'function') {
+            window.clearCaptureIds(captureIdsToClear);
+          } else if (typeof window.clearAppliedCaptures === 'function') {
+            window.clearAppliedCaptures();
+          }
+        } catch (eClear) {
+          // ignore clear failure; do not block create flow
+        }
         BX24.callMethod(
           'crm.item.update',
           { entityTypeId: ENTITY_TYPE_ID, id: newId, fields: { title: finalTitle } },
@@ -164,7 +191,6 @@ function submitCreateRequest(e) {
             restoreBtn();
             logAction('Запрос создан ID: ' + newId, 'success');
             showToast('Запрос создан');
-            if (typeof window.clearAppliedCaptures === 'function') window.clearAppliedCaptures();
             closeModal('modal-create');
             invalidateSuggestions();
             loadAllData();

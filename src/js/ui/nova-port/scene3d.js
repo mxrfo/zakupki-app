@@ -157,6 +157,9 @@
     viewportEl: null,
     listeners: [],
     domEl: null,
+    screenMirrorEl: null,
+    screenMirrorText: '',
+    screenMirrorTimer: null,
   };
 
   var _vec2 = new THREE.Vector2();
@@ -336,12 +339,6 @@
   function displayValue(item, field, kind) {
     if (typeof getDisplayValue === 'function') return getDisplayValue(item, field, kind) || '—';
     return '—';
-  }
-
-  function isCancelled(item) {
-    var stage = spStages && spStages[item.stageId];
-    var name = String((stage && stage.name) || '').toLowerCase();
-    return name.indexOf('отмен') !== -1;
   }
 
   function fitFont(ctx, text, maxW, size, family, weight, minSize) {
@@ -908,7 +905,7 @@
     var tubCenterY = CRATE_BOTTOM_Y + tubH / 2; // -0.002
     var wallT = 0.14;
 
-    var bottomFloor = new THREE.RoundedBoxGeometry(CRATE_W, 0.14, CRATE_D, 2, 0.035);
+    var bottomFloor = new THREE.RoundedBoxGeometry(CRATE_W, 0.14, CRATE_D - 0.004, 2, 0.035);
     bottomFloor.translate(0, CRATE_BOTTOM_Y + 0.07, 0);
     tubParts.push(toCompatiblePart(bottomFloor, false));
 
@@ -1000,8 +997,11 @@
       [-1, 1].forEach(function (sy) {
         [-1, 1].forEach(function (sz) {
           var rimBandY = sy > 0 ? topOuterY - flangeH / 2 + thick * 0.45 : botOuterY + flangeH / 2;
-          var pillarH = sy > 0 ? topPillarH : botPillarH;
-          var pillarY = sy > 0 ? topOuterY - pillarH / 2 + thick * 0.45 : botOuterY + pillarH / 2;
+          // Стойка — только часть вне фланца по Y: иначе их грани на одной плоскости копланарны.
+          var pillarLo = sy > 0 ? topOuterY + thick * 0.45 - topPillarH : botOuterY + flangeH;
+          var pillarHi = sy > 0 ? topOuterY + thick * 0.45 - flangeH : botOuterY + botPillarH;
+          var pillarH = pillarHi - pillarLo;
+          var pillarY = pillarLo + pillarH / 2;
 
           var faceZ = sz * (rimHalfD + thick * 0.45);
           var faceX = sx * (rimHalfW + thick * 0.45);
@@ -1019,11 +1019,12 @@
             );
             targetHw.push(toCompatiblePart(capX, false));
 
-            var capZ = new THREE.RoundedBoxGeometry(cornerW, thick, armLen, 1, 0.004);
+            // capZ укорочен на угол: верхний квадрат угла целиком у capX, без дубля граней.
+            var capZ = new THREE.RoundedBoxGeometry(cornerW, thick, armLen - cornerW, 1, 0.004);
             capZ.translate(
               sx * (rimHalfW + thick * 0.45 - cornerW / 2),
               capY + yShift,
-              sz * (rimHalfD + thick * 0.45 - armLen / 2) + zShift,
+              sz * (rimHalfD + thick * 0.45 - (armLen + cornerW) / 2) + zShift,
             );
             targetHw.push(toCompatiblePart(capZ, false));
           }
@@ -1311,6 +1312,7 @@
         paint(img);
         requestFrame();
       };
+      img.onerror = function () {};
       img.src = window.NovaLogo;
     }
 
@@ -1447,11 +1449,13 @@
         color: 0x141519,
         roughness: 0.44,
         metalness: 0.34,
+        envMapIntensity: 0.5,
       }),
       screwMat: new THREE.MeshStandardMaterial({
         color: 0x2a2c31,
         roughness: 0.3,
         metalness: 0.8,
+        envMapIntensity: 0.5,
       }),
       shadowMat: new THREE.MeshBasicMaterial({
         map: shadowTex,
@@ -1555,10 +1559,6 @@
     });
   }
 
-  function attachPalletLogo() {
-    /* Логотипы убраны с паллета: шильды «Альтернатива» закреплены на боковых и задней стенках бокса */
-  }
-
   function createCassette(id, item) {
     var s = state.shared;
     var q = state.config;
@@ -1585,8 +1585,10 @@
 
     // 1. Полый нижний карго-бокс, EVA-ложемент, 3 модульных кейса, стяжки и фурнитура
     addMesh(s.tubGeo, bodyMat, group);
-    addMesh(s.interiorFoamGeo, s.foamMat, group, false);
-    addMesh(s.interiorCasesGeo, s.casesMat, group, false);
+    var interiorFoam = addMesh(s.interiorFoamGeo, s.foamMat, group, false);
+    var interiorCases = addMesh(s.interiorCasesGeo, s.casesMat, group, false);
+    interiorFoam.visible = false;
+    interiorCases.visible = false;
     addMesh(s.tubStrapsGeo, s.strapMat, group);
     addMesh(s.tubHardwareGeo, s.hardwareMat, group);
 
@@ -1595,7 +1597,8 @@
     lidPivot.position.set(0, CRATE_TUB_TOP_Y, LID_HINGE_Z);
     lidPivot.userData.requestId = id;
     addMesh(s.lidGeo, bodyMat, lidPivot);
-    addMesh(s.interiorLidFoamGeo, s.foamMat, lidPivot, false);
+    var interiorLidFoam = addMesh(s.interiorLidFoamGeo, s.foamMat, lidPivot, false);
+    interiorLidFoam.visible = false;
     addMesh(s.lidStrapsGeo, s.strapMat, lidPivot);
     addMesh(s.lidHardwareGeo, s.hardwareMat, lidPivot);
     group.add(lidPivot);
@@ -1656,7 +1659,7 @@
     group.add(screen);
 
     var shadow = new THREE.Mesh(s.shadowPlaneGeo, s.shadowMat);
-    shadow.position.set(0, -1.005, 0);
+    shadow.position.set(0, PALLET_BASE_Y * HERO_SCALE - 0.004, 0);
     shadow.raycast = function () {};
 
     return {
@@ -1664,6 +1667,9 @@
       group: group,
       shadow: shadow,
       lidPivot: lidPivot,
+      interiorFoam: interiorFoam,
+      interiorCases: interiorCases,
+      interiorLidFoam: interiorLidFoam,
       bodyMat: bodyMat,
       screenMat: screenMat,
       screenTex: screenTex,
@@ -1679,9 +1685,86 @@
     };
   }
 
+  function screenMirrorTextFor(item) {
+    if (!item) return '';
+    var meta = window.NovaData
+      ? window.NovaData.getNovaStageMeta(item)
+      : { code: '', label: 'Стадия', shortName: '' };
+    var parts = ['Закупка №' + String(item.id)];
+    var stageText = [meta.code, meta.shortName || meta.label].filter(Boolean).join(' · ');
+    if (stageText) parts.push(stageText);
+
+    var sc = typeof window !== 'undefined' ? window.SupplierComparison : null;
+    var field =
+      typeof actualFields !== 'undefined' && actualFields ? actualFields.supplierComparison : '';
+    if (sc && sc.readSupplierComparison && field && item[field]) {
+      var raw = sc.normalizeCrmValue ? sc.normalizeCrmValue(item[field]) : item[field];
+      var parsed = sc.readSupplierComparison(raw);
+      var comparison = parsed && parsed.ok ? parsed.value : null;
+      var groups = comparison && Array.isArray(comparison.items) ? comparison.items : [];
+      if (groups.length) {
+        var invalidPrices = 0;
+        var sumMinimum = 0;
+        var hasMinimum = false;
+        var selectedCount = 0;
+        var overpay = 0;
+        var selections = Array.isArray(comparison.selectedOffers) ? comparison.selectedOffers : [];
+        groups.forEach(function (group) {
+          var offers = Array.isArray(group && group.offers) ? group.offers : [];
+          var groupMin = null;
+          offers.forEach(function (offer) {
+            var price = sc.parseComparisonAmount ? sc.parseComparisonAmount(offer.price) : null;
+            if (price === null || !Number.isFinite(price) || price < 0) invalidPrices += 1;
+            var total = sc.offerTotal ? sc.offerTotal(offer) : null;
+            if (total !== null && Number.isFinite(total) && (groupMin === null || total < groupMin))
+              groupMin = total;
+          });
+          if (groupMin !== null) {
+            hasMinimum = true;
+            sumMinimum += groupMin;
+          }
+          var selection = selections.find(function (entry) {
+            return Number(entry.sourceIndex) === Number(group.sourceIndex);
+          });
+          if (selection) {
+            var chosen = offers.find(function (offer) {
+              return String(offer.id) === String(selection.offerId);
+            });
+            var chosenTotal = chosen && sc.offerTotal ? sc.offerTotal(chosen) : null;
+            if (chosenTotal !== null && Number.isFinite(chosenTotal)) {
+              selectedCount += 1;
+              if (groupMin !== null) overpay += Math.max(0, chosenTotal - groupMin);
+            }
+          }
+        });
+        if (selectedCount > 0) {
+          parts.push(overpay > 0.01 ? 'Переплата к минимуму: ' + money(overpay) : 'Выбран минимум');
+        } else if (hasMinimum) {
+          parts.push('Минимум: ' + money(sumMinimum));
+        }
+        if (invalidPrices > 0) parts.push('Некорректных цен: ' + invalidPrices);
+      }
+    }
+    return parts.join('. ') + '.';
+  }
+
+  function queueScreenMirror(text) {
+    if (!text || !state.screenMirrorEl) return;
+    if (text === state.screenMirrorText) return;
+    clearTimeout(state.screenMirrorTimer);
+    state.screenMirrorTimer = setTimeout(function () {
+      state.screenMirrorTimer = null;
+      if (state.disposed || !state.screenMirrorEl) return;
+      if (text === state.screenMirrorText) return;
+      state.screenMirrorText = text;
+      state.screenMirrorEl.textContent = text;
+    }, 300);
+  }
+
   function updateScreen(cassette, item, intentKey) {
     drawScreenCanvas(cassette.screenCanvas, item, intentKey);
     cassette.screenTex.needsUpdate = true;
+    if (cassette.id === activeId()) queueScreenMirror(screenMirrorTextFor(item));
   }
 
   function setScreenIntent(intentKey) {
@@ -1778,6 +1861,7 @@
       return (
         b === question ||
         b === reject ||
+        isSupplierCompareAction(b) ||
         (b.classList &&
           (b.classList.contains('delete') ||
             b.classList.contains('purchase-card__action--download') ||
@@ -1791,6 +1875,23 @@
         return !isUtility(b);
       });
     return { main: main || null, question: question || null, reject: reject || null };
+  }
+
+  function isSupplierCompareAction(btn) {
+    if (!btn || !btn.getAttribute) return false;
+    var oc = String(btn.getAttribute('onclick') || '');
+    if (oc.indexOf('openSupplierComparison(') === -1) return false;
+    if (oc.indexOf('openSupplierComparisonView(') !== -1) return false;
+    if (oc.indexOf('openSupplierComparisonSelection(') !== -1) return false;
+    return true;
+  }
+
+  function pickCompareAction(actions, main) {
+    return (
+      (actions || []).find(function (b) {
+        return b && b !== main && !b.disabled && isSupplierCompareAction(b);
+      }) || null
+    );
   }
 
   function effectiveIntent() {
@@ -1842,6 +1943,7 @@
     var main = picked.main;
     var question = picked.question;
     var reject = picked.reject;
+    var compare = pickCompareAction(actions, main);
     var invoice = actions.find(function (b) {
       return (
         (b.classList && b.classList.contains('purchase-card__action--download')) ||
@@ -1903,6 +2005,13 @@
           window.NovaIcons.icon(iconFor(kind, label), 14, iconClass) +
           escapeHtml(label) +
           '</button>',
+      );
+    }
+    if (compare) {
+      mainButtons.push(
+        '<button class="action-dock__btn action-dock__btn--info" type="button" data-dock="compare">' +
+          window.NovaIcons.icon('arrow-down-up', 14, 'action-dock__icon') +
+          'Сравнить</button>',
       );
     }
     if (question) {
@@ -1985,6 +2094,7 @@
         if (kind === 'main') target = main;
         else if (kind === 'question') target = question;
         else if (kind === 'reject') target = reject;
+        else if (kind === 'compare') target = compare;
         else if (kind === 'invoice') target = invoice;
         if (target) target.click();
         else if (kind === 'invoice' && invoiceLink && invoiceLink.href) {
@@ -2396,12 +2506,14 @@
       var archSmooth = arch * arch * (3 - 2 * arch);
       var heroWeight = 1 - archSmooth;
       var targetX = offset * STEP_X;
-      var targetY = -0.52892 * archSmooth - 0.07224 * Math.max(0, absOffset - 1);
-      var targetZ = 0.72 - archSmooth * 1.12 - Math.pow(Math.max(0, absOffset - 0.35), 1.15) * 0.9;
       var targetScale = Math.max(
         0.46,
         HERO_SCALE - archSmooth * (HERO_SCALE - SIDE_SCALE) - Math.max(0, absOffset - 1) * 0.12,
       );
+      // Опора плавно переходит от основания паллеты (центр) к дну бокса: бокс стоит на полу.
+      var targetY =
+        -1.01 - (PALLET_BASE_Y + (CRATE_BOTTOM_Y - PALLET_BASE_Y) * archSmooth) * targetScale;
+      var targetZ = 0.72 - archSmooth * 1.12 - Math.pow(Math.max(0, absOffset - 0.35), 1.15) * 0.9;
       var sideSign = offset === 0 ? 1 : offset > 0 ? 1 : -1;
       var sideRotY = Math.max(-0.78, Math.min(0.78, offset * -0.22 - 0.05 * sideSign));
       var targetRotY = sideRotY * archSmooth;
@@ -2438,7 +2550,11 @@
       if (cassette.shadow) {
         cassette.shadow.visible = cassette.group.visible && list.length > 0;
         if (cassette.shadow.visible) {
-          cassette.shadow.position.set(cassette.currentX, -1.005, cassette.currentZ);
+          cassette.shadow.position.set(
+            cassette.currentX,
+            PALLET_BASE_Y * HERO_SCALE - 0.004,
+            cassette.currentZ,
+          );
           cassette.shadow.scale.setScalar(cassette.currentScale);
           cassette.shadow.rotation.y = cassette.group.rotation.y;
         }
@@ -2447,6 +2563,12 @@
       if (cassette.lidPivot) {
         cassette.lidPivot.rotation.x = -state.lidAngle * heroWeight;
       }
+
+      // Интерьер виден только при реально открытой крышке этого бокса.
+      var interiorVisible = heroWeight > 0 && (state.lidAngle > 0.001 || detailOpen);
+      if (cassette.interiorFoam) cassette.interiorFoam.visible = interiorVisible;
+      if (cassette.interiorCases) cassette.interiorCases.visible = interiorVisible;
+      if (cassette.interiorLidFoam) cassette.interiorLidFoam.visible = interiorVisible;
 
       // 100% непрозрачные боксы #003594 с лёгким приглушением боковых позиций по глубине
       _tmpColor.copy(cassette.dimColor).lerp(cassette.targetColor, heroWeight);
@@ -2470,6 +2592,9 @@
     if (state.activePallet) {
       state.activePallet.visible = list.length > 0;
       state.activePallet.rotation.set(state.userDragPitch, state.userDragYaw + state.spinYaw, 0);
+      // Клик по выступающей палубе открывает активную закупку, как клик по боксу.
+      state.activePallet.userData.requestId = currentActiveId;
+      if (state.activePallet.visible && currentActiveId) state.raycastList.push(state.activePallet);
     }
 
     var cameraX = reduced ? 0 : state.pointerSmooth.x * 0.28;
@@ -2557,7 +2682,6 @@
     if (panel) panel.classList.add('is-visible');
     var canvas = document.getElementById('cubes-canvas');
     if (canvas) canvas.style.display = 'none';
-    document.body.classList.remove('nova-3d-on');
   }
 
   function bindReducedMotion() {
@@ -2709,7 +2833,6 @@
         keyLight.shadow.camera.right = 9;
         keyLight.shadow.camera.top = 8;
         keyLight.shadow.camera.bottom = -8;
-        keyLight.shadow.radius = 5;
         keyLight.shadow.bias = -0.0005;
       }
       scene.add(keyLight);
@@ -2756,7 +2879,14 @@
       state.domEl = canvas;
       state.viewportEl = wrap;
       state.available = true;
-      document.body.classList.add('nova-3d-on');
+
+      // Скрытое зеркало OLED для screen reader: canvas-экран недоступен без текста.
+      var screenMirror = document.createElement('div');
+      screenMirror.className = 'sr-only';
+      screenMirror.id = 'nova-oled-mirror';
+      screenMirror.setAttribute('aria-live', 'polite');
+      (wrap || document.body).appendChild(screenMirror);
+      state.screenMirrorEl = screenMirror;
 
       resize();
       listen(window, 'resize', resize);
@@ -2798,6 +2928,12 @@
     clearTimeout(state.hintTimer);
     clearTimeout(state.screenRefreshTimer);
     state.screenRefreshTimer = null;
+    clearTimeout(state.screenMirrorTimer);
+    state.screenMirrorTimer = null;
+    if (state.screenMirrorEl && state.screenMirrorEl.parentNode)
+      state.screenMirrorEl.parentNode.removeChild(state.screenMirrorEl);
+    state.screenMirrorEl = null;
+    state.screenMirrorText = '';
     releaseFence();
     state.scheduled = false;
     unlistenAll();

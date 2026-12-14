@@ -198,7 +198,7 @@ test('syncCassettes preserves active intent when re-rendering changed data', () 
     },
   };
   vm.createContext(sandbox);
-  vm.runInContext(extractFunction(sceneSource, 'syncCassettes', 'attachPalletLogo'), sandbox);
+  vm.runInContext(extractFunction(sceneSource, 'syncCassettes', 'createCassette'), sandbox);
 
   sandbox.syncCassettes();
 
@@ -272,7 +272,7 @@ test('stage metadata does not recolor the container body', () => {
     },
   };
   vm.createContext(sandbox);
-  vm.runInContext(extractFunction(sceneSource, 'syncCassettes', 'attachPalletLogo'), sandbox);
+  vm.runInContext(extractFunction(sceneSource, 'syncCassettes', 'createCassette'), sandbox);
 
   sandbox.syncCassettes();
 
@@ -597,9 +597,16 @@ test('carousel layout keeps every visible box above the floor', () => {
   });
   const heroScale = readConstant('HERO_SCALE');
   const sideScale = readConstant('SIDE_SCALE');
-  const targetYExpr = sceneSource.match(/var targetY = ([^;]+);/)[1];
+  const targetYExpr = sceneSource.match(/var targetY\s*=\s*([\s\S]*?);/)[1];
   const targetScaleExpr = sceneSource.match(/var targetScale = Math\.max\(([\s\S]*?)\);/)[1];
-  const targetY = new Function('archSmooth', 'absOffset', `return (${targetYExpr});`);
+  const targetY = new Function(
+    'archSmooth',
+    'absOffset',
+    'PALLET_BASE_Y',
+    'CRATE_BOTTOM_Y',
+    'targetScale',
+    `return (${targetYExpr});`,
+  );
   const targetScale = new Function(
     'archSmooth',
     'absOffset',
@@ -613,8 +620,8 @@ test('carousel layout keeps every visible box above the floor', () => {
   [0, 1, 2].forEach((absOffset) => {
     const arch = Math.min(1, absOffset);
     const archSmooth = arch * arch * (3 - 2 * arch);
-    const y = targetY(archSmooth, absOffset);
     const scale = targetScale(archSmooth, absOffset, heroScale, sideScale);
+    const y = targetY(archSmooth, absOffset, palletBaseY, crateBottomY, scale);
     const localBottom = absOffset === 0 ? palletBaseY : crateBottomY;
     const bottom = y + localBottom * scale;
     assert.ok(
@@ -624,7 +631,39 @@ test('carousel layout keeps every visible box above the floor', () => {
   });
 
   assert.ok(
-    Math.abs(targetY(0, 0) + palletBaseY * heroScale - floor) < 0.01,
+    Math.abs(
+      targetY(0, 0, palletBaseY, crateBottomY, heroScale) + palletBaseY * heroScale - floor,
+    ) < 0.01,
     'hero must sit on the floor',
   );
+});
+
+test('pickCompareAction finds supplier compare button but not view/selection or main', () => {
+  const source = [
+    extractFunction(sceneSource, 'isSupplierCompareAction', 'pickCompareAction'),
+    extractFunction(sceneSource, 'pickCompareAction', 'effectiveIntent'),
+  ].join('\n');
+  const sandbox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(source, sandbox);
+
+  const mkBtn = (onclick, disabled) => ({
+    disabled: Boolean(disabled),
+    getAttribute(name) {
+      if (name === 'onclick') return String(onclick || '');
+      return null;
+    },
+  });
+
+  const compare = mkBtn("event.stopPropagation(); openSupplierComparison(42, 'edit')");
+  const view = mkBtn('event.stopPropagation(); openSupplierComparisonView(42)');
+  const selection = mkBtn('event.stopPropagation(); openSupplierComparisonSelection(42)');
+  const main = mkBtn('approveStage(42)');
+  const disabledCompare = mkBtn("openSupplierComparison(7, 'edit')", true);
+
+  assert.equal(sandbox.pickCompareAction([main, view, compare, selection], main), compare);
+  assert.equal(sandbox.pickCompareAction([main, compare], compare), null);
+  assert.equal(sandbox.pickCompareAction([main, disabledCompare], main), null);
+  assert.equal(sandbox.pickCompareAction([main, view, selection], main), null);
+  assert.equal(sandbox.pickCompareAction([], null), null);
 });

@@ -775,6 +775,9 @@
                   <button type="button" class="btn btn-sm" id="capture-bridge-refresh">
                     Обновить
                   </button>
+                  <button type="button" class="btn btn-sm" id="capture-bridge-clear">
+                    Очистить
+                  </button>
                   <button type="button" class="btn btn-sm" id="capture-bridge-apply" hidden>
                     Применить захват (0)
                   </button>
@@ -1110,6 +1113,68 @@
           <div class="modal-footer">
             <button type="button" class="btn" onclick="closeModal('modal-upload')">Отмена</button>
             <button type="submit" class="btn btn-primary">Передать экономисту</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div
+      id="modal-delivery"
+      class="modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delivery-modal-title"
+    >
+      <div class="modal modal-sm delivery-modal">
+        <div class="modal-header">
+          <h2 id="delivery-modal-title">Доставка закупки</h2>
+          <button
+            class="btn-close"
+            onclick="closeModal('modal-delivery')"
+            type="button"
+            aria-label="Закрыть"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <form id="form-delivery" onsubmit="submitDelivery(event)">
+          <div class="modal-body">
+            <input type="hidden" id="delivery-id" />
+            <div class="modal-summary">
+              <div class="modal-summary-title" id="delivery-modal-summary">Закупка</div>
+              <div class="modal-summary-desc" id="delivery-modal-desc">Срок и место доставки</div>
+            </div>
+            <div class="form-group">
+              <label for="delivery-term">Срок доставки *</label>
+              <input type="date" id="delivery-term" required />
+              <div class="field-hint">Дата, к которой ожидается поставка.</div>
+            </div>
+            <div class="form-group">
+              <label for="delivery-place">Место доставки *</label>
+              <textarea
+                id="delivery-place"
+                rows="3"
+                required
+                placeholder="Адрес склада или пункта выдачи"
+              ></textarea>
+              <div class="field-hint">
+                Адрес или площадка, куда менеджер должен организовать доставку.
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeModal('modal-delivery')">Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить доставку</button>
           </div>
         </form>
       </div>
@@ -1606,6 +1671,7 @@
     <script src="src/js/ui/forms/submit.js" defer></script>
     <script src="src/js/ui/modals/data.js" defer></script>
     <script src="src/js/ui/modals/upload.js" defer></script>
+    <script src="src/js/ui/modals/delivery.js" defer></script>
     <script src="src/js/ui/modals/edit-amount.js" defer></script>
     <script src="src/js/ui/modals/past.js" defer></script>
     <script src="src/js/logic/settings/core.js" defer></script>

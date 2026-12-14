@@ -2264,3 +2264,26 @@
     padding-right: 14px;
   }
 }
+
+/* --- Модалка доставки -------------------------------- */
+
+.delivery-modal {
+  border-top: 4px solid var(--st-delivery);
+}
+
+.delivery-modal .modal-summary {
+  background: var(--surface-elevated);
+}
+
+.purchase-card__pill--delivery {
+  gap: var(--space-2);
+  border-color: var(--st-delivery);
+  background: var(--surface-elevated);
+  color: var(--ink);
+}
+
+.purchase-card__pill--delivery svg {
+  width: 13px;
+  height: 13px;
+  color: var(--ink);
+}

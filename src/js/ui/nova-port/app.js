@@ -717,13 +717,43 @@
         var open = list.hidden;
         if (open && !card) {
           var rect = trigger.getBoundingClientRect();
+          // position:fixed привязан к вьюпорту без скроллбаров (ICB).
+          // documentElement.clientWidth в этом проекте его не отражает,
+          // поэтому размер вьюпорта берём из геометрии корня.
+          var vpW = document.documentElement.getBoundingClientRect().width;
+          var vpH = document.documentElement.clientHeight;
+          // Док 3D-сцены стоит у нижней границы окна: измеряем меню и
+          // открываем его вверх, если там есть место.
+          var inDock = !!trigger.closest('.action-dock');
+          if (inDock) list.hidden = false;
           list.style.position = 'fixed';
-          list.style.top = Math.round(rect.bottom + 4) + 'px';
-          list.style.right = Math.round(window.innerWidth - rect.right) + 'px';
           list.style.left = 'auto';
+          // Ширину меряем при неограниченной ширине (right: 0), иначе
+          // shrink-to-fit упирается в узкий .row-menu.
+          if (inDock) list.style.right = '0px';
+          var menuH = inDock ? list.offsetHeight : 0;
+          var openUp = false;
+          if (inDock) {
+            var fitsAbove = rect.top - 4 >= menuH + 8;
+            var fitsBelow = vpH - rect.bottom >= menuH + 8;
+            openUp = fitsAbove || !fitsBelow;
+          }
+          list.style.top = openUp
+            ? Math.round(rect.top - menuH - 4) + 'px'
+            : Math.round(rect.bottom + 4) + 'px';
+          list.style.bottom = 'auto';
+          var rightPx = Math.round(vpW - rect.right);
+          if (inDock) {
+            // При переносе дока в 2 ряда триггер уезжает влево —
+            // поджимаем меню внутрь вьюпорта.
+            var maxRight = vpW - list.offsetWidth - 8;
+            rightPx = Math.max(8, Math.min(rightPx, maxRight));
+          }
+          list.style.right = rightPx + 'px';
         } else {
           list.style.position = '';
           list.style.top = '';
+          list.style.bottom = '';
           list.style.right = '';
           list.style.left = '';
         }
@@ -734,6 +764,15 @@
       },
       true,
     );
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape') return;
+      if (document.body.classList.contains('modal-open')) return;
+      var menu = document.querySelector('.row-menu.is-open');
+      if (!menu) return;
+      closeMenus();
+      var t = menu.querySelector('.row-menu__trigger');
+      if (t) t.focus();
+    });
     window.addEventListener('scroll', closeMenus, true);
     var resizeTimer = 0;
     window.addEventListener('resize', function () {

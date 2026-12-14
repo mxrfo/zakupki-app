@@ -181,7 +181,9 @@
   gap: 4px;
 }
 
-.action-dock__menu-list {
+/* Специфичность выше, чем у .row-menu__list из table.css (он импортируется
+   позже), чтобы z-index меню дока действительно применялся. */
+.action-dock .action-dock__menu-list {
   top: auto;
   bottom: calc(100% + 6px);
   right: 0;

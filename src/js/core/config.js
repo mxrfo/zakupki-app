@@ -16,6 +16,8 @@ const DEFAULT_MAPPING = {
   combinedDir: 'ufCrm17_1793365487',
   deadlineZakup: 'ufCrm17_1794310032566',
   paymentDate: '',
+  deliveryDate: '',
+  deliveryPlace: '',
   deadlinePay: 'ufCrm17_1793018096910',
   fileInvoice: 'ufCrm17_1793018051305',
   creator: 'ufCrm17_1793859756',

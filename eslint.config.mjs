@@ -183,6 +183,7 @@ const projectGlobals = {
   onSearchChange: 'readonly',
   changeSort: 'readonly',
   switchView: 'readonly',
+  buildDeliveryUpdate: 'readonly',
 
   // ui/modals/*
   closeModal: 'readonly',
@@ -223,6 +224,10 @@ const projectGlobals = {
 };
 
 export default defineConfig([
+  // Глобальные игнорируемые пути: сборка dist, вендор, зависимости
+  {
+    ignores: ['dist/**', 'src/vendor/**', 'vendor/**', 'node_modules/**'],
+  },
   // Основное приложение — браузерная среда
   {
     files: ['**/*.{js,mjs,cjs}'],
@@ -233,6 +238,22 @@ export default defineConfig([
       globals: {
         ...globals.browser,
         ...projectGlobals,
+      },
+    },
+    rules: {
+      'no-unused-vars': 'off',
+      'no-empty': ['error', { allowEmptyCatch: true }],
+    },
+  },
+
+  // Тесты — Node.js (CommonJS: require, __dirname, module и т.п.)
+  {
+    files: ['tests/**/*.{js,mjs,cjs}'],
+    plugins: { js },
+    extends: ['js/recommended'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
       },
     },
     rules: {
@@ -254,6 +275,15 @@ export default defineConfig([
     rules: {
       'no-unused-vars': 'off',
       'no-empty': ['error', { allowEmptyCatch: true }],
+    },
+  },
+
+  // extract-classes.js содержит устаревшую экранировку внутри регулярного
+  // выражения; правим правило в конфиге, а не сам скрипт
+  {
+    files: ['scripts/extract-classes.js'],
+    rules: {
+      'no-useless-escape': 'off',
     },
   },
 ]);

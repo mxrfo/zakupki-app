@@ -859,3 +859,235 @@ test('status shows partial apply with total queue count (K=1,U=2,N=3)', () => {
   assert.equal(elements['capture-bridge-apply'].hidden, false);
   assert.equal(elements['capture-bridge-apply'].textContent, 'Применить захват (2)');
 });
+
+test('create submit clears collected capture ids even if DOM rows were removed after submit start', () => {
+  const calls = { clearIdsArgs: [], clearApplied: 0 };
+  const submitSandbox = {
+    window: { __captureIdsToClear: null },
+    document: {
+      getElementById(id) {
+        const map = {
+          'edit-item-id': { value: '' },
+          'create-deadline': { value: '2026-12-20' },
+          'create-dept': { value: '7', options: [{ text: 'IT' }], selectedIndex: 0 },
+          'create-short-desc': { value: 'Desc' },
+          'create-amount-product': { value: '100' },
+          'create-section': { value: '', options: [{ text: '' }], selectedIndex: 0 },
+          'create-direction': { value: '', options: [{ text: '' }], selectedIndex: 0 },
+          'btn-save-create': { disabled: false, innerText: '' },
+        };
+        return map[id] || makeEl();
+      },
+      querySelectorAll(sel) {
+        if (sel === '#purchase-items-container [data-capture-id]') {
+          return [{ dataset: { captureId: 'cap-a' } }, { dataset: { captureId: 'cap-b' } }];
+        }
+        return [];
+      },
+    },
+    console: { debug() {}, warn() {}, error() {}, log() {} },
+    JSON,
+    Math,
+    Date,
+    parseInt,
+    parseFloat,
+    isFinite,
+    Number,
+    String,
+    showToast() {},
+    logAction() {},
+    getApiErrorMessage() {
+      return 'err';
+    },
+    closeModal() {},
+    invalidateSuggestions() {},
+    loadAllData() {},
+    clearCaptureIds(ids) {
+      calls.clearIdsArgs.push(Array.isArray(ids) ? ids.slice() : ids);
+      return Array.isArray(ids) ? ids.length : 0;
+    },
+    clearAppliedCaptures() {
+      calls.clearApplied += 1;
+    },
+    validateCreateStep() {
+      return true;
+    },
+    goCreateStep() {},
+    getStageIdByName() {
+      return null;
+    },
+    parseAmount(v) {
+      const n = parseFloat(v);
+      return Number.isFinite(n) ? n : NaN;
+    },
+    spStages: {},
+    items: [],
+    departments: [{ ID: '7', NAME: 'IT' }],
+    settings: { deptShortNames: { 7: 'IT' } },
+    fieldDefs: {},
+    actualFields: {
+      shortDesc: 'sd',
+      deadlineZakup: 'dl',
+      dept: 'dept',
+      creator: 'creator',
+      amountProduct: 'ap',
+      section: 'sec',
+      direction: 'dir',
+      combinedDir: 'cd',
+      detailName: 'dn',
+      detailPurpose: 'dp',
+      detailPrice: 'dpr',
+      detailQty: 'dq',
+      detailLink: 'dlnk',
+      detailSupplier: 'ds',
+      detailArticle: 'da',
+      detailNote: 'dno',
+      taskSbor: 'ts',
+    },
+    currentCategoryId: 1,
+    currentUser: { ID: 1 },
+    isTestMode: false,
+    currentScenario: 'none',
+    ENTITY_TYPE_ID: 1,
+    runScenarioAfterCreate() {},
+    BX24: {
+      callMethod(method, params, cb) {
+        // Simulate DOM rows gone by the time callback runs
+        submitSandbox.document.querySelectorAll = () => [];
+        cb({
+          error() {
+            return null;
+          },
+          data() {
+            return { item: { id: 999 } };
+          },
+        });
+      },
+    },
+  };
+  submitSandbox.window = submitSandbox;
+  vm.createContext(submitSandbox);
+  vm.runInContext(submitSource, submitSandbox);
+
+  submitSandbox.submitCreateRequest({ preventDefault() {} });
+
+  assert.equal(calls.clearIdsArgs.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls.clearIdsArgs[0])), ['cap-a', 'cap-b']);
+  assert.deepEqual(JSON.parse(JSON.stringify(submitSandbox.window.__captureIdsToClear)), [
+    'cap-a',
+    'cap-b',
+  ]);
+  assert.equal(calls.clearApplied, 0);
+});
+
+test('create submit does not clear captures when create fails', () => {
+  const calls = { clearIds: 0, clearApplied: 0 };
+  const submitSandbox = {
+    window: {},
+    document: {
+      getElementById(id) {
+        const map = {
+          'edit-item-id': { value: '' },
+          'create-deadline': { value: '2026-12-20' },
+          'create-dept': { value: '7', options: [{ text: 'IT' }], selectedIndex: 0 },
+          'create-short-desc': { value: 'Desc' },
+          'create-amount-product': { value: '100' },
+          'create-section': { value: '', options: [{ text: '' }], selectedIndex: 0 },
+          'create-direction': { value: '', options: [{ text: '' }], selectedIndex: 0 },
+          'btn-save-create': { disabled: false, innerText: '' },
+        };
+        return map[id] || makeEl();
+      },
+      querySelectorAll(sel) {
+        if (sel === '#purchase-items-container [data-capture-id]') {
+          return [{ dataset: { captureId: 'cap-a' } }];
+        }
+        return [];
+      },
+    },
+    console: { debug() {}, warn() {}, error() {}, log() {} },
+    JSON,
+    Math,
+    Date,
+    parseInt,
+    parseFloat,
+    isFinite,
+    Number,
+    String,
+    showToast() {},
+    logAction() {},
+    getApiErrorMessage() {
+      return 'err';
+    },
+    closeModal() {},
+    invalidateSuggestions() {},
+    loadAllData() {},
+    clearCaptureIds() {
+      calls.clearIds += 1;
+    },
+    clearAppliedCaptures() {
+      calls.clearApplied += 1;
+    },
+    validateCreateStep() {
+      return true;
+    },
+    goCreateStep() {},
+    getStageIdByName() {
+      return null;
+    },
+    parseAmount(v) {
+      const n = parseFloat(v);
+      return Number.isFinite(n) ? n : NaN;
+    },
+    spStages: {},
+    items: [],
+    departments: [{ ID: '7', NAME: 'IT' }],
+    settings: { deptShortNames: { 7: 'IT' } },
+    fieldDefs: {},
+    actualFields: {
+      shortDesc: 'sd',
+      deadlineZakup: 'dl',
+      dept: 'dept',
+      creator: 'creator',
+      amountProduct: 'ap',
+      section: 'sec',
+      direction: 'dir',
+      combinedDir: 'cd',
+      detailName: 'dn',
+      detailPurpose: 'dp',
+      detailPrice: 'dpr',
+      detailQty: 'dq',
+      detailLink: 'dlnk',
+      detailSupplier: 'ds',
+      detailArticle: 'da',
+      detailNote: 'dno',
+      taskSbor: 'ts',
+    },
+    currentCategoryId: 1,
+    currentUser: { ID: 1 },
+    isTestMode: false,
+    currentScenario: 'none',
+    ENTITY_TYPE_ID: 1,
+    runScenarioAfterCreate() {},
+    BX24: {
+      callMethod(method, params, cb) {
+        cb({
+          error() {
+            return { message: 'fail' };
+          },
+          data() {
+            return null;
+          },
+        });
+      },
+    },
+  };
+  submitSandbox.window = submitSandbox;
+  vm.createContext(submitSandbox);
+  vm.runInContext(submitSource, submitSandbox);
+
+  submitSandbox.submitCreateRequest({ preventDefault() {} });
+
+  assert.equal(calls.clearIds, 0);
+  assert.equal(calls.clearApplied, 0);
+});

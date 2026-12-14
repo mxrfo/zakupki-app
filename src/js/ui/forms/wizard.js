@@ -11,8 +11,11 @@ function getTodayISO() {
 }
 
 // 🆕 Календарь открывается кликом в любом месте поля даты.
-// Открытие делает нативный индикатор, растянутый на всё поле (CSS), —
-// это работает и там, где showPicker() запрещён (iframe Битрикс24).
+// В Chromium это делает CSS: индикатор ::-webkit-calendar-picker-indicator
+// растянут на всё поле и прозрачен (nova.css) — открытие делает браузер,
+// поэтому работает и там, где showPicker() запрещён (iframe Битрикс24).
+// Где такого индикатора нет (Firefox), клик → showPicker() в try/catch:
+// нативный клик при этом не отменяется.
 function attachDatePicker(el) {
   if (!el) return;
   el.setAttribute('min', getTodayISO());
@@ -20,6 +23,35 @@ function attachDatePicker(el) {
     this.classList.remove('field-error');
   };
   attachDeadlineShortcuts(el);
+
+  if (hasStretchDatePickerIndicator()) return;
+  if (el.dataset && el.dataset.datePickerFallbackAttached) return;
+  if (el.dataset) el.dataset.datePickerFallbackAttached = '1';
+
+  el.addEventListener('click', function () {
+    try {
+      if (typeof el.showPicker === 'function') el.showPicker();
+    } catch (err) {
+      // Показ запрещён политикой (iframe/фокус) — остаётся нативное поведение.
+    }
+  });
+}
+
+// Chromium/Safari поддерживают растянутый нативный индикатор, Firefox — нет
+// (там CSS-подход не работает, нужен showPicker()).
+function hasStretchDatePickerIndicator() {
+  try {
+    if (typeof navigator !== 'undefined' && /Firefox\//i.test(navigator.userAgent)) {
+      return false;
+    }
+    return (
+      typeof CSS !== 'undefined' &&
+      typeof CSS.supports === 'function' &&
+      CSS.supports('selector(input::-webkit-calendar-picker-indicator)')
+    );
+  } catch (err) {
+    return false;
+  }
 }
 
 function attachDeadlineShortcuts(el) {

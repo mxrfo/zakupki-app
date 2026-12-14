@@ -3,6 +3,243 @@
 let tablePage = 0;
 const TABLE_PAGE_SIZE = 8;
 
+// ── Правила вкладок и кнопок ──────────────────────────
+// Helpers намеренно чистые: работают только через ctx и не читают глобальный
+// state, потому что тесты запускают их в vm-песочнице (tests/tab-visibility.test.js).
+// ctx: { currentUser, currentRole, spStages, settings, departments, actualFields, tab }.
+
+function itemVisibleInTab(tab, item, ctx) {
+  const context = ctx || {};
+  const user = context.currentUser || {};
+  const actual = context.actualFields || {};
+  const settingsRef = context.settings || {};
+  if (!item) return false;
+  const isCreator = String(item.createdBy) === String(user.ID);
+  if (tab === 'my_requests') return isCreator;
+
+  const stage = context.spStages ? context.spStages[item.stageId] : null;
+  if (!stage) return false;
+
+  const stageName = String(stage.name || '')
+    .toLowerCase()
+    .replace(/ё/g, 'е');
+  const role = context.currentRole || '';
+  const isAdmin = role === 'admin';
+  const isEcon = role === 'econ';
+  const isHead = role === 'head';
+  const isManager = role === 'manager';
+  const hasNeedle = (needles) => needles.some((needle) => stageName.includes(needle));
+
+  let deptIds = Array.isArray(user.UF_DEPARTMENT)
+    ? user.UF_DEPARTMENT
+    : user.UF_DEPARTMENT
+      ? [user.UF_DEPARTMENT]
+      : [];
+  deptIds = deptIds.map(String);
+  if (isHead && context.simulatedHeadDeptId) deptIds = [String(context.simulatedHeadDeptId)];
+  if (deptIds.length === 0) {
+    Object.keys(settingsRef.deptHeads || {}).forEach((key) => {
+      if (String(settingsRef.deptHeads[key]) === String(user.ID)) deptIds.push(String(key));
+    });
+    Object.keys(settingsRef.deptManagers || {}).forEach((key) => {
+      if (String(settingsRef.deptManagers[key]) === String(user.ID)) deptIds.push(String(key));
+    });
+  }
+  if (deptIds.length === 0 && (isAdmin || isEcon) && Array.isArray(settingsRef.visibleDepts)) {
+    deptIds = settingsRef.visibleDepts.map(String);
+  }
+
+  const rawDept = actual.dept ? item[actual.dept] : null;
+  const firstDept = Array.isArray(rawDept) ? rawDept[0] : rawDept;
+  const itemDeptId = firstDept === undefined || firstDept === null ? '' : String(firstDept);
+  const ownsDept = Boolean(itemDeptId) && deptIds.includes(itemDeptId);
+  const isDeptHead =
+    Boolean(itemDeptId) &&
+    (String((settingsRef.deptHeads || {})[itemDeptId]) === String(user.ID) ||
+      (context.departments || []).some(
+        (dept) => String(dept.ID) === itemDeptId && String(dept.UF_HEAD) === String(user.ID),
+      ));
+  const isAssignedManager = (() => {
+    const mgrValue = actual.manager ? item[actual.manager] : null;
+    const mgrIds = Array.isArray(mgrValue) ? mgrValue : mgrValue ? [mgrValue] : [];
+    if (mgrIds.some((id) => String(id) === String(user.ID))) return true;
+    if (String((settingsRef.deptManagers || {})[itemDeptId]) === String(user.ID)) return true;
+    return isDeptHead;
+  })();
+
+  const paymentConfirmed = actual.paymentDate
+    ? Boolean(String(item[actual.paymentDate] || '').trim())
+    : false;
+
+  if (tab === 'all') {
+    if (stageName.includes('создание')) return false;
+    if (isAdmin || isEcon) return true;
+    return ownsDept;
+  }
+
+  if (tab === 'inbox') {
+    if (stageName.includes('создание')) return false;
+    if (isAdmin) return true;
+    if (isEcon) {
+      return (
+        stageName.includes('согласование условий') ||
+        stageName.includes('обработка входящего счета') ||
+        stageName.includes('обработка входного счета')
+      );
+    }
+    if (isHead) {
+      return (
+        (ownsDept || isDeptHead) &&
+        hasNeedle([
+          'согласование',
+          'корректировк',
+          'сбор данных',
+          'загрузка',
+          'обработка',
+          'ожидание',
+          'получение',
+        ])
+      );
+    }
+    if (isManager) {
+      if (
+        !hasNeedle([
+          'сбор данных',
+          'согласование',
+          'загрузка',
+          'обработка',
+          'корректировк',
+          'достав',
+          'ожидан',
+          'получени',
+        ])
+      ) {
+        return false;
+      }
+      if (hasNeedle(['достав', 'ожидан', 'получени'])) {
+        return paymentConfirmed && (ownsDept || isAssignedManager);
+      }
+      return ownsDept || isAssignedManager;
+    }
+    return false;
+  }
+
+  return false;
+}
+
+function purchaseActionFlags(item, ctx) {
+  const context = ctx || {};
+  const target = item || {};
+  const user = context.currentUser || {};
+  const actual = context.actualFields || {};
+  const stage = context.spStages ? context.spStages[target.stageId] : null;
+  const stageName = String((stage && stage.name) || '')
+    .toLowerCase()
+    .replace(/ё/g, 'е');
+
+  const role = context.currentRole || '';
+  const tab = typeof context.tab === 'string' ? context.tab : '';
+  const isAdmin = role === 'admin';
+  const isEcon = role === 'econ';
+  const isHead = role === 'head';
+  const isManager = role === 'manager';
+  const isEconRole = isAdmin || isEcon;
+  const isCreator = String(target.createdBy) === String(user.ID);
+
+  const isCreation = stageName.includes('создание');
+  const isCollection = stageName.includes('сбор данных');
+  const isTermsApproval = stageName.includes('согласование') && !stageName.includes('обработка');
+  const isInvoiceUpload = stageName.includes('загрузка');
+  const isInvoiceProcessing =
+    stageName.includes('обработка входящего счета') ||
+    stageName.includes('обработка входного счета');
+  const isDeliveryStage =
+    stageName.includes('достав') ||
+    (stageName.includes('ожидани') && stageName.includes('получ')) ||
+    (stageName.includes('получени') && stageName.includes('заказ'));
+
+  const paymentConfirmed = actual.paymentDate
+    ? Boolean(String(target[actual.paymentDate] || '').trim())
+    : false;
+
+  const deliveryDate = actual.deliveryDate ? target[actual.deliveryDate] : null;
+  const deliveryPlace = actual.deliveryPlace ? target[actual.deliveryPlace] : null;
+  const deliveryAssigned =
+    Boolean(String(deliveryDate || '').trim()) && Boolean(String(deliveryPlace || '').trim());
+
+  const taskId = actual.taskVyborSotr ? target[actual.taskVyborSotr] : null;
+  const managerValue = actual.manager ? target[actual.manager] : null;
+  const managerIds = Array.isArray(managerValue)
+    ? managerValue
+    : managerValue
+      ? [managerValue]
+      : [];
+  const hasBeenSentToWork = Boolean(
+    (taskId && String(taskId).match(/^\d+$/)) || managerIds.length > 0,
+  );
+
+  // manager в «Все» не получает менеджерских кнопок; head получает их именно в «Все».
+  const canFillData =
+    isAdmin || (isManager && tab !== 'all') || (isHead && (tab === 'all' || tab === ''));
+  const canUploadInvoice = isAdmin || (isManager && tab !== 'all') || isHead;
+
+  return {
+    sendToWork:
+      isCreator && isCreation && (tab === '' || tab === 'my_requests') && !hasBeenSentToWork,
+    confirmReceipt: (isCreator || isAdmin) && deliveryAssigned && isDeliveryStage,
+    fillData: canFillData && isCollection,
+    uploadInvoice: canUploadInvoice && isInvoiceUpload,
+    approveTerms: isEconRole && isTermsApproval,
+    processInvoice: isEconRole && isInvoiceProcessing,
+    manageDelivery:
+      (isAdmin || (isManager && tab !== 'all') || isHead) && isDeliveryStage && paymentConfirmed,
+    deliveryAssigned,
+  };
+}
+
+function buildDeliveryUpdate(item, delivery, ctx) {
+  const context = ctx || {};
+  const actual = context.actualFields || {};
+  const payload = delivery || {};
+  // Объект создаём конструктором из принимающего realm: helper запускается в vm,
+  // а тест сравнивает результат через assert.deepEqual (strict, сверяет прототипы).
+  const fields =
+    payload && payload.constructor && payload.constructor !== Array
+      ? new payload.constructor()
+      : {};
+  const termKey = actual.deliveryDate;
+  const placeKey = actual.deliveryPlace;
+
+  if (
+    termKey &&
+    String(payload.term === undefined || payload.term === null ? '' : payload.term).trim()
+  ) {
+    fields[termKey] = payload.term;
+  }
+  if (
+    placeKey &&
+    String(payload.place === undefined || payload.place === null ? '' : payload.place).trim()
+  ) {
+    fields[placeKey] = payload.place;
+  }
+
+  // Никогда не двигаем стадию: модалка доставки пишет только срок и место.
+  return fields;
+}
+
+function buildRulesContext(tab) {
+  return {
+    currentUser,
+    currentRole,
+    spStages,
+    settings,
+    departments,
+    actualFields,
+    tab: typeof tab === 'string' ? tab : activeTab,
+    simulatedHeadDeptId: typeof simulatedHeadDeptId !== 'undefined' ? simulatedHeadDeptId : '',
+  };
+}
+
 function getManagedDeptIds() {
   let d = (currentUser && currentUser.UF_DEPARTMENT) || [];
   if (!Array.isArray(d)) d = d ? [d] : [];
@@ -292,69 +529,9 @@ function render() {
     );
   }
   let filtered = [];
-  if (activeTab === 'my_requests') {
-    filtered = funnelItems.filter((i) => String(i.createdBy) === String(currentUser.ID));
-  } else if (activeTab === 'inbox') {
-    filtered = funnelItems.filter((i) => {
-      const st = spStages[i.stageId];
-      if (!st) return false;
-      const stName = String(st.name || '')
-        .toLowerCase()
-        .replace(/ё/g, 'е');
-      if (stName.includes('создание')) return false;
-      if (isAdminUI) return true;
-      if (
-        isEconUI &&
-        (stName.includes('согласование') ||
-          stName.includes('корректировк') ||
-          stName.includes('обработка') ||
-          stName.includes('ожидание'))
-      )
-        return true;
-      const deptId = String(
-        Array.isArray(i[actualFields.dept]) ? i[actualFields.dept][0] : i[actualFields.dept] || '',
-      );
-      if (
-        isHeadUI &&
-        getManagedDeptIds().includes(deptId) &&
-        (stName.includes('согласование') ||
-          stName.includes('корректировк') ||
-          stName.includes('сбор данных') ||
-          stName.includes('загрузка') ||
-          stName.includes('обработка') ||
-          stName.includes('ожидание') ||
-          stName.includes('получение'))
-      )
-        return true;
-      if (
-        isMgrUI &&
-        (stName.includes('сбор данных') ||
-          stName.includes('загрузка') ||
-          stName.includes('согласование') ||
-          stName.includes('корректировк'))
-      ) {
-        const mgrVal = i[actualFields.manager];
-        const mgrIds = Array.isArray(mgrVal) ? mgrVal : mgrVal ? [mgrVal] : [];
-        if (mgrIds.some((id) => String(id) === String(currentUser.ID))) return true;
-        if (settings.deptManagers[deptId] === String(currentUser.ID)) return true;
-        if (settings.deptHeads[deptId] === String(currentUser.ID)) return true;
-        const deptObj = departments.find((d) => String(d.ID) === String(deptId));
-        if (deptObj && String(deptObj.UF_HEAD) === String(currentUser.ID)) return true;
-        return false;
-      }
-      return false;
-    });
-  } else if (activeTab === 'all') {
-    if (isAdminUI || isEconUI) {
-      filtered = funnelItems;
-    } else {
-      const userDeptIds = getUserDeptIds();
-      filtered = funnelItems.filter((i) => {
-        const deptVal = i[actualFields.dept];
-        const deptId = Array.isArray(deptVal) ? deptVal[0] : deptVal;
-        return deptId && userDeptIds.includes(String(deptId));
-      });
-    }
+  if (activeTab === 'my_requests' || activeTab === 'inbox' || activeTab === 'all') {
+    const rulesCtx = buildRulesContext(activeTab);
+    filtered = funnelItems.filter((i) => itemVisibleInTab(activeTab, i, rulesCtx));
   }
   if (searchQuery) {
     filtered = filtered.filter((i) => {
@@ -889,6 +1066,7 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
       const stName = String(stage.name || '')
         .toLowerCase()
         .replace(/ё/g, 'е');
+      const actionFlags = purchaseActionFlags(item, buildRulesContext(activeTab));
       const isCreator = String(item.createdBy) === String(currentUser.ID);
       const stageMeta = typeof getNovaStageMeta === 'function' ? getNovaStageMeta(item) : null;
       const stageColor = stageMeta
@@ -919,16 +1097,19 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
       const showCreatorManage =
         isCreator && stName.includes('создание') && !hasBeenSentToWork(item, stName);
       let buttonsHtml = '';
-      if (showCreatorManage) {
+      if (actionFlags.sendToWork) {
         buttonsHtml += `<button type="button" class="btn purchase-card__btn--info" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_work')" title="Отправить в работу">${novaBtnIcon('arrow-right', 'purchase-card__btn-icon--info')}<span>В работу</span></button>`;
       } else if (isCreator && stName.includes('создание') && hasBeenSentToWork(item, stName)) {
         buttonsHtml += `<span class="purchase-card__pill purchase-card__pill--disabled" role="status">Отправлено в работу</span>`;
       }
-      if (isCreator && isReceiptStage(stName)) {
+      if (actionFlags.confirmReceipt) {
         buttonsHtml += `<button type="button" class="btn purchase-card__btn--info" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')" title="Подтвердить получение">${novaBtnIcon('package-check', 'purchase-card__btn-icon--info')}<span>Подтвердить</span></button>`;
       }
+      if (actionFlags.deliveryAssigned && isReceiptStage(stName)) {
+        buttonsHtml += `<span class="purchase-card__pill purchase-card__pill--delivery" role="status">${novaBtnIcon('truck')}<span>Доставка назначена</span></span>`;
+      }
       if (isMgrUI || isEconUI || isHeadUI) {
-        if (isMgrUI && stName.includes('сбор данных') && !dataSent) {
+        if (actionFlags.fillData && !dataSent) {
           buttonsHtml += `<button type="button" class="btn purchase-card__btn--info" onclick="event.stopPropagation(); openDataModal(${safeId})">${novaBtnIcon('edit', 'purchase-card__btn-icon--info')}<span>Заполнить</span></button>`;
         }
         if ((isMgrUI || isHeadUI) && stName.includes('корректировк') && !dataSent) {
@@ -937,14 +1118,17 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
         if ((isMgrUI || isEconUI) && stName.includes('корректировк')) {
           buttonsHtml += renderSupplierComparisonActions(item, safeId, isEconUI, isMgrUI);
         }
-        if (isMgrUI && stName.includes('загрузка')) {
+        if (actionFlags.uploadInvoice) {
           buttonsHtml += `<button type="button" class="btn purchase-card__btn--info" onclick="event.stopPropagation(); openUploadModal(${safeId})">${novaBtnIcon('upload', 'purchase-card__btn-icon--info')}<span>Загрузить счёт</span></button>`;
         }
-        if (isEconUI && stName.includes('согласование условий')) {
+        if (actionFlags.approveTerms) {
           buttonsHtml += approvalButtonsCard(item);
         }
-        if (isEconUI && isInvoiceProcessingStage(stName)) {
+        if (actionFlags.processInvoice) {
           buttonsHtml += invoiceButtonsCard(item);
+        }
+        if (actionFlags.manageDelivery) {
+          buttonsHtml += `<button type="button" class="btn purchase-card__btn--info" onclick="event.stopPropagation(); openDeliveryModal(${safeId})">${novaBtnIcon('truck', 'purchase-card__btn-icon--info')}<span>${actionFlags.deliveryAssigned ? 'Изменить доставку' : 'Назначить доставку'}</span></button>`;
         }
       }
       if (canDelegate && hasMgr && !isTerminalStage(stName) && !hasCompactCardActions) {
@@ -1222,6 +1406,7 @@ function renderTable(container, filtered) {
     const stName = String(stage.name || '')
       .toLowerCase()
       .replace(/ё/g, 'е');
+    const actionFlags = purchaseActionFlags(item, buildRulesContext(activeTab));
     const stageMeta =
       typeof getNovaStageMeta === 'function'
         ? getNovaStageMeta(item)
@@ -1270,17 +1455,19 @@ function renderTable(container, filtered) {
 
     let buttonsHtml = '';
     if (isCreator && stName.includes('создание') && !hasBeenSentToWork(item, stName)) {
-      buttonsHtml += `<button class="btn btn-sm" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_work')">В работу</button>`;
+      if (actionFlags.sendToWork) {
+        buttonsHtml += `<button class="btn btn-sm" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_work')">В работу</button>`;
+      }
       buttonsHtml += `<button class="action-icon-btn" title="Редактировать" aria-label="Редактировать" onclick="event.stopPropagation(); openEditModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
       buttonsHtml += `<button class="action-icon-btn delete" title="Удалить" aria-label="Удалить" onclick="event.stopPropagation(); deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
     } else if (isCreator && stName.includes('создание') && hasBeenSentToWork(item, stName)) {
       buttonsHtml += `<span class="row-action-state">Отправлено</span>`;
     }
-    if (isCreator && isReceiptStage(stName)) {
+    if (actionFlags.confirmReceipt) {
       buttonsHtml += `<button class="btn btn-sm" title="Подтвердить получение" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')">Подтвердить</button>`;
     }
     if (isMgrUI || isEconUI || isHeadUI) {
-      if (isMgrUI && stName.includes('сбор данных') && !dataSent) {
+      if (actionFlags.fillData && !dataSent) {
         buttonsHtml += `<button class="btn btn-sm" onclick="event.stopPropagation(); openDataModal(${safeId})">Заполнить</button>`;
       }
       if ((isMgrUI || isHeadUI) && stName.includes('корректировк') && !dataSent) {
@@ -1297,17 +1484,20 @@ function renderTable(container, filtered) {
       ) {
         buttonsHtml += `<button type="button" class="table-action-icon table-action-icon--info" title="Изменить данные" aria-label="Изменить данные" onclick="event.stopPropagation(); openDataModal(${safeId})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
       }
-      if (isMgrUI && stName.includes('загрузка')) {
+      if (actionFlags.uploadInvoice) {
         buttonsHtml += `<button class="btn btn-sm" onclick="event.stopPropagation(); openUploadModal(${safeId})">Загрузить счет</button>`;
       }
-      if (isEconUI && stName.includes('согласование условий')) {
+      if (actionFlags.approveTerms) {
         buttonsHtml += approvalButtonsTable(item);
       }
-      if (isEconUI && isInvoiceProcessingStage(stName)) {
+      if (actionFlags.processInvoice) {
         buttonsHtml += invoiceButtonsTable(item);
         if (invoiceInfo && invoiceInfo.url && isSafeHttpUrl(invoiceInfo.url)) {
           buttonsHtml += `<a class="table-action-icon table-action-icon--download" href="${escapeHtml(invoiceInfo.url)}" target="_blank" rel="noopener noreferrer" title="Скачать счёт" aria-label="Скачать счёт" onclick="event.stopPropagation()">${PURCHASE_ACTION_ICONS.download}</a>`;
         }
+      }
+      if (actionFlags.manageDelivery) {
+        buttonsHtml += `<button class="btn btn-sm" title="Назначить доставку" onclick="event.stopPropagation(); openDeliveryModal(${safeId})">${actionFlags.deliveryAssigned ? 'Изменить доставку' : 'Назначить доставку'}</button>`;
       }
     }
     const mgrValT = item[actualFields.manager];

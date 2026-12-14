@@ -26,7 +26,7 @@ function renderFieldsStatus() {
     'needOtherSuppliers',
     'supplierComparison',
   ];
-  const optional = ['contractConcluded'];
+  const optional = ['contractConcluded', 'deliveryDate', 'deliveryPlace'];
   // ✅ FIX: DocumentFragment + createElement/textContent вместо innerHTML (XSS)
   const fragment = document.createDocumentFragment();
   [...required, ...optional].forEach((key) => {
@@ -96,6 +96,8 @@ function autoMapFields() {
     amountDelivery: ['доставка'],
     deadlineZakup: ['крайний срок закупки'],
     paymentDate: ['дата оплаты'],
+    deliveryDate: ['дата доставки', 'срок доставки'],
+    deliveryPlace: ['адрес доставки', 'место доставки'],
     deadlinePay: ['крайний срок оплаты'],
     section: ['раздел направления', 'раздел расхода'],
     direction: ['направление расхода'],
@@ -138,6 +140,8 @@ function renderMappingSettings() {
     { key: 'amountDelivery', label: 'Сумма доставки' },
     { key: 'deadlineZakup', label: 'Крайний срок закупки' },
     { key: 'paymentDate', label: 'Дата оплаты' },
+    { key: 'deliveryDate', label: 'Дата / срок доставки' },
+    { key: 'deliveryPlace', label: 'Адрес / место доставки' },
     { key: 'deadlinePay', label: 'Крайний срок оплаты' },
     { key: 'section', label: 'Раздел' },
     { key: 'direction', label: 'Направление' },
