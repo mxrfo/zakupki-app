@@ -494,6 +494,21 @@ test('dock picks plain main actions and maps question/reject', () => {
   assert.equal(sandbox.pickDockActions([download, details, remove]).main, null);
 });
 
+test('invoice dock action only picks the real download, not an approval button', () => {
+  const el = (classes, text) => ({
+    classList: { contains: (name) => classes.includes(name) },
+    textContent: text || '',
+  });
+  const approve = el(['btn', 'purchase-card__action--approve'], 'Утвердить счёт');
+  const download = el(['purchase-card__action', 'purchase-card__action--download'], '');
+  const sandbox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(extractFunction(sceneSource, 'pickInvoiceAction', 'effectiveIntent'), sandbox);
+
+  assert.equal(sandbox.pickInvoiceAction([approve, download]), download);
+  assert.equal(sandbox.pickInvoiceAction([approve]), null);
+});
+
 test('OLED screws are mounted on bezel outside the display', () => {
   const screws = [];
   function FakeMesh(geometry, material) {

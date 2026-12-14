@@ -803,7 +803,15 @@
                     <button type="button" class="btn btn-sm" id="capture-bridge-code-save">
                       Сохранить код
                     </button>
-                    <a
+                                        <a
+                      id="capture-bridge-open-collector"
+                      class="btn btn-sm"
+                      href="#"
+                      target="_blank"
+                      rel="noopener"
+                      >Открыть окно захвата</a
+                    >
+<a
                       id="capture-bridge-bookmarklet"
                       class="capture-bridge-bookmarklet"
                       href="#"
@@ -814,7 +822,7 @@
                       Очистить
                     </button>
                     <p class="capture-bridge-setup-hint">
-                      Перетащите ссылку на панель закладок или скопируйте её адрес.
+                      Открой ссылку один раз — код сохранится в окне захвата автоматически.
                     </p>
                   </div>
                 </span>
@@ -991,7 +999,9 @@
                       id="data-amount-product"
                       required
                       step="0.01"
+                      min="0"
                       placeholder="0.00"
+                      oninput="refreshDataSumSummary()"
                     />
                     <span class="unit">₽</span>
                   </div>
@@ -999,11 +1009,19 @@
                 <div class="form-group form-col-no-margin">
                   <label for="data-amount-delivery">Сумма доставки</label>
                   <div class="unit-input">
-                    <input type="number" id="data-amount-delivery" step="0.01" placeholder="0.00" />
+                    <input
+                      type="number"
+                      id="data-amount-delivery"
+                      step="0.01"
+                      min="0"
+                      placeholder="0.00"
+                      oninput="refreshDataSumSummary()"
+                    />
                     <span class="unit">₽</span>
                   </div>
                 </div>
               </div>
+              <div class="data-sum-summary" id="data-sum-summary" role="status"></div>
             </div>
             <details class="admin-section mb-0">
               <summary>Детализация закупки (нажмите, чтобы развернуть и редактировать)</summary>
@@ -1018,8 +1036,8 @@
                         <th class="col-qty">Количество</th>
                         <th class="col-total">Всего</th>
                         <th class="col-supplier">Поставщик</th>
+                        <th class="col-link">Ссылка</th>
                         <th class="col-actions">Действия</th>
-                        <th class="col-empty"></th>
                       </tr>
                     </thead>
                     <tbody id="data-detail-tbody"></tbody>

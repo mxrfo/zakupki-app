@@ -46,22 +46,39 @@ function openDataModal(id) {
     arrS.length,
     1,
   );
+  const hasDetailData = [arrN, arrP, arrPr, arrQ, arrL, arrS].some(function (arr) {
+    return arr.some(function (v) {
+      return v !== undefined && v !== null && String(v).trim() !== '';
+    });
+  });
   for (let i = 0; i < maxLen; i++) {
     const tr = document.createElement('tr');
-    const priceVal = parseAmount(arrPr[i]);
-    const qtyVal = parseAmount(arrQ[i]);
-    const totalVal = parseFloat(priceVal) * parseFloat(qtyVal) || '';
+    const priceRaw = arrPr[i] === undefined || arrPr[i] === null ? '' : String(arrPr[i]).trim();
+    const qtyRaw = arrQ[i] === undefined || arrQ[i] === null ? '' : String(arrQ[i]).trim();
+    const pres = window.parseDataAmountInput(priceRaw);
+    const qres = window.parseDataAmountInput(qtyRaw);
+    const totalOk = pres.ok && qres.ok;
+    const totalVal = totalOk ? (pres.value || 0) * (qres.value || 0) : null;
+    const priceVal = !pres.ok ? priceRaw : pres.ok && pres.value !== null ? String(pres.value) : '';
+    const qtyVal = !qres.ok ? qtyRaw : qres.ok && qres.value !== null ? String(qres.value) : '';
     // ✅ FIX: XSS — экранирование всех полей перед вставкой в innerHTML
     tr.innerHTML =
       `<td><input type="text" class="data-det-name" value="${escapeHtml(arrN[i] || '')}"></td>` +
       `<td><input type="text" class="data-det-purpose" value="${escapeHtml(arrP[i] || '')}"></td>` +
-      `<td><span class="cell-unit"><input type="number" class="data-det-price" step="0.01" value="${escapeHtml(String(priceVal))}" oninput="calculateDataRowTotal(this)"><i>₽</i></span></td>` +
-      `<td><span class="cell-unit"><input type="number" class="data-det-qty" step="1" value="${escapeHtml(String(qtyVal))}" oninput="calculateDataRowTotal(this)"><i>шт.</i></span></td>` +
-      `<td><span class="cell-unit"><input type="text" class="data-det-total" value="${totalVal ? escapeHtml(totalVal.toFixed(2)) : ''}" readonly><i>₽</i></span></td>` +
+      `<td><span class="cell-unit"><input type="number" class="data-det-price" step="0.01" min="0" value="${escapeHtml(priceVal)}" oninput="calculateDataRowTotal(this)"><i>₽</i></span></td>` +
+      `<td><span class="cell-unit"><input type="number" class="data-det-qty" step="1" min="0" value="${escapeHtml(qtyVal)}" oninput="calculateDataRowTotal(this)"><i>шт.</i></span></td>` +
+      `<td><span class="cell-unit"><input type="text" class="data-det-total" value="${totalVal !== null && totalVal > 0 ? escapeHtml(totalVal.toFixed(2)) : ''}" readonly><i>₽</i></span></td>` +
       `<td><input type="text" class="data-det-supplier" value="${escapeHtml(arrS[i] || '')}"></td>` +
       `<td><input type="url" class="data-det-link" value="${escapeHtml(arrL[i] || '')}"></td>` +
-      `<td class="text-center" style="text-align:center;"><button type="button" class="btn-remove-row" title="Удалить строку" aria-label="Удалить строку" onclick="this.closest('tr').remove();">&times;</button></td>`;
+      `<td class="text-center" style="text-align:center;"><button type="button" class="btn-remove-row" title="Удалить строку" aria-label="Удалить строку" onclick="removeDataRow(this);">&times;</button></td>`;
     tbody.appendChild(tr);
+  }
+  // Σ строк синхронизируется с data-amount-product; сводка обновляется.
+  // Если детализации нет (только пустая строка) — сохраняем уже подставленную сумму.
+  if (hasDetailData) {
+    window.syncDataDetailTotals();
+  } else {
+    window.refreshDataSumSummary();
   }
   const modalTitle = document.querySelector('#modal-data .modal-header h2');
   const submitBtn = document.querySelector('#form-data button[type="submit"]');

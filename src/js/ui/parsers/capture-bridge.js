@@ -16,6 +16,8 @@
   var RELAY_TAB_KEY = 'zakupki.capture.tab.v1';
   var RESERVATIONS_KEY = 'zakupki.capture.reservations.v1';
   var RESERVATION_TTL_MS = 10 * 60 * 1000;
+  var APPLIED_BUFFER_KEY = 'zakupki.app.captures.applied.v1';
+  var APPLIED_BUFFER_TTL_MS = 2 * 60 * 60 * 1000;
 
   var _relayCode = '';
   var _relayPullInFlight = false;
@@ -228,6 +230,290 @@
     }
   }
 
+  function _isValidBufferEntry(entry) {
+    if (!_isPlainObject(entry)) return false;
+    if (typeof entry.id !== 'string' || !entry.id.trim()) return false;
+    if (typeof entry.tab !== 'string' || !entry.tab.trim()) return false;
+    if (typeof entry.at !== 'number' || !Number.isFinite(entry.at) || entry.at <= 0) return false;
+    return !!normalizeAppCapture(entry.capture);
+  }
+
+  function _pruneAppliedBuffer(list, now) {
+    var src = Array.isArray(list) ? list : [];
+    var out = [];
+    var seen = Object.create(null);
+    for (var i = 0; i < src.length; i++) {
+      var entry = src[i];
+      if (!_isValidBufferEntry(entry)) continue;
+      if (now - entry.at > APPLIED_BUFFER_TTL_MS) continue;
+      var id = String(entry.id).trim();
+      var tab = String(entry.tab).trim();
+      var key = tab + '::' + id;
+      if (seen[key]) continue;
+      seen[key] = true;
+      out.push({
+        id: id,
+        capture: normalizeAppCapture(entry.capture),
+        tab: tab,
+        at: entry.at,
+      });
+    }
+    return out;
+  }
+
+  function _readAppliedBuffer() {
+    try {
+      var raw = _safeGetStorage(APPLIED_BUFFER_KEY);
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      var pruned = _pruneAppliedBuffer(parsed, _now());
+      try {
+        var rawPruned = JSON.stringify(pruned);
+        if (raw !== rawPruned) _safeSetStorage(APPLIED_BUFFER_KEY, rawPruned);
+      } catch (e2) {}
+      return pruned;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function _writeAppliedBuffer(list) {
+    try {
+      var pruned = _pruneAppliedBuffer(list, _now());
+      var ok = _safeSetStorage(APPLIED_BUFFER_KEY, JSON.stringify(pruned));
+      if (!ok) return null;
+      return pruned;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function moveTabAppliedToBuffer(ids) {
+    try {
+      var list = Array.isArray(ids) ? ids : [];
+      var wanted = Object.create(null);
+      var hasWanted = false;
+      for (var i = 0; i < list.length; i++) {
+        var raw = list[i];
+        var id = typeof raw === 'string' ? raw.trim() : String(raw || '').trim();
+        if (!id) continue;
+        wanted[id] = true;
+        hasWanted = true;
+      }
+      if (!hasWanted) return [];
+
+      var queue = getAppCaptureQueue();
+      var queueById = Object.create(null);
+      for (var q = 0; q < queue.length; q++) {
+        if (queue[q] && queue[q].id) queueById[queue[q].id] = queue[q];
+      }
+
+      var tabId = _ensureTabId();
+      var now = _now();
+      var bufferBefore = _readAppliedBuffer();
+      var buffer = bufferBefore.slice();
+      var existingKeys = Object.create(null);
+      for (var b = 0; b < buffer.length; b++) {
+        if (buffer[b]) existingKeys[buffer[b].tab + '::' + buffer[b].id] = true;
+      }
+
+      var toMove = [];
+      var toMoveIds = Object.create(null);
+      for (var j = 0; j < list.length; j++) {
+        var rid = typeof list[j] === 'string' ? list[j].trim() : String(list[j] || '').trim();
+        if (!rid || !wanted[rid] || toMoveIds[rid]) continue;
+        var capture = queueById[rid];
+        if (!capture) continue;
+        toMoveIds[rid] = true;
+        toMove.push(rid);
+        var key = tabId + '::' + rid;
+        if (!existingKeys[key]) {
+          buffer.push({ id: rid, capture: capture, tab: tabId, at: now });
+          existingKeys[key] = true;
+        }
+      }
+      if (toMove.length === 0) return [];
+
+      var savedBuffer = _writeAppliedBuffer(buffer);
+      if (!Array.isArray(savedBuffer)) {
+        if (typeof showToast === 'function') {
+          showToast('Не удалось сохранить захваты. Данные остались в очереди.', 'error');
+        }
+        updateCaptureBridgeStatus();
+        return [];
+      }
+
+      var nextQueue = [];
+      for (var k = 0; k < queue.length; k++) {
+        var item = queue[k];
+        if (item && toMoveIds[item.id]) continue;
+        nextQueue.push(item);
+      }
+      var savedQueue = saveAppCaptureQueue(nextQueue);
+      if (!Array.isArray(savedQueue)) {
+        _writeAppliedBuffer(bufferBefore);
+        if (typeof showToast === 'function') {
+          showToast('Не удалось сохранить захваты. Данные остались в очереди.', 'error');
+        }
+        updateCaptureBridgeStatus();
+        return [];
+      }
+
+      updateCaptureBridgeStatus();
+      return toMove;
+    } catch (e) {
+      console.debug('[capture-bridge] moveTabAppliedToBuffer failed', e);
+      if (typeof showToast === 'function') {
+        showToast('Не удалось сохранить захваты. Данные остались в очереди.', 'error');
+      }
+      try {
+        updateCaptureBridgeStatus();
+      } catch (e2) {}
+      return [];
+    }
+  }
+
+  function restoreTabAppliedBuffer() {
+    try {
+      var tabId = _ensureTabId();
+      var buffer = _readAppliedBuffer();
+      var mine = [];
+      var keep = [];
+      for (var i = 0; i < buffer.length; i++) {
+        var entry = buffer[i];
+        if (entry && entry.tab === tabId) mine.push(entry);
+        else keep.push(entry);
+      }
+      if (mine.length === 0) return 0;
+
+      var queue = getAppCaptureQueue();
+      var merged = queue.slice();
+      for (var j = 0; j < mine.length; j++) {
+        if (mine[j] && mine[j].capture) merged.push(mine[j].capture);
+      }
+      var savedQueue = saveAppCaptureQueue(merged);
+      if (!Array.isArray(savedQueue)) {
+        if (typeof showToast === 'function') {
+          showToast('Не удалось восстановить захваты из буфера.', 'error');
+        }
+        updateCaptureBridgeStatus();
+        return 0;
+      }
+
+      var savedBuffer = _writeAppliedBuffer(keep);
+      if (!Array.isArray(savedBuffer)) {
+        if (typeof showToast === 'function') {
+          showToast('Не удалось обновить буфер захватов.', 'error');
+        }
+      }
+
+      for (var r = 0; r < mine.length; r++) {
+        try {
+          _releaseCapture(mine[r].id);
+        } catch (e3) {}
+      }
+      updateCaptureBridgeStatus();
+      return mine.length;
+    } catch (e) {
+      console.debug('[capture-bridge] restoreTabAppliedBuffer failed', e);
+      if (typeof showToast === 'function') {
+        showToast('Не удалось восстановить захваты из буфера.', 'error');
+      }
+      try {
+        updateCaptureBridgeStatus();
+      } catch (e2) {}
+      return 0;
+    }
+  }
+
+  function finalizeSubmittedCaptures(ids) {
+    try {
+      var list = Array.isArray(ids) ? ids : [];
+      var submitted = Object.create(null);
+      for (var i = 0; i < list.length; i++) {
+        var raw = list[i];
+        var id = typeof raw === 'string' ? raw.trim() : String(raw || '').trim();
+        if (!id) continue;
+        submitted[id] = true;
+      }
+
+      var tabId = _ensureTabId();
+      var buffer = _readAppliedBuffer();
+      var keepOtherTabs = [];
+      var mySubmitted = [];
+      var myUnsubmitted = [];
+      for (var b = 0; b < buffer.length; b++) {
+        var entry = buffer[b];
+        if (!entry) continue;
+        if (entry.tab !== tabId) {
+          keepOtherTabs.push(entry);
+          continue;
+        }
+        if (submitted[entry.id]) mySubmitted.push(entry);
+        else myUnsubmitted.push(entry);
+      }
+
+      var queue = getAppCaptureQueue();
+      var nextQueue = [];
+      var seenQueue = Object.create(null);
+      for (var q = 0; q < queue.length; q++) {
+        var item = queue[q];
+        if (!item || !item.id) continue;
+        if (submitted[item.id]) continue;
+        if (seenQueue[item.id]) continue;
+        seenQueue[item.id] = true;
+        nextQueue.push(item);
+      }
+      for (var u = 0; u < myUnsubmitted.length; u++) {
+        var cap = myUnsubmitted[u] && myUnsubmitted[u].capture;
+        var uid = myUnsubmitted[u] && myUnsubmitted[u].id;
+        if (!cap || !uid || seenQueue[uid]) continue;
+        seenQueue[uid] = true;
+        nextQueue.push(cap);
+      }
+
+      var savedQueue = saveAppCaptureQueue(nextQueue);
+      if (!Array.isArray(savedQueue)) {
+        if (typeof showToast === 'function') {
+          showToast('Не удалось обновить очередь захватов.', 'error');
+        }
+        updateCaptureBridgeStatus();
+        return { removed: 0, restored: 0, ok: false };
+      }
+
+      var savedBuffer = _writeAppliedBuffer(keepOtherTabs);
+      if (!Array.isArray(savedBuffer)) {
+        if (typeof showToast === 'function') {
+          showToast('Не удалось обновить буфер захватов.', 'error');
+        }
+      }
+
+      for (var s = 0; s < mySubmitted.length; s++) {
+        try {
+          _releaseCapture(mySubmitted[s].id);
+        } catch (e1) {}
+      }
+      for (var r = 0; r < myUnsubmitted.length; r++) {
+        try {
+          _releaseCapture(myUnsubmitted[r].id);
+        } catch (e2) {}
+      }
+
+      _appliedCaptureIds = Object.create(null);
+      updateCaptureBridgeStatus();
+      return { removed: mySubmitted.length, restored: myUnsubmitted.length, ok: true };
+    } catch (e) {
+      console.debug('[capture-bridge] finalizeSubmittedCaptures failed', e);
+      if (typeof showToast === 'function') {
+        showToast('Не удалось обновить очередь захватов.', 'error');
+      }
+      try {
+        updateCaptureBridgeStatus();
+      } catch (e2) {}
+      return { removed: 0, restored: 0, ok: false };
+    }
+  }
+
   function _isPlainObject(value) {
     return !!value && typeof value === 'object' && !Array.isArray(value);
   }
@@ -423,6 +709,11 @@
 
   function resetCaptureApplyState() {
     try {
+      restoreTabAppliedBuffer();
+    } catch (e) {
+      // ignore buffer restore failures
+    }
+    try {
       _releaseTabReservations();
     } catch (e) {
       // ignore reservation cleanup failures
@@ -441,6 +732,7 @@
   function _applyUnappliedCaptures() {
     var queue = getAppCaptureQueue();
     var appliedCount = 0;
+    var appliedIds = [];
     for (var i = 0; i < queue.length; i++) {
       var capture = queue[i];
       if (!capture || !capture.id || _isCaptureApplied(capture.id)) continue;
@@ -462,9 +754,51 @@
         card.setAttribute('data-capture-id', capture.id);
       }
       _markCaptureApplied(capture.id);
+      appliedIds.push(capture.id);
       appliedCount++;
     }
     if (appliedCount > 0) {
+      var moved = moveTabAppliedToBuffer(appliedIds);
+      if (!Array.isArray(moved) || moved.length === 0) {
+        // Move failed: keep queue intact; undo in-memory applied marks for this batch.
+        for (var u = 0; u < appliedIds.length; u++) {
+          try {
+            delete _appliedCaptureIds[appliedIds[u]];
+          } catch (eUndo) {}
+          try {
+            _releaseCapture(appliedIds[u]);
+          } catch (eRel) {}
+        }
+        try {
+          var container2 = document.getElementById('purchase-items-container');
+          if (container2 && typeof container2.querySelectorAll === 'function') {
+            var rows = container2.querySelectorAll('[data-capture-id]');
+            for (var rr = 0; rr < rows.length; rr++) {
+              var row2 = rows[rr];
+              var rid =
+                row2 && row2.dataset && row2.dataset.captureId
+                  ? String(row2.dataset.captureId)
+                  : row2 && typeof row2.getAttribute === 'function'
+                    ? String(row2.getAttribute('data-capture-id') || '')
+                    : '';
+              for (var m = 0; m < appliedIds.length; m++) {
+                if (rid === appliedIds[m]) {
+                  if (row2 && typeof row2.remove === 'function') row2.remove();
+                  else if (
+                    row2 &&
+                    row2.parentNode &&
+                    typeof row2.parentNode.removeChild === 'function'
+                  )
+                    row2.parentNode.removeChild(row2);
+                  break;
+                }
+              }
+            }
+          }
+        } catch (eDom2) {}
+        updateCaptureBridgeStatus();
+        return 0;
+      }
       if (typeof calculateAllTotals === 'function') {
         calculateAllTotals();
       } else if (typeof updateHeaderSum === 'function') {
@@ -529,17 +863,47 @@
       var queue = getAppCaptureQueue();
       var next = [];
       var removedIds = [];
+      var removedMap = Object.create(null);
       for (var j = 0; j < queue.length; j++) {
         var item = queue[j];
         if (item && wanted[item.id]) {
           removedIds.push(String(item.id));
+          removedMap[String(item.id)] = true;
         } else {
           next.push(item);
         }
       }
+
+      var buffer = _readAppliedBuffer();
+      var nextBuffer = [];
+      var bufferChanged = false;
+      for (var b = 0; b < buffer.length; b++) {
+        var entry = buffer[b];
+        if (entry && wanted[entry.id]) {
+          bufferChanged = true;
+          if (!removedMap[entry.id]) {
+            removedIds.push(String(entry.id));
+            removedMap[String(entry.id)] = true;
+          }
+        } else {
+          nextBuffer.push(entry);
+        }
+      }
+
       if (removedIds.length === 0) {
         updateCaptureBridgeStatus();
         return 0;
+      }
+
+      if (bufferChanged) {
+        var savedBuffer = _writeAppliedBuffer(nextBuffer);
+        if (!Array.isArray(savedBuffer)) {
+          if (typeof showToast === 'function') {
+            showToast('Не удалось очистить очередь захватов.', 'error');
+          }
+          updateCaptureBridgeStatus();
+          return 0;
+        }
       }
 
       var saved = saveAppCaptureQueue(next);
@@ -574,6 +938,28 @@
       for (var i = 0; i < queue.length; i++) {
         if (queue[i] && queue[i].id) ids.push(String(queue[i].id));
       }
+      var buffer = _readAppliedBuffer();
+      var tabId = _ensureTabId();
+      var keepBuffer = [];
+      for (var b = 0; b < buffer.length; b++) {
+        var entry = buffer[b];
+        if (!entry) continue;
+        if (entry.tab === tabId) {
+          if (entry.id) ids.push(String(entry.id));
+        } else {
+          keepBuffer.push(entry);
+        }
+      }
+
+      var savedBuffer = _writeAppliedBuffer(keepBuffer);
+      if (!Array.isArray(savedBuffer)) {
+        if (typeof showToast === 'function') {
+          showToast('Не удалось очистить очередь захватов.', 'error');
+        }
+        updateCaptureBridgeStatus();
+        return false;
+      }
+
       var saved = saveAppCaptureQueue([]);
       if (!Array.isArray(saved)) {
         if (typeof showToast === 'function') {
@@ -995,14 +1381,24 @@
       var queue = getAppCaptureQueue();
       var total = queue.length;
       var unapplied = 0;
-      var applied = 0;
       for (var i = 0; i < queue.length; i++) {
         var cid = queue[i] && queue[i].id;
-        if (_isCaptureApplied(cid)) {
-          applied++;
-        } else if (!_isReservedByOther(cid)) {
+        if (cid && !_isReservedByOther(cid)) {
           unapplied++;
         }
+      }
+      var tabId = _ensureTabId();
+      var buffer = _readAppliedBuffer();
+      var applied = 0;
+      for (var b = 0; b < buffer.length; b++) {
+        if (buffer[b] && buffer[b].tab === tabId) applied++;
+      }
+
+      var openCollectorEl = document.getElementById('capture-bridge-open-collector');
+      if (openCollectorEl) {
+        openCollectorEl.href = code && _isValidRelayCode(code)
+          ? CAPTURE_BRIDGE_ORIGIN + '/collector?code=' + encodeURIComponent(code)
+          : CAPTURE_BRIDGE_ORIGIN + '/collector';
       }
 
       if (codeEl) {
@@ -1198,7 +1594,10 @@
     try {
       var target = event ? event.target : null;
       if (_isModalCancelControl(target)) {
+        restoreTabAppliedBuffer();
         _releaseTabReservations();
+        _appliedCaptureIds = Object.create(null);
+        updateCaptureBridgeStatus();
       }
     } catch (e) {
       // no throw
@@ -1207,7 +1606,9 @@
 
   function _handleBeforeUnload() {
     try {
+      restoreTabAppliedBuffer();
       _releaseTabReservations();
+      _appliedCaptureIds = Object.create(null);
     } catch (e) {
       // no throw
     }
@@ -1303,6 +1704,7 @@
         } catch (e2) {}
         ensureBookmarkletHref();
       }
+      updateCaptureBridgeStatus();
       return willOpen;
     } catch (e) {
       return false;
@@ -1465,6 +1867,8 @@
   window.CAPTURE_BRIDGE_ORIGIN = CAPTURE_BRIDGE_ORIGIN;
   window.CAPTURE_STORAGE_KEY = CAPTURE_STORAGE_KEY;
   window.APP_CAPTURE_STORAGE_KEY = APP_CAPTURE_STORAGE_KEY;
+  window.APPLIED_BUFFER_KEY = APPLIED_BUFFER_KEY;
+  window.APPLIED_BUFFER_TTL_MS = APPLIED_BUFFER_TTL_MS;
   window.RELAY_CODE_KEY = RELAY_CODE_KEY;
   window.RELAY_POLL_MS = RELAY_POLL_MS;
   window.RELAY_CODE_ALPHABET = RELAY_CODE_ALPHABET;
@@ -1486,6 +1890,9 @@
   window.clearAppliedCaptures = clearAppliedCaptures;
   window.clearCaptureIds = clearCaptureIds;
   window.clearAllCaptures = clearAllCaptures;
+  window.moveTabAppliedToBuffer = moveTabAppliedToBuffer;
+  window.restoreTabAppliedBuffer = restoreTabAppliedBuffer;
+  window.finalizeSubmittedCaptures = finalizeSubmittedCaptures;
   window.handleClearClick = handleClearClick;
   window.handleRefreshClick = handleRefreshClick;
   window.toggleCaptureSetup = toggleCaptureSetup;

@@ -1,8 +1,35 @@
 // js/ui/modals/view.js — Модалка просмотра закупки
 
+function ensureViewLiveRegion() {
+  let live = document.getElementById('view-live');
+  if (!live) {
+    const host =
+      document.getElementById('view-modal-content') || document.getElementById('modal-view');
+    if (!host) return null;
+    live = document.createElement('div');
+    live.id = 'view-live';
+    live.className = 'sr-only';
+    live.setAttribute('aria-live', 'polite');
+    live.setAttribute('aria-atomic', 'true');
+    host.appendChild(live);
+  }
+  return live;
+}
+
 function openViewModal(id) {
   const item = items.find((i) => String(i.id) === String(id));
-  if (!item) return;
+  if (!item) {
+    const message = 'Закупка не найдена';
+    if (typeof showToast === 'function') showToast(message, 'error');
+    const live = ensureViewLiveRegion();
+    if (live) live.textContent = message;
+    const viewOverlay = document.getElementById('modal-view');
+    const viewBody = document.getElementById('view-body');
+    if (viewOverlay && viewBody && viewOverlay.style.display === 'flex') {
+      viewBody.innerHTML = `<p class="purchase-modal__empty" role="alert">${message}</p>`;
+    }
+    return;
+  }
   const shortDesc = getShortDesc(item);
   const c = getCreatorInfo(item);
   const creatorDept = cleanText(c.dept);
@@ -103,10 +130,28 @@ function openViewModal(id) {
   const isOverdue = deadlineDaysLeft !== null && deadlineDaysLeft < 0;
   const isSoon = deadlineDaysLeft !== null && deadlineDaysLeft >= 0 && deadlineDaysLeft <= 3;
   const deadlineBadge = isOverdue
-    ? '<em class="pm-badge pm-badge--danger">Просрочено</em>'
+    ? '<span class="deadline-badge deadline-badge--overdue"><span class="deadline-badge__tag">Просрочено</span></span>'
     : isSoon
-      ? `<em class="pm-badge pm-badge--soon">${deadlineDaysLeft === 0 ? 'Сегодня' : deadlineDaysLeft === 1 ? 'Завтра' : `Осталось ${deadlineDaysLeft} дн.`}</em>`
+      ? `<span class="deadline-badge deadline-badge--soon"><span class="deadline-badge__tag">${deadlineDaysLeft === 0 ? 'Сегодня' : deadlineDaysLeft === 1 ? 'Завтра' : `Осталось ${deadlineDaysLeft} дн.`}</span></span>`
       : '';
+  const isCancelledStage = /отмен|провал/.test(stageNameLower);
+  const deliveryDateRaw = actualFields.deliveryDate ? item[actualFields.deliveryDate] : '';
+  const deliveryPlaceRaw = actualFields.deliveryPlace ? item[actualFields.deliveryPlace] : '';
+  const deliveryDateText = cleanText(deliveryDateRaw);
+  const deliveryPlaceText = cleanText(deliveryPlaceRaw);
+  const deliveryAssigned = Boolean(deliveryDateText) && Boolean(deliveryPlaceText);
+  const deliveryDateValue = deliveryDateText ? new Date(deliveryDateText) : null;
+  const deliveryDateDisplay =
+    deliveryDateValue && !Number.isNaN(deliveryDateValue.getTime())
+      ? deliveryDateValue.toLocaleDateString('ru-RU')
+      : deliveryDateText;
+  const deliveryMetaParts = [
+    deliveryDateDisplay ? escapeHtml(deliveryDateDisplay) : '',
+    deliveryPlaceText ? escapeHtml(deliveryPlaceText) : '',
+  ].filter(Boolean);
+  const deliveryStateHtml = deliveryAssigned
+    ? `<span class="pm-badge pm-badge--ok">Назначена</span>${deliveryMetaParts.length ? ` <span>${deliveryMetaParts.join(' · ')}</span>` : ''}`
+    : `<span class="pm-badge pm-badge--muted">Не назначена</span>${deliveryMetaParts.length ? ` <span>${deliveryMetaParts.join(' · ')}</span>` : ''}`;
   const canEditCalc = /сбор данных|согласование|корректировк/.test(stageNameLower);
   const histField = actualFields.delegateHistory;
   const hist = histField && item[histField] ? String(item[histField]) : '';
@@ -172,6 +217,7 @@ function openViewModal(id) {
       .join('');
     posRows += `<div class="pm-pos">
       <div class="pm-pos__main">
+        <span class="pm-pos__index" aria-hidden="true">${i + 1}</span>
         <span class="pm-pos__name">${safeName || 'Без наименования'}</span>
         ${rowTotal > 0 ? `<span class="pm-pos__sum">${escapeHtml(formatMoney(rowTotal))}</span>` : ''}
       </div>
@@ -181,83 +227,89 @@ function openViewModal(id) {
 
   let html = `<div class="purchase-modal__content">
 ${isPostponed ? `<div class="purchase-modal__postponed">Отложено до: ${safePostponeDateStr}</div>` : ''}
-<section class="pm-summary" aria-label="Ключевые показатели закупки">
-  <div class="pm-summary__cell">
-    <span class="pm-summary__label">Крайний срок</span>
-    <strong class="pm-summary__deadline${isOverdue ? ' is-overdue' : ''}">${deadlineDisplay}</strong>
-    ${deadlineBadge}
+${isCancelledStage ? `<div class="purchase-modal__postponed purchase-modal__cancelled">Закупка отменена</div>` : ''}
+
+<!-- Hero: тихий контекст → краткое описание → deadline/sum → тихий статус -->
+<section class="pm-hero" aria-label="Ключевая информация закупки">
+  <div class="pm-hero__context">
+    <span class="pm-hero__num">Закупка №${item.id}</span>
+    ${departmentForTitle && departmentForTitle !== '—' ? `<span class="pm-hero__separator">·</span><span class="pm-hero__dept">${departmentForTitle}</span>` : ''}
+    <span class="pm-hero__date">${createdDate}</span>
   </div>
-  <div class="pm-summary__cell pm-summary__cell--right">
-    <span class="pm-summary__label">Сумма закупки</span>
-    <strong class="pm-summary__total">${escapeHtml(formatMoney(totalAmount))}</strong>
-    <span class="pm-summary__sub"><span>Товары ${escapeHtml(formatMoney(productAmount))}</span><span>Доставка ${escapeHtml(formatMoney(deliveryAmount))}</span></span>
+  <h2 class="pm-hero__title">${escapeHtml(shortDesc || '—')}</h2>
+  <div class="pm-hero__keys">
+    <div class="pm-hero__key">
+      <span class="pm-hero__label">Крайний срок</span>
+      <strong class="pm-hero__value${isOverdue ? ' is-overdue' : ''}">${deadlineDisplay}</strong>
+    </div>
+    <div class="pm-hero__key">
+      <span class="pm-hero__label">Сумма</span>
+      <strong class="pm-hero__value">${escapeHtml(formatMoney(totalAmount))}</strong>
+    </div>
+  </div>
+  <div class="pm-hero__status">
+    <span class="pm-hero__dot">.</span>
+    <span class="pm-hero__code">${stageInfo && stageInfo.code ? stageInfo.code : '—'}</span>
+    <span class="pm-hero__name">${stageName}</span>
+    <span class="pm-hero__step">/${progressCount}</span>
   </div>
 </section>
 
+<!-- Комментарий экономиста: свёрнутый preview -->
 ${
   econComment
-    ? `<section class="pm-comment" aria-label="Комментарий">
-  <div class="pm-comment__head"><span>Комментарий</span><span>${commentAuthorName}</span></div>
-  <p class="pm-comment__text">${econComment}</p>
+    ? `<section class="pm-comment" aria-label="Комментарий экономиста">
+  <details class="pm-comment__details">
+    <summary>Комментарий</summary>
+    <p class="pm-comment__text">${econComment}</p>
+  </details>
 </section>`
     : ''
 }
 
-<section class="pm-buy" aria-label="Что нужно закупить и детализация">
+<section class="pm-buy" aria-label="Детализация позиций">
   <div class="pm-buy__head">
-    <h3 class="pm-buy__title">Что нужно закупить</h3>
+    <span class="pm-buy__details-label">Детализация · ${positionCount} поз.</span>
+    <span class="pm-buy__details-actions">
+      ${canEditCalc ? `<button class="purchase-modal__details-btn purchase-modal__details-btn--primary" type="button" onclick="openDataModal(${parseInt(item.id, 10)})">Редактировать расчёт</button><span class="purchase-modal__section-actions-divider" aria-hidden="true"></span>` : '<span class="purchase-modal__readonly-hint">Только просмотр</span>'}
+      <button class="purchase-modal__details-btn" type="button" data-details-collapse aria-expanded="false" aria-controls="pm-positions-list">Развернуть</button>
+    </span>
   </div>
-  <p class="pm-buy__desc">${escapeHtml(shortDesc || '—')}</p>
-  <div class="pm-buy__taxonomy" aria-label="Раздел и направление">
-    <div class="pm-buy__tax-item">
-      <span class="pm-buy__tax-label">Раздел</span>
-      <strong class="pm-buy__tax-value">${escapeHtml(sectionValue)}</strong>
-    </div>
-    <div class="pm-buy__tax-item">
-      <span class="pm-buy__tax-label">Направление</span>
-      <strong class="pm-buy__tax-value">${escapeHtml(directionValue)}</strong>
-    </div>
-  </div>
-  <div class="pm-buy__details">
-    <div class="pm-buy__details-head">
-      <span>Детализация · ${positionCount} поз.</span>
-      <span class="pm-buy__details-actions">
-        ${canEditCalc ? `<button class="purchase-modal__details-btn purchase-modal__details-btn--primary" type="button" onclick="openDataModal(${parseInt(item.id, 10)})">Редактировать расчёт</button><span class="purchase-modal__section-actions-divider" aria-hidden="true"></span>` : ''}
-        <button class="purchase-modal__details-btn" type="button" data-details-collapse aria-expanded="true">Свернуть</button>
-      </span>
-    </div>
-    <div class="pm-pos-collapse" data-details-collapse-wrap>
-      <div class="pm-pos-list" data-details-body>
-        ${hasDetails ? posRows : `<p class="purchase-modal__empty">Детализация позиций не заполнена менеджером.</p>`}
-      </div>
+  <div class="pm-pos-collapse is-collapsed" id="pm-positions-list" data-details-collapse-wrap>
+    <div class="pm-pos-list" data-details-body>
+      ${hasDetails ? posRows : `<p class="purchase-modal__empty">Детализация позиций не заполнена менеджером.</p>`}
     </div>
   </div>
 </section>
 
+<!-- participants: заказчик и менеджер -->
 <section class="pm-participants" aria-label="Заказчик и менеджер">
-  <div class="pm-participants__item">
-    <span class="pm-participants__label">Заказчик</span>
-    <strong class="pm-participants__name">${escapeHtml(creatorName)}</strong>
-    ${creatorDept && creatorDept !== '—' ? `<small class="pm-participants__sub">${escapeHtml(creatorDept)}</small>` : ''}
-  </div>
-  <div class="pm-participants__item">
-    <span class="pm-participants__label">Менеджер</span>
-    <strong class="pm-participants__name">${escapeHtml(managerName)}</strong>
-  </div>
+  <dl class="pm-participants__grid">
+    <div class="pm-participants__item">
+      <dt class="pm-participants__label">Заказчик</dt>
+      <dd class="pm-participants__name">${escapeHtml(creatorName)}</dd>
+      ${creatorDept && creatorDept !== '—' ? `<dd class="pm-participants__sub">${escapeHtml(creatorDept)}</dd>` : ''}
+    </div>
+    <div class="pm-participants__item">
+      <dt class="pm-participants__label">Менеджер</dt>
+      <dd class="pm-participants__name">${escapeHtml(managerName)}</dd>
+    </div>
+  </dl>
 </section>
 
-<section class="pm-secondary" aria-label="Дополнительные сведения">
-  <dl class="pm-secondary__grid">
-    <div class="pm-secondary__item"><dt>Дата создания</dt><dd>${createdDate}</dd></div>
-    <div class="pm-secondary__item"><dt>Согласующий</dt><dd>${escapeHtml(approverName)}</dd></div>
-  </dl>
-  ${hist ? `<div class="pm-secondary__note"><b>История делегирований</b><p>${escapeHtml(hist)}</p></div>` : ''}
-  ${
-    stageMatrix
-      ? `<details class="pm-secondary__stages"><summary>Стадии воронки · ${stageInfo ? stageInfo.code : ''}</summary><div class="pm-matrix__grid">${stageMatrix}</div></details>`
-      : ''
-  }
-</section>
+<!-- вторичные поля в раскрываемом блоке "Подробнее" -->
+<details class="pm-more" aria-label="Подробнее" open>
+  <summary>Подробнее</summary>
+  <div class="pm-more__content">
+    <dl class="pm-more__grid">
+      <div class="pm-more__item"><dt>Дата создания</dt><dd>${createdDate}</dd></div>
+      <div class="pm-more__item"><dt>Согласующий</dt><dd>${escapeHtml(approverName)}</dd></div>
+      ${deliveryAssigned ? `<div class="pm-more__item"><dt>Доставка</dt><dd>${deliveryStateHtml}</dd></div>` : ''}
+      ${hist ? `<div class="pm-more__note"><b>История делегирований</b><p>${escapeHtml(hist)}</p></div>` : ''}
+    </dl>
+  </div>
+</details>
+
 </div>`;
   document.getElementById('view-body').innerHTML = html;
 
@@ -292,10 +344,11 @@ ${
       if (detailsCollapseWrap) {
         detailsCollapseWrap.classList.toggle('is-collapsed', collapsed);
         detailsBody.setAttribute('aria-hidden', String(collapsed));
+        if ('inert' in detailsBody) detailsBody.inert = collapsed;
       } else {
         targetWrap.hidden = collapsed;
       }
-      detailsCollapse.textContent = collapsed ? 'Развернуть' : 'Свернуть';
+      detailsCollapse.textContent = collapsed ? 'Показать все N' : 'Скрыть позиции';
       detailsCollapse.setAttribute('aria-expanded', String(!collapsed));
     });
   }
@@ -323,20 +376,36 @@ ${
     statusAccents[statusKey] ||
     (stage && /^#[0-9a-f]{6}$/i.test(String(stage.color || '')) ? String(stage.color) : '#E3EEFF');
   document.getElementById('view-title').textContent = headerTitle;
-  document.getElementById('view-status').textContent = stageName;
+  const viewStatusEl = document.getElementById('view-status');
+  if (viewStatusEl) {
+    viewStatusEl.textContent =
+      stageInfo && stageInfo.code ? `${stageInfo.code} · ${stageName}` : stageName;
+  }
+  const liveRegion = ensureViewLiveRegion();
+  if (liveRegion) liveRegion.textContent = `${headerTitle}. ${stageName}`;
   const progressCount =
     window.NovaData && typeof window.NovaData.getStageProgress === 'function'
       ? window.NovaData.getStageProgress(item)
       : Math.max(1, Math.min(8, stageCodeNum));
-  const isCancelledStage = /отмен|провал/.test(stageKey);
   const progressEl = document.getElementById('view-stage-progress');
   if (progressEl) {
     progressEl.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8]
       .map(
         (n) =>
-          `<span class="${!isCancelledStage && n <= progressCount ? 'is-filled' : ''}${isCancelledStage ? ' is-cancelled' : ''}"></span>`,
+          `<span aria-hidden="true" class="${!isCancelledStage && n <= progressCount ? 'is-filled' : ''}${isCancelledStage ? ' is-cancelled' : ''}"></span>`,
       )
       .join('');
+    const progressValue = isCancelledStage ? 0 : Math.max(0, Math.min(8, progressCount));
+    progressEl.removeAttribute('aria-hidden');
+    progressEl.setAttribute('role', 'progressbar');
+    progressEl.setAttribute('aria-valuemin', '0');
+    progressEl.setAttribute('aria-valuemax', '8');
+    progressEl.setAttribute('aria-valuenow', String(progressValue));
+    progressEl.setAttribute(
+      'aria-valuetext',
+      `${stageInfo && stageInfo.code ? `${stageInfo.code} · ` : ''}${stageName}`,
+    );
+    progressEl.setAttribute('aria-label', `Прогресс по стадиям: ${stageName}`);
   }
   document
     .getElementById('view-modal-content')
@@ -349,6 +418,11 @@ ${
     openModal('modal-view', alreadyOpen ? viewOverlay._opener : document.activeElement);
   } else if (viewOverlay) {
     viewOverlay.style.display = 'flex';
+  }
+  if (viewOverlay) {
+    viewOverlay.onclick = function (event) {
+      if (event.target === viewOverlay) closeModal('modal-view');
+    };
   }
 }
 

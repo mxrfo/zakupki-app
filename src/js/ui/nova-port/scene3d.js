@@ -36,7 +36,7 @@
   var LID_HINGE_Z = -(CRATE_D / 2 + 0.0175); // -0.6875 (задняя ось петель крышки)
   var SCREEN_CENTER_Y = (CRATE_BOTTOM_Y + CRATE_TUB_TOP_Y) / 2; // -0.002 (центр передней грани)
 
-  var STEP_X = 3.55;
+  var STEP_X = 2.75;
   var HERO_SCALE = 1.26;
   var SIDE_SCALE = 0.8;
   var BRAND_BLUE = '#003594';
@@ -160,6 +160,11 @@
     screenMirrorEl: null,
     screenMirrorText: '',
     screenMirrorTimer: null,
+    pagerEl: null,
+    pagerPrevEl: null,
+    pagerNextEl: null,
+    pagerStatusEl: null,
+    pagerText: '',
   };
 
   var _vec2 = new THREE.Vector2();
@@ -279,6 +284,9 @@
     }
     syncCassettes();
     if (activeId() === state.lastActiveId) renderDock();
+    // Фильтр/смена данных могут изменить длину списка при том же active id:
+    // индекс и pager обязаны отражать актуальный отфильтрованный список.
+    updateStageMeta();
     state.syncedVersion = state.dataVersion;
   }
 
@@ -1401,7 +1409,7 @@
         map: deckTextures.map,
         bumpMap: deckTextures.bumpMap,
         bumpScale: 0.015,
-        color: 0x3b424f,
+        color: 0xffffff,
         roughness: 0.42,
         metalness: 0.7,
         envMapIntensity: 0.65,
@@ -1564,6 +1572,8 @@
     var q = state.config;
     var group = new THREE.Group();
     group.userData.requestId = id;
+    // Появится в кадре только когда tick поставит её в слот, без полёта из центра.
+    group.visible = false;
     var front = CRATE_D / 2; // 0.67
 
     // Единый фирменный тёмно-синий цвет бокса #003594 (непрозрачный, без заливки цветом стадии)
@@ -1781,7 +1791,107 @@
 
   // ── Оверлеи ────────────────────────────────────────────
 
+  // ── Пагинация 3D-вида ────────────────────────────────────
+
+  function stagePagerInfo(activeIndex, total) {
+    var count = Math.max(0, Math.floor(Number(total) || 0));
+    var index = Math.floor(Number(activeIndex) || 0);
+    var current = 0;
+    if (count > 0 && index >= 0) current = Math.min(count, index + 1);
+    return {
+      text: String(current).padStart(2, '0') + ' / ' + String(count).padStart(2, '0'),
+      current: current,
+      total: count,
+      disabled: count <= 1,
+      hidden: count <= 1,
+    };
+  }
+
+  function bindStagePager(pager) {
+    if (!pager || pager._novaPagerBound) return;
+    pager._novaPagerBound = true;
+    if (state.pagerPrevEl) {
+      listen(state.pagerPrevEl, 'click', function () {
+        step(-1);
+      });
+    }
+    if (state.pagerNextEl) {
+      listen(state.pagerNextEl, 'click', function () {
+        step(1);
+      });
+    }
+  }
+
+  function ensureStagePager() {
+    if (state.disposed || typeof document === 'undefined') return null;
+    var topEl = document.querySelector('.stage-viewport__top');
+    if (!topEl) return null;
+    var existing = topEl.querySelector('#nova-stage-pager');
+    if (existing && state.pagerEl === existing && state.pagerStatusEl) return existing;
+    if (existing) {
+      var prevBtn = existing.querySelector('.stage-pager__btn--prev');
+      var nextBtn = existing.querySelector('.stage-pager__btn--next');
+      var existingStatus = existing.querySelector('.stage-pager__status');
+      if (prevBtn && nextBtn && existingStatus) {
+        state.pagerEl = existing;
+        state.pagerPrevEl = prevBtn;
+        state.pagerNextEl = nextBtn;
+        state.pagerStatusEl = existingStatus;
+        bindStagePager(existing);
+        return existing;
+      }
+      if (existing.parentNode) existing.parentNode.removeChild(existing);
+    }
+    var nav = document.createElement('nav');
+    nav.className = 'stage-pager';
+    nav.id = 'nova-stage-pager';
+    nav.setAttribute('aria-label', 'Пагинация закупок');
+    var prev = document.createElement('button');
+    prev.type = 'button';
+    prev.className = 'stage-pager__btn stage-pager__btn--prev';
+    prev.setAttribute('aria-label', 'Предыдущая закупка');
+    prev.textContent = '‹';
+    var status = document.createElement('span');
+    status.className = 'stage-pager__status';
+    status.id = 'nova-stage-pager-status';
+    status.setAttribute('aria-live', 'polite');
+    status.textContent = '00 / 00';
+    var next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'stage-pager__btn stage-pager__btn--next';
+    next.setAttribute('aria-label', 'Следующая закупка');
+    next.textContent = '›';
+    nav.appendChild(prev);
+    nav.appendChild(status);
+    nav.appendChild(next);
+    var hintEl = topEl.querySelector('#nova-stage-hint');
+    if (hintEl) topEl.insertBefore(nav, hintEl);
+    else topEl.appendChild(nav);
+    state.pagerEl = nav;
+    state.pagerPrevEl = prev;
+    state.pagerNextEl = next;
+    state.pagerStatusEl = status;
+    bindStagePager(nav);
+    return nav;
+  }
+
+  function updateStagePager() {
+    var pager = ensureStagePager();
+    if (!pager) return;
+    var list = slides();
+    var active = activeSlide();
+    var info = stagePagerInfo(active ? list.indexOf(active) : -1, list.length);
+    pager.hidden = info.hidden;
+    if (state.pagerPrevEl) state.pagerPrevEl.disabled = info.disabled;
+    if (state.pagerNextEl) state.pagerNextEl.disabled = info.disabled;
+    if (info.text !== state.pagerText) {
+      state.pagerText = info.text;
+      if (state.pagerStatusEl) state.pagerStatusEl.textContent = info.text;
+    }
+  }
+
   function updateStageMeta() {
+    updateStagePager();
     var active = activeSlide();
     var indexEl = document.getElementById('nova-stage-index');
     var hintEl = document.getElementById('nova-stage-hint');
@@ -1894,6 +2004,14 @@
     );
   }
 
+  function pickInvoiceAction(actions) {
+    return (
+      (actions || []).find(function (b) {
+        return b && b.classList && b.classList.contains('purchase-card__action--download');
+      }) || null
+    );
+  }
+
   function effectiveIntent() {
     if (state.focusEl && state.focusEl.isConnected) return intentFor(state.focusEl);
     if (state.hoverEl && state.hoverEl.isConnected) return intentFor(state.hoverEl);
@@ -1944,12 +2062,7 @@
     var question = picked.question;
     var reject = picked.reject;
     var compare = pickCompareAction(actions, main);
-    var invoice = actions.find(function (b) {
-      return (
-        (b.classList && b.classList.contains('purchase-card__action--download')) ||
-        /счет|счёт|download|инвойс|pdf/i.test(b.textContent)
-      );
-    });
+    var invoice = pickInvoiceAction(actions);
     var invoiceLink = active.querySelector('.nova-card__invoice, .purchase-card__link');
     var iconFor = function (kind, label) {
       if (kind === 'question') return 'rotate-ccw';
@@ -1983,10 +2096,11 @@
           ? 'rework'
           : /откл|отказ|отмен|удал/i.test(label)
             ? 'reject'
-            : /загруз|заполн|подтверд/i.test(label) ||
-                main.classList.contains('purchase-card__btn--stage')
-              ? 'stage'
-              : 'info';
+            : /заполн|загруз/i.test(label)
+              ? 'warning'
+              : /подтверд/i.test(label) || main.classList.contains('purchase-card__btn--stage')
+                ? 'stage'
+                : 'info';
       var kindClass =
         tone === 'approve'
           ? ' action-dock__btn--approve'
@@ -1994,9 +2108,11 @@
             ? ' action-dock__btn--rework'
             : tone === 'reject'
               ? ' action-dock__btn--danger'
-              : tone === 'stage'
-                ? ' action-dock__btn--stage'
-                : ' action-dock__btn--info';
+              : tone === 'warning'
+                ? ' action-dock__btn--warning'
+                : tone === 'stage'
+                  ? ' action-dock__btn--stage'
+                  : ' action-dock__btn--info';
       var iconClass = 'action-dock__icon' + (tone ? ' action-dock__icon--' + tone : '');
       mainButtons.push(
         '<button class="action-dock__btn' +
@@ -2360,6 +2476,8 @@
   }
 
   function requestFrame() {
+    // После простоя Clock вернул бы огромный delta: сбрасываем его до планирования.
+    if (state.idle && state.clock) state.clock.getDelta();
     state.idle = false;
     scheduleNext();
   }
@@ -2451,12 +2569,14 @@
 
     // Плавное открытие крышки активного карго-бокса при детальном просмотре
     var detailOpen = isDetailViewOpen() && list.length > 0;
-    var targetLidAngle = detailOpen ? 0.58 : 0;
+    var targetLidAngle = detailOpen ? 1.05 : 0;
     var targetDetailLift = detailOpen ? 1 : 0;
     var moving = false;
 
-    if (Math.abs(targetLidAngle - state.lidAngle) > 0.002) moving = true;
-    if (Math.abs(targetDetailLift - state.detailLift) > 0.002) moving = true;
+    var detailMotion =
+      Math.abs(targetLidAngle - state.lidAngle) > 0.002 ||
+      Math.abs(targetDetailLift - state.detailLift) > 0.002;
+    if (detailMotion) moving = true;
     state.lidAngle += (targetLidAngle - state.lidAngle) * damp8;
     state.detailLift += (targetDetailLift - state.detailLift) * damp75;
 
@@ -2498,7 +2618,7 @@
       if (offset < -list.length / 2) offset += list.length;
       var absOffset = Math.abs(offset);
       var wasVisible = cassette.group.visible;
-      cassette.group.visible = absOffset <= VISIBLE_RANGE + 0.15;
+      cassette.group.visible = absOffset <= VISIBLE_RANGE + 0.15 && (!detailOpen || offset === 0);
       if (!cassette.group.visible) continue;
       state.raycastList.push(cassette.group);
 
@@ -2598,7 +2718,7 @@
     }
 
     var cameraX = reduced ? 0 : state.pointerSmooth.x * 0.28;
-    var cameraY = 1.32 + state.detailLift * 0.36 - (reduced ? 0 : state.pointerSmooth.y * 0.12);
+    var cameraY = 1.32 + state.detailLift * 0.5 - (reduced ? 0 : state.pointerSmooth.y * 0.12);
     if (
       Math.abs(cameraX - state.camera.position.x) > 0.002 ||
       Math.abs(cameraY - state.camera.position.y) > 0.002
@@ -2606,7 +2726,7 @@
       moving = true;
     state.camera.position.x += (cameraX - state.camera.position.x) * damp4;
     state.camera.position.y += (cameraY - state.camera.position.y) * damp4;
-    state.camera.lookAt(0, -0.1 + state.detailLift * 0.14, 0);
+    state.camera.lookAt(0, -0.16 + state.detailLift * 0.14, 0);
 
     if (
       Math.abs(state.pointer.x - state.pointerSmooth.x) > 0.002 ||
@@ -2699,8 +2819,13 @@
   function bindDataObserver() {
     var container = document.getElementById('app-container');
     if (!container || typeof MutationObserver === 'undefined') return;
-    state.mutationObserver = new MutationObserver(function () {
-      state.dataVersion += 1;
+    state.mutationObserver = new MutationObserver(function (mutations) {
+      // Смена active-класса не меняет данные: будим кадр, но не делаем
+      // полный syncSceneData (он дорогой и приходится на старт анимации).
+      var hasDataChange = mutations.some(function (m) {
+        return m.type === 'childList';
+      });
+      if (hasDataChange) state.dataVersion += 1;
       requestFrame();
     });
     state.mutationObserver.observe(container, {
@@ -2780,6 +2905,10 @@
       canvas.setAttribute('aria-label', '3D-карусель закупок');
       wrap.insertBefore(canvas, wrap.firstChild);
     }
+    // Pager живёт в top bar и не зависит от WebGL: создаём до проверки THREE,
+    // чтобы fallback-режим не оставлял статус пустым.
+    ensureStagePager();
+    updateStagePager();
     if (!canvas || typeof THREE === 'undefined') {
       state.ready = false;
       showFallback();
@@ -2816,8 +2945,8 @@
       pmrem.dispose();
 
       var camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
-      camera.position.set(0, 1.44, 6.76);
-      camera.lookAt(0, -0.27, 0);
+      camera.position.set(0, 1.32, 6.45);
+      camera.lookAt(0, -0.16, 0);
       state.camera = camera;
 
       // Студийное освещение из целевого репозитория (высокий контраст и мягкие тени)
@@ -2905,7 +3034,7 @@
       updateStageMeta();
       renderDock();
 
-      if (q.shadows) renderer.compile(scene, camera);
+      renderer.compile(scene, camera);
       state.idle = false;
       scheduleNext();
     } catch (e) {
@@ -2934,6 +3063,13 @@
       state.screenMirrorEl.parentNode.removeChild(state.screenMirrorEl);
     state.screenMirrorEl = null;
     state.screenMirrorText = '';
+    if (state.pagerEl && state.pagerEl.parentNode)
+      state.pagerEl.parentNode.removeChild(state.pagerEl);
+    state.pagerEl = null;
+    state.pagerPrevEl = null;
+    state.pagerNextEl = null;
+    state.pagerStatusEl = null;
+    state.pagerText = '';
     releaseFence();
     state.scheduled = false;
     unlistenAll();

@@ -251,20 +251,138 @@ function addDataDetailRow() {
   tr.innerHTML =
     `<td><input type="text" class="data-det-name"></td>` +
     `<td><input type="text" class="data-det-purpose"></td>` +
-    `<td><span class="cell-unit"><input type="number" class="data-det-price" step="0.01" oninput="calculateDataRowTotal(this)"><i>₽</i></span></td>` +
-    `<td><span class="cell-unit"><input type="number" class="data-det-qty" step="1" oninput="calculateDataRowTotal(this)"><i>шт.</i></span></td>` +
+    `<td><span class="cell-unit"><input type="number" class="data-det-price" step="0.01" min="0" oninput="calculateDataRowTotal(this)"><i>₽</i></span></td>` +
+    `<td><span class="cell-unit"><input type="number" class="data-det-qty" step="1" min="0" oninput="calculateDataRowTotal(this)"><i>шт.</i></span></td>` +
     `<td><span class="cell-unit"><input type="text" class="data-det-total" readonly><i>₽</i></span></td>` +
     `<td><input type="text" class="data-det-supplier"></td>` +
     `<td><input type="url" class="data-det-link"></td>` +
-    `<td class="text-center" style="text-align:center;"><button type="button" class="btn-remove-row" title="Удалить строку" aria-label="Удалить строку" onclick="this.closest('tr').remove();">&times;</button></td>`;
-  document.getElementById('data-detail-tbody').appendChild(tr);
+    `<td class="text-center" style="text-align:center;"><button type="button" class="btn-remove-row" title="Удалить строку" aria-label="Удалить строку" onclick="removeDataRow(this);">&times;</button></td>`;
+  const tbody = document.getElementById('data-detail-tbody');
+  if (tbody) tbody.appendChild(tr);
+  syncDataDetailTotals();
+}
+
+// parseDataAmountInput — строгий разбор числового поля через parseAmount.
+// Пустое значение — допустимо (null), нечисловое или отрицательное — ошибка.
+function parseDataAmountInput(value) {
+  if (value === undefined || value === null) return { ok: true, value: null };
+  const s = String(value).trim();
+  if (s === '') return { ok: true, value: null };
+  const parsed = parseAmount(s);
+  if (!Number.isFinite(parsed)) return { ok: false, value: null };
+  if (parsed < 0) return { ok: false, value: null };
+  return { ok: true, value: parsed };
+}
+
+// computeDataRowTotal — total строки = price × qty; некорректные значения не дают 0.
+function computeDataRowTotal(priceRaw, qtyRaw) {
+  const p = parseDataAmountInput(priceRaw);
+  if (!p.ok) return { ok: false };
+  const q = parseDataAmountInput(qtyRaw);
+  if (!q.ok) return { ok: false };
+  return { ok: true, total: (p.value || 0) * (q.value || 0) };
+}
+
+function getDataDetailRows() {
+  const tbody = document.getElementById('data-detail-tbody');
+  if (!tbody || !tbody.querySelectorAll) return [];
+  return Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+}
+
+// syncDataDetailTotals — Σ строк -> data-amount-product, сводка в #data-sum-summary.
+// Если в строках нет ни одного введённого price/qty, сумму товара не перезаписываем
+// (сохраняем вручную введённое/сохранённое значение), но сводку обновляем.
+function syncDataDetailTotals() {
+  const rows = getDataDetailRows();
+  let sum = 0;
+  let count = rows.length;
+  let allValid = true;
+  let hasAnyValue = false;
+  rows.forEach(function (tr) {
+    const priceEl = tr.querySelector('.data-det-price');
+    const qtyEl = tr.querySelector('.data-det-qty');
+    const totalEl = tr.querySelector('.data-det-total');
+    const priceRaw = priceEl ? String(priceEl.value || '').trim() : '';
+    const qtyRaw = qtyEl ? String(qtyEl.value || '').trim() : '';
+    if (priceRaw !== '' || qtyRaw !== '') hasAnyValue = true;
+    const res = computeDataRowTotal(priceRaw, qtyRaw);
+    if (!res.ok) {
+      allValid = false;
+      if (totalEl) totalEl.value = '';
+      return;
+    }
+    if (res.total > 0) sum += res.total;
+    if (totalEl) totalEl.value = res.total > 0 ? res.total.toFixed(2) : '';
+  });
+  if (allValid && hasAnyValue) {
+    const amountInput = document.getElementById('data-amount-product');
+    if (amountInput) amountInput.value = sum > 0 ? sum.toFixed(2) : '';
+  }
+  updateDataSumSummary(count);
+}
+
+function updateDataSumSummary(count) {
+  const amountEl = document.getElementById('data-amount-product');
+  let sumWithout = 0;
+  if (amountEl) {
+    const v = parseDataAmountInput(String(amountEl.value || '').trim());
+    if (v.ok && v.value !== null) sumWithout = v.value;
+  }
+  let delivery = 0;
+  const deliveryEl = document.getElementById('data-amount-delivery');
+  if (deliveryEl) {
+    const v = parseDataAmountInput(String(deliveryEl.value || '').trim());
+    if (v.ok && v.value !== null) delivery = v.value;
+  }
+  const totalWith = sumWithout + delivery;
+  const el = document.getElementById('data-sum-summary');
+  if (!el) return;
+  const fmt =
+    typeof formatMoney === 'function'
+      ? formatMoney
+      : function (n) {
+          return n + ' ₽';
+        };
+  const label = count === 1 ? 'позиция' : count > 1 ? 'позиции' : 'позиций';
+  const text =
+    count +
+    ' ' +
+    label +
+    ' · Σ без доставки: ' +
+    fmt(sumWithout) +
+    ' · итог с доставкой: ' +
+    fmt(totalWith);
+  if (el.innerText !== undefined) el.innerText = text;
+  else if (el.textContent !== undefined) el.textContent = text;
+}
+
+function refreshDataSumSummary() {
+  updateDataSumSummary(getDataDetailRows().length);
 }
 
 function calculateDataRowTotal(input) {
-  const tr = input.closest('tr');
-  const price = parseFloat(tr.querySelector('.data-det-price').value) || 0;
-  const qty = parseFloat(tr.querySelector('.data-det-qty').value) || 0;
-  tr.querySelector('.data-det-total').value = price * qty > 0 ? (price * qty).toFixed(2) : '';
+  const tr = input && input.closest ? input.closest('tr') : null;
+  if (!tr) return;
+  const priceEl = tr.querySelector('.data-det-price');
+  const qtyEl = tr.querySelector('.data-det-qty');
+  const totalEl = tr.querySelector('.data-det-total');
+  const priceRaw = priceEl ? String(priceEl.value || '').trim() : '';
+  const qtyRaw = qtyEl ? String(qtyEl.value || '').trim() : '';
+  const res = computeDataRowTotal(priceRaw, qtyRaw);
+  if (!res.ok) {
+    if (totalEl) totalEl.value = '';
+    return;
+  }
+  if (totalEl) totalEl.value = res.total > 0 ? res.total.toFixed(2) : '';
+  syncDataDetailTotals();
+}
+
+function removeDataRow(btn) {
+  const tr = btn && btn.closest ? btn.closest('tr') : null;
+  if (!tr) return;
+  if (typeof confirm === 'function' && !confirm('Удалить строку?')) return;
+  if (typeof tr.remove === 'function') tr.remove();
+  syncDataDetailTotals();
 }
 
 function updateFileName(input) {
@@ -329,6 +447,13 @@ window.calculateAllTotals = calculateAllTotals;
 window.updateHeaderSum = updateHeaderSum;
 window.addDataDetailRow = addDataDetailRow;
 window.calculateDataRowTotal = calculateDataRowTotal;
+window.syncDataDetailTotals = syncDataDetailTotals;
+window.updateDataSumSummary = updateDataSumSummary;
+window.refreshDataSumSummary = refreshDataSumSummary;
+window.getDataDetailRows = getDataDetailRows;
+window.removeDataRow = removeDataRow;
+window.parseDataAmountInput = parseDataAmountInput;
+window.computeDataRowTotal = computeDataRowTotal;
 window.updateFileName = updateFileName;
 window.openLink = openLink;
 window.initResizableTable = initResizableTable;

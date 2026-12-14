@@ -176,7 +176,9 @@ function submitCreateRequest(e) {
         const newId = res.data().item.id;
         const finalTitle = `Закупка №${newId} отделом ${shortDept} от ${dateStr}`;
         try {
-          if (typeof window.clearCaptureIds === 'function') {
+          if (typeof window.finalizeSubmittedCaptures === 'function') {
+            window.finalizeSubmittedCaptures(captureIdsToClear);
+          } else if (typeof window.clearCaptureIds === 'function') {
             window.clearCaptureIds(captureIdsToClear);
           } else if (typeof window.clearAppliedCaptures === 'function') {
             window.clearAppliedCaptures();
@@ -209,10 +211,62 @@ function submitCreateRequest(e) {
 
 function submitData(e) {
   e.preventDefault();
+  // Валидация сумм: parseAmount + сумма >= 0.
+  const amountProductRaw = document.getElementById('data-amount-product').value.trim();
+  if (amountProductRaw !== '' && !Number.isFinite(parseAmount(amountProductRaw))) {
+    showToast('Сумма товаров должна быть числом', 'error');
+    return;
+  }
+  if (amountProductRaw !== '' && parseAmount(amountProductRaw) < 0) {
+    showToast('Сумма товаров не может быть отрицательной', 'error');
+    return;
+  }
+  const amountDeliveryRaw = document.getElementById('data-amount-delivery').value.trim();
+  if (amountDeliveryRaw !== '' && !Number.isFinite(parseAmount(amountDeliveryRaw))) {
+    showToast('Сумма доставки должна быть числом', 'error');
+    return;
+  }
+  if (amountDeliveryRaw !== '' && parseAmount(amountDeliveryRaw) < 0) {
+    showToast('Сумма доставки не может быть отрицательной', 'error');
+    return;
+  }
+  // Валидация строк: обязательное наименование, числовые price/qty.
+  const rows = document.querySelectorAll('#data-detail-tbody tr');
+  for (let i = 0; i < rows.length; i++) {
+    const tr = rows[i];
+    const nameInput = tr.querySelector('.data-det-name');
+    if (!nameInput || !nameInput.value.trim()) {
+      showToast('Строка ' + (i + 1) + ': укажите наименование', 'error');
+      return;
+    }
+    const priceRaw = tr.querySelector('.data-det-price').value.trim();
+    if (priceRaw !== '') {
+      const p = parseAmount(priceRaw);
+      if (!Number.isFinite(p)) {
+        showToast('Строка ' + (i + 1) + ': цена должна быть числом', 'error');
+        return;
+      }
+      if (p < 0) {
+        showToast('Строка ' + (i + 1) + ': цена не может быть отрицательной', 'error');
+        return;
+      }
+    }
+    const qtyRaw = tr.querySelector('.data-det-qty').value.trim();
+    if (qtyRaw !== '') {
+      const q = parseAmount(qtyRaw);
+      if (!Number.isFinite(q)) {
+        showToast('Строка ' + (i + 1) + ': количество должно быть числом', 'error');
+        return;
+      }
+      if (q < 0) {
+        showToast('Строка ' + (i + 1) + ': количество не может быть отрицательным', 'error');
+        return;
+      }
+    }
+  }
   const id = document.getElementById('data-id').value;
   const amountProduct = document.getElementById('data-amount-product').value;
   const amountDelivery = document.getElementById('data-amount-delivery').value;
-  const rows = document.querySelectorAll('#data-detail-tbody tr');
   const arrNames = [],
     arrPurposes = [],
     arrPrices = [],

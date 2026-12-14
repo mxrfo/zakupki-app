@@ -35,9 +35,9 @@
   left: 0;
   right: 0;
   z-index: calc(var(--z-dock) + 1);
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   pointer-events: none;
   padding: 0 4px;
@@ -45,6 +45,10 @@
 
 .stage-index,
 .stage-hint {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   text-transform: uppercase;
@@ -54,11 +58,76 @@
 }
 
 .stage-index {
+  justify-self: start;
   color: var(--ink);
 }
 
 .stage-hint {
+  justify-self: end;
   text-align: right;
+}
+
+.stage-pager {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  gap: 4px;
+}
+
+.stage-pager[hidden] {
+  display: none;
+}
+
+.stage-pager__btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-btn);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    color var(--dur-base) ease,
+    background-color var(--dur-base) ease,
+    border-color var(--dur-base) ease,
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.stage-pager__btn:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.stage-pager__btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.stage-pager__btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.stage-pager__btn:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.stage-pager__status {
+  padding: 0 4px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .stage-canvas-wrap {
@@ -314,6 +383,22 @@
   color: #9a3412;
 }
 
+/* Единый стандарт для действий «Заполнить» и «Загрузить счёт»: жёлтый акцент. */
+.action-dock__btn--warning svg,
+.action-dock__icon--warning {
+  color: var(--st-correction, #ff6d00);
+}
+
+.action-dock__btn--warning:hover {
+  border-color: var(--st-correction, #ff6d00);
+  background: rgba(255, 109, 0, 0.14);
+  color: var(--ink);
+}
+
+.action-dock__btn--warning:hover svg {
+  color: var(--st-correction, #ff6d00);
+}
+
 .action-dock__utility .action-dock__btn {
   color: var(--ink);
 }
@@ -438,6 +523,13 @@ body.nova-table-view .stage-viewport {
   }
   .stage-hint {
     display: none;
+  }
+  .stage-viewport__top {
+    gap: 8px;
+  }
+  .stage-pager__btn {
+    min-width: 40px;
+    height: 40px;
   }
   .action-dock {
     gap: 4px;

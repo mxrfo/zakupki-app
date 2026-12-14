@@ -1526,15 +1526,30 @@
   }
 }
 
+/* ── Сводка расчёта данных модалки ─────────────────── */
+
+.data-sum-summary {
+  margin: -6px 0 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ink-dim);
+}
+
 /* ── Сбор данных / детализация ──────────────────────── */
 
 .detail-table-wrapper {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
   border: 1px solid var(--line);
   margin-bottom: 10px;
 }
 
 .detail-table {
+  width: 100%;
   min-width: 760px;
   font-size: var(--text-sm);
 }
@@ -1632,6 +1647,12 @@
 }
 .detail-table .col-supplier {
   min-width: 120px;
+}
+.detail-table .col-link {
+  min-width: 140px;
+}
+.detail-table .col-actions {
+  width: 40px;
 }
 
 .btn-remove-row {

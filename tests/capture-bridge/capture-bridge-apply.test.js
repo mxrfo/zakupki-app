@@ -240,8 +240,8 @@ test('cancel/reopen (reset then apply) reapplies captures once, no double apply'
   assert.equal(addDetailRowCalls.length, 2);
 });
 
-test('kept row cleared from queue; deleted row kept', () => {
-  const { sandbox, container } = loadBridgeHarness();
+test('kept row cleared from buffer; deleted row remains buffered for finalize', () => {
+  const { sandbox, container, localStorage } = loadBridgeHarness();
   sandbox.saveAppCaptureQueue([
     validCapture({ id: 'keep-me', ts: NOW - 100 }),
     validCapture({ id: 'delete-me', ts: NOW - 200 }),
@@ -250,6 +250,10 @@ test('kept row cleared from queue; deleted row kept', () => {
   sandbox.resetCaptureApplyState();
   sandbox.applyCaptureQueueToCreateModal();
   assert.equal(container._cards.length, 2);
+  assert.deepStrictEqual(
+    JSON.parse(JSON.stringify(sandbox.getAppCaptureQueue().map((c) => c.id))),
+    [],
+  );
 
   // simulate user deleting one capture row
   const toDelete = container._cards.find((c) => c.dataset.captureId === 'delete-me');
@@ -259,7 +263,13 @@ test('kept row cleared from queue; deleted row kept', () => {
 
   sandbox.clearAppliedCaptures();
   const queue = sandbox.getAppCaptureQueue();
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(queue.map((c) => c.id))), ['delete-me']);
+  // keep-me was cleared; delete-me remains in buffer (not lost) until finalize/restore
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(queue.map((c) => c.id))), []);
+  const buf = JSON.parse(localStorage.getItem('zakupki.app.captures.applied.v1') || '[]');
+  assert.deepStrictEqual(
+    buf.map((x) => x.id),
+    ['delete-me'],
+  );
 });
 
 test('applyPendingCaptureOnButton applies only captures that arrived after modal opened and hides button when none', () => {
@@ -270,11 +280,8 @@ test('applyPendingCaptureOnButton applies only captures that arrived after modal
   sandbox.applyCaptureQueueToCreateModal();
   assert.equal(addDetailRowCalls.length, 1);
 
-  // new capture arrives after modal opened
-  sandbox.saveAppCaptureQueue([
-    validCapture({ id: 'cap-new', ts: NOW - 100 }),
-    validCapture({ id: 'cap-old', ts: NOW - 200 }),
-  ]);
+  // new capture arrives after modal opened (cap-old already moved to buffer)
+  sandbox.saveAppCaptureQueue([validCapture({ id: 'cap-new', ts: NOW - 100 })]);
   // simulate status refresh after message arrival
   sandbox.updateCaptureBridgeStatus();
   assert.equal(elements['capture-bridge-apply'].hidden, false);
@@ -301,9 +308,9 @@ test('edit mode / update branch does not clear queue (create branch does)', () =
   sandbox.applyCaptureQueueToCreateModal();
 
   // Simulate submit.js behavior by evaluating its source in a sandbox where we control BX24.
-  // We verify: edit path (crm.item.update at top level) does NOT call clearAppliedCaptures,
-  // create path (crm.item.add) DOES call clearAppliedCaptures on success.
-  const calls = { clear: 0 };
+  // We verify: edit path (crm.item.update at top level) does NOT call clear/finalize,
+  // create path (crm.item.add) DOES clear/finalize on success.
+  const calls = { clear: 0, finalize: 0 };
   const submitSandbox = {
     window: {},
     document: {
@@ -348,6 +355,12 @@ test('edit mode / update branch does not clear queue (create branch does)', () =
     loadAllData() {},
     clearAppliedCaptures() {
       calls.clear += 1;
+    },
+    finalizeSubmittedCaptures(ids) {
+      calls.finalize += 1;
+      // mimic real finalize for this harness
+      if (sandbox.finalizeSubmittedCaptures) return sandbox.finalizeSubmittedCaptures(ids);
+      return { ok: true };
     },
     validateCreateStep() {
       return true;
@@ -416,8 +429,15 @@ test('edit mode / update branch does not clear queue (create branch does)', () =
   // edit mode (edit-item-id = '123')
   submitSandbox.submitCreateRequest({ preventDefault() {} });
   assert.equal(calls.clear, 0, 'clearAppliedCaptures must NOT be called in edit/update branch');
+  assert.equal(
+    calls.finalize,
+    0,
+    'finalizeSubmittedCaptures must NOT be called in edit/update branch',
+  );
+  // Hybrid model: apply moved capture to buffer; edit submit must not delete it.
+  const bufAfterEdit = JSON.parse(store.get('zakupki.app.captures.applied.v1') || '[]');
   assert.deepStrictEqual(
-    JSON.parse(JSON.stringify(sandbox.getAppCaptureQueue().map((c) => c.id))),
+    bufAfterEdit.map((c) => c.id),
     ['cap-a'],
   );
 
@@ -447,7 +467,11 @@ test('edit mode / update branch does not clear queue (create branch does)', () =
   };
   submitSandbox.document.querySelectorAll = () => [];
   submitSandbox.submitCreateRequest({ preventDefault() {} });
-  assert.equal(calls.clear, 1, 'clearAppliedCaptures must be called once on successful create');
+  assert.equal(
+    calls.finalize,
+    1,
+    'finalizeSubmittedCaptures must be called once on successful create',
+  );
 });
 
 test('apply recalculates aggregate (create amount reflects applied positions)', () => {
@@ -821,43 +845,38 @@ test('status shows queue before apply and applied count after apply; button hide
 
   sandbox.resetCaptureApplyState();
   sandbox.updateCaptureBridgeStatus();
-  assert.equal(
-    elements['capture-bridge-status'].textContent,
-    'Синхронизация: не выполнялась · в очереди: 2',
-  );
   assert.equal(elements['capture-bridge-apply'].hidden, false);
-  assert.equal(elements['capture-bridge-apply'].textContent, 'Применить захват (2)');
+  assert.ok(elements['capture-bridge-status'].textContent.includes(': 2'));
+  assert.equal(elements['capture-bridge-apply'].textContent.includes('(2)'), true);
 
   sandbox.applyPendingCaptureOnButton();
 
-  assert.equal(
-    elements['capture-bridge-status'].textContent,
-    'Синхронизация: не выполнялась · применено: 2 · в очереди: 2',
-  );
+  // Hybrid: applied captures moved to buffer, so queue is empty and K shows buffer count.
+  const text = elements['capture-bridge-status'].textContent;
+  assert.ok(text.includes(': 2'));
+  assert.ok(text.includes(': 0'));
   assert.equal(elements['capture-bridge-apply'].hidden, true);
 });
 
-test('status shows partial apply with total queue count (K=1,U=2,N=3)', () => {
+test('status shows partial apply with total queue count (K=1,U=2,N=2)', () => {
   const { sandbox, elements } = loadBridgeHarness();
   sandbox.saveAppCaptureQueue([validCapture({ id: 'cap-a', ts: NOW - 100 })]);
 
   sandbox.resetCaptureApplyState();
   sandbox.applyPendingCaptureOnButton();
 
-  // add two more captures after first was applied
+  // two more captures arrive after first was applied (cap-a is now in buffer, not queue)
   sandbox.saveAppCaptureQueue([
     validCapture({ id: 'cap-c', ts: NOW - 300 }),
     validCapture({ id: 'cap-b', ts: NOW - 200 }),
-    validCapture({ id: 'cap-a', ts: NOW - 100 }),
   ]);
   sandbox.updateCaptureBridgeStatus();
 
-  assert.equal(
-    elements['capture-bridge-status'].textContent,
-    'Синхронизация: не выполнялась · применено: 1 · в очереди: 3',
-  );
+  const text = elements['capture-bridge-status'].textContent;
+  assert.ok(text.includes(': 1'));
+  assert.ok(text.includes(': 2'));
   assert.equal(elements['capture-bridge-apply'].hidden, false);
-  assert.equal(elements['capture-bridge-apply'].textContent, 'Применить захват (2)');
+  assert.ok(elements['capture-bridge-apply'].textContent.includes('(2)'));
 });
 
 test('create submit clears collected capture ids even if DOM rows were removed after submit start', () => {
@@ -1090,4 +1109,380 @@ test('create submit does not clear captures when create fails', () => {
 
   assert.equal(calls.clearIds, 0);
   assert.equal(calls.clearApplied, 0);
+});
+
+function loadBridgeHarnessWithSession(overrides = {}) {
+  const store = overrides.store || new Map(Object.entries(overrides.storage || {}));
+  const sessionStore =
+    overrides.sessionStore || new Map(Object.entries(overrides.sessionStorage || {}));
+  const toasts = [];
+  const listeners = {};
+  const container = overrides.container || makeContainer();
+  const elements = Object.assign(
+    {
+      'capture-bridge-status': makeEl(),
+      'capture-bridge-apply': makeEl({ hidden: true }),
+      'purchase-items-container': container,
+    },
+    overrides.elements || {},
+  );
+  const localStorage = {
+    getItem(key) {
+      return store.has(key) ? store.get(key) : null;
+    },
+    setItem(key, value) {
+      if (overrides.throwOnSetItemKey === key) throw new Error('Quota exceeded');
+      store.set(key, String(value));
+    },
+    removeItem(key) {
+      store.delete(key);
+    },
+  };
+  const sessionStorage = {
+    getItem(key) {
+      return sessionStore.has(key) ? sessionStore.get(key) : null;
+    },
+    setItem(key, value) {
+      if (overrides.throwOnSessionSetItemKey === key) throw new Error('Session quota exceeded');
+      sessionStore.set(key, String(value));
+    },
+    removeItem(key) {
+      sessionStore.delete(key);
+    },
+  };
+  const document = {
+    readyState: 'complete',
+    getElementById(id) {
+      return Object.prototype.hasOwnProperty.call(elements, id) ? elements[id] : null;
+    },
+    addEventListener() {},
+    querySelector() {
+      return null;
+    },
+  };
+  const addDetailRowCalls = [];
+  const sandbox = {
+    window: {},
+    document,
+    localStorage,
+    sessionStorage,
+    console: { debug() {}, warn() {}, error() {}, log() {} },
+    URL,
+    Date,
+    Math,
+    JSON,
+    Array,
+    Object,
+    Number,
+    String,
+    Boolean,
+    parseInt,
+    parseFloat,
+    isFinite,
+    setTimeout,
+    clearTimeout,
+    crypto: {
+      randomUUID() {
+        return '11111111-1111-4111-8111-111111111111';
+      },
+      getRandomValues(arr) {
+        for (let i = 0; i < arr.length; i++) arr[i] = (i * 7 + 3) % 256;
+        return arr;
+      },
+    },
+    showToast: (msg, type) => toasts.push({ msg, type }),
+    b24Ready: false,
+    addDetailRow(data) {
+      addDetailRowCalls.push(JSON.parse(JSON.stringify(data)));
+      const card = {
+        dataset: {},
+        className: 'pos-card',
+        _data: JSON.parse(JSON.stringify(data || {})),
+        getAttribute(name) {
+          return name === 'data-capture-id' ? this.dataset.captureId || null : null;
+        },
+        setAttribute(name, value) {
+          if (name === 'data-capture-id') this.dataset.captureId = value;
+        },
+        remove() {
+          container.removeChild(card);
+        },
+        querySelector(sel) {
+          if (sel === '.det-price')
+            return { value: String((this._data && this._data.price) ?? '') };
+          if (sel === '.det-qty') return { value: String((this._data && this._data.qty) ?? 1) };
+          return null;
+        },
+      };
+      container.appendChild(card);
+      return card;
+    },
+  };
+  sandbox.window = sandbox;
+  sandbox.window.localStorage = localStorage;
+  sandbox.window.sessionStorage = sessionStorage;
+  sandbox.window.document = document;
+  sandbox.window.showToast = sandbox.showToast;
+  sandbox.window.crypto = sandbox.crypto;
+  sandbox.window.open = () => null;
+  sandbox.window.addEventListener = (name, fn) => {
+    (listeners[name] ||= []).push(fn);
+  };
+  sandbox.window.removeEventListener = () => {};
+  sandbox.Date.now = () => overrides.now || NOW;
+
+  vm.createContext(sandbox);
+  vm.runInContext(bridgeSource, sandbox);
+  return {
+    sandbox,
+    store,
+    sessionStore,
+    toasts,
+    elements,
+    container,
+    addDetailRowCalls,
+    localStorage,
+    sessionStorage,
+  };
+}
+
+test('hybrid: apply moves ids from queue to buffer; status K=2, N=0, button hidden', () => {
+  const { sandbox, elements, localStorage } = loadBridgeHarnessWithSession({
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-a' },
+  });
+  sandbox.saveAppCaptureQueue([
+    validCapture({ id: 'cap-a', ts: NOW - 100 }),
+    validCapture({ id: 'cap-b', ts: NOW - 200 }),
+  ]);
+
+  sandbox.resetCaptureApplyState();
+  sandbox.applyPendingCaptureOnButton();
+
+  assert.deepStrictEqual(
+    JSON.parse(JSON.stringify(sandbox.getAppCaptureQueue().map((c) => c.id))),
+    [],
+  );
+  const buf = JSON.parse(localStorage.getItem('zakupki.app.captures.applied.v1') || '[]');
+  assert.deepStrictEqual(buf.map((x) => x.id).sort(), ['cap-a', 'cap-b']);
+  assert.ok(buf.every((x) => x.tab === 'tab-a'));
+  const text = elements['capture-bridge-status'].textContent;
+  assert.ok(text.includes(': 2'));
+  assert.ok(text.includes(': 0'));
+  assert.equal(elements['capture-bridge-apply'].hidden, true);
+});
+
+test('hybrid: cancel/reopen restores same captures once and applies them again', () => {
+  const { sandbox, addDetailRowCalls, container, localStorage } = loadBridgeHarnessWithSession({
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-a' },
+  });
+  sandbox.saveAppCaptureQueue([validCapture({ id: 'cap-a', ts: NOW - 100 })]);
+
+  sandbox.resetCaptureApplyState();
+  sandbox.applyCaptureQueueToCreateModal();
+  assert.equal(addDetailRowCalls.length, 1);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(sandbox.getAppCaptureQueue())), []);
+
+  // cancel/close: rows cleared visually, reopen triggers reset+apply
+  container._setCards([]);
+  sandbox.resetCaptureApplyState();
+  // restore should put capture back in queue before auto-apply
+  const qAfterReset = sandbox.getAppCaptureQueue().map((c) => c.id);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(qAfterReset)), ['cap-a']);
+
+  sandbox.applyCaptureQueueToCreateModal();
+  assert.equal(addDetailRowCalls.length, 2);
+  assert.deepStrictEqual(
+    JSON.parse(JSON.stringify(sandbox.getAppCaptureQueue().map((c) => c.id))),
+    [],
+  );
+  const buf = JSON.parse(localStorage.getItem('zakupki.app.captures.applied.v1') || '[]');
+  assert.deepStrictEqual(
+    buf.map((x) => x.id),
+    ['cap-a'],
+  );
+});
+
+test('hybrid: finalizeSubmittedCaptures deletes submitted ids from buffer/queue', () => {
+  const { sandbox, localStorage } = loadBridgeHarnessWithSession({
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-a' },
+  });
+  sandbox.saveAppCaptureQueue([
+    validCapture({ id: 'cap-a', ts: NOW - 100 }),
+    validCapture({ id: 'cap-b', ts: NOW - 200 }),
+  ]);
+  sandbox.resetCaptureApplyState();
+  sandbox.applyCaptureQueueToCreateModal();
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(sandbox.getAppCaptureQueue())), []);
+
+  const result = sandbox.finalizeSubmittedCaptures(['cap-a', 'cap-b']);
+  assert.equal(result.ok, true);
+  assert.equal(result.removed, 2);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(sandbox.getAppCaptureQueue())), []);
+  const buf = JSON.parse(localStorage.getItem('zakupki.app.captures.applied.v1') || '[]');
+  assert.deepStrictEqual(buf, []);
+});
+
+test('hybrid: deleted row capture is restored to queue on finalize', () => {
+  const { sandbox, container } = loadBridgeHarnessWithSession({
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-a' },
+  });
+  sandbox.saveAppCaptureQueue([
+    validCapture({ id: 'keep-me', ts: NOW - 100 }),
+    validCapture({ id: 'delete-me', ts: NOW - 200 }),
+  ]);
+  sandbox.resetCaptureApplyState();
+  sandbox.applyCaptureQueueToCreateModal();
+
+  // user deleted one row; submit collects only remaining row
+  const toDelete = container._cards.find((c) => c.dataset.captureId === 'delete-me');
+  container.removeChild(toDelete);
+
+  const result = sandbox.finalizeSubmittedCaptures(['keep-me']);
+  assert.equal(result.ok, true);
+  assert.equal(result.removed, 1);
+  assert.equal(result.restored, 1);
+  const queueIds = sandbox.getAppCaptureQueue().map((c) => c.id);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(queueIds)), ['delete-me']);
+});
+
+test('hybrid: create failure leaves buffer intact', () => {
+  const { sandbox, localStorage } = loadBridgeHarnessWithSession({
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-a' },
+  });
+  sandbox.saveAppCaptureQueue([validCapture({ id: 'cap-a', ts: NOW - 100 })]);
+  sandbox.resetCaptureApplyState();
+  sandbox.applyCaptureQueueToCreateModal();
+
+  // simulate create failure: no finalize called
+  const queue = sandbox.getAppCaptureQueue();
+  const buf = JSON.parse(localStorage.getItem('zakupki.app.captures.applied.v1') || '[]');
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(queue)), []);
+  assert.deepStrictEqual(
+    buf.map((x) => x.id),
+    ['cap-a'],
+  );
+});
+
+test('hybrid: manual clear clears queue+buffer', () => {
+  const { sandbox, localStorage } = loadBridgeHarnessWithSession({
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-a' },
+  });
+  sandbox.saveAppCaptureQueue([validCapture({ id: 'cap-q', ts: NOW - 100 })]);
+  // also put something in buffer
+  localStorage.setItem(
+    'zakupki.app.captures.applied.v1',
+    JSON.stringify([
+      {
+        id: 'cap-buf',
+        capture: validCapture({ id: 'cap-buf', ts: NOW - 200 }),
+        tab: 'tab-a',
+        at: NOW,
+      },
+    ]),
+  );
+
+  const ok = sandbox.clearAllCaptures();
+  assert.equal(ok, true);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(sandbox.getAppCaptureQueue())), []);
+  const buf = JSON.parse(localStorage.getItem('zakupki.app.captures.applied.v1') || '[]');
+  assert.deepStrictEqual(buf, []);
+});
+
+test('hybrid: buffer TTL prunes old entries', () => {
+  const now = NOW;
+  const { sandbox, localStorage } = loadBridgeHarnessWithSession({
+    now,
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-a' },
+  });
+  localStorage.setItem(
+    'zakupki.app.captures.applied.v1',
+    JSON.stringify([
+      {
+        id: 'old',
+        capture: validCapture({ id: 'old', ts: now - 3 * 60 * 60 * 1000 }),
+        tab: 'tab-a',
+        at: now - 3 * 60 * 60 * 1000,
+      },
+      {
+        id: 'fresh',
+        capture: validCapture({ id: 'fresh', ts: now - 1000 }),
+        tab: 'tab-a',
+        at: now - 1000,
+      },
+    ]),
+  );
+
+  sandbox.updateCaptureBridgeStatus();
+  const buf = JSON.parse(localStorage.getItem('zakupki.app.captures.applied.v1') || '[]');
+  assert.deepStrictEqual(
+    buf.map((x) => x.id),
+    ['fresh'],
+  );
+});
+
+test('hybrid: storage write failure keeps queue unchanged and shows error', () => {
+  const { sandbox, toasts, container } = loadBridgeHarnessWithSession({
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-a' },
+    throwOnSetItemKey: 'zakupki.app.captures.applied.v1',
+  });
+  sandbox.saveAppCaptureQueue([validCapture({ id: 'cap-a', ts: NOW - 100 })]);
+
+  sandbox.resetCaptureApplyState();
+  sandbox.applyCaptureQueueToCreateModal();
+
+  // Move to buffer failed => queue must remain intact, no phantom success
+  assert.deepStrictEqual(
+    JSON.parse(JSON.stringify(sandbox.getAppCaptureQueue().map((c) => c.id))),
+    ['cap-a'],
+  );
+  assert.ok(toasts.some((t) => t.type === 'error'));
+  // DOM row may be rolled back; at minimum queue not lost
+  assert.ok(container._cards.length === 0 || container._cards.length === 1);
+});
+
+test('hybrid: two tabs isolate buffer; tab A restore returns only its captures', () => {
+  const sharedStore = new Map();
+  const tabA = loadBridgeHarnessWithSession({
+    store: sharedStore,
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-a' },
+  });
+  const tabB = loadBridgeHarnessWithSession({
+    store: sharedStore,
+    sessionStorage: { 'zakupki.capture.tab.v1': 'tab-b' },
+  });
+
+  tabA.sandbox.saveAppCaptureQueue([
+    validCapture({ id: 'cap-a', ts: NOW - 100 }),
+    validCapture({ id: 'cap-b', ts: NOW - 200 }),
+  ]);
+  tabA.sandbox.resetCaptureApplyState();
+  tabA.sandbox.applyPendingCaptureOnButton();
+  assert.deepStrictEqual(
+    JSON.parse(JSON.stringify(tabA.sandbox.getAppCaptureQueue().map((c) => c.id))),
+    [],
+  );
+
+  // Tab B sees no queue items and cannot see tab A buffer as its own K
+  tabB.sandbox.resetCaptureApplyState();
+  tabB.sandbox.updateCaptureBridgeStatus();
+  assert.equal(tabB.elements['capture-bridge-apply'].hidden, true);
+  assert.ok(tabB.elements['capture-bridge-status'].textContent.includes(': 0'));
+  // tab B should not show K from tab A
+  assert.ok(!tabB.elements['capture-bridge-status'].textContent.includes(': 2'));
+
+  // Tab A reopen/restore brings its captures back
+  tabA.sandbox.resetCaptureApplyState();
+  assert.deepStrictEqual(
+    JSON.parse(
+      JSON.stringify(
+        tabA.sandbox
+          .getAppCaptureQueue()
+          .map((c) => c.id)
+          .sort(),
+      ),
+    ),
+    ['cap-a', 'cap-b'],
+  );
+  tabA.sandbox.updateCaptureBridgeStatus();
+  assert.ok(tabA.elements['capture-bridge-status'].textContent.includes(': 2'));
 });

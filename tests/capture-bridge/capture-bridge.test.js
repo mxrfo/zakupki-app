@@ -56,6 +56,7 @@ function loadBridge(overrides = {}) {
       'capture-bridge-code-input': makeEl(),
       'capture-bridge-code-save': makeEl(),
       'capture-bridge-bookmarklet': makeEl(),
+      'capture-bridge-open-collector': Object.assign(makeEl(), { href: '#' }),
     },
     overrides.elements || {},
   );
@@ -1081,8 +1082,9 @@ test('reservations: tab A applies, tab B cannot apply same capture; B status sho
   assert.equal(addedB.length, 0);
   // U excludes reserved capture
   assert.equal(envB.elements['capture-bridge-apply'].hidden, true);
-  // status shows total
-  assert.match(envB.elements['capture-bridge-status'].textContent, /очереди: 1/);
+  // Hybrid: capture moved to tab A buffer, so queue is empty (N=0). Core reservation contract preserved:
+  // B cannot apply and button hidden.
+  assert.match(envB.elements['capture-bridge-status'].textContent, /в очереди: 0/);
 });
 
 test('reservations: after A releases (reset), B can apply', () => {
@@ -1268,7 +1270,10 @@ test('reservations: storage throw in reservation read/write does not break apply
   assert.equal(added.length, 1); // apply still works (reservation failure is non-fatal)
 
   assert.doesNotThrow(() => env.sandbox.updateCaptureBridgeStatus());
-  assert.match(env.elements['capture-bridge-status'].textContent, /очереди: 1/);
+  // Hybrid: successful apply moves capture to applied buffer (K=1, N=0).
+  // Core reservation-failure contract preserved: apply/status do not throw and apply still happened.
+  assert.match(env.elements['capture-bridge-status'].textContent, /применено: 1/);
+  assert.match(env.elements['capture-bridge-status'].textContent, /в очереди: 0/);
 });
 
 function makeClickableButton(attrs = {}) {
@@ -1707,9 +1712,15 @@ test('handleClearClick: confirm cancel aborts, confirm accept clears and resets 
   env.sandbox.window.confirm = env.sandbox.confirm;
   const canceled = env.sandbox.handleClearClick();
   assert.equal(canceled, false);
-  assert.deepEqual(JSON.parse(JSON.stringify(env.sandbox.getAppCaptureQueue().map((x) => x.id))), [
-    'cap-a',
-  ]);
+  // Hybrid: after apply capture is in applied buffer (queue empty). Cancel must not lose it.
+  const qAfterCancel = JSON.parse(
+    JSON.stringify(env.sandbox.getAppCaptureQueue().map((x) => x.id)),
+  );
+  const bufAfterCancel = JSON.parse(env.store.get('zakupki.app.captures.applied.v1') || '[]').map(
+    (x) => x.id,
+  );
+  assert.deepEqual(qAfterCancel, []);
+  assert.deepEqual(bufAfterCancel, ['cap-a']);
 
   // accept (clears queue + reservations + applied map)
   let confirmCalls = 0;
