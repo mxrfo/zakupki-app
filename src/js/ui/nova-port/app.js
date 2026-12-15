@@ -267,15 +267,19 @@
 
     if (!carousel.dataset.chromeBound) {
       carousel.dataset.chromeBound = 'true';
-      var refresh = function () {
+      var refreshOnScroll = function () {
         clearTimeout(carousel._chromeTimer);
         carousel._chromeTimer = setTimeout(renderCarouselChrome, 180);
       };
       carousel.addEventListener('click', function (event) {
-        if (event.target.closest('.carousel-dot, .carousel-arrow, .carousel__clone')) refresh();
+        // setActive() уже переключил слайд в обработчике самой кнопки,
+        // поэтому пагинацию можно обновить синхронно, не дожидаясь scroll.
+        if (event.target.closest('.carousel-dot, .carousel-arrow, .carousel__clone')) {
+          renderCarouselChrome();
+        }
       });
       var viewport = carousel.querySelector('.carousel__viewport');
-      if (viewport) viewport.addEventListener('scroll', refresh, { passive: true });
+      if (viewport) viewport.addEventListener('scroll', refreshOnScroll, { passive: true });
     }
   }
 

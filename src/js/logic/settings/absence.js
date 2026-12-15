@@ -102,6 +102,30 @@ function renderAdminHealthInner() {
 
   const grid = document.createElement('div');
   grid.className = 'admin-health__grid';
+
+  const absenceBar = document.createElement('div');
+  absenceBar.className = 'admin-health__bar';
+  const absenceFill = document.createElement('div');
+  absenceFill.className = 'admin-health__bar-fill';
+  const absencePct = activeUsers.length
+    ? Math.round((unavailable.length / activeUsers.length) * 100)
+    : 0;
+  absenceFill.style.width = Math.min(100, absencePct) + '%';
+  absenceBar.appendChild(absenceFill);
+
+  const stageStrip = document.createElement('div');
+  stageStrip.className = 'admin-health__strip';
+  stageStrip.setAttribute('aria-hidden', 'true');
+  stages.forEach((stage) => {
+    const info = (typeof spStages === 'object' && spStages && spStages[stage.id]) || {};
+    const seg = document.createElement('span');
+    seg.className = 'admin-health__seg';
+    seg.style.backgroundColor = /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(info.color || '')
+      ? info.color
+      : '#94a3b8';
+    stageStrip.appendChild(seg);
+  });
+
   const checks = [
     {
       label: 'Поля CRM',
@@ -124,12 +148,14 @@ function renderAdminHealthInner() {
       value: String(unavailable.length),
       ok: true,
       hint: summary ? 'Из ' + summary.total + ' проверенных' : 'Проверка ещё не выполнялась',
+      extra: activeUsers.length ? absenceBar : null,
     },
     {
       label: 'Стадии',
       value: String(stages.length),
       ok: stages.length > 0,
       hint: stages.length ? 'Загружены из CRM' : 'Обновите справочники',
+      extra: stages.length ? stageStrip : null,
     },
     {
       label: 'Чат-бот',
@@ -149,7 +175,8 @@ function renderAdminHealthInner() {
     value.textContent = check.value;
     const hint = document.createElement('small');
     hint.textContent = check.hint;
-    item.append(label, value, hint);
+    if (check.extra) item.append(label, value, hint, check.extra);
+    else item.append(label, value, hint);
     grid.appendChild(item);
   });
 
@@ -171,7 +198,7 @@ function renderAdminQuickActionsInner() {
   list.className = 'admin-quick-actions__list';
 
   list.append(
-    makeAdminButton('Обновить справочники Б24', 'btn btn-sm', function () {
+    makeAdminButton('Обновить справочники Б24', 'btn btn-sm btn-primary', function () {
       if (!window.confirm('Обновить справочники? Несохранённые изменения формы будут потеряны.'))
         return;
       try {
@@ -370,6 +397,60 @@ function renderAbsenceMeta() {
   safeAdminRender('Ошибка статуса проверки отсутствий', renderAbsenceMetaInner);
 }
 
+function ensureAbsenceConfigHints() {
+  const panel = document.querySelector('.admin-panel[data-panel="absence"]');
+  if (!panel || panel.dataset.absenceHintsReady === 'true') return;
+
+  const config = panel.querySelector('.absence-config');
+  if (config) {
+    config.classList.add('absence-config--structured');
+
+    let note = config.querySelector('.absence-config__note');
+    if (!note) {
+      note = document.createElement('p');
+      note.className = 'field-hint absence-config__note';
+      note.id = 'absence-config-note';
+      note.textContent =
+        'Основные источники отсутствия уже учитываются автоматически: статус Bitrix24 «Отсутствует» (absent) и график отсутствий UF_ABSENCE. Дополнительное UF-поле нужно только если в вашем портале используется отдельный статус/поле.';
+      config.parentNode.insertBefore(note, config);
+    }
+
+    let title = panel.querySelector('.absence-config__title');
+    if (!title) {
+      title = document.createElement('div');
+      title.className = 'absence-config__title';
+      title.textContent = 'Дополнительный источник (опционально)';
+      config.parentNode.insertBefore(title, note);
+    }
+
+    const fieldInput = document.getElementById('set-absence-field');
+    const valuesInput = document.getElementById('set-absence-values');
+    const fieldGroup = fieldInput ? fieldInput.closest('.form-group') : null;
+    const valuesGroup = valuesInput ? valuesInput.closest('.form-group') : null;
+
+    function ensureHint(group, className, text) {
+      if (!group || group.querySelector('.' + className)) return;
+      const hint = document.createElement('div');
+      hint.className = 'field-hint ' + className;
+      hint.textContent = text;
+      group.appendChild(hint);
+    }
+
+    ensureHint(
+      fieldGroup,
+      'absence-config__hint-field',
+      'Пример: UF_DEPARTMENT_HEAD_ABSENT. Оставьте пустым, если хватает Bitrix24 absent + UF_ABSENCE.',
+    );
+    ensureHint(
+      valuesGroup,
+      'absence-config__hint-values',
+      'Сравнение по подстроке, без учёта регистра. Пример: отпуск, больничный, командировка.',
+    );
+  }
+
+  panel.dataset.absenceHintsReady = 'true';
+}
+
 function renderAbsenceMetaInner() {
   const meta = document.getElementById('absence-meta');
   if (!meta) return;
@@ -411,6 +492,7 @@ function renderUnavailableUsersInner() {
   ensureAdminSearch();
   renderAdminQuickActions();
   renderAdminHealth();
+  ensureAbsenceConfigHints();
   container.replaceChildren();
   renderAbsenceMeta();
 
@@ -543,7 +625,7 @@ function renderStageOverviewInner() {
   const intro = document.createElement('p');
   intro.className = 'field-hint';
   intro.textContent =
-    'Текущие стадии и цвета из CRM. Изменение цвета выполняется в Bitrix24; здесь обзор read-only.';
+    'Текущие стадии: цвет CRM и токен Nova рядом. Изменение цвета CRM выполняется в Bitrix24; обзор read-only.';
   container.appendChild(intro);
   if (!stages.length) {
     const empty = document.createElement('p');
@@ -569,13 +651,29 @@ function renderStageOverviewInner() {
     swatch.className = 'stage-overview__swatch';
     swatch.style.backgroundColor = color;
     swatch.setAttribute('aria-hidden', 'true');
+    swatch.title = 'Цвет CRM: ' + color;
     const title = document.createElement('strong');
     title.textContent = name;
     const meta = document.createElement('small');
-    meta.textContent = count + ' закупок · ' + color + ' · ' + stage.id;
+    meta.textContent = count + ' закупок · CRM ' + color + ' · ' + stage.id;
     const text = document.createElement('div');
     text.append(title, meta);
     row.append(swatch, text);
+    const novaMeta =
+      typeof window !== 'undefined' &&
+      window.NovaData &&
+      typeof window.NovaData.getNovaStageMeta === 'function'
+        ? window.NovaData.getNovaStageMeta({ stageId: stage.id })
+        : null;
+    if (novaMeta && /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(novaMeta.color || '')) {
+      const tokenSwatch = document.createElement('span');
+      tokenSwatch.className = 'stage-overview__swatch stage-overview__swatch--token';
+      tokenSwatch.style.backgroundColor = novaMeta.color;
+      tokenSwatch.setAttribute('aria-hidden', 'true');
+      tokenSwatch.title = 'Токен Nova ' + novaMeta.code + ': ' + novaMeta.color;
+      meta.textContent += ' · токен ' + novaMeta.color;
+      row.insertBefore(tokenSwatch, text);
+    }
     grid.appendChild(row);
   });
   container.appendChild(grid);

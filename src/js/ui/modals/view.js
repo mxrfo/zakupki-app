@@ -1,4 +1,68 @@
-// js/ui/modals/view.js — Модалка просмотра закупки
+// js/ui/modals/view.js — Выдвижная панель просмотра закупки (Nova)
+
+/* global openEditModal, purchaseActionFlags, buildRulesContext, isDataAlreadySent, isSupplierComparisonRequested, hasSavedSupplierComparison, readSupplierComparisonForRender, isInvoiceApproved */
+
+const VIEW_POS_PER_PAGE = 5;
+let viewPosPage = 0;
+let viewPosRowsCache = [];
+let viewPosItemId = '';
+
+function viewIcon(name, size) {
+  return window.NovaIcons ? window.NovaIcons.icon(name, size || 14) : '';
+}
+
+function formatViewDate(value) {
+  if (!value) return '—';
+  const raw = String(value);
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+  const date = dateOnly
+    ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))
+    : new Date(raw);
+  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('ru-RU');
+}
+
+function viewUrlDomain(url) {
+  const raw = String(url || '').trim();
+  if (!raw) return '';
+  try {
+    const parsed = new URL(raw);
+    const host = String(parsed.hostname || '').replace(/^www\./i, '');
+    if (host) return host;
+  } catch {
+    // невалидный URL — разбираем строкой ниже
+  }
+  return (
+    raw
+      .replace(/^https?:\/\//i, '')
+      .replace(/^www\./i, '')
+      .split(/[/?#]/)[0] || ''
+  );
+}
+
+function viewInvoiceFileMeta(info, url) {
+  let urlName = '';
+  try {
+    urlName = decodeURIComponent(new URL(url).pathname.split('/').filter(Boolean).pop() || '');
+  } catch {
+    urlName =
+      String(url || '')
+        .split(/[?#]/)[0]
+        .split('/')
+        .filter(Boolean)
+        .pop() || '';
+  }
+  const infoName = cleanText(info && info.name);
+  const name = (!infoName || infoName === 'Файл' ? urlName : infoName) || 'Счёт';
+  const extMatch = /\.([A-Za-z0-9]{1,10})$/.exec(name) || /\.([A-Za-z0-9]{1,10})$/.exec(urlName);
+  return { name, ext: extMatch ? extMatch[1].toUpperCase() : '' };
+}
+
+function formatViewDept(raw) {
+  const value = typeof cleanText === 'function' ? cleanText(raw) : String(raw || '').trim();
+  if (!value || value === '—') return '';
+  if (/^\d+$/.test(value)) return `Отдел #${value}`;
+  return value;
+}
 
 function ensureViewLiveRegion() {
   let live = document.getElementById('view-live');
@@ -16,6 +80,445 @@ function ensureViewLiveRegion() {
   return live;
 }
 
+let viewMenuBound = false;
+
+function closeViewMenu() {
+  const menu = document.getElementById('view-menu');
+  const list = document.getElementById('view-menu-list');
+  const trigger = document.getElementById('view-menu-trigger');
+  if (menu) menu.classList.remove('is-open');
+  if (list) list.hidden = true;
+  if (trigger) trigger.setAttribute('aria-expanded', 'false');
+}
+
+function closeViewModal() {
+  closeViewMenu();
+  if (typeof closeModal === 'function') closeModal('modal-view');
+}
+
+window.closeViewModal = closeViewModal;
+
+function bindViewMenu() {
+  if (viewMenuBound) return;
+  const trigger = document.getElementById('view-menu-trigger');
+  const list = document.getElementById('view-menu-list');
+  const menu = document.getElementById('view-menu');
+  if (!trigger || !list || !menu) return;
+  viewMenuBound = true;
+
+  trigger.addEventListener('click', (event) => {
+    event.stopPropagation();
+    const willOpen = list.hidden;
+    list.hidden = !willOpen;
+    trigger.setAttribute('aria-expanded', String(willOpen));
+    menu.classList.toggle('is-open', willOpen);
+    if (willOpen) {
+      const first = list.querySelector('button');
+      if (first) first.focus();
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    if (menu.contains(event.target)) return;
+    closeViewMenu();
+  });
+
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key !== 'Escape' || list.hidden) return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeViewMenu();
+      trigger.focus();
+    },
+    true,
+  );
+
+  list.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const buttons = Array.from(list.querySelectorAll('button'));
+    if (!buttons.length) return;
+    event.preventDefault();
+    const current = buttons.indexOf(document.activeElement);
+    const next =
+      event.key === 'ArrowDown'
+        ? (current + 1) % buttons.length
+        : (current - 1 + buttons.length) % buttons.length;
+    buttons[next].focus();
+  });
+}
+
+function renderViewMenu(item) {
+  const list = document.getElementById('view-menu-list');
+  const menu = document.getElementById('view-menu');
+  if (!list || !menu) return;
+
+  const isAdmin = currentRole === 'admin';
+  const isCreator = Boolean(currentUser) && String(item.createdBy) === String(currentUser.ID);
+  const stage = spStages[item.stageId];
+  const stName = String((stage && stage.name) || '')
+    .toLowerCase()
+    .replace(/ё/g, 'е');
+  const mgrRaw = item[actualFields.manager];
+  const mgrIds = Array.isArray(mgrRaw) ? mgrRaw : mgrRaw ? [mgrRaw] : [];
+  const terminal = typeof isTerminalStage === 'function' ? isTerminalStage(stName) : false;
+  const sentToWork =
+    typeof hasBeenSentToWork === 'function' ? hasBeenSentToWork(item, stName) : mgrIds.length > 0;
+  const creatorManage = isCreator && stName.includes('создание') && !sentToWork;
+  const postponeRaw = item[actualFields.postponeDate];
+  const isPostponed = Boolean(postponeRaw) && new Date(postponeRaw) > new Date();
+  const canDelegate =
+    (isAdmin ||
+      (typeof window.isDeptHeadForItem === 'function' && window.isDeptHeadForItem(item))) &&
+    mgrIds.length > 0 &&
+    !terminal;
+
+  const entries = [];
+  if (isAdmin || creatorManage)
+    entries.push({ action: 'edit', label: 'Редактировать', icon: 'edit' });
+  if (isAdmin && stName.includes('создание') && sentToWork)
+    entries.push({
+      action: 'rollback_send',
+      label: 'Откатить отправку в работу',
+      icon: 'undo-2',
+    });
+  else if (isAdmin && !stName.includes('создание'))
+    entries.push({ action: 'rollback', label: 'Откатить стадию', icon: 'undo-2' });
+  if (canDelegate) entries.push({ action: 'delegate', label: 'Делегировать', icon: 'send' });
+  if (isAdmin && isPostponed)
+    entries.push({ action: 'unpostpone', label: 'Снять отложку', icon: 'clock' });
+  if (isAdmin || creatorManage)
+    entries.push({ action: 'delete', label: 'Удалить', icon: 'trash', danger: true });
+
+  list.innerHTML = entries
+    .map(
+      (entry) =>
+        `<button class="pm-menu__item${entry.danger ? ' is-danger' : ''}" type="button" role="menuitem" data-view-menu-action="${entry.action}">${viewIcon(entry.icon)}<span>${entry.label}</span></button>`,
+    )
+    .join('');
+  menu.hidden = entries.length === 0;
+  closeViewMenu();
+
+  list.querySelectorAll('[data-view-menu-action]').forEach((button) => {
+    button.addEventListener('click', () => {
+      runViewMenuAction(button.getAttribute('data-view-menu-action'), item);
+    });
+  });
+}
+
+function runViewMenuAction(action, item) {
+  const safeId = parseInt(item.id, 10);
+  closeViewMenu();
+
+  if (action === 'delete') {
+    if (!confirm('Удалить закупку и все связанные данные?')) return;
+    deletePurchaseWithCleanup(safeId, (ok) => {
+      if (ok) {
+        showToast('Закупка удалена', 'success');
+        closeViewModal();
+      } else {
+        showToast('Ошибка при удалении', 'error');
+      }
+    });
+    return;
+  }
+
+  closeViewModal();
+  if (action === 'edit') openEditModal(safeId);
+  else if (action === 'rollback_send') rollbackSendToWork(safeId);
+  else if (action === 'rollback') rollbackItem(safeId);
+  else if (action === 'delegate') openDelegateModal(safeId);
+  else if (action === 'unpostpone') openActionModal(safeId, 'remove_postpone');
+}
+
+function syncViewFooter() {
+  const footer = document.querySelector('#modal-view .purchase-modal__footer');
+  if (!footer) return;
+  const files = document.getElementById('view-files');
+  const actions = document.getElementById('view-actions');
+  footer.hidden = !(files && files.innerHTML.trim()) && !(actions && actions.innerHTML.trim());
+}
+
+function renderViewFiles(item) {
+  const box = document.getElementById('view-files');
+  if (!box) return;
+  box.innerHTML = '';
+
+  const canSeeInvoice = !(activeTab === 'all' && currentRole !== 'admin' && currentRole !== 'econ');
+  if (!canSeeInvoice) {
+    syncViewFooter();
+    return;
+  }
+
+  const info = getFileInfo(item, actualFields.fileInvoice);
+  if (!info) {
+    box.innerHTML = `<div class="pm-file pm-file--empty">
+      <span class="pm-file__icon" aria-hidden="true">${viewIcon('receipt', 15)}</span>
+      <span class="pm-file__meta">
+        <span class="pm-file__title">Счёт на оплату</span>
+        <span class="pm-file__name">Счёт не прикреплён</span>
+      </span>
+    </div>`;
+    syncViewFooter();
+    return;
+  }
+
+  const safeUrl = info.url && isSafeHttpUrl(info.url) ? info.url : '';
+  const meta = viewInvoiceFileMeta(info, safeUrl || String(info.url || ''));
+  const url = escapeHtml(safeUrl);
+  const name = escapeHtml(meta.name);
+  const typeBadge = meta.ext ? `<span class="pm-file__type">${escapeHtml(meta.ext)}</span>` : '';
+  box.innerHTML = `<div class="pm-file">
+    <span class="pm-file__icon" aria-hidden="true">${viewIcon('receipt', 15)}</span>
+    <span class="pm-file__meta">
+      <span class="pm-file__title">Счёт на оплату</span>
+      <span class="pm-file__name-row">
+        <span class="pm-file__name" title="${name}">${name}</span>
+        ${typeBadge}
+      </span>
+    </span>
+    ${
+      safeUrl
+        ? `<a class="pm-file__link" href="${url}" target="_blank" rel="noopener noreferrer">Открыть ↗</a>
+    <a class="pm-file__download" href="${url}" download="${name}" target="_blank" rel="noopener noreferrer">${viewIcon('download', 12)}<span>Скачать</span></a>`
+        : ''
+    }
+  </div>`;
+  syncViewFooter();
+}
+
+function renderViewActions(item) {
+  const box = document.getElementById('view-actions');
+  if (!box) return;
+
+  const flags =
+    typeof purchaseActionFlags === 'function' && typeof buildRulesContext === 'function'
+      ? purchaseActionFlags(item, buildRulesContext(activeTab))
+      : {};
+  const isAdmin = currentRole === 'admin';
+  const isEcon = isAdmin || currentRole === 'econ';
+  const isMgr = isAdmin || currentRole === 'manager';
+  const isHead = isAdmin || currentRole === 'head';
+  const stage = spStages[item.stageId];
+  const stName = String((stage && stage.name) || '')
+    .toLowerCase()
+    .replace(/ё/g, 'е');
+  const dataSent =
+    typeof isDataAlreadySent === 'function' ? isDataAlreadySent(item, stName) : false;
+  const meta =
+    typeof getNovaStageMeta === 'function' ? getNovaStageMeta(item) : { color: '#B0B2B5' };
+  const stageColor = /^#[0-9a-f]{3,8}$/i.test(String(meta.color || ''))
+    ? meta.color
+    : 'var(--st-01)';
+  const safeId = parseInt(item.id, 10);
+  const actions = [];
+  const add = (key, label, iconName, tone, onclick) =>
+    actions.push({ key, label, iconName, tone, onclick });
+
+  if (flags.sendToWork) {
+    add(
+      'send_to_work',
+      'В работу',
+      'arrow-right',
+      'info',
+      `openActionModal(${safeId}, 'send_to_work')`,
+    );
+  }
+  if (flags.confirmReceipt) {
+    add(
+      'confirm_receipt',
+      'Подтвердить получение',
+      'package-check',
+      'stage',
+      `openActionModal(${safeId}, 'confirm_receipt')`,
+    );
+  }
+
+  if (isMgr || isEcon || isHead) {
+    if (flags.fillData && !dataSent) {
+      add('fill', 'Заполнить', 'edit', 'stage-quiet', `openDataModal(${safeId})`);
+    }
+    if (flags.correctData && !dataSent) {
+      add('correct', 'Исправить данные', 'rotate-ccw', 'stage-quiet', `openDataModal(${safeId})`);
+    }
+    if (flags.compareSuppliers) {
+      const requested =
+        typeof isSupplierComparisonRequested === 'function' && isSupplierComparisonRequested(item);
+      if (isMgr && requested) {
+        add(
+          'compare_edit',
+          'Сравнить поставщиков',
+          'arrow-down-up',
+          'info',
+          `openSupplierComparison(${safeId}, 'edit')`,
+        );
+        if (typeof hasSavedSupplierComparison === 'function' && hasSavedSupplierComparison(item)) {
+          add(
+            'compare_view',
+            'Просмотреть сравнение',
+            'file-text',
+            'info',
+            `openSupplierComparisonView(${safeId})`,
+          );
+        }
+      }
+      const comparison =
+        typeof readSupplierComparisonForRender === 'function'
+          ? readSupplierComparisonForRender(item)
+          : null;
+      if (
+        isEcon &&
+        comparison &&
+        (comparison.status === 'sent' || comparison.status === 'selected')
+      ) {
+        add(
+          'compare_select',
+          'Выбрать поставщиков',
+          'check',
+          'approve',
+          `openSupplierComparisonSelection(${safeId})`,
+        );
+      }
+    }
+    if (flags.uploadInvoice) {
+      add(
+        'upload_invoice',
+        'Загрузить счёт',
+        'upload',
+        'stage-quiet',
+        `openUploadModal(${safeId})`,
+      );
+    }
+    if (flags.approveTerms) {
+      add(
+        'approve_terms',
+        'Согласовать',
+        'check',
+        'approve',
+        `openActionModal(${safeId}, 'approve_terms')`,
+      );
+      add(
+        'send_to_rework',
+        'На доработку',
+        'rotate-ccw',
+        'rework',
+        `openActionModal(${safeId}, 'send_to_rework')`,
+      );
+      add('reject_terms', 'Отказ', 'x', 'reject', `openActionModal(${safeId}, 'reject_terms')`);
+    }
+    if (flags.processInvoice) {
+      const approved = typeof isInvoiceApproved === 'function' && isInvoiceApproved(item);
+      add(
+        'process_invoice',
+        approved ? 'Подтвердить оплату' : 'Утвердить счёт',
+        approved ? 'credit-card' : 'check',
+        'approve',
+        `openActionModal(${safeId}, '${approved ? 'confirm_payment' : 'approve_invoice'}')`,
+      );
+      add(
+        'reject_invoice',
+        'Отклонить счёт',
+        'x',
+        'reject',
+        `openActionModal(${safeId}, 'reject_invoice')`,
+      );
+    }
+    if (flags.manageDelivery) {
+      add(
+        'manage_delivery',
+        flags.deliveryAssigned ? 'Изменить доставку' : 'Назначить доставку',
+        'truck',
+        'stage-quiet',
+        `openDeliveryModal(${safeId})`,
+      );
+    }
+  }
+
+  const primaryOrder = [
+    'fill',
+    'correct',
+    'confirm_receipt',
+    'approve_terms',
+    'process_invoice',
+    'send_to_work',
+    'upload_invoice',
+    'compare_select',
+    'compare_edit',
+    'manage_delivery',
+  ];
+  const primaryKey = primaryOrder.find((key) => actions.some((action) => action.key === key)) || '';
+
+  box.innerHTML = actions
+    .map(
+      (action) =>
+        `<button class="drawer-action drawer-action--${action.tone}${
+          action.key === primaryKey ? ' drawer-action--primary' : ''
+        }" type="button"${
+          action.tone === 'stage' || action.tone === 'stage-quiet'
+            ? ` style="--stage-color:${escapeHtml(stageColor)}"`
+            : ''
+        } onclick="${action.onclick}">${viewIcon(action.iconName)}<span>${escapeHtml(action.label)}</span></button>`,
+    )
+    .join('');
+  syncViewFooter();
+}
+
+function renderStageRoute(item, stageInfo) {
+  const list =
+    typeof spStagesSorted !== 'undefined' && Array.isArray(spStagesSorted) ? spStagesSorted : [];
+  if (!list.length) return '';
+
+  const foundIdx = list.findIndex((stage) => String(stage.id) === String(item.stageId));
+  const currentIdx =
+    foundIdx >= 0 ? foundIdx : stageInfo && stageInfo.order ? stageInfo.order - 1 : -1;
+
+  const currentStageName = String((spStages[item.stageId] && spStages[item.stageId].name) || '')
+    .toLowerCase()
+    .replace(/ё/g, 'е');
+  const routeCancelled = /отмен|провал/.test(currentStageName);
+
+  const cells = list
+    .map((stage, index) => {
+      const meta =
+        window.NovaData && window.NovaData.metaForStage
+          ? window.NovaData.metaForStage(stage.id)
+          : { code: 'ST-0' + Math.min(9, index + 1), color: '#B0B2B5', label: stage.name || '' };
+      const isCurrent = String(stage.id) === String(item.stageId);
+      const isPassed = !routeCancelled && currentIdx >= 0 && index < currentIdx;
+      const color = /^#[0-9a-f]{3,8}$/i.test(String(meta.color || ''))
+        ? meta.color
+        : 'var(--st-01)';
+      const name = cleanText(stage.name || meta.label || '');
+      const isCancelBranch = /отмен|провал/i.test(name) || meta.code === 'ST-09';
+      const spanFull = index === list.length - 1 && list.length % 2 === 1;
+      const cellClass = [
+        'pm-route__cell',
+        isPassed ? 'is-passed' : '',
+        isCurrent ? 'is-current' : '',
+        spanFull ? 'pm-route__cell--wide' : '',
+        isCancelBranch ? 'pm-route__cell--cancel' : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
+      return `<div class="${cellClass}" style="--stage-color:${escapeHtml(color)}">
+        <span class="pm-route__dot" aria-hidden="true"></span>
+        <b class="pm-route__code">${escapeHtml(meta.code || '')}</b>
+        ${isPassed ? '<span class="pm-route__mark" aria-hidden="true">✓</span>' : ''}
+        <em class="pm-route__name">${escapeHtml(name)}</em>
+      </div>`;
+    })
+    .join('');
+
+  return `<details class="pm-route">
+    <summary class="pm-route__summary">
+      <span class="pm-route__chev" aria-hidden="true"></span>
+      <span>Маршрут стадий · ${escapeHtml(stageInfo && stageInfo.code ? stageInfo.code : '')}</span>
+    </summary>
+    <div class="pm-route__grid">${cells}</div>
+  </details>`;
+}
+
 function openViewModal(id) {
   const item = items.find((i) => String(i.id) === String(id));
   if (!item) {
@@ -26,92 +529,96 @@ function openViewModal(id) {
     const viewOverlay = document.getElementById('modal-view');
     const viewBody = document.getElementById('view-body');
     if (viewOverlay && viewBody && viewOverlay.style.display === 'flex') {
-      viewBody.innerHTML = `<p class="purchase-modal__empty" role="alert">${message}</p>`;
+      viewBody.innerHTML = `<p class="pm-empty__text" role="alert">${message}</p>`;
     }
     return;
   }
+
+  ensureViewHeaderNav();
+  bindViewMenu();
+  closeViewMenu();
+  activePurchaseId = Number(item.id);
+  if (String(viewPosItemId) !== String(item.id)) {
+    viewPosPage = 0;
+    viewPosItemId = String(item.id);
+  }
+
+  const viewOverlay = document.getElementById('modal-view');
+  const wasOpen = Boolean(viewOverlay && viewOverlay.style.display === 'flex');
+  const safeId = parseInt(item.id, 10);
+
   const shortDesc = getShortDesc(item);
-  const c = getCreatorInfo(item);
-  const creatorDept = cleanText(c.dept);
-  const creatorName = cleanText(c.name);
-  const mgrVal = item[actualFields.manager];
-  const mgrIds = Array.isArray(mgrVal) ? mgrVal : mgrVal ? [mgrVal] : [];
-  const managerName =
-    mgrIds
-      .map((m) => userNames[m])
-      .filter(Boolean)
-      .join(', ') || 'Не назначен';
+  const creator = getCreatorInfo(item);
+  const creatorDept = cleanText(creator.dept);
+  const creatorName = cleanText(creator.name);
+  const creatorId = creator.id || item.createdBy || '';
+  let creatorDisplay = creatorName;
+  if (!creatorDisplay || creatorDisplay === '—' || /^\d+$/.test(creatorDisplay)) {
+    creatorDisplay = creatorId ? `Пользователь #${creatorId}` : '—';
+  }
+  const creatorDeptDisplay = formatViewDept(creatorDept);
   const deptName = getDisplayValue(item, actualFields.dept, 'dept');
-  const sectionName = getDisplayValue(item, actualFields.section, 'enum');
-  const directionName = getDisplayValue(item, actualFields.direction, 'enum');
-  const deadlineDisplay = getDeadlineDisplay(item[actualFields.deadlineZakup], false);
-  const createdDateValue = new Date(item.createdTime);
-  const createdDate = Number.isNaN(createdDateValue.getTime())
-    ? '—'
-    : createdDateValue.toLocaleDateString('ru-RU');
-  const econComment = escapeHtml(cleanText(item[actualFields.comment]));
-  const commentAuthorName = escapeHtml(userNames[item.updatedBy] || 'Система');
-  const postponeDate = item[actualFields.postponeDate];
-  const isPostponed = postponeDate && new Date(postponeDate) > new Date();
-  const safePostponeDateStr = isPostponed
-    ? escapeHtml(new Date(postponeDate).toLocaleDateString('ru-RU'))
-    : '';
+  const deptLabel = formatViewDept(creatorDept && creatorDept !== '—' ? creatorDept : deptName);
+  const headerTitle = deptLabel ? `Закупка №${item.id} · ${deptLabel}` : `Закупка №${item.id}`;
+
+  const stage = spStages[item.stageId];
+  const stageName = (stage && cleanText(stage.name)) || 'Неизвестный статус';
+  const stageNameLower = String(stageName).toLowerCase().replace(/ё/g, 'е');
+  const stageInfo = typeof getNovaStageMeta === 'function' ? getNovaStageMeta(item) : null;
+  const stageCode = stageInfo && stageInfo.code ? stageInfo.code : 'ST-01';
+  const stageCodeNum = parseInt(stageCode.replace('ST-', ''), 10) || 1;
+  const isTerminal =
+    typeof isTerminalStage === 'function' ? isTerminalStage(stageNameLower) : false;
+  const isCancelledStage = /отмен|провал/.test(stageNameLower);
+  const progressCount = isCancelledStage ? 0 : Math.max(1, Math.min(8, stageCodeNum));
+  const stepText = isCancelledStage ? 'ОТМЕНА' : `${progressCount}/8`;
+
+  const statusAccents = {
+    created: 'var(--st-created)',
+    approval: 'var(--st-approval)',
+    'invoice-in': 'var(--st-invoice-in)',
+    'invoice-proc': 'var(--st-invoice-proc)',
+    collect: 'var(--st-collect)',
+    correction: 'var(--st-correction)',
+    delivery: 'var(--st-delivery)',
+    done: 'var(--st-done)',
+    cancelled: 'var(--st-cancelled)',
+  };
+  const statusKey =
+    typeof getPurchaseCardStatus === 'function' ? getPurchaseCardStatus(stageNameLower) : 'other';
+  const stageColor =
+    statusAccents[statusKey] ||
+    (stage && /^#[0-9a-f]{6}$/i.test(String(stage.color || ''))
+      ? String(stage.color)
+      : 'var(--st-01)');
+
+  const created = new Date(item.createdTime);
+  const createdDate = Number.isNaN(created.getTime()) ? '—' : created.toLocaleDateString('ru-RU');
+
+  const commentText = cleanText(item[actualFields.comment]);
+  const commentAuthor =
+    userNames[item.updatedBy] || (item.updatedBy ? `Пользователь #${item.updatedBy}` : 'Система');
+
+  const postponeRaw = item[actualFields.postponeDate];
+  const isPostponed = Boolean(postponeRaw) && new Date(postponeRaw) > new Date();
+  const postponeDateText = isPostponed ? formatViewDate(postponeRaw) : '';
+
   const totalAmount = calculateTotalAmount(item);
   const productAmount = parseAmount(item[actualFields.amountProduct]) || 0;
   const deliveryAmount = parseAmount(item[actualFields.amountDelivery]) || 0;
-  const combinedDirText = cleanText(resolveCombinedDir(item) || '');
-  const departmentForTitle =
-    (creatorDept && creatorDept !== '—' ? creatorDept : deptName || '—')
-      .trim()
-      .replace(/^отдел(?:ом)?\s+/i, '')
-      .trim() || '—';
-  const headerTitle =
-    departmentForTitle && departmentForTitle !== '—'
-      ? `Закупка №${item.id} · ${departmentForTitle}`
-      : `Закупка №${item.id}`;
-  const canSeeInvoice = !(activeTab === 'all' && currentRole !== 'admin' && currentRole !== 'econ');
+  const approvedRaw = actualFields.approvedAmount ? item[actualFields.approvedAmount] : undefined;
+  const savedRaw =
+    approvedRaw !== undefined && approvedRaw !== null && approvedRaw !== ''
+      ? Number(approvedRaw) / 100
+      : typeof approvedAmounts !== 'undefined'
+        ? approvedAmounts[item.id]
+        : undefined;
+  const savedAmount =
+    savedRaw === undefined || savedRaw === null || Number.isNaN(Number(savedRaw))
+      ? undefined
+      : Number(savedRaw);
+  const isAmountChanged = savedAmount !== undefined && Math.abs(savedAmount - totalAmount) > 0.009;
 
-  const asArray = (value) => (Array.isArray(value) ? value : value ? [value] : []);
-  const names = asArray(item[actualFields.detailName]);
-  const purposes = asArray(item[actualFields.detailPurpose]);
-  const prices = asArray(item[actualFields.detailPrice]);
-  const qtys = asArray(item[actualFields.detailQty]);
-  const links = asArray(item[actualFields.detailLink]);
-  const suppliers = asArray(item[actualFields.detailSupplier]);
-  const articles = actualFields.detailArticle ? asArray(item[actualFields.detailArticle]) : [];
-  const notes = actualFields.detailNote ? asArray(item[actualFields.detailNote]) : [];
-  const positionCount = Math.max(
-    names.length,
-    purposes.length,
-    prices.length,
-    qtys.length,
-    links.length,
-    suppliers.length,
-    articles.length,
-    notes.length,
-  );
-  const hasDetails = names.some((name) => cleanText(name));
-  const pluralRu = (n, one, few, many) => {
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-    if (mod10 === 1 && mod100 !== 11) return one;
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
-    return many;
-  };
-  const positionsLabel = `${positionCount} ${pluralRu(positionCount, 'позиция', 'позиции', 'позиций')}`;
-  const combinedDirParts = combinedDirText.split(/\s*\/\s*/, 2);
-  const sectionValue =
-    sectionName && sectionName !== '—' ? sectionName : combinedDirParts[0] || '—';
-  const directionValue =
-    directionName && directionName !== '—' ? directionName : combinedDirParts[1] || '—';
-  const stageInfo = typeof getNovaStageMeta === 'function' ? getNovaStageMeta(item) : null;
-  const stageCodeNum = stageInfo ? parseInt(stageInfo.code.replace('ST-', ''), 10) || 1 : 1;
-
-  const stageNameLower = String((spStages[item.stageId] && spStages[item.stageId].name) || '')
-    .toLowerCase()
-    .replace(/ё/g, 'е');
-  const isTerminal =
-    typeof isTerminalStage === 'function' ? isTerminalStage(stageNameLower) : false;
   const deadlineRaw = item[actualFields.deadlineZakup];
   let deadlineDaysLeft = null;
   if (deadlineRaw && !isTerminal) {
@@ -129,446 +636,415 @@ function openViewModal(id) {
   }
   const isOverdue = deadlineDaysLeft !== null && deadlineDaysLeft < 0;
   const isSoon = deadlineDaysLeft !== null && deadlineDaysLeft >= 0 && deadlineDaysLeft <= 3;
-  const deadlineBadge = isOverdue
-    ? '<span class="deadline-badge deadline-badge--overdue"><span class="deadline-badge__tag">Просрочено</span></span>'
+  const deadlineToneClass = isOverdue
+    ? ' pm-kpi__cell--overdue'
     : isSoon
-      ? `<span class="deadline-badge deadline-badge--soon"><span class="deadline-badge__tag">${deadlineDaysLeft === 0 ? 'Сегодня' : deadlineDaysLeft === 1 ? 'Завтра' : `Осталось ${deadlineDaysLeft} дн.`}</span></span>`
+      ? ' pm-kpi__cell--soon'
       : '';
-  const isCancelledStage = /отмен|провал/.test(stageNameLower);
+  const deadlineDateText = formatViewDate(deadlineRaw);
+  // Основной путь — getDeadlineDisplay: он сам отдаёт deadline-badge--overdue/--soon
+  // (или спокойную дату >3 дней), отдельный бейдж рядом не рендерим, чтобы не дублировать.
+  let deadlineValueHtml = escapeHtml(deadlineDateText);
+  let deadlineBadgeHtml = '';
+  if (!isTerminal && typeof getDeadlineDisplay === 'function') {
+    deadlineValueHtml = getDeadlineDisplay(deadlineRaw);
+  } else if (deadlineDaysLeft !== null) {
+    if (deadlineDaysLeft < 0) {
+      deadlineBadgeHtml = '<span class="pm-badge pm-badge--danger">Просрочено</span>';
+    } else if (deadlineDaysLeft === 0) {
+      deadlineBadgeHtml = '<span class="pm-badge pm-badge--soon">Сегодня</span>';
+    } else {
+      deadlineBadgeHtml = `<span class="pm-badge ${deadlineDaysLeft <= 3 ? 'pm-badge--soon' : 'pm-badge--muted'}">Осталось ${deadlineDaysLeft} дн.</span>`;
+    }
+  }
+
+  const sectionName = getDisplayValue(item, actualFields.section, 'enum');
+  const directionName = getDisplayValue(item, actualFields.direction, 'enum');
+  const combinedDir = cleanText(resolveCombinedDir(item) || '');
+  const combinedParts = combinedDir.split(/\s*\/\s*/, 2);
+  const sectionValue = sectionName && sectionName !== '—' ? sectionName : combinedParts[0] || '—';
+  const directionValue =
+    directionName && directionName !== '—' ? directionName : combinedParts[1] || '—';
+  const hasTaxonomy = sectionValue !== '—' || directionValue !== '—';
+
+  const mgrRaw = item[actualFields.manager];
+  const mgrIds = Array.isArray(mgrRaw) ? mgrRaw : mgrRaw ? [mgrRaw] : [];
+  const managerDisplay =
+    mgrIds
+      .map((m) => userNames[m] || `Пользователь #${m}`)
+      .filter(Boolean)
+      .join(', ') || 'Не назначен';
+
+  const approverRaw = item[actualFields.approver];
+  const approverIds = Array.isArray(approverRaw) ? approverRaw : approverRaw ? [approverRaw] : [];
+  const approverDisplay =
+    approverIds
+      .map((a) => userNames[a] || `Пользователь #${a}`)
+      .filter(Boolean)
+      .join(', ') || 'Не назначен';
+  const isManagerEmpty = managerDisplay === 'Не назначен';
+  const isApproverEmpty = approverDisplay === 'Не назначен';
+
   const deliveryDateRaw = actualFields.deliveryDate ? item[actualFields.deliveryDate] : '';
   const deliveryPlaceRaw = actualFields.deliveryPlace ? item[actualFields.deliveryPlace] : '';
   const deliveryDateText = cleanText(deliveryDateRaw);
   const deliveryPlaceText = cleanText(deliveryPlaceRaw);
   const deliveryAssigned = Boolean(deliveryDateText) && Boolean(deliveryPlaceText);
-  const deliveryDateValue = deliveryDateText ? new Date(deliveryDateText) : null;
-  const deliveryDateDisplay =
-    deliveryDateValue && !Number.isNaN(deliveryDateValue.getTime())
-      ? deliveryDateValue.toLocaleDateString('ru-RU')
-      : deliveryDateText;
-  const deliveryMetaParts = [
-    deliveryDateDisplay ? escapeHtml(deliveryDateDisplay) : '',
-    deliveryPlaceText ? escapeHtml(deliveryPlaceText) : '',
-  ].filter(Boolean);
-  const deliveryStateHtml = deliveryAssigned
-    ? `<span class="pm-badge pm-badge--ok">Назначена</span>${deliveryMetaParts.length ? ` <span>${deliveryMetaParts.join(' · ')}</span>` : ''}`
-    : `<span class="pm-badge pm-badge--muted">Не назначена</span>${deliveryMetaParts.length ? ` <span>${deliveryMetaParts.join(' · ')}</span>` : ''}`;
-  const canEditCalc = /сбор данных|согласование|корректировк/.test(stageNameLower);
-  const histField = actualFields.delegateHistory;
-  const hist = histField && item[histField] ? String(item[histField]) : '';
-  const approverRaw = item[actualFields.approver];
-  const approverIds = Array.isArray(approverRaw) ? approverRaw : approverRaw ? [approverRaw] : [];
-  const approverName =
-    approverIds
-      .map((a) => userNames[a] || a)
-      .filter(Boolean)
-      .join(', ') || '—';
-  const canDelegate =
-    typeof window.isDeptHeadForItem === 'function' && window.isDeptHeadForItem(item);
+  const hasDeliveryInfo = Boolean(deliveryDateText || deliveryPlaceText);
+  const deliveryDateParsed = deliveryDateText ? formatViewDate(deliveryDateText) : '';
+  const deliveryDateDisplay = deliveryDateParsed === '—' ? deliveryDateText : deliveryDateParsed;
+  const deliveryMeta = [deliveryDateDisplay, deliveryPlaceText].filter(Boolean).join(' · ');
 
-  const stageMatrix =
-    typeof spStagesSorted !== 'undefined' && Array.isArray(spStagesSorted)
-      ? spStagesSorted
-          .map((s, i) => {
-            const m =
-              window.NovaData && window.NovaData.metaForStage
-                ? window.NovaData.metaForStage(s.id)
-                : { code: 'ST-0' + Math.min(9, i + 1), color: '#B0B2B5' };
-            const currentIdx = spStagesSorted.findIndex(
-              (x) => String(x.id) === String(item.stageId),
-            );
-            const isCurrent = String(s.id) === String(item.stageId);
-            const isPassed = currentIdx >= 0 && i <= currentIdx;
-            return `<div class="pm-matrix__cell${isCurrent ? ' is-current' : ''}${isPassed ? ' is-passed' : ''}">
-              <span class="pm-matrix__dot" style="background:${m.color}"></span>
-              <b>${m.code}</b>
-              <em>${escapeHtml(s.name || '')}</em>
-            </div>`;
-          })
-          .join('')
-      : '';
+  const historyRaw = actualFields.delegateHistory ? item[actualFields.delegateHistory] : '';
+  const historyText = historyRaw ? String(historyRaw) : '';
 
-  let posRows = '';
-  for (let i = 0; i < positionCount; i++) {
-    const rowPrice = parseAmount(prices[i]) || 0;
-    const rowQty = parseAmount(qtys[i]) || 0;
-    const rowTotal = rowPrice * rowQty;
-    const safeName = escapeHtml(names[i] || '');
-    const safePurpose = escapeHtml(purposes[i] || '');
-    const safeSupplier = escapeHtml(suppliers[i] || '');
-    const safeArticle = escapeHtml(articles[i] || '');
-    const safeNote = escapeHtml(notes[i] || '');
-    const rawLink = links[i] || '';
-    const safeLink = rawLink && isSafeHttpUrl(rawLink) ? escapeHtml(rawLink) : '';
+  const asArray = (value) => (Array.isArray(value) ? value : value ? [value] : []);
+  const names = asArray(item[actualFields.detailName]);
+  const purposes = asArray(item[actualFields.detailPurpose]);
+  const prices = asArray(item[actualFields.detailPrice]);
+  const qtys = asArray(item[actualFields.detailQty]);
+  const links = asArray(item[actualFields.detailLink]);
+  const suppliers = asArray(item[actualFields.detailSupplier]);
+  const articles = actualFields.detailArticle ? asArray(item[actualFields.detailArticle]) : [];
+  const notes = actualFields.detailNote ? asArray(item[actualFields.detailNote]) : [];
+  const sourceCount = Math.max(
+    names.length,
+    purposes.length,
+    prices.length,
+    qtys.length,
+    links.length,
+    suppliers.length,
+    articles.length,
+    notes.length,
+  );
+
+  const positionRows = [];
+  for (let i = 0; i < sourceCount; i += 1) {
+    const name = cleanText(names[i]);
+    const purpose = cleanText(purposes[i]);
+    const supplier = cleanText(suppliers[i]);
+    const article = cleanText(articles[i]);
+    const note = cleanText(notes[i]);
+    const rawLink = String(links[i] || '').trim();
+    const link = rawLink && isSafeHttpUrl(rawLink) ? rawLink : '';
+    const price = parseAmount(prices[i]) || 0;
+    const qty = parseAmount(qtys[i]) || 0;
+    // Строка без имени и без цены/количества — не позиция: не считаем её в счётчик и пагинацию.
+    if (!name && !price && !qty) continue;
+    positionRows.push({
+      name,
+      purpose,
+      supplier,
+      article,
+      note,
+      link,
+      price,
+      qty,
+      qtyText: cleanText(qtys[i]) || String(qty),
+      total: price * qty,
+    });
+  }
+  const positionCount = positionRows.length;
+  const positionsTotalAmount = positionRows.reduce((sum, row) => sum + row.total, 0);
+
+  viewPosRowsCache = positionRows.map((row, index) => {
     const calc =
-      rowQty > 0 || rowPrice > 0
-        ? `${escapeHtml(String(qtys[i] || '0'))} шт. × ${escapeHtml(formatMoney(rowPrice))}`
+      row.qty > 0 || row.price > 0
+        ? `${escapeHtml(row.qtyText)} шт. × ${escapeHtml(formatMoney(row.price))}`
+        : '';
+    const linkDomain = row.link ? viewUrlDomain(row.link) : '';
+    const supplierBit = row.link
+      ? `<a class="pm-pos__link" href="${escapeHtml(row.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(linkDomain || row.supplier || 'ссылка')} ↗</a>`
+      : row.supplier
+        ? `<span>${escapeHtml(row.supplier)}</span>`
         : '';
     const metaBits = [
       calc ? `<span>${calc}</span>` : '',
-      safePurpose ? `<span>${safePurpose}</span>` : '',
-      safeSupplier ? `<span>${safeSupplier}</span>` : '',
-      safeArticle ? `<span>арт. ${safeArticle}</span>` : '',
-      safeNote ? `<span>${safeNote}</span>` : '',
-      safeLink
-        ? `<a class="pm-pos__link" href="${safeLink}" target="_blank" rel="noopener noreferrer">ссылка ↗</a>`
-        : '',
-    ]
-      .filter(Boolean)
-      .join('');
-    posRows += `<div class="pm-pos">
-      <div class="pm-pos__main">
-        <span class="pm-pos__index" aria-hidden="true">${i + 1}</span>
-        <span class="pm-pos__name">${safeName || 'Без наименования'}</span>
-        ${rowTotal > 0 ? `<span class="pm-pos__sum">${escapeHtml(formatMoney(rowTotal))}</span>` : ''}
+      row.purpose ? `<span>${escapeHtml(row.purpose)}</span>` : '',
+      supplierBit,
+      row.article ? `<span>арт. ${escapeHtml(row.article)}</span>` : '',
+      row.note ? `<span>${escapeHtml(row.note)}</span>` : '',
+    ].filter(Boolean);
+    return `<li class="pm-pos">
+        <div class="pm-pos__main">
+          <span class="pm-pos__index" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>
+          <span class="pm-pos__name">${escapeHtml(row.name) || 'Без наименования'}</span>
+          ${
+            row.total > 0
+              ? `<span class="pm-pos__sum">${escapeHtml(formatMoney(row.total))}</span>`
+              : `<span class="pm-pos__sum pm-pos__sum--missing">Сумма не указана</span>`
+          }
+        </div>
+        ${metaBits.length ? `<div class="pm-pos__meta">${metaBits.join('')}</div>` : ''}
+      </li>`;
+  });
+
+  const viewPosPageCount = Math.max(1, Math.ceil(viewPosRowsCache.length / VIEW_POS_PER_PAGE));
+  if (viewPosPage > viewPosPageCount - 1) viewPosPage = viewPosPageCount - 1;
+  const posRows = viewPosRowsCache
+    .slice(viewPosPage * VIEW_POS_PER_PAGE, (viewPosPage + 1) * VIEW_POS_PER_PAGE)
+    .join('');
+
+  const canEditCalc = /сбор данных|согласование|корректировк/.test(stageNameLower);
+  const hasPositions = positionCount > 0;
+
+  const heroHtml = `<section class="pm-hero" aria-label="Ключевая информация закупки">
+    <p class="pm-eyebrow">Что нужно закупить</p>
+    <h3 class="pm-hero__title">${escapeHtml(shortDesc || '—')}</h3>
+    ${
+      hasTaxonomy
+        ? `<div class="pm-taxonomy">
+            <div class="pm-taxonomy__cell">
+              <span class="pm-taxonomy__label">Раздел</span>
+              <span class="pm-taxonomy__value">${escapeHtml(sectionValue)}</span>
+            </div>
+            <div class="pm-taxonomy__cell">
+              <span class="pm-taxonomy__label">Направление</span>
+              <span class="pm-taxonomy__value">${escapeHtml(directionValue)}</span>
+            </div>
+          </div>`
+        : ''
+    }
+    <div class="pm-kpi">
+      <div class="pm-kpi__cell pm-kpi__cell--deadline${deadlineToneClass}">
+        <span class="pm-kpi__label">Крайний срок</span>
+        <strong class="pm-kpi__value${isOverdue ? ' is-overdue' : ''}">${deadlineValueHtml}</strong>
+        ${deadlineBadgeHtml}
       </div>
-      ${metaBits ? `<div class="pm-pos__meta">${metaBits}</div>` : ''}
-    </div>`;
+      <div class="pm-kpi__cell">
+        <span class="pm-kpi__label">Сумма закупки</span>
+        <strong class="pm-kpi__value pm-kpi__value--money">${escapeHtml(formatMoney(totalAmount))}</strong>
+        <span class="pm-kpi__sub">
+          <span class="pm-kpi__sub-line">Товары: ${escapeHtml(formatMoney(productAmount))}</span>
+          <span class="pm-kpi__sub-line">Доставка: ${escapeHtml(formatMoney(deliveryAmount))}</span>
+        </span>
+      </div>
+    </div>
+    ${
+      isAmountChanged
+        ? `<p class="pm-hero__warning">${viewIcon('alert-triangle')}<span>Сумма изменена: ${escapeHtml(formatMoney(savedAmount))} → ${escapeHtml(formatMoney(totalAmount))}</span></p>`
+        : ''
+    }
+  </section>`;
+
+  const attentionBits = [];
+  if (isPostponed) {
+    attentionBits.push(
+      `<span class="pm-postponed">${viewIcon('clock')}<span>Отложено до ${escapeHtml(postponeDateText)}</span></span>`,
+    );
   }
+  if (isCancelledStage) {
+    attentionBits.push(
+      `<span class="pm-postponed pm-postponed--cancelled">${viewIcon('circle-x')}<span>Закупка отменена</span></span>`,
+    );
+  }
+  if (commentText) {
+    const commentUpdatedText = item.updatedTime ? formatViewDate(item.updatedTime) : '—';
+    const commentMetaBits = [stageCode];
+    if (commentUpdatedText !== '—') commentMetaBits.push(`обновлено ${commentUpdatedText}`);
+    attentionBits.push(
+      `<div class="pm-comment">
+        <div class="pm-comment__head"><span>Комментарий</span><span class="pm-comment__author">${escapeHtml(commentAuthor)}</span></div>
+        <div class="pm-comment__meta">${escapeHtml(commentMetaBits.join(' · '))}</div>
+        <p class="pm-comment__text">${escapeHtml(commentText)}</p>
+      </div>`,
+    );
+  }
+  const attentionHtml = attentionBits.length
+    ? `<section class="pm-attention" aria-label="Требует внимания">${attentionBits.join('')}</section>`
+    : '';
 
-  let html = `<div class="purchase-modal__content">
-${isPostponed ? `<div class="purchase-modal__postponed">Отложено до: ${safePostponeDateStr}</div>` : ''}
-${isCancelledStage ? `<div class="purchase-modal__postponed purchase-modal__cancelled">Закупка отменена</div>` : ''}
+  const emptyHtml = `<div class="pm-empty">
+    <p class="pm-empty__text">Позиции ещё не заполнены. Здесь появится построчная детализация, когда менеджер добавит расчёт.</p>
+    ${
+      canEditCalc
+        ? `<button class="pm-empty__action" type="button" onclick="openDataModal(${safeId})">${viewIcon('edit')}<span>Заполнить расчёт</span></button>`
+        : ''
+    }
+  </div>`;
 
-<!-- Hero: тихий контекст → краткое описание → deadline/sum → тихий статус -->
-<section class="pm-hero" aria-label="Ключевая информация закупки">
-  <div class="pm-hero__context">
-    <span class="pm-hero__num">Закупка №${item.id}</span>
-    ${departmentForTitle && departmentForTitle !== '—' ? `<span class="pm-hero__separator">·</span><span class="pm-hero__dept">${departmentForTitle}</span>` : ''}
-    <span class="pm-hero__date">${createdDate}</span>
-  </div>
-  <h2 class="pm-hero__title">${escapeHtml(shortDesc || '—')}</h2>
-  <div class="pm-hero__keys">
-    <div class="pm-hero__key">
-      <span class="pm-hero__label">Крайний срок</span>
-      <strong class="pm-hero__value${isOverdue ? ' is-overdue' : ''}">${deadlineDisplay}</strong>
-    </div>
-    <div class="pm-hero__key">
-      <span class="pm-hero__label">Сумма</span>
-      <strong class="pm-hero__value">${escapeHtml(formatMoney(totalAmount))}</strong>
-    </div>
-  </div>
-  <div class="pm-hero__status">
-    <span class="pm-hero__dot">.</span>
-    <span class="pm-hero__code">${stageInfo && stageInfo.code ? stageInfo.code : '—'}</span>
-    <span class="pm-hero__name">${stageName}</span>
-    <span class="pm-hero__step">/${progressCount}</span>
-  </div>
-</section>
-
-<!-- Комментарий экономиста: свёрнутый preview -->
-${
-  econComment
-    ? `<section class="pm-comment" aria-label="Комментарий экономиста">
-  <details class="pm-comment__details">
-    <summary>Комментарий</summary>
-    <p class="pm-comment__text">${econComment}</p>
-  </details>
-</section>`
-    : ''
-}
-
-<section class="pm-buy" aria-label="Детализация позиций">
-  <div class="pm-buy__head">
-    <span class="pm-buy__details-label">Детализация · ${positionCount} поз.</span>
-    <span class="pm-buy__details-actions">
-      ${canEditCalc ? `<button class="purchase-modal__details-btn purchase-modal__details-btn--primary" type="button" onclick="openDataModal(${parseInt(item.id, 10)})">Редактировать расчёт</button><span class="purchase-modal__section-actions-divider" aria-hidden="true"></span>` : '<span class="purchase-modal__readonly-hint">Только просмотр</span>'}
-      <button class="purchase-modal__details-btn" type="button" data-details-collapse aria-expanded="false" aria-controls="pm-positions-list">Развернуть</button>
-    </span>
-  </div>
-  <div class="pm-pos-collapse is-collapsed" id="pm-positions-list" data-details-collapse-wrap>
-    <div class="pm-pos-list" data-details-body>
-      ${hasDetails ? posRows : `<p class="purchase-modal__empty">Детализация позиций не заполнена менеджером.</p>`}
-    </div>
-  </div>
-</section>
-
-<!-- participants: заказчик и менеджер -->
-<section class="pm-participants" aria-label="Заказчик и менеджер">
-  <dl class="pm-participants__grid">
-    <div class="pm-participants__item">
-      <dt class="pm-participants__label">Заказчик</dt>
-      <dd class="pm-participants__name">${escapeHtml(creatorName)}</dd>
-      ${creatorDept && creatorDept !== '—' ? `<dd class="pm-participants__sub">${escapeHtml(creatorDept)}</dd>` : ''}
-    </div>
-    <div class="pm-participants__item">
-      <dt class="pm-participants__label">Менеджер</dt>
-      <dd class="pm-participants__name">${escapeHtml(managerName)}</dd>
-    </div>
-  </dl>
-</section>
-
-<!-- вторичные поля в раскрываемом блоке "Подробнее" -->
-<details class="pm-more" aria-label="Подробнее" open>
-  <summary>Подробнее</summary>
-  <div class="pm-more__content">
-    <dl class="pm-more__grid">
-      <div class="pm-more__item"><dt>Дата создания</dt><dd>${createdDate}</dd></div>
-      <div class="pm-more__item"><dt>Согласующий</dt><dd>${escapeHtml(approverName)}</dd></div>
-      ${deliveryAssigned ? `<div class="pm-more__item"><dt>Доставка</dt><dd>${deliveryStateHtml}</dd></div>` : ''}
-      ${hist ? `<div class="pm-more__note"><b>История делегирований</b><p>${escapeHtml(hist)}</p></div>` : ''}
-    </dl>
-  </div>
-</details>
-
-</div>`;
-  document.getElementById('view-body').innerHTML = html;
-
-  const detailsCollapseWrap = document.querySelector('#view-body [data-details-collapse-wrap]');
-  const detailsBody = document.querySelector('#view-body [data-details-body]');
-  const detailsToggle = document.querySelector('#view-body [data-details-toggle]');
-  const detailsCollapse = document.querySelector('#view-body [data-details-collapse]');
-  const detailsTable = document.querySelector('#view-body [data-details-table]');
-  const detailsCards = document.querySelector('#view-body [data-details-cards]');
-  if (detailsToggle && detailsTable && detailsCards) {
-    detailsToggle.addEventListener('click', () => {
-      const showCards = detailsToggle.getAttribute('aria-pressed') !== 'true';
-      detailsToggle.setAttribute('aria-pressed', String(showCards));
-      detailsToggle.textContent = showCards ? 'Скрыть доп. колонки' : 'Показать доп. колонки';
-      detailsTable.hidden = showCards;
-      detailsCards.hidden = !showCards;
-      if (detailsCollapseWrap && detailsCollapseWrap.classList.contains('is-collapsed')) {
-        detailsCollapseWrap.classList.remove('is-collapsed');
-        if (detailsCollapse) {
-          detailsCollapse.textContent = 'Свернуть';
-          detailsCollapse.setAttribute('aria-expanded', 'true');
+  const detailsHtml = `<section class="pm-section pm-details" aria-label="Детализация позиций">
+    <div class="pm-section__head">
+      <span class="pm-section__title">Детализация · ${positionCount} поз.</span>
+      <span class="pm-section__actions">
+        ${
+          viewPosPageCount > 1
+            ? `<span class="pm-pos-pager" aria-label="Страницы детализации">
+                <button class="pm-pos-pager__btn" type="button" data-pos-page="-1" aria-label="Предыдущие позиции" ${viewPosPage === 0 ? 'disabled' : ''}>‹</button>
+                <span class="pm-pos-pager__info" aria-live="polite">${viewPosPage + 1} / ${viewPosPageCount}</span>
+                <button class="pm-pos-pager__btn" type="button" data-pos-page="1" aria-label="Следующие позиции" ${viewPosPage >= viewPosPageCount - 1 ? 'disabled' : ''}>›</button>
+              </span>`
+            : ''
         }
-      }
-    });
+        ${canEditCalc ? `<button class="pm-calc-edit" type="button" onclick="openDataModal(${safeId})">${viewIcon('edit', 12)}<span>Изменить расчёт</span></button>` : ''}
+        ${hasPositions ? `<button class="pm-link-btn" type="button" data-details-collapse aria-expanded="true" aria-controls="pm-positions-list">Свернуть</button>` : ''}
+      </span>
+    </div>
+    ${
+      hasPositions
+        ? `<div class="pm-pos-collapse" id="pm-positions-list" data-details-collapse-wrap>
+            <div class="pm-pos-collapse__inner">
+              <ul class="pm-pos-list" data-details-body>${posRows}</ul>
+              <div class="pm-pos-total">Итого по позициям: <span class="pm-pos-total__sum">${escapeHtml(formatMoney(positionsTotalAmount))}</span></div>
+            </div>
+          </div>`
+        : emptyHtml
+    }
+  </section>`;
+
+  const deliveryCell = hasDeliveryInfo
+    ? `<div class="pm-audit__cell pm-audit__cell--wide">
+        <dt class="pm-audit__label">Доставка</dt>
+        <dd class="pm-audit__value">${deliveryAssigned ? 'Назначена' : 'Не назначена'}</dd>
+        ${deliveryMeta ? `<dd class="pm-audit__sub">${escapeHtml(deliveryMeta)}</dd>` : ''}
+      </div>`
+    : '';
+
+  const auditHtml = `<section class="pm-section pm-audit" aria-label="Участники и аудит">
+    <details class="pm-more pm-audit__more">
+    <summary class="pm-audit__summary">
+      <span class="pm-audit__chev" aria-hidden="true"></span>
+      <span>Участники и даты</span>
+    </summary>
+    <dl class="pm-audit__grid">
+      <div class="pm-audit__cell">
+        <dt class="pm-audit__label">Заказчик</dt>
+        <dd class="pm-audit__value">${escapeHtml(creatorDisplay)}</dd>
+        ${creatorDeptDisplay ? `<dd class="pm-audit__sub">${escapeHtml(creatorDeptDisplay)}</dd>` : ''}
+      </div>
+      <div class="pm-audit__cell">
+        <dt class="pm-audit__label">Менеджер</dt>
+        <dd class="pm-audit__value${isManagerEmpty ? ' pm-audit__value--empty' : ''}">${escapeHtml(managerDisplay)}</dd>
+      </div>
+      <div class="pm-audit__cell">
+        <dt class="pm-audit__label">Согласующий</dt>
+        <dd class="pm-audit__value${isApproverEmpty ? ' pm-audit__value--empty' : ''}">${escapeHtml(approverDisplay)}</dd>
+      </div>
+      <div class="pm-audit__cell">
+        <dt class="pm-audit__label">Дата создания</dt>
+        <dd class="pm-audit__value">${escapeHtml(createdDate)}</dd>
+      </div>
+      ${deliveryCell}
+    </dl>
+    </details>
+    ${
+      historyText
+        ? `<div class="pm-history">
+            <span class="pm-history__label">История делегирований</span>
+            <p class="pm-history__text">${escapeHtml(historyText)}</p>
+          </div>`
+        : ''
+    }
+    ${renderStageRoute(item, stageInfo)}
+  </section>`;
+
+  const html = `<div class="purchase-modal__content">${heroHtml}${attentionHtml}${detailsHtml}${auditHtml}</div>`;
+
+  const viewBody = document.getElementById('view-body');
+  if (viewBody) {
+    viewBody.innerHTML = html;
+    if (wasOpen) {
+      viewBody.classList.remove('is-refreshing');
+      void viewBody.offsetWidth;
+      viewBody.classList.add('is-refreshing');
+    }
   }
-  if (detailsCollapse && detailsBody) {
+
+  const detailsCollapse = document.querySelector('#view-body [data-details-collapse]');
+  const detailsWrap = document.querySelector('#view-body [data-details-collapse-wrap]');
+  const detailsBody = document.querySelector('#view-body [data-details-body]');
+  if (detailsCollapse && detailsWrap && detailsBody) {
     detailsCollapse.addEventListener('click', () => {
-      const targetWrap = detailsCollapseWrap || detailsBody;
-      const collapsed = detailsCollapseWrap
-        ? !detailsCollapseWrap.classList.contains('is-collapsed')
-        : !detailsBody.hidden;
-      if (detailsCollapseWrap) {
-        detailsCollapseWrap.classList.toggle('is-collapsed', collapsed);
-        detailsBody.setAttribute('aria-hidden', String(collapsed));
-        if ('inert' in detailsBody) detailsBody.inert = collapsed;
-      } else {
-        targetWrap.hidden = collapsed;
-      }
-      detailsCollapse.textContent = collapsed ? 'Показать все N' : 'Скрыть позиции';
+      const collapsed = !detailsWrap.classList.contains('is-collapsed');
+      detailsWrap.classList.toggle('is-collapsed', collapsed);
       detailsCollapse.setAttribute('aria-expanded', String(!collapsed));
+      detailsCollapse.textContent = collapsed ? 'Развернуть' : 'Свернуть';
+      detailsBody.setAttribute('aria-hidden', String(collapsed));
+      if ('inert' in detailsBody) detailsBody.inert = collapsed;
     });
   }
 
-  const stage = spStages[item.stageId];
-  const stageName = (stage && cleanText(stage.name)) || 'Неизвестный статус';
-  // Цвет акцента модалки берём из той же палитры статусов, что и у карточек,
-  // чтобы один и тот же этап выглядел одинаково везде (CRM-цвет стадии
-  // может не совпадать с дизайн-палитрой).
-  const stageKey = String(stageName).toLowerCase().replace(/ё/g, 'е');
-  const statusAccents = {
-    created: 'var(--st-created)',
-    approval: 'var(--st-approval)',
-    'invoice-in': 'var(--st-invoice-in)',
-    'invoice-proc': 'var(--st-invoice-proc)',
-    collect: 'var(--st-collect)',
-    correction: 'var(--st-correction)',
-    delivery: 'var(--st-delivery)',
-    done: 'var(--st-done)',
-    cancelled: 'var(--st-cancelled)',
-  };
-  const statusKey =
-    typeof getPurchaseCardStatus === 'function' ? getPurchaseCardStatus(stageKey) : 'other';
-  const stageColor =
-    statusAccents[statusKey] ||
-    (stage && /^#[0-9a-f]{6}$/i.test(String(stage.color || '')) ? String(stage.color) : '#E3EEFF');
-  document.getElementById('view-title').textContent = headerTitle;
-  const viewStatusEl = document.getElementById('view-status');
-  if (viewStatusEl) {
-    viewStatusEl.textContent =
-      stageInfo && stageInfo.code ? `${stageInfo.code} · ${stageName}` : stageName;
+  const posListEl = document.querySelector('#view-body [data-details-body]');
+  const posPageButtons = document.querySelectorAll('#view-body [data-pos-page]');
+  if (posPageButtons.length) {
+    posPageButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pages = Math.max(1, Math.ceil(viewPosRowsCache.length / VIEW_POS_PER_PAGE));
+        viewPosPage = Math.max(
+          0,
+          Math.min(pages - 1, viewPosPage + Number(btn.getAttribute('data-pos-page'))),
+        );
+        if (posListEl) {
+          posListEl.innerHTML = viewPosRowsCache
+            .slice(viewPosPage * VIEW_POS_PER_PAGE, (viewPosPage + 1) * VIEW_POS_PER_PAGE)
+            .join('');
+        }
+        const info = document.querySelector('#view-body .pm-pos-pager__info');
+        if (info) info.textContent = `${viewPosPage + 1} / ${pages}`;
+        document.querySelectorAll('#view-body [data-pos-page]').forEach((b) => {
+          const dir = Number(b.getAttribute('data-pos-page'));
+          b.disabled = dir < 0 ? viewPosPage === 0 : viewPosPage >= pages - 1;
+        });
+      });
+    });
   }
-  const liveRegion = ensureViewLiveRegion();
-  if (liveRegion) liveRegion.textContent = `${headerTitle}. ${stageName}`;
-  const progressCount =
-    window.NovaData && typeof window.NovaData.getStageProgress === 'function'
-      ? window.NovaData.getStageProgress(item)
-      : Math.max(1, Math.min(8, stageCodeNum));
+
+  const titleEl = document.getElementById('view-title');
+  if (titleEl) titleEl.textContent = headerTitle;
+  const statusEl = document.getElementById('view-status');
+  if (statusEl) statusEl.textContent = `${stageCode} · ${stageName}`;
+  const stepEl = document.getElementById('view-stage-step');
+  if (stepEl) stepEl.textContent = stepText;
+
   const progressEl = document.getElementById('view-stage-progress');
   if (progressEl) {
     progressEl.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8]
       .map(
         (n) =>
-          `<span aria-hidden="true" class="${!isCancelledStage && n <= progressCount ? 'is-filled' : ''}${isCancelledStage ? ' is-cancelled' : ''}"></span>`,
+          `<span class="${isCancelledStage ? 'is-cancelled' : n <= progressCount ? 'is-filled' : ''}" aria-hidden="true"></span>`,
       )
       .join('');
-    const progressValue = isCancelledStage ? 0 : Math.max(0, Math.min(8, progressCount));
     progressEl.removeAttribute('aria-hidden');
     progressEl.setAttribute('role', 'progressbar');
     progressEl.setAttribute('aria-valuemin', '0');
     progressEl.setAttribute('aria-valuemax', '8');
-    progressEl.setAttribute('aria-valuenow', String(progressValue));
+    progressEl.setAttribute('aria-valuenow', String(progressCount));
     progressEl.setAttribute(
       'aria-valuetext',
-      `${stageInfo && stageInfo.code ? `${stageInfo.code} · ` : ''}${stageName}`,
+      isCancelledStage ? 'Отменено' : `${stageCode} · ${stageName}`,
     );
     progressEl.setAttribute('aria-label', `Прогресс по стадиям: ${stageName}`);
   }
-  document
-    .getElementById('view-modal-content')
-    .style.setProperty('--purchase-modal-accent', stageColor);
-  updateViewNav(item);
+
+  const dialog = document.getElementById('view-modal-content');
+  if (dialog) dialog.style.setProperty('--purchase-modal-accent', stageColor);
+
+  const liveRegion = ensureViewLiveRegion();
+  if (liveRegion) liveRegion.textContent = `${headerTitle}. ${stageName}`;
+
+  renderViewMenu(item);
+  renderViewFiles(item);
   renderViewActions(item);
-  const viewOverlay = document.getElementById('modal-view');
+  updateViewNav(item);
+
+  if (viewOverlay) {
+    viewOverlay.onclick = (event) => {
+      if (event.target === viewOverlay) closeViewModal();
+    };
+  }
+
   if (typeof openModal === 'function') {
-    const alreadyOpen = viewOverlay && viewOverlay.style.display === 'flex';
-    openModal('modal-view', alreadyOpen ? viewOverlay._opener : document.activeElement);
+    if (wasOpen) {
+      if (viewOverlay) {
+        viewOverlay.style.display = 'flex';
+        if (typeof syncModalLock === 'function') syncModalLock();
+      }
+    } else {
+      openModal('modal-view', document.activeElement);
+    }
   } else if (viewOverlay) {
     viewOverlay.style.display = 'flex';
   }
-  if (viewOverlay) {
-    viewOverlay.onclick = function (event) {
-      if (event.target === viewOverlay) closeModal('modal-view');
-    };
-  }
-}
-
-function renderViewActions(item) {
-  const box = document.getElementById('view-actions');
-  if (!box) return;
-  let scope = document.querySelector(
-    `#app-container .carousel__item[data-id="${item.id}"] .purchase-card`,
-  );
-  let isTableScope = false;
-  if (!scope) {
-    scope = document.querySelector(`#app-container tr[data-id="${item.id}"]`);
-    isTableScope = !!scope;
-  }
-  const meta =
-    typeof getNovaStageMeta === 'function'
-      ? getNovaStageMeta(item)
-      : { color: '#B0B2B5', text: '#141414' };
-  const icon = (name) => (window.NovaIcons ? window.NovaIcons.icon(name, 14) : '');
-  const targets = [];
-  const buttons = [];
-  let hasInvoiceAction = false;
-
-  const sourceEls = scope
-    ? Array.from(
-        scope.querySelectorAll(
-          isTableScope
-            ? '.row-actions > button, .row-actions > a'
-            : '.purchase-card__actions-main button, .purchase-card__actions-main a',
-        ),
-      ).filter((el) => !el.disabled && !el.classList.contains('purchase-card__details-btn'))
-    : [];
-
-  sourceEls.forEach((el) => {
-    const rawLabel = (
-      el.textContent ||
-      el.getAttribute('title') ||
-      el.getAttribute('aria-label') ||
-      ''
-    ).trim();
-    if (!rawLabel) return;
-    const lower = rawLabel.toLowerCase();
-    let tone = 'info';
-    let iconName = 'arrow-right';
-    let displayLabel = rawLabel;
-
-    if (
-      el.classList.contains('purchase-card__action--download') ||
-      el.classList.contains('table-action-icon--download') ||
-      el.tagName === 'A' ||
-      /скачат|счет|счёт/.test(lower)
-    ) {
-      tone = 'download';
-      iconName = 'download';
-      hasInvoiceAction = true;
-    } else if (
-      el.classList.contains('purchase-card__action--question') ||
-      el.classList.contains('table-action-icon--question') ||
-      el.classList.contains('purchase-card__btn--rework') ||
-      /доработ|исправ/.test(lower)
-    ) {
-      tone = 'rework';
-      iconName = 'rotate-ccw';
-      if (/на доработ/.test(lower)) displayLabel = 'Доработка';
-    } else if (
-      el.classList.contains('purchase-card__action--reject') ||
-      el.classList.contains('table-action-icon--reject') ||
-      el.classList.contains('purchase-card__btn--danger') ||
-      /откл|отказ|удал/.test(lower)
-    ) {
-      tone = 'reject';
-      iconName = 'x';
-      if (/отклонить$/.test(lower)) displayLabel = 'Отказ';
-    } else if (/оплат/.test(lower)) {
-      tone = 'approve';
-      iconName = 'credit-card';
-    } else if (
-      el.classList.contains('purchase-card__action--approve') ||
-      el.classList.contains('table-action-icon--approve') ||
-      el.classList.contains('purchase-card__btn--approve') ||
-      /соглас|утверд|выбрат/.test(lower)
-    ) {
-      tone = 'approve';
-      iconName = 'check';
-    } else if (
-      el.classList.contains('purchase-card__btn--stage') ||
-      el.classList.contains('table-action-icon--stage') ||
-      /загруз|заполн|подтверд/.test(lower)
-    ) {
-      tone = 'stage';
-      iconName = /загруз/.test(lower) ? 'upload' : /заполн/.test(lower) ? 'edit' : 'package-check';
-    } else if (/сравн/.test(lower)) {
-      tone = 'info';
-      iconName = 'arrow-down-up';
-    } else if (/делег/.test(lower)) {
-      tone = 'info';
-      iconName = 'send';
-    } else if (/измен.*дан/.test(lower)) {
-      tone = 'info';
-      iconName = 'edit';
-    } else if (/в работу/.test(lower)) {
-      tone = 'info';
-      iconName = 'arrow-right';
-    }
-
-    const styleAttr =
-      tone === 'rework' || tone === 'stage'
-        ? ` style="--stage-color:${meta.color};--stage-text:${meta.text}"`
-        : '';
-
-    if (el.tagName === 'A' && el.getAttribute('href')) {
-      buttons.push(
-        `<a class="drawer-action drawer-action--${tone}" href="${escapeHtml(el.getAttribute('href'))}" target="_blank" rel="noopener noreferrer">${icon(iconName)}<span>${escapeHtml(displayLabel)}</span></a>`,
-      );
-    } else {
-      const targetIdx = targets.length;
-      targets.push(el);
-      buttons.push(
-        `<button class="drawer-action drawer-action--${tone}" type="button" data-view-target="${targetIdx}"${styleAttr}>${icon(iconName)}<span>${escapeHtml(displayLabel)}</span></button>`,
-      );
-    }
-  });
-
-  const canSeeInvoice = !(activeTab === 'all' && currentRole !== 'admin' && currentRole !== 'econ');
-  const invoiceInfo = getFileInfo(item, actualFields.fileInvoice);
-  if (
-    !hasInvoiceAction &&
-    canSeeInvoice &&
-    invoiceInfo &&
-    invoiceInfo.url &&
-    isSafeHttpUrl(invoiceInfo.url)
-  ) {
-    buttons.push(
-      `<a class="drawer-action drawer-action--download" href="${escapeHtml(invoiceInfo.url)}" target="_blank" rel="noopener noreferrer" title="Открыть счёт">${icon('download')}<span>Счёт</span></a>`,
-    );
-  }
-
-  box.innerHTML = buttons.join('');
-  box.querySelectorAll('[data-view-target]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = targets[Number(btn.getAttribute('data-view-target'))];
-      if (!target) return;
-      closeModal('modal-view');
-      target.click();
-    });
-  });
 }
 
 function viewRunCardAction(kind, id) {
@@ -604,31 +1080,81 @@ function viewRunCardAction(kind, id) {
   target.click();
 }
 
-function updateViewNav(item) {
+function viewNavEntries() {
   const slides = Array.from(document.querySelectorAll('#app-container .carousel__item'));
-  const idx = slides.findIndex((s) => String(s.dataset.id) === String(item.id));
+  if (slides.length) {
+    return slides.map((slide) => Number(slide.dataset.id)).filter((n) => !Number.isNaN(n));
+  }
+  return Array.from(document.querySelectorAll('#app-container tr[data-id]'))
+    .map((row) => Number(row.dataset.id))
+    .filter((n) => !Number.isNaN(n));
+}
+
+// Навигация ‹ › живёт в футере в разметке; переносим её в шапку рядом с «···» и «×»
+// один раз без правок index.html. Повторные вызовы идемпотентны (проверка по DOM).
+function ensureViewHeaderNav() {
+  const tools = document.querySelector('#modal-view .purchase-modal__tools');
   const prev = document.getElementById('view-nav-prev');
   const next = document.getElementById('view-nav-next');
-  const canStep = slides.length > 1 && idx >= 0;
+  if (!tools || !prev || !next) return null;
+
+  const nav =
+    (typeof prev.closest === 'function' && prev.closest('.purchase-modal__nav')) ||
+    prev.parentElement;
+  if (!nav || !nav.contains(prev) || !nav.contains(next)) return null;
+
+  let counter =
+    document.getElementById('view-nav-counter') ||
+    document.querySelector('.purchase-modal__nav-counter');
+  if (!counter) {
+    counter = document.createElement('span');
+    counter.id = 'view-nav-counter';
+    counter.className = 'purchase-modal__nav-counter';
+    counter.setAttribute('aria-live', 'polite');
+    counter.textContent = '00 / 00';
+  }
+  if (!nav.contains(counter)) nav.insertBefore(counter, next);
+
+  if (tools.contains(nav)) return nav;
+  tools.insertBefore(nav, tools.firstChild);
+  return nav;
+}
+
+function updateViewNav(item) {
+  ensureViewHeaderNav();
+  const entries = viewNavEntries();
+  const canStep =
+    entries.length > 1 && entries.some((entryId) => String(entryId) === String(item.id));
+  const prev = document.getElementById('view-nav-prev');
+  const next = document.getElementById('view-nav-next');
   if (prev) prev.disabled = !canStep;
   if (next) next.disabled = !canStep;
+  const counter = document.getElementById('view-nav-counter');
+  if (counter) {
+    const idx = entries.findIndex((entryId) => String(entryId) === String(item.id));
+    const pad = (n) => String(n).padStart(2, '0');
+    counter.hidden = entries.length <= 1;
+    counter.textContent = `${pad(idx >= 0 ? idx + 1 : 0)} / ${pad(entries.length)}`;
+  }
 }
 
 function viewShiftPurchase(dir) {
-  const slides = Array.from(document.querySelectorAll('#app-container .carousel__item'));
-  if (!slides.length) return;
-  const idx = slides.findIndex((s) => String(s.dataset.id) === String(activePurchaseId));
+  const entries = viewNavEntries();
+  if (entries.length < 2) return;
+  const idx = entries.findIndex((entryId) => String(entryId) === String(activePurchaseId));
   if (idx < 0) return;
-  const target = (idx + dir + slides.length) % slides.length;
-  if (target === idx) return;
-  const container = document.getElementById('app-container');
-  if (container && typeof container._novaStep === 'function' && Math.abs(dir) === 1) {
-    container._novaStep(dir);
-  } else {
-    const dots = document.querySelectorAll('#app-container .carousel-dot');
-    if (dots[target]) dots[target].click();
+  const targetIdx = (idx + dir + entries.length) % entries.length;
+  const slides = document.querySelectorAll('#app-container .carousel__item');
+  if (slides.length) {
+    const container = document.getElementById('app-container');
+    if (container && typeof container._novaStep === 'function' && Math.abs(dir) === 1) {
+      container._novaStep(dir);
+    } else {
+      const dots = document.querySelectorAll('#app-container .carousel-dot');
+      if (dots[targetIdx]) dots[targetIdx].click();
+    }
   }
-  openViewModal(Number(slides[target].dataset.id));
+  openViewModal(entries[targetIdx]);
 }
 
 window.openViewModal = openViewModal;

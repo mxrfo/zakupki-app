@@ -103,8 +103,8 @@ test('Σ строк синхронизируется с data-amount-product', ()
   sandbox.window.syncDataDetailTotals();
   // Σ строк = 100×2 + 50×1 = 250
   assert.equal(els['data-amount-product'].value, '250.00');
-  assert.equal(rows[0].querySelector('.data-det-total').value, '200.00');
-  assert.equal(rows[1].querySelector('.data-det-total').value, '50.00');
+  assert.equal(rows[0].querySelector('.data-det-total').value, '200');
+  assert.equal(rows[1].querySelector('.data-det-total').value, '50');
   assert.ok(els['data-sum-summary'].innerText.includes('Σ без доставки'));
 });
 
@@ -134,7 +134,7 @@ test('при некорректной цене сумма не пересчит�
   assert.equal(els['data-amount-product'].value, '777');
   assert.equal(rows[0].querySelector('.data-det-total').value, '');
   // Валидная строка всё равно показывает свой total.
-  assert.equal(rows[1].querySelector('.data-det-total').value, '10.00');
+  assert.equal(rows[1].querySelector('.data-det-total').value, '10');
 });
 
 test('некорректное количество не становится 0 и не даёт total', () => {
@@ -174,4 +174,19 @@ test('если в строках нет price/qty, сохранённая сум
   assert.ok(text.includes('2 позиции'));
   assert.ok(text.includes('Σ без доставки:'));
   assert.ok(text.includes('итог с доставкой:'));
+});
+
+test('formatDataRowTotal: пусто и ноль не показываются, тысячи с пробелом', () => {
+  const { sandbox } = loadPositions();
+  assert.equal(sandbox.window.formatDataRowTotal(''), '');
+  assert.equal(sandbox.window.formatDataRowTotal(null), '');
+  assert.equal(sandbox.window.formatDataRowTotal(0), '');
+  assert.equal(sandbox.window.formatDataRowTotal('200.00'), '200');
+  assert.equal(sandbox.window.formatDataRowTotal(3690).replace(/\u00A0/g, ' '), '3 690');
+});
+
+test('dataLinkDomain: домен без схемы и www, пустая ссылка', () => {
+  const { sandbox } = loadPositions();
+  assert.equal(sandbox.window.dataLinkDomain(''), '');
+  assert.equal(sandbox.window.dataLinkDomain('https://www.ozon.ru/product/1'), 'ozon.ru');
 });

@@ -610,6 +610,44 @@
   color: var(--ink-dim);
 }
 
+.nova-card__people .is-muted {
+  color: var(--ink-faint);
+}
+
+.nova-card__meta-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.nova-card__meta-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-btn);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-dim);
+}
+
+.nova-card__timeline span.is-current {
+  outline: 1px solid var(--pc-stage-color, var(--ink));
+  outline-offset: 1px;
+}
+
+.nova-card__timeline-caption {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-dim);
+}
+
 .nova-card__comment {
   margin: 0 20px 16px;
   padding: 8px 10px;
@@ -748,6 +786,27 @@
 .purchase-card__btn-icon--stage,
 .purchase-card__actions .purchase-card__btn--stage svg {
   color: color-mix(in srgb, var(--pc-stage-color, var(--ink)) 78%, var(--ink));
+}
+
+.purchase-card__actions .purchase-card__btn--stage-soft {
+  border-color: var(--line-strong);
+  background: var(--surface-elevated);
+  color: var(--ink);
+}
+
+.purchase-card__btn-icon--stage-soft,
+.purchase-card__actions .purchase-card__btn--stage-soft svg {
+  color: var(--pc-stage-color, var(--ink));
+}
+
+.purchase-card__actions .purchase-card__btn--stage-soft:hover {
+  border-color: var(--pc-stage-color, var(--ink));
+  background: color-mix(in srgb, var(--pc-stage-color, var(--ink)) 14%, transparent);
+  color: var(--ink);
+}
+
+.purchase-card__actions .purchase-card__btn--stage-soft:hover svg {
+  color: var(--pc-stage-color, var(--ink));
 }
 
 .purchase-card__btn-icon--approve,
@@ -943,10 +1002,6 @@
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
-}
-
-.purchase-card__pill--disabled {
-  color: var(--ink-dim);
 }
 
 .purchase-card__warning {

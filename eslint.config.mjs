@@ -149,6 +149,7 @@ const projectGlobals = {
   // logic/actions.js
   sendToWorkInProgress: 'readonly',
   rollbackItem: 'readonly',
+  rollbackSendToWork: 'readonly',
 
   // logic/settings/*
   saveSettings: 'readonly',
@@ -161,7 +162,6 @@ const projectGlobals = {
   renderBotStatus: 'readonly',
   refreshUnavailableUsersForce: 'readonly',
   autoMapFields: 'readonly',
-  createField: 'readonly',
   runManualAbsenceCheck: 'readonly',
   forceCreateBot: 'readonly',
   testBotSend: 'readonly',
@@ -177,6 +177,7 @@ const projectGlobals = {
   loadMorePurchases: 'readonly',
   renderGrid: 'readonly',
   renderTable: 'readonly',
+  hasBeenSentToWork: 'readonly',
   getPurchaseCardStatus: 'readonly',
   isTerminalStage: 'readonly',
   switchTab: 'readonly',

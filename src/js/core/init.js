@@ -202,6 +202,23 @@ function autoMapInitFields() {
   return changed;
 }
 
+const SETTINGS_ID_FIELDS = ['chatId', 'botId', 'clientId'];
+
+function isEmptySettingValue(value) {
+  return value === undefined || value === null || String(value).trim() === '';
+}
+
+// Восстанавливает пустые ID-поля из локального backup. Непустые значения не трогает.
+function restoreEmptySettingsFields(target, backup) {
+  if (!target || !backup || typeof backup !== 'object') return target;
+  SETTINGS_ID_FIELDS.forEach(function (field) {
+    if (isEmptySettingValue(target[field]) && !isEmptySettingValue(backup[field])) {
+      target[field] = backup[field];
+    }
+  });
+  return target;
+}
+
 function loadSettingsWithFallback() {
   return new Promise(function (resolve) {
     BX24.callMethod('app.option.get', {}, function (res) {
@@ -210,6 +227,11 @@ function loadSettingsWithFallback() {
         try {
           const parsedSettings = JSON.parse(res.data().settings);
           settings = { ...settings, ...parsedSettings };
+          // Пустые chatId/botId/clientId в общем источнике не должны затирать локальные ID.
+          try {
+            const backupRaw = localStorage.getItem('purchase_settings_backup');
+            if (backupRaw) restoreEmptySettingsFields(settings, JSON.parse(backupRaw));
+          } catch (e) {}
           delete settings.clientSecret;
           loaded = true;
           logAction('Настройки загружены из app.option', 'success');
@@ -246,12 +268,25 @@ function loadSettingsWithFallback() {
 // Обе — function-декларации (hoisted). Т.к. init.js собирается позже bot.js,
 // побеждает эта версия. Логика одинаковая, поэтому безопасно. При рефакторинге
 // стоит оставить одну (в этом модуле).
+let sharedSettingsWriteUnavailableLogged = false;
+
 function saveSettingsToBoth() {
   const json = JSON.stringify(settings);
   try {
     localStorage.setItem('purchase_settings_backup', json);
   } catch (e) {
     logAction('Ошибка сохранения backup в localStorage', 'error');
+  }
+  // У не-администратора app.option.set даёт ACCESS_DENIED — пишем только локально.
+  if (typeof actualRoles !== 'undefined' && actualRoles && actualRoles.isAdmin === false) {
+    if (!sharedSettingsWriteUnavailableLogged) {
+      sharedSettingsWriteUnavailableLogged = true;
+      logAction(
+        'Общая запись настроек (app.option) недоступна для не-администратора — сохранено только в localStorage',
+        'info',
+      );
+    }
+    return;
   }
   try {
     BX24.callMethod('app.option.set', { options: { settings: json } }, function (res) {
@@ -279,17 +314,16 @@ function syncClientIdAndBuild() {
   }
   const savedBuild = (settings.lastBuildId || '').trim();
   if ((savedBuild && savedBuild !== APP_BUILD_ID) || !savedBuild) {
+    // Смена сборки НЕ сбрасывает кэш бота: clearBotCache — только явное ручное действие,
+    // иначе при каждом обновлении архива пересоздаются личные чаты.
     logAction(
       'Обнаружено обновление архива (' +
         (savedBuild || 'первый запуск') +
         ' → ' +
         APP_BUILD_ID +
-        '). Сбрасываю кэш бота.',
+        '). Кэш бота не сбрасывается.',
       'info',
     );
-    try {
-      if (typeof clearBotCache === 'function') clearBotCache();
-    } catch (e) {}
     settings.lastBuildId = APP_BUILD_ID;
     saveSettingsToBoth();
   } else if (liveId && liveId !== savedId) {
@@ -456,6 +490,80 @@ function init() {
           }
         }
 
+        function ensureCurrentUserInAllUsers() {
+          if (typeof window.mergeCurrentUserIntoList === 'function') {
+            allUsers = window.mergeCurrentUserIntoList(allUsers, currentUser);
+          } else if (
+            currentUser &&
+            !allUsers.some((u) => String(u && u.ID) === String(currentUser.ID))
+          ) {
+            allUsers = (allUsers || []).concat([currentUser]);
+          }
+          if (currentUser && currentUser.ID && !userNames[currentUser.ID]) {
+            userNames[currentUser.ID] =
+              `${currentUser.NAME || ''} ${currentUser.LAST_NAME || ''}`.trim();
+          }
+        }
+
+        function indexUserDirectory(users) {
+          (users || []).forEach((u) => {
+            if (!u || u.ID === undefined || u.ID === null) return;
+            userNames[u.ID] = `${u.NAME || ''} ${u.LAST_NAME || ''}`.trim();
+            if (u.UF_DEPARTMENT && Array.isArray(u.UF_DEPARTMENT) && u.UF_DEPARTMENT.length > 0) {
+              const deptNames = u.UF_DEPARTMENT.map((dId) => {
+                const dept = departments.find((d) => String(d.ID) === String(dId));
+                return dept ? dept.NAME : '';
+              }).filter((n) => n);
+              if (deptNames.length > 0) userDepts[u.ID] = deptNames.join(', ');
+            }
+          });
+          if (!userDepts[currentUser.ID] && currentUser && currentUser.UF_DEPARTMENT) {
+            const dIds = Array.isArray(currentUser.UF_DEPARTMENT)
+              ? currentUser.UF_DEPARTMENT
+              : [currentUser.UF_DEPARTMENT];
+            const deptNames = dIds
+              .map((dId) => {
+                const dept = departments.find((d) => String(d.ID) === String(dId));
+                return dept ? dept.NAME : '';
+              })
+              .filter((n) => n);
+            if (deptNames.length > 0) userDepts[currentUser.ID] = deptNames.join(', ');
+          }
+        }
+
+        function refreshUsersListInBackground() {
+          if (typeof window.fetchAllBitrixUsers !== 'function') return;
+          window.fetchAllBitrixUsers(
+            ['ID', 'NAME', 'LAST_NAME', 'SECOND_NAME', 'UF_DEPARTMENT', 'ACTIVE'],
+            (users) => {
+              allUsers = Array.isArray(users) ? users : [];
+              allUsersComplete = true;
+              allUsers.sort((a, b) => {
+                const lastName = String(a.LAST_NAME || '').localeCompare(
+                  String(b.LAST_NAME || ''),
+                  'ru',
+                );
+                if (lastName) return lastName;
+                return String(a.NAME || '').localeCompare(String(b.NAME || ''), 'ru');
+              });
+              ensureCurrentUserInAllUsers();
+              indexUserDirectory(allUsers);
+              saveToCacheWithTimestamp();
+              if (typeof window.renderUnavailableUsers === 'function')
+                window.renderUnavailableUsers();
+              logAction(`Фоновое обновление пользователей: ${allUsers.length}`, 'info');
+            },
+            (error) => {
+              allUsersComplete = false;
+              ensureCurrentUserInAllUsers();
+              if (typeof window.renderUnavailableUsers === 'function')
+                window.renderUnavailableUsers();
+              logAction('Фоновое обновление пользователей не удалось: ' + error, 'error');
+            },
+            'metadata-bg',
+          );
+        }
+
         if (useCache) {
           applyActualFieldsFromMapping();
           if (autoMapInitFields()) {
@@ -463,6 +571,8 @@ function init() {
             saveToCacheWithTimestamp();
           }
           checkUserRoles();
+          ensureCurrentUserInAllUsers();
+          refreshUsersListInBackground();
           refreshUnavailableUsers(function () {
             setLoadingStep(5, 5);
             if (typeof window.renderUnavailableUsers === 'function')
@@ -537,7 +647,7 @@ function init() {
             window.fetchAllBitrixUsers(
               ['ID', 'NAME', 'LAST_NAME', 'SECOND_NAME', 'UF_DEPARTMENT', 'ACTIVE'],
               (users) => {
-                allUsers = users || [];
+                allUsers = Array.isArray(users) ? users : [];
                 allUsersComplete = true;
                 allUsers.sort((a, b) => {
                   const lastName = String(a.LAST_NAME || '').localeCompare(
@@ -547,37 +657,15 @@ function init() {
                   if (lastName) return lastName;
                   return String(a.NAME || '').localeCompare(String(b.NAME || ''), 'ru');
                 });
-                allUsers.forEach((u) => {
-                  userNames[u.ID] = `${u.NAME} ${u.LAST_NAME}`;
-                  if (
-                    u.UF_DEPARTMENT &&
-                    Array.isArray(u.UF_DEPARTMENT) &&
-                    u.UF_DEPARTMENT.length > 0
-                  ) {
-                    const deptNames = u.UF_DEPARTMENT.map((dId) => {
-                      const dept = departments.find((d) => String(d.ID) === String(dId));
-                      return dept ? dept.NAME : '';
-                    }).filter((n) => n);
-                    if (deptNames.length > 0) userDepts[u.ID] = deptNames.join(', ');
-                  }
-                });
-                if (!userDepts[currentUser.ID] && currentUser.UF_DEPARTMENT) {
-                  const dIds = Array.isArray(currentUser.UF_DEPARTMENT)
-                    ? currentUser.UF_DEPARTMENT
-                    : [currentUser.UF_DEPARTMENT];
-                  const deptNames = dIds
-                    .map((dId) => {
-                      const dept = departments.find((d) => String(d.ID) === String(dId));
-                      return dept ? dept.NAME : '';
-                    })
-                    .filter((n) => n);
-                  if (deptNames.length > 0) userDepts[currentUser.ID] = deptNames.join(', ');
-                }
-                logAction(`Загружено пользователей: ${allUsers.length} (все активные)`, 'info');
+                ensureCurrentUserInAllUsers();
+                indexUserDirectory(allUsers);
+                logAction(`Загружено пользователей: ${allUsers.length} (все страницы)`, 'info');
                 finishMetadata();
               },
               (error) => {
                 allUsersComplete = false;
+                ensureCurrentUserInAllUsers();
+                indexUserDirectory(allUsers);
                 logAction('Ошибка загрузки сотрудников: ' + error, 'error');
                 finishMetadata();
               },
@@ -706,6 +794,7 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') closeUserMenu();
 });
 
+window.restoreEmptySettingsFields = restoreEmptySettingsFields;
 window.toggleUserMenu = toggleUserMenu;
 window.closeUserMenu = closeUserMenu;
 window.applyActualFieldsFromMapping = applyActualFieldsFromMapping;

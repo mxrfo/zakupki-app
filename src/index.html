@@ -425,42 +425,65 @@
       role="dialog"
       aria-modal="true"
       aria-labelledby="view-title"
+      aria-describedby="view-modal-desc"
     >
+      <p id="view-modal-desc" class="sr-only">
+        Детальная панель просмотра закупки: данные закупки, позиции, участники и маршрут стадий.
+      </p>
       <div class="modal modal-xl purchase-modal__dialog" id="view-modal-content">
-        <div class="modal-header purchase-modal__header">
+        <header class="modal-header purchase-modal__header">
           <div class="purchase-modal__heading">
-            <h2 id="view-title">Детали закупки</h2>
-            <span class="purchase-modal__status" id="view-status"></span>
-            <div
-              class="purchase-modal__progress purchase-modal__progress--header"
-              id="view-stage-progress"
-              aria-hidden="true"
-            ></div>
+            <h2 id="view-title" class="purchase-modal__title">Детали закупки</h2>
+            <div class="purchase-modal__stage-line">
+              <span class="purchase-modal__status" id="view-status"></span>
+              <span class="purchase-modal__step" id="view-stage-step"></span>
+            </div>
+            <div class="purchase-modal__progress" id="view-stage-progress" aria-hidden="true"></div>
           </div>
-          <button
-            class="btn-close purchase-modal__close"
-            onclick="closeModal('modal-view')"
-            type="button"
-            aria-label="Закрыть"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
+          <div class="purchase-modal__tools">
+            <button
+              class="btn-close purchase-modal__close"
+              onclick="closeViewModal()"
+              type="button"
+              aria-label="Закрыть"
             >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
-        </div>
-        <div class="modal-body" id="view-body"></div>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+            <div class="purchase-modal__menu" id="view-menu">
+              <button
+                class="purchase-modal__menu-trigger"
+                id="view-menu-trigger"
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="view-menu-list"
+                aria-label="Дополнительные действия"
+                title="Дополнительные действия"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <circle cx="5" cy="12" r="1.5" />
+                  <circle cx="12" cy="12" r="1.5" />
+                  <circle cx="19" cy="12" r="1.5" />
+                </svg>
+              </button>
+              <div class="purchase-modal__menu-list" id="view-menu-list" role="menu" hidden></div>
+            </div>
+          </div>
+        </header>
+        <div class="modal-body purchase-modal__body" id="view-body"></div>
         <div class="modal-footer purchase-modal__footer">
           <div class="purchase-modal__files" id="view-files"></div>
-          <div class="purchase-modal__totals" id="view-totals" aria-label="Итоги закупки"></div>
           <div class="purchase-modal__actions" id="view-actions"></div>
           <div class="purchase-modal__nav">
             <button
@@ -482,13 +505,6 @@
               ›
             </button>
           </div>
-          <button
-            class="btn purchase-modal__close-bottom"
-            onclick="closeModal('modal-view')"
-            type="button"
-          >
-            Закрыть
-          </button>
         </div>
       </div>
     </div>
@@ -579,7 +595,8 @@
                   placeholder="Например: оборудование и комплектующие для участка №3"
                 />
               </div>
-              <details class="ai-inline">
+              <!-- ИИ-парсинг скрыт до появления расширения; логика в ai-parser.js сохранена. -->
+              <details class="ai-inline" hidden>
                 <summary class="ai-inline__head">
                   <span class="ai-inline__title">
                     <svg
@@ -767,64 +784,71 @@
                   Добавить позицию
                 </button>
                 <span class="capture-bridge">
-                  <span class="capture-bridge-label">Код:</span>
-                  <code id="capture-bridge-code" class="capture-bridge-code">--------</code>
-                  <button type="button" class="btn btn-sm" id="capture-bridge-copy">
-                    Скопировать
-                  </button>
-                  <button type="button" class="btn btn-sm" id="capture-bridge-refresh">
-                    Обновить
-                  </button>
-                  <button
-                    type="button"
-                    class="capture-bridge-setup-toggle"
-                    id="capture-bridge-setup-toggle"
-                    aria-expanded="false"
-                    aria-controls="capture-bridge-setup"
+                  <a
+                    id="capture-bridge-open-collector"
+                    class="btn btn-sm"
+                    href="#"
+                    target="_blank"
+                    rel="noopener"
+                    >Установить расширение</a
                   >
-                    Настроить захват
-                  </button>
                   <button type="button" class="btn btn-sm" id="capture-bridge-apply" hidden>
                     Применить захват (0)
                   </button>
-                  <span id="capture-bridge-status" class="capture-bridge-status" aria-live="polite"
+                  <button
+                    type="button"
+                    class="capture-icon-btn"
+                    id="capture-bridge-refresh"
+                    title="Обновить захваты"
+                    aria-label="Обновить захваты"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                      <polyline points="21 3 21 9 15 9" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="capture-icon-btn"
+                    id="capture-bridge-clear"
+                    title="Очистить очередь захватов"
+                    aria-label="Очистить очередь захватов"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <polyline points="3 6 5 6 21 6" />
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                      <path d="M10 11v6" />
+                      <path d="M14 11v6" />
+                      <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                    </svg>
+                  </button>
+                  <span
+                    id="capture-bridge-status"
+                    class="capture-bridge-status"
+                    aria-live="polite"
+                    hidden
                     >Синхронизация: не выполнялась</span
                   >
-                  <div class="capture-bridge-setup" id="capture-bridge-setup" hidden>
-                    <input
-                      type="text"
-                      id="capture-bridge-code-input"
-                      class="capture-bridge-code-input"
-                      maxlength="8"
-                      placeholder="AB2CDE34"
-                      autocomplete="off"
-                      spellcheck="false"
-                    />
-                    <button type="button" class="btn btn-sm" id="capture-bridge-code-save">
-                      Сохранить код
-                    </button>
-                                        <a
-                      id="capture-bridge-open-collector"
-                      class="btn btn-sm"
-                      href="#"
-                      target="_blank"
-                      rel="noopener"
-                      >Открыть окно захвата</a
-                    >
-<a
-                      id="capture-bridge-bookmarklet"
-                      class="capture-bridge-bookmarklet"
-                      href="#"
-                      draggable="true"
-                      >Закладка: Захватить</a
-                    >
-                    <button type="button" class="btn btn-sm" id="capture-bridge-clear">
-                      Очистить
-                    </button>
-                    <p class="capture-bridge-setup-hint">
-                      Открой ссылку один раз — код сохранится в окне захвата автоматически.
-                    </p>
-                  </div>
                 </span>
               </div>
             </div>
@@ -953,14 +977,20 @@
     </div>
     <div
       id="modal-data"
-      class="modal-overlay"
+      class="modal-overlay data-modal"
       role="dialog"
       aria-modal="true"
       aria-labelledby="data-modal-title"
     >
       <div class="modal modal-xl">
-        <div class="modal-header">
-          <h2 id="data-modal-title">Сбор данных и расчёт</h2>
+        <div class="modal-header data-modal__header">
+          <div class="data-modal__heading">
+            <div class="data-modal__title-row">
+              <h2 id="data-modal-title">Сбор данных и расчёт</h2>
+              <span class="data-modal__badge" id="data-modal-badge">№ · ST-02</span>
+            </div>
+            <p class="data-modal__sub" id="data-modal-sub">Заполнено: 0 позиций</p>
+          </div>
           <button
             class="btn-close"
             onclick="closeModal('modal-data')"
@@ -981,77 +1011,145 @@
             </svg>
           </button>
         </div>
-        <form id="form-data" onsubmit="submitData(event)">
+        <form id="form-data" class="data-modal__form" onsubmit="submitData(event)">
           <div class="modal-body">
             <input type="hidden" id="data-id" />
-            <div class="modal-summary">
-              <div class="modal-summary-title" id="data-modal-title-inner">Закупка</div>
-              <div class="modal-summary-desc" id="data-modal-desc">Описание</div>
-            </div>
-            <div class="calc-main-block">
-              <h4 class="section-title">Основные данные расчёта</h4>
-              <div class="form-row-calc">
-                <div class="form-group form-col-no-margin">
-                  <label for="data-amount-product">Сумма товаров (без доставки) *</label>
-                  <div class="unit-input">
-                    <input
-                      type="number"
-                      id="data-amount-product"
-                      required
-                      step="0.01"
-                      min="0"
-                      placeholder="0.00"
-                      oninput="refreshDataSumSummary()"
-                    />
-                    <span class="unit">₽</span>
-                  </div>
-                </div>
-                <div class="form-group form-col-no-margin">
-                  <label for="data-amount-delivery">Сумма доставки</label>
-                  <div class="unit-input">
-                    <input
-                      type="number"
-                      id="data-amount-delivery"
-                      step="0.01"
-                      min="0"
-                      placeholder="0.00"
-                      oninput="refreshDataSumSummary()"
-                    />
-                    <span class="unit">₽</span>
-                  </div>
-                </div>
+            <section class="data-purchase-strip" aria-label="Закупка">
+              <div class="data-purchase-strip__main">
+                <div class="data-purchase-strip__eyebrow">Закупка</div>
+                <div class="data-purchase-strip__title" id="data-modal-title-inner">Закупка</div>
+                <div class="data-purchase-strip__desc" id="data-modal-desc">Описание</div>
               </div>
-              <div class="data-sum-summary" id="data-sum-summary" role="status"></div>
-            </div>
-            <details class="admin-section mb-0">
-              <summary>Детализация закупки (нажмите, чтобы развернуть и редактировать)</summary>
-              <div class="section-content">
+              <div class="data-purchase-strip__aside">
+                <p class="data-purchase-strip__hint" id="data-modal-hint">
+                  Укажите цены и поставщиков, проверьте итог перед отправкой
+                </p>
+              </div>
+            </section>
+            <section class="data-kpi" aria-label="Суммы закупки">
+              <div class="data-kpi__card">
+                <div class="data-kpi__head">
+                  <label class="data-kpi__label" for="data-amount-product">
+                    Сумма товаров (без доставки) <span class="data-kpi__req">*</span>
+                  </label>
+                </div>
+                <div class="unit-input data-kpi__field">
+                  <input
+                    type="number"
+                    id="data-amount-product"
+                    required
+                    step="0.01"
+                    min="0"
+                    placeholder="0.00"
+                    oninput="refreshDataSumSummary()"
+                  />
+                  <span class="unit">₽</span>
+                </div>
+                <p class="data-kpi__hint">Рассчитывается из таблицы, можно править вручную</p>
+              </div>
+              <div class="data-kpi__card">
+                <div class="data-kpi__head">
+                  <label class="data-kpi__label" for="data-amount-delivery">Сумма доставки</label>
+                </div>
+                <div class="unit-input data-kpi__field">
+                  <input
+                    type="number"
+                    id="data-amount-delivery"
+                    step="0.01"
+                    min="0"
+                    placeholder="0.00"
+                    oninput="refreshDataSumSummary()"
+                  />
+                  <span class="unit">₽</span>
+                </div>
+                <p class="data-kpi__hint">Добавляется к итогу отдельной строкой</p>
+              </div>
+              <div class="data-kpi__card data-kpi__card--total">
+                <div class="data-kpi__head">
+                  <span class="data-kpi__label" id="data-kpi-total-label"
+                    >Итого к согласованию</span
+                  >
+                </div>
+                <div class="data-kpi__total">
+                  <span id="data-kpi-total">0</span><span class="data-kpi__currency">₽</span>
+                </div>
+                <p class="data-kpi__hint">Сумма товаров и доставки</p>
+              </div>
+            </section>
+            <div class="sr-only" id="data-sum-summary" role="status"></div>
+            <details class="data-details" id="data-details" open>
+              <summary class="data-details__summary">
+                <span class="data-details__heading">
+                  <span class="data-details__label" id="data-details-label"
+                    >Детализация закупки</span
+                  >
+                  <span class="data-details__count-inline" id="data-details-count-inline"></span>
+                </span>
+                <span class="data-details__toggle">
+                  <span class="data-details__toggle-open">Свернуть</span>
+                  <span class="data-details__toggle-closed">Развернуть для редактирования</span>
+                </span>
+              </summary>
+              <div class="data-details__body">
                 <div class="detail-table-wrapper">
                   <table class="detail-table" id="data-detail-table">
                     <thead>
                       <tr>
-                        <th class="col-name">Наименование</th>
-                        <th class="col-purpose">Цель использования</th>
-                        <th class="col-price">Цена с НДС за 1 шт.</th>
-                        <th class="col-qty">Количество</th>
-                        <th class="col-total">Всего</th>
-                        <th class="col-supplier">Поставщик</th>
-                        <th class="col-link">Ссылка</th>
-                        <th class="col-actions">Действия</th>
+                        <th class="col-index" scope="col">№</th>
+                        <th class="col-name" scope="col">Наименование *</th>
+                        <th class="col-purpose" scope="col">Цель использования</th>
+                        <th class="col-price" scope="col">Цена с НДС</th>
+                        <th class="col-qty" scope="col">Кол-во</th>
+                        <th class="col-total" scope="col">Сумма</th>
+                        <th class="col-supplier" scope="col">Поставщик</th>
+                        <th class="col-link" scope="col">
+                          Ссылка<span class="sr-only"> на позицию</span>
+                        </th>
+                        <th class="col-actions" scope="col">
+                          <svg
+                            class="col-actions__icon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.6"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+                          </svg>
+                          <span class="sr-only">Удалить позицию</span>
+                        </th>
                       </tr>
                     </thead>
-                    <tbody id="data-detail-tbody"></tbody>
+                    <tbody id="data-detail-tbody" oninput="refreshDataSumSummary()"></tbody>
                   </table>
                 </div>
-                <button type="button" class="btn btn-sm" onclick="addDataDetailRow()">
-                  + Добавить строку
-                </button>
+                <div class="data-details__actions">
+                  <span class="data-details__count" id="data-details-count">0 позиций</span>
+                  <button
+                    type="button"
+                    class="btn btn-sm data-details__add"
+                    onclick="addDataDetailRow()"
+                  >
+                    + Добавить позицию
+                  </button>
+                </div>
               </div>
             </details>
           </div>
-          <div class="modal-footer">
-            <button type="button" class="btn" onclick="closeModal('modal-data')">Отмена</button>
-            <button type="submit" class="btn btn-primary">Отправить на согласование</button>
+          <div class="modal-footer data-modal__footer">
+            <div class="data-modal__footer-total">
+              <span class="data-modal__footer-label">Позиций</span>
+              <span id="data-footer-count">0</span>
+              <span class="data-modal__footer-sep" aria-hidden="true">·</span>
+              <span class="data-modal__footer-label">Итого</span>
+              <span class="data-modal__footer-amount" id="data-footer-total">0 ₽</span>
+            </div>
+            <div class="data-modal__footer-actions">
+              <button type="button" class="btn" onclick="closeModal('modal-data')">Отмена</button>
+              <button type="submit" class="btn btn-primary">Отправить на согласование</button>
+            </div>
           </div>
         </form>
       </div>
@@ -1494,6 +1592,15 @@
             >
               Логи
             </button>
+            <button
+              type="button"
+              class="admin-tab"
+              data-tab="extension-sessions"
+              onclick="switchAdminTab('extension-sessions')"
+              role="tab"
+            >
+              Сессии
+            </button>
           </div>
           <div class="admin-panel active" data-panel="main" role="tabpanel">
             <div class="flex-row-wrap">
@@ -1544,16 +1651,16 @@
             </div>
           </div>
           <div class="admin-panel" data-panel="roles" role="tabpanel">
-            <div class="table-view">
+            <div class="table-view settings-table-wrap thin-scroll">
               <table class="settings-table" id="dept-roles-table">
                 <thead>
                   <tr>
                     <th>Отдел</th>
                     <th>Краткое имя</th>
-                    <th>Выводить</th>
+                    <th class="tc">Выводить</th>
                     <th>Руководитель</th>
                     <th>Менеджер по ум.</th>
-                    <th class="text-center">Экономисты?</th>
+                    <th class="tc">Экономисты?</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -1568,16 +1675,9 @@
               <button type="button" class="btn btn-sm btn-primary" onclick="autoMapFields()">
                 Автонастроить маппинг
               </button>
-              <button type="button" class="btn btn-sm" onclick="createField('delegateHistory')">
-                Создать поле «История делегирований»
-              </button>
-              <button type="button" class="btn btn-sm" onclick="createField('detailSupplier')">
-                Создать поле «Поставщик»
-              </button>
             </div>
-            <p class="field-hint">Статус полей CRM:</p>
+            <p class="field-hint">Статус и сопоставление полей CRM:</p>
             <div id="fields-status-container"></div>
-            <p class="field-hint" style="margin: 16px 0 8px">Сопоставление полей CRM:</p>
             <div id="mapping-container"></div>
           </div>
           <div class="admin-panel" data-panel="deps" role="tabpanel">
@@ -1596,20 +1696,38 @@
               Проверить отсутствия сейчас
             </button>
             <p class="field-hint" style="margin: 10px 0" id="absence-meta"></p>
+            <div class="settings-divider absence-config">
+              <div class="form-group">
+                <label for="set-absence-field">Код доп. поля статуса отсутствия (не обяз.)</label>
+                <input
+                  type="text"
+                  id="set-absence-field"
+                  placeholder="доп. UF_* поле; Bitrix24 absent и UF_ABSENCE уже учитываются"
+                />
+              </div>
+              <div class="form-group">
+                <label for="set-absence-values">Значения доп. поля, означающие отсутствие</label>
+                <input
+                  type="text"
+                  id="set-absence-values"
+                  placeholder="отпуск,больничный,командировка"
+                />
+              </div>
+            </div>
             <div id="unavailable-users-container" class="scroll-container"></div>
           </div>
           <div class="admin-panel" data-panel="bot" role="tabpanel">
             <p class="field-hint" style="margin-bottom: 8px">Статус чат-бота:</p>
             <div class="bot-status-box" id="bot-status-box"></div>
-            <div class="flex-row-sm">
+            <div class="flex-row-sm bot-actions-row">
               <button type="button" class="btn btn-sm btn-primary" onclick="forceCreateBot()">
                 Создать бота сейчас
               </button>
+              <button type="button" class="btn btn-sm" onclick="forceCreateGroupChat()">
+                Проверить групповой чат
+              </button>
               <button type="button" class="btn btn-sm" onclick="testBotSend()">
                 Тестовое сообщение себе
-              </button>
-              <button type="button" class="btn btn-sm btn-danger" onclick="resetBotChat()">
-                Сбросить чат бота
               </button>
               <button
                 type="button"
@@ -1618,7 +1736,11 @@
               >
                 Открыть карточку ботов
               </button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="resetBotChat()">
+                Сбросить чат бота
+              </button>
             </div>
+            <div id="bot-chats-container"></div>
             <div class="form-group">
               <label for="set-botid">ID чат-бота (если авто-поиск не сработал)</label>
               <input type="number" id="set-botid" placeholder="например 345" />
@@ -1639,22 +1761,6 @@
               <input type="text" id="set-bothandler" placeholder="пусто = текущий URL приложения" />
               <div class="field-hint">Обязателен при eventMode=fetch.</div>
             </div>
-            <div class="form-group">
-              <label for="set-absence-field">Код доп. поля статуса отсутствия (не обяз.)</label>
-              <input
-                type="text"
-                id="set-absence-field"
-                placeholder="доп. UF_* поле, если используется; Bitrix24 absent и UF_ABSENCE уже учитываются"
-              />
-            </div>
-            <div class="form-group">
-              <label for="set-absence-values">Значения доп. поля, означающие отсутствие</label>
-              <input
-                type="text"
-                id="set-absence-values"
-                placeholder="отпуск,больничный,командировка"
-              />
-            </div>
           </div>
           <div class="admin-panel" data-panel="stages" role="tabpanel">
             <p class="field-hint" style="margin-bottom: 10px">
@@ -1671,6 +1777,15 @@
               <span class="field-hint" id="logs-count">0 записей</span>
             </div>
             <div class="logs-container" id="logs-container"></div>
+          </div>
+          <div class="admin-panel" data-panel="extension-sessions" role="tabpanel">
+            <div class="flex-row-wrap" style="align-items: center; margin-bottom: 8px">
+              <button type="button" class="btn btn-sm" onclick="refreshExtensionSessions()">
+                Обновить
+              </button>
+              <span class="field-hint" id="extension-sessions-meta"></span>
+            </div>
+            <div id="extension-sessions-container" class="thin-scroll"></div>
           </div>
         </div>
         <div class="modal-footer settings-modal__footer">
@@ -1731,6 +1846,7 @@
     <script src="src/js/logic/settings/deps.js" defer></script>
     <script src="src/js/logic/settings/absence.js" defer></script>
     <script src="src/js/logic/settings/bot.js" defer></script>
+    <script src="src/js/logic/settings/extension-sessions.js" defer></script>
     <script src="src/js/logic/actions.js" defer></script>
     <script src="src/js/core/init.js" defer></script>
   </body>

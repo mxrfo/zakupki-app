@@ -606,7 +606,78 @@ function rollbackItem(id) {
   );
 }
 
+// Откат отправки в работу (только стадия «Создание»): снимает отметку
+// «отправлено» (ID задачи выбора сотрудника и назначенного менеджера) и
+// удаляет созданную задачу руководителю. После этого создатель снова видит
+// кнопки редактирования/удаления и «В работу».
+function rollbackSendToWork(id) {
+  const item = items.find((i) => i.id == id);
+  if (!item) {
+    showToast('Закупка не найдена', 'error');
+    return;
+  }
+  const stage = spStages[item.stageId];
+  const stName = stage
+    ? String(stage.name || '')
+        .toLowerCase()
+        .replace(/ё/g, 'е')
+    : '';
+  if (!stName.includes('создание')) {
+    showToast('Откат отправки доступен только на стадии создания', 'error');
+    return;
+  }
+  const taskIdRaw = actualFields.taskVyborSotr ? item[actualFields.taskVyborSotr] : null;
+  const taskId = taskIdRaw && String(taskIdRaw).match(/^\d+$/) ? parseInt(taskIdRaw, 10) : null;
+  const confirmed = confirm(
+    taskId
+      ? `Откатить отправку в работу? Задача ${taskId} будет удалена, а закупка вернётся в состояние «не отправлена».`
+      : 'Откатить отправку в работу? Закупка вернётся в состояние «не отправлена».',
+  );
+  if (!confirmed) return;
+
+  const fields = {};
+  if (actualFields.taskVyborSotr && fieldDefs[actualFields.taskVyborSotr]) {
+    fields[actualFields.taskVyborSotr] = null;
+  }
+  if (actualFields.manager && fieldDefs[actualFields.manager]) {
+    fields[actualFields.manager] = null;
+  }
+  if (!Object.keys(fields).length) {
+    showToast('Поля отправки не найдены в CRM — проверьте маппинг taskVyborSotr/manager', 'error');
+    return;
+  }
+
+  BX24.callMethod(
+    'crm.item.update',
+    { entityTypeId: ENTITY_TYPE_ID, id: parseInt(id, 10), fields: fields },
+    (res) => {
+      if (res.error()) {
+        showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
+        return;
+      }
+      if (taskId) {
+        BX24.callMethod('tasks.task.delete', { taskId: taskId }, (taskRes) => {
+          if (taskRes.error()) {
+            logAction(
+              'Не удалось удалить задачу ' +
+                taskId +
+                ' при откате отправки: ' +
+                getApiErrorMessage(taskRes),
+              'error',
+            );
+          } else {
+            logAction('Задача ' + taskId + ' удалена при откате отправки в работу', 'success');
+          }
+        });
+      }
+      showToast('Отправка в работу откачена');
+      loadAllData();
+    },
+  );
+}
+
 window.submitAction = submitAction;
 window.rollbackItem = rollbackItem;
+window.rollbackSendToWork = rollbackSendToWork;
 window.getStageIdByName = getStageIdByName;
 window.getNextStageId = getNextStageId;

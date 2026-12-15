@@ -23,3 +23,11 @@ test-results/
 
 # Скрытый scratch-каталог агентов
 .superpowers/
+
+# Собранный пакет расширения (генерируется из extension/)
+extension.crx
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example

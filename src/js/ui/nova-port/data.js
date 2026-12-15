@@ -67,6 +67,30 @@ var novaStageFilter = '';
     return /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(String(value || '')) ? value : '';
   }
 
+  // Короткое обозначение реальной стадии для OLED: ключевые слова — в приоритете,
+  // иначе реальное имя с обрезкой (плашка в сцене дополнительно режет по ширине).
+  function screenStageShortName(label) {
+    var raw = String(label || '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    var normalized = raw.toLowerCase().replace(/ё/g, 'е');
+    var rules = [
+      [/счет/, 'СЧЁТ'],
+      [/загруз/, 'ЗАГРУЗКА'],
+      [/соглас/, 'СОГЛАСОВАНИЕ'],
+      [/достав/, 'ДОСТАВКА'],
+      [/создан/, 'СОЗДАНИЕ'],
+      [/корректир/, 'КОРРЕКТИРОВКА'],
+      [/ожида/, 'ОЖИДАНИЕ'],
+      [/получ/, 'ПОЛУЧЕНИЕ'],
+      [/оплат/, 'ОПЛАТА'],
+    ];
+    for (var i = 0; i < rules.length; i += 1) {
+      if (rules[i][0].test(normalized)) return rules[i][1];
+    }
+    return raw.toUpperCase().slice(0, 18);
+  }
+
   function metaForStage(stageId) {
     var idx = stageIndex(stageId);
     var slot = slotForIndex(idx);
@@ -83,7 +107,7 @@ var novaStageFilter = '';
       slot: idx + 1,
       order: idx + 1,
       label: String(label),
-      shortName: slot.shortName,
+      shortName: screenStageShortName(label),
       shortLabel: String(label).toUpperCase().slice(0, 26),
       color: color,
       crmColor: crmColor,
@@ -172,6 +196,7 @@ var novaStageFilter = '';
     isPurchaseOverdue: isPurchaseOverdue,
     getNovaStageMeta: getNovaStageMeta,
     getNovaStageCode: getNovaStageCode,
+    screenStageShortName: screenStageShortName,
   };
 
   window.getNovaStageMeta = getNovaStageMeta;

@@ -121,8 +121,18 @@
   outline-offset: 2px;
 }
 
+/* Подложка счётчика — сплошной светлый фон кнопок пейджера: на тёмно-синей
+   открытой крышке полупрозрачная подложка позволяла цифрам тонуть. */
 .stage-pager__status {
-  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-btn);
+  background: var(--surface);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--ink);
@@ -153,10 +163,14 @@
   cursor: grabbing;
 }
 
+/* Стрелки стоят в нижних углах канваса, а не по центру: полоса OLED соседних
+   боксов занимает примерно 42–65% высоты вьюпорта, и круглые кнопки по центру
+   перекрывали экраны крайних боксов. Внизу (bottom: 12px) они ниже любого OLED. */
 .stage-arrow {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
+  top: auto;
+  bottom: 12px;
+  transform: none;
   z-index: var(--z-dock);
   display: inline-flex;
   align-items: center;
@@ -181,7 +195,7 @@
 }
 
 .stage-arrow:active {
-  transform: translateY(-50%) scale(0.94);
+  transform: scale(0.94);
 }
 
 .stage-arrow:disabled {
@@ -195,11 +209,11 @@
 }
 
 .stage-arrow--prev {
-  left: 0;
+  left: 8px;
 }
 
 .stage-arrow--next {
-  right: 0;
+  right: 8px;
 }
 
 /* ── Док действий ──────────────────────────────────────── */
@@ -218,6 +232,16 @@
   padding: 6px;
   border: 1px solid var(--line-strong);
   background: var(--surface);
+  transition:
+    opacity var(--dur-base) ease,
+    filter var(--dur-base) ease;
+}
+
+/* При открытом drawer #nova-dock приглушён и неактивен: решения дублируются в футере панели. */
+body.nova-detail-open .action-dock {
+  opacity: 0.38;
+  filter: saturate(0.55);
+  pointer-events: none;
 }
 
 .action-dock__main {
@@ -383,20 +407,21 @@
   color: #9a3412;
 }
 
-/* Единый стандарт для действий «Заполнить» и «Загрузить счёт»: жёлтый акцент. */
+/* Единый стандарт действий стадии: цветная иконка, нейтральная рамка,
+   на hover — рамка и приглушённый фон в цвет иконки. */
 .action-dock__btn--warning svg,
 .action-dock__icon--warning {
-  color: var(--st-correction, #ff6d00);
+  color: var(--stage-color, var(--ink));
 }
 
 .action-dock__btn--warning:hover {
-  border-color: var(--st-correction, #ff6d00);
-  background: rgba(255, 109, 0, 0.14);
+  border-color: var(--stage-color, var(--ink));
+  background: color-mix(in srgb, var(--stage-color, var(--ink)) 14%, transparent);
   color: var(--ink);
 }
 
 .action-dock__btn--warning:hover svg {
-  color: var(--st-correction, #ff6d00);
+  color: var(--stage-color, var(--ink));
 }
 
 .action-dock__utility .action-dock__btn {
@@ -520,6 +545,7 @@ body.nova-table-view .stage-viewport {
   .stage-arrow {
     width: 32px;
     height: 32px;
+    bottom: 8px;
   }
   .stage-hint {
     display: none;
@@ -529,6 +555,9 @@ body.nova-table-view .stage-viewport {
   }
   .stage-pager__btn {
     min-width: 40px;
+    height: 40px;
+  }
+  .stage-pager__status {
     height: 40px;
   }
   .action-dock {

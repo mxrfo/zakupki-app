@@ -133,7 +133,7 @@ test('coverageSummary: «N из M» и причины с повторами', ()
   assert.deepEqual(coverage.reasons, ['Нет цены × 2']);
 });
 
-test('summaryForComparison и summaryText: выбрано X из Y, сумма и потенциал', () => {
+test('summaryForComparison и summaryText: выбрано X из Y, сумма и экономия', () => {
   const comparison = {
     items: [
       {
@@ -165,7 +165,7 @@ test('summaryForComparison и summaryText: выбрано X из Y, сумма �
   assert.equal(summary.sumMinimum, 200);
   assert.equal(summary.potential, 100);
   assert.equal(summary.text, 'Выбрано 2 из 2');
-  assert.equal(modal.summaryText(summary), 'Выбрано 2 из 2 · Сумма: 300 ₽ · Потенциал: 100 ₽');
+  assert.equal(modal.summaryText(summary), 'Выбрано 2 из 2 · Сумма: 300 ₽ · Экономия: 100 ₽');
 
   const empty = modal.summaryForComparison(comparison, []);
   assert.equal(empty.selected, 0);

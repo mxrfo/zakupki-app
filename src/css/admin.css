@@ -8,6 +8,15 @@
   height: min(88vh, 900px);
 }
 
+.settings-modal .modal-header {
+  align-items: center;
+  padding: 10px 16px;
+}
+
+.settings-modal .modal-footer {
+  padding: 8px 16px;
+}
+
 .settings-modal__heading {
   display: flex;
   flex-direction: column;
@@ -24,22 +33,16 @@
 }
 
 .settings-modal__footer {
+  flex: none;
   justify-content: flex-end;
   gap: 8px;
-}
-
-.settings-modal__body {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 0;
-  overflow: hidden;
+  border-top: 1px solid var(--line);
 }
 
 .settings-modal__body {
   display: grid;
-  grid-template-columns: 208px minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: 192px minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   gap: 0;
   padding: 0;
   flex: 1 1 auto;
@@ -49,12 +52,12 @@
 
 .admin-tabs {
   grid-column: 1;
-  grid-row: 1;
+  grid-row: 3;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 2px;
-  padding: 10px;
+  padding: 8px;
   overflow-y: auto;
   overflow-x: hidden;
   border-right: 1px solid var(--line);
@@ -110,10 +113,12 @@
 
 .admin-panel {
   grid-column: 2;
-  grid-row: 1;
+  grid-row: 3;
   display: none;
-  padding: 18px 20px;
+  min-width: 0;
+  padding: 14px 16px;
   overflow-y: auto;
+  overflow-x: hidden;
   min-height: 0;
 }
 
@@ -121,10 +126,31 @@
   display: block;
 }
 
+.admin-panel input[type="text"],
+.admin-panel input[type="number"],
+.admin-panel input[type="search"],
+.admin-panel select {
+  height: var(--control-h);
+  min-height: var(--control-h);
+  padding: 4px 8px;
+  font-size: var(--text-sm);
+}
+
+.admin-panel .form-group {
+  margin-bottom: 10px;
+}
+
 .settings-divider {
   margin: 14px 0;
   padding-top: 12px;
   border-top: 1px solid var(--line);
+}
+
+.settings-divider.absence-config,
+.absence-config.settings-divider {
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
 }
 
 .settings-deadline-preview {
@@ -151,24 +177,32 @@
   border: 1px solid rgba(255, 109, 0, 0.35);
 }
 
-.settings-modal__footer {
-  flex: none;
-  border-top: 1px solid var(--line);
-}
-
 .settings-modal__save {
   min-width: 140px;
 }
 
 /* ── Таблицы настроек ─────────────────────────────────── */
 
+/* Обёртка ролей: таблица скроллится внутри панели, а не выпихивает модалку. */
+.settings-table-wrap {
+  margin-top: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+}
+
 .settings-table {
+  width: 100%;
+  border-collapse: collapse;
   font-size: var(--text-sm);
-  min-width: 720px;
+}
+
+.settings-table-wrap .settings-table {
+  min-width: 760px;
 }
 
 .settings-table th {
-  padding: 6px 8px;
+  padding: 7px 8px;
   text-align: left;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
@@ -181,7 +215,8 @@
 }
 
 .settings-table td {
-  padding: 5px 8px;
+  height: 40px;
+  padding: 4px 8px;
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
 }
@@ -193,44 +228,85 @@
 .settings-table input[type="text"],
 .settings-table input[type="number"],
 .settings-table select {
-  min-height: 28px;
-  padding: 3px 6px;
+  height: var(--control-h);
+  min-height: var(--control-h);
+  padding: 4px 6px;
   font-size: var(--text-sm);
 }
 
 .settings-table .short-input {
-  width: 76px;
+  width: 100%;
+  max-width: 96px;
 }
 
 .settings-table .head-select,
 .settings-table .mgr-select {
-  min-width: 150px;
+  width: 100%;
+  min-width: 132px;
 }
 
-.settings-table .tc {
+.settings-table .tc,
+.settings-table th.text-center {
   text-align: center;
+}
+
+.settings-table .tc input[type="checkbox"] {
+  display: block;
+  margin: 0 auto;
 }
 
 .settings-table .dept-name {
   font-weight: 500;
+}
+
+.settings-table .dept-name__text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .settings-table .dept-auto {
+  display: block;
+  margin-top: 2px;
   font-family: var(--font-mono);
   font-size: 10px;
   color: var(--ink-dim);
-  white-space: nowrap;
+}
+
+/* Первая колонка остаётся видимой при горизонтальном скролле таблицы ролей. */
+.settings-table-wrap th:first-child,
+.settings-table-wrap td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 220px;
+  max-width: 220px;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+}
+
+.settings-table-wrap th:first-child {
+  z-index: 2;
+  background: var(--bg);
 }
 
 /* ── Маппинг CRM ────────────────────────────────────── */
 
+.crm-status-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
 .map-item {
   display: grid;
-  grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   align-items: center;
   gap: 10px;
-  padding: 4px 0;
+  padding: 3px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -238,37 +314,42 @@
   border-bottom: 0;
 }
 
-.map-item > span,
-.map-item > label {
+.map-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
   font-size: var(--text-sm);
+}
+
+.map-label__text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.map-label__status {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+}
+
+.map-label__status.ok {
+  color: var(--success);
+}
+
+.map-label__status.bad {
+  color: var(--danger);
 }
 
 .map-select {
-  min-height: 28px;
-  padding: 3px 6px;
+  height: var(--control-h);
+  min-height: var(--control-h);
+  padding: 4px 6px;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-}
-
-.field-status-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: var(--text-sm);
-}
-
-.fs-name {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .fs-badge {
@@ -336,20 +417,20 @@
 /* ── Бот / отсутствия / логи ─────────────────────────── */
 
 .bot-status-box {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
 }
 
 .bot-stat {
   display: flex;
   flex-direction: column;
   gap: 1px;
-  padding: 6px 9px;
+  min-width: 0;
+  padding: 5px 8px;
   border: 1px solid var(--line);
   background: var(--surface);
-  min-width: 130px;
 }
 
 .bot-stat-label {
@@ -364,6 +445,68 @@
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   overflow-wrap: anywhere;
+}
+
+.bot-stat-value--ok {
+  color: var(--success);
+}
+
+.bot-stat-value--bad {
+  color: var(--danger);
+}
+
+.admin-panel[data-panel="bot"] > .flex-row-sm {
+  margin-bottom: 10px;
+}
+
+.admin-panel[data-panel="bot"] .form-group {
+  margin-bottom: 8px;
+  gap: 4px;
+}
+
+.admin-panel[data-panel="bot"] .field-hint {
+  margin-top: 2px;
+}
+
+.absence-config {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  align-items: start;
+}
+
+.absence-config .form-group {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.absence-config label {
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.absence-config input[type="text"] {
+  width: 100%;
+  min-width: 0;
+}
+
+.absence-config__title {
+  margin: 12px 0 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-dim);
+}
+
+.absence-config__note {
+  margin: 0 0 10px;
+}
+
+.absence-config__hint-field,
+.absence-config__hint-values {
+  margin-top: 4px;
 }
 
 .logs-toolbar {
@@ -384,6 +527,10 @@
   font-size: var(--text-2xs);
 }
 
+.admin-panel[data-panel="extension-sessions"] .thin-scroll {
+  overflow-x: auto;
+}
+
 .logs-container > * {
   padding: 4px 8px;
   border-bottom: 1px solid var(--line);
@@ -397,6 +544,71 @@
 .log-time {
   color: var(--ink-dim);
   margin-right: 6px;
+}
+
+.log-line {
+  border-left: 3px solid var(--line-strong);
+}
+
+.log-success {
+  border-left-color: var(--success);
+}
+
+.log-success .log-time {
+  color: var(--success);
+}
+
+.log-error {
+  border-left-color: var(--danger);
+  color: var(--danger);
+}
+
+.log-error .log-time {
+  color: var(--danger);
+}
+
+.bot-chats {
+  margin-top: 10px;
+}
+
+.bot-chats__title {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.bot-chats__row {
+  display: grid;
+  grid-template-columns: 72px minmax(120px, 1.2fr) minmax(70px, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+
+.bot-chats__row--head {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-dim);
+}
+
+.bot-chats__who {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bot-chats__id {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
 }
 
 .unavail-check {
@@ -432,8 +644,41 @@
 }
 
 .admin-search {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
-  margin-bottom: 10px;
+  margin: 0;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.admin-search label {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-dim);
+}
+
+.admin-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: var(--control-h);
+  min-height: var(--control-h);
+  padding: 4px 8px;
+  font-size: var(--text-sm);
+}
+
+.admin-search__empty {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
 }
 
 .admin-search__empty,
@@ -495,6 +740,29 @@
   color: var(--ink-dim);
 }
 
+.admin-health__strip {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  margin-top: 4px;
+}
+
+.admin-health__seg {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-health__bar {
+  height: 6px;
+  margin-top: 4px;
+  background: var(--line);
+}
+
+.admin-health__bar-fill {
+  height: 100%;
+  background: var(--danger);
+}
+
 .admin-quick-actions {
   margin: 10px 0;
 }
@@ -531,6 +799,12 @@
   border-radius: 50%;
   flex: none;
   border: 1px solid rgba(20, 20, 20, 0.2);
+}
+
+.stage-overview__swatch--token {
+  margin-left: -4px;
+  border-color: var(--surface);
+  box-shadow: 0 0 0 1px rgba(20, 20, 20, 0.2);
 }
 
 .empty-note {
@@ -588,11 +862,17 @@
   }
   .settings-modal__body {
     grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+  }
+  .admin-search {
+    grid-row: 1;
+  }
+  .admin-search__empty {
+    grid-row: 2;
   }
   .admin-tabs {
     grid-column: 1;
-    grid-row: 1;
+    grid-row: 3;
     flex-direction: row;
     align-items: stretch;
     padding: 6px 8px;
@@ -607,13 +887,17 @@
   }
   .admin-panel {
     grid-column: 1;
-    grid-row: 2;
-    padding: 14px;
+    grid-row: 4;
+    padding: 12px;
   }
   .map-item {
     grid-template-columns: 1fr;
     gap: 2px;
     padding: 6px 0;
+  }
+  .absence-config {
+    grid-template-columns: 1fr;
+    gap: 10px;
   }
   .user-row {
     grid-template-columns: 16px 1fr;

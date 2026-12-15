@@ -79,15 +79,45 @@ function updatePositionNumbers() {
 function updateLinkBtnState(card) {
   if (!card) return;
   const linkEl = card.querySelector('.det-link') || card.querySelector('.data-det-link');
-  const has = linkEl && String(linkEl.value || '').trim();
-  const iconBtn = card.querySelector('.btn-icon-link');
-  if (iconBtn) {
+  const url = linkEl ? String(linkEl.value || '').trim() : '';
+  const has = !!url;
+  card.querySelectorAll('.btn-icon-link').forEach(function (iconBtn) {
     iconBtn.disabled = !has;
-    iconBtn.dataset.url = has ? String(linkEl.value).trim() : '';
-    iconBtn.classList.toggle('has-link', !!has);
+    iconBtn.dataset.url = url;
+    iconBtn.classList.toggle('has-link', has);
     iconBtn.title = has ? 'Открыть ссылку' : 'Ссылка не добавлена';
     iconBtn.setAttribute('aria-label', iconBtn.title);
+  });
+  const cell = card.querySelector('.link-cell');
+  if (cell) {
+    cell.classList.toggle('has-link', has);
+    const domain = cell.querySelector('.link-cell__domain');
+    if (domain) {
+      domain.textContent = dataLinkDomain(url);
+      domain.title = url;
+    }
+    const editTxt = cell.querySelector('.link-cell__edit .bl-txt');
+    if (editTxt) editTxt.textContent = has ? 'Изменить' : '+ Ссылка';
   }
+}
+
+// dataLinkDomain — короткое имя сайта для ячейки ссылки.
+function dataLinkDomain(url) {
+  const raw = String(url || '').trim();
+  if (!raw) return '';
+  try {
+    if (typeof URL === 'function') {
+      const parsed = new URL(raw);
+      const host = String(parsed.hostname || '').replace(/^www\./i, '');
+      if (host) return host;
+    }
+  } catch (e) {
+    // невалидный URL — разбираем строкой ниже
+  }
+  return raw
+    .replace(/^https?:\/\//i, '')
+    .replace(/^www\./i, '')
+    .split(/[/?#]/)[0];
 }
 
 function addDetailRow(data) {
@@ -115,25 +145,21 @@ function addDetailRow(data) {
 
   const hasExtra = !!(supplierVal || articleVal || noteVal);
 
-  const purposeChips = _topPurposes.length
-    ? '<div class="chip-row"><span class="chip-hint">Частые варианты</span>' +
-      _topPurposes
+  const chipRow = function (label, values) {
+    if (!values.length) return '';
+    return (
+      '<div class="chip-row" hidden>' +
+      `<span class="chip-hint">${label}</span>` +
+      values
         .map(function (p) {
-          return `<span class="chip" data-val="${escapeHtml(p)}" onclick="applyChip(this)">${escapeHtml(p)}</span>`;
+          return `<span class="chip" data-val="${escapeHtml(p)}" onmousedown="event.preventDefault()" onclick="applyChip(this)">${escapeHtml(p)}</span>`;
         })
         .join('') +
       '</div>'
-    : '';
-
-  const supplierChips = _topSuppliers.length
-    ? '<div class="chip-row"><span class="chip-hint">Частые поставщики</span>' +
-      _topSuppliers
-        .map(function (p) {
-          return `<span class="chip" data-val="${escapeHtml(p)}" onclick="applyChip(this)">${escapeHtml(p)}</span>`;
-        })
-        .join('') +
-      '</div>'
-    : '';
+    );
+  };
+  const purposeChips = chipRow('Частые варианты', _topPurposes);
+  const supplierChips = chipRow('Частые поставщики', _topSuppliers);
 
   details.innerHTML = `
     <summary class="pos-head">
@@ -152,7 +178,7 @@ function addDetailRow(data) {
         </div>
         <div class="form-group pg-purpose">
           <label>Цель</label>
-          <input type="text" class="det-purpose" value="${escapeHtml(purposeVal)}" placeholder="">
+          <input type="text" class="det-purpose" value="${escapeHtml(purposeVal)}" placeholder="" oninput="syncChipRow(this)" onfocus="syncChipRow(this)" onblur="scheduleChipRowSync(this)">
           ${purposeChips}
         </div>
         <div class="form-group pg-price">
@@ -186,7 +212,7 @@ function addDetailRow(data) {
         <div class="pos-grid">
           <div class="form-group pg-supplier">
             <label>Поставщик</label>
-            <input type="text" class="det-supplier" value="${escapeHtml(supplierVal)}" placeholder="Например: Ozon">
+            <input type="text" class="det-supplier" value="${escapeHtml(supplierVal)}" placeholder="Например: Ozon" oninput="syncChipRow(this)" onfocus="syncChipRow(this)" onblur="scheduleChipRowSync(this)">
             ${supplierChips}
           </div>
           <div class="form-group pg-article">
@@ -207,6 +233,22 @@ function addDetailRow(data) {
   updatePositionNumbers();
   updateToggleAllBtnState();
   renderEmptyState();
+}
+
+// Чипы-подсказки показываем только у активного поля с введённым значением.
+function syncChipRow(input) {
+  if (!input) return;
+  const group = input.closest('.form-group');
+  const row = group && group.querySelector('.chip-row');
+  if (!row) return;
+  const active = typeof document !== 'undefined' && document.activeElement === input;
+  row.hidden = !(active && String(input.value || '').trim());
+}
+
+function scheduleChipRowSync(input) {
+  setTimeout(function () {
+    syncChipRow(input);
+  }, 0);
 }
 
 function calculateRowTotal(input) {
@@ -246,20 +288,115 @@ function updateHeaderSum() {
   el.classList.toggle('hidden', sum <= 0);
 }
 
+// formatDataRowTotal — сумма строки: пусто/ноль не показываем, тысячи с пробелом.
+function formatDataRowTotal(amount) {
+  if (amount === undefined || amount === null || amount === '') return '';
+  const n =
+    typeof amount === 'number'
+      ? amount
+      : Number(String(amount).replace(/\s+/g, '').replace(',', '.'));
+  if (!Number.isFinite(n) || n <= 0) return '';
+  return formatDataMoneyValue(n);
+}
+
+// dataDetailRowHtml — единая разметка строки детализации (ST-02 / ST-04).
+function dataDetailRowHtml(values) {
+  const v = values || {};
+  const esc =
+    typeof escapeHtml === 'function'
+      ? escapeHtml
+      : function (val) {
+          return val === undefined || val === null ? '' : String(val);
+        };
+  const total = formatDataRowTotal(v.total);
+  const index = v.index === undefined || v.index === null ? '' : String(v.index);
+  const link = v.link === undefined || v.link === null ? '' : String(v.link).trim();
+  const hasLink = link !== '';
+  const domain = dataLinkDomain(link);
+  const linkTitle = hasLink ? 'Открыть ссылку' : 'Ссылка не добавлена';
+  return (
+    `<td class="col-index"><span class="data-row-index">${esc(index)}</span></td>` +
+    `<td class="col-name"><input type="text" class="data-det-name" placeholder="Наименование" value="${esc(v.name || '')}"></td>` +
+    `<td class="col-purpose"><input type="text" class="data-det-purpose" placeholder="Для чего закупается" value="${esc(v.purpose || '')}"></td>` +
+    `<td class="col-price"><span class="cell-unit"><input type="number" class="data-det-price" step="0.01" min="0" placeholder="0" value="${esc(v.price || '')}" oninput="calculateDataRowTotal(this)"><i>₽</i></span></td>` +
+    `<td class="col-qty"><span class="cell-unit"><input type="number" class="data-det-qty" step="1" min="0" placeholder="0" value="${esc(v.qty || '')}" oninput="calculateDataRowTotal(this)"><i>шт.</i></span></td>` +
+    `<td class="col-total"><span class="cell-unit"><output class="data-det-total" aria-label="Сумма по позиции">${esc(total)}</output><i>₽</i></span></td>` +
+    `<td class="col-supplier"><input type="text" class="data-det-supplier" placeholder="Поставщик / сайт" value="${esc(v.supplier || '')}"></td>` +
+    `<td class="col-link">` +
+    `<input type="url" class="data-det-link link-hidden" aria-label="Ссылка на позицию" value="${esc(link)}">` +
+    `<div class="link-cell${hasLink ? ' has-link' : ''}">` +
+    `<span class="link-cell__domain" title="${esc(link)}">${esc(domain)}</span>` +
+    `<button type="button" class="btn-icon-link" title="${linkTitle}" aria-label="${linkTitle}" data-url="${esc(link)}" onclick="openLink(this)"${hasLink ? '' : ' disabled'}>${ICON_OPEN_LINK}</button>` +
+    `<button type="button" class="btn-link-action link-cell__edit" onclick="openAiParseModal(this)"><span class="bl-txt">${hasLink ? 'Изменить' : '+ Ссылка'}</span></button>` +
+    `</div>` +
+    `</td>` +
+    `<td class="col-actions"><button type="button" class="btn-remove-row" title="Удалить строку" aria-label="Удалить строку" onclick="removeDataRow(this);">&times;</button></td>`
+  );
+}
+
 function addDataDetailRow() {
   const tr = document.createElement('tr');
-  tr.innerHTML =
-    `<td><input type="text" class="data-det-name"></td>` +
-    `<td><input type="text" class="data-det-purpose"></td>` +
-    `<td><span class="cell-unit"><input type="number" class="data-det-price" step="0.01" min="0" oninput="calculateDataRowTotal(this)"><i>₽</i></span></td>` +
-    `<td><span class="cell-unit"><input type="number" class="data-det-qty" step="1" min="0" oninput="calculateDataRowTotal(this)"><i>шт.</i></span></td>` +
-    `<td><span class="cell-unit"><input type="text" class="data-det-total" readonly><i>₽</i></span></td>` +
-    `<td><input type="text" class="data-det-supplier"></td>` +
-    `<td><input type="url" class="data-det-link"></td>` +
-    `<td class="text-center" style="text-align:center;"><button type="button" class="btn-remove-row" title="Удалить строку" aria-label="Удалить строку" onclick="removeDataRow(this);">&times;</button></td>`;
+  tr.innerHTML = dataDetailRowHtml({ index: getDataDetailRows().length + 1 });
+  // Ссылку в строке рисует собственный link-cell; декоратор ai-parser не нужен.
+  tr.dataset.aiDecorated = '1';
   const tbody = document.getElementById('data-detail-tbody');
   if (tbody) tbody.appendChild(tr);
   syncDataDetailTotals();
+}
+
+function renumberDataDetailRows() {
+  getDataDetailRows().forEach(function (tr, i) {
+    const el = tr.querySelector ? tr.querySelector('.data-row-index') : null;
+    if (el) el.textContent = String(i + 1);
+  });
+}
+
+// pluralizeRu — русское склонение существительного по числу.
+function pluralizeRu(count, one, few, many) {
+  const n = Math.abs(Math.trunc(Number(count) || 0));
+  const mod100 = n % 100;
+  const mod10 = n % 10;
+  if (mod100 >= 11 && mod100 <= 14) return many;
+  if (mod10 === 1) return one;
+  if (mod10 >= 2 && mod10 <= 4) return few;
+  return many;
+}
+
+function formatPositionCount(count) {
+  const n = Math.max(0, Math.trunc(Number(count) || 0));
+  return n + ' ' + pluralizeRu(n, 'позиция', 'позиции', 'позиций');
+}
+
+// Строка считается заполненной, если в ней есть любое пользовательское значение.
+const DATA_DETAIL_VALUE_SELECTORS = [
+  '.data-det-name',
+  '.data-det-purpose',
+  '.data-det-price',
+  '.data-det-qty',
+  '.data-det-supplier',
+  '.data-det-link',
+];
+
+function isDataDetailRowFilled(tr) {
+  if (!tr || !tr.querySelector) return false;
+  return DATA_DETAIL_VALUE_SELECTORS.some(function (sel) {
+    const el = tr.querySelector(sel);
+    return !!(el && String(el.value || '').trim());
+  });
+}
+
+function countFilledDataPositions(rows) {
+  const list = Array.isArray(rows) ? rows : getDataDetailRows();
+  return list.reduce(function (acc, tr) {
+    return acc + (isDataDetailRowFilled(tr) ? 1 : 0);
+  }, 0);
+}
+
+// formatDataMoneyValue — число без валюты для крупных KPI-значений.
+function formatDataMoneyValue(amount) {
+  const n = Number(amount);
+  if (!Number.isFinite(n)) return '0';
+  return n.toLocaleString('ru-RU', { maximumFractionDigits: 2 });
 }
 
 // parseDataAmountInput — строгий разбор числового поля через parseAmount.
@@ -312,7 +449,7 @@ function syncDataDetailTotals() {
       return;
     }
     if (res.total > 0) sum += res.total;
-    if (totalEl) totalEl.value = res.total > 0 ? res.total.toFixed(2) : '';
+    if (totalEl) totalEl.value = formatDataRowTotal(res.total);
   });
   if (allValid && hasAnyValue) {
     const amountInput = document.getElementById('data-amount-product');
@@ -335,25 +472,52 @@ function updateDataSumSummary(count) {
     if (v.ok && v.value !== null) delivery = v.value;
   }
   const totalWith = sumWithout + delivery;
+  const filled = countFilledDataPositions();
   const el = document.getElementById('data-sum-summary');
-  if (!el) return;
   const fmt =
     typeof formatMoney === 'function'
       ? formatMoney
       : function (n) {
           return n + ' ₽';
         };
-  const label = count === 1 ? 'позиция' : count > 1 ? 'позиции' : 'позиций';
-  const text =
-    count +
-    ' ' +
-    label +
-    ' · Σ без доставки: ' +
-    fmt(sumWithout) +
-    ' · итог с доставкой: ' +
-    fmt(totalWith);
-  if (el.innerText !== undefined) el.innerText = text;
-  else if (el.textContent !== undefined) el.textContent = text;
+  if (el) {
+    const text =
+      formatPositionCount(count) +
+      ' · Σ без доставки: ' +
+      fmt(sumWithout) +
+      ' · итог с доставкой: ' +
+      fmt(totalWith);
+    if (el.innerText !== undefined) el.innerText = text;
+    else if (el.textContent !== undefined) el.textContent = text;
+  }
+  const setText = function (id, value) {
+    const node = document.getElementById(id);
+    if (node) node.textContent = value;
+  };
+  setText('data-kpi-total', formatDataMoneyValue(totalWith));
+  setText('data-kpi-count', formatPositionCount(filled));
+  setText('data-modal-sub', 'Заполнено: ' + formatPositionCount(filled));
+  setText('data-details-count', formatPositionCount(filled));
+  setText('data-details-count-inline', '· ' + formatPositionCount(filled));
+  setText('data-footer-count', String(filled));
+  setText('data-footer-total', fmt(totalWith));
+
+  const submitBtn =
+    typeof document.querySelector === 'function'
+      ? document.querySelector('#form-data button[type="submit"]')
+      : null;
+  if (submitBtn && submitBtn.dataset) {
+    const rows = getDataDetailRows();
+    const ready =
+      sumWithout > 0 &&
+      filled > 0 &&
+      rows.every(function (tr) {
+        if (!isDataDetailRowFilled(tr)) return true;
+        const nameEl = tr.querySelector ? tr.querySelector('.data-det-name') : null;
+        return !!(nameEl && String(nameEl.value || '').trim());
+      });
+    submitBtn.dataset.ready = ready ? 'true' : 'false';
+  }
 }
 
 function refreshDataSumSummary() {
@@ -373,7 +537,7 @@ function calculateDataRowTotal(input) {
     if (totalEl) totalEl.value = '';
     return;
   }
-  if (totalEl) totalEl.value = res.total > 0 ? res.total.toFixed(2) : '';
+  if (totalEl) totalEl.value = formatDataRowTotal(res.total);
   syncDataDetailTotals();
 }
 
@@ -382,7 +546,10 @@ function removeDataRow(btn) {
   if (!tr) return;
   if (typeof confirm === 'function' && !confirm('Удалить строку?')) return;
   if (typeof tr.remove === 'function') tr.remove();
-  syncDataDetailTotals();
+  renumberDataDetailRows();
+  // Пустая детализация всегда оставляет одну стартовую строку.
+  if (!getDataDetailRows().length) addDataDetailRow();
+  else syncDataDetailTotals();
 }
 
 function updateFileName(input) {
@@ -446,6 +613,14 @@ window.calculateRowTotal = calculateRowTotal;
 window.calculateAllTotals = calculateAllTotals;
 window.updateHeaderSum = updateHeaderSum;
 window.addDataDetailRow = addDataDetailRow;
+window.dataDetailRowHtml = dataDetailRowHtml;
+window.pluralizeRu = pluralizeRu;
+window.formatPositionCount = formatPositionCount;
+window.isDataDetailRowFilled = isDataDetailRowFilled;
+window.countFilledDataPositions = countFilledDataPositions;
+window.formatDataMoneyValue = formatDataMoneyValue;
+window.formatDataRowTotal = formatDataRowTotal;
+window.dataLinkDomain = dataLinkDomain;
 window.calculateDataRowTotal = calculateDataRowTotal;
 window.syncDataDetailTotals = syncDataDetailTotals;
 window.updateDataSumSummary = updateDataSumSummary;

@@ -17,6 +17,13 @@
     save: 'Сохранить',
     send: 'Отправить данные',
   };
+  const SECTION_FILTERS = [
+    { key: 'all', label: 'Все' },
+    { key: 'attention', label: 'Требуют внимания' },
+    { key: 'unselected', label: 'Без выбора' },
+    { key: 'contract', label: 'С договором' },
+  ];
+  const DEFAULT_SECTION_FILTER = 'all';
 
   let activeId = null;
   let activeMode = 'edit';
@@ -25,6 +32,10 @@
   let operationInProgress = false;
   let validationErrors = [];
   let offerSequence = 0;
+  let activeSectionFilter = DEFAULT_SECTION_FILTER;
+  let allGroupsExpanded = true;
+  let denseMode = false;
+  let comparisonReturnFocus = null;
 
   const state = {
     get items() {
@@ -93,6 +104,38 @@
         .toLocaleString('ru-RU', { maximumFractionDigits: 1 })
         .replace(/[\u00a0\u202f]/g, ' ') + '%'
     );
+  }
+
+  function pluralizeRu(count, forms) {
+    const value = Math.abs(Number(count) || 0) % 100;
+    const last = value % 10;
+    const [one = '', few = one, many = few] = Array.isArray(forms) ? forms : [];
+    if (value > 10 && value < 20) return many;
+    if (last === 1) return one;
+    if (last >= 2 && last <= 4) return few;
+    return many;
+  }
+
+  function positionsCountText(count) {
+    const value = Number(count) || 0;
+    return `${value} ${pluralizeRu(value, ['позиция', 'позиции', 'позиций'])}`;
+  }
+
+  function selectionCounterText(selected, positions) {
+    return `Подтвердить выбор · ${Number(selected) || 0}/${Number(positions) || 0}`;
+  }
+
+  function offerDisplayName(offer) {
+    const label = String((offer && (offer.supplier || offer.name)) || '').trim();
+    return label || 'вариант';
+  }
+
+  function inputAriaLabel(fieldLabel, offer) {
+    return `${fieldLabel} — ${offerDisplayName(offer)}`;
+  }
+
+  function contractLabel(concluded) {
+    return concluded ? 'Договор заключён' : 'Договор не заключён';
   }
 
   function comparisonAmount(value) {
@@ -357,6 +400,58 @@
     });
   }
 
+  function sectionHasContract(section) {
+    const rows = section && Array.isArray(section.rows) ? section.rows : [];
+    return rows.some((row) => row && row.contractConcluded === true);
+  }
+
+  function sectionHasSelection(section) {
+    return !!(section && section.selectionId);
+  }
+
+  function sectionNeedsAttention(section) {
+    if (!section) return false;
+    if (!section.hasValid) return true;
+    const rows = Array.isArray(section.rows) ? section.rows : [];
+    if (rows.some((row) => !row.valid)) return true;
+    if (section.selectionId) {
+      const selected = rows.find((row) => String(row.offerId) === String(section.selectionId));
+      if (!selected || !selected.valid) return true;
+    }
+    return false;
+  }
+
+  function normalizeSectionFilter(filter) {
+    return SECTION_FILTERS.some((entry) => entry.key === filter) ? filter : 'all';
+  }
+
+  function sectionMatchesFilter(section, filter) {
+    switch (normalizeSectionFilter(filter)) {
+      case 'attention':
+        return sectionNeedsAttention(section);
+      case 'unselected':
+        return !sectionHasSelection(section);
+      case 'contract':
+        return sectionHasContract(section);
+      default:
+        return true;
+    }
+  }
+
+  function filterComparisonSections(sections, filter) {
+    const list = Array.isArray(sections) ? sections : [];
+    return list.filter((section) => sectionMatchesFilter(section, filter));
+  }
+
+  function filterCounts(sections) {
+    const list = Array.isArray(sections) ? sections : [];
+    const counts = {};
+    SECTION_FILTERS.forEach(({ key }) => {
+      counts[key] = list.filter((section) => sectionMatchesFilter(section, key)).length;
+    });
+    return counts;
+  }
+
   function materializeSelections(comparison, selections) {
     const groups = comparison && Array.isArray(comparison.items) ? comparison.items : [];
     const chosen = Array.isArray(selections) ? selections : [];
@@ -412,7 +507,7 @@
       else if (inProgress) reason = 'Операция уже выполняется';
       return {
         action: 'confirm',
-        label: `Подтвердить выбор · ${selected}/${positions}`,
+        label: selectionCounterText(selected, positions),
         disabled: !complete || inProgress,
         reason,
       };
@@ -436,14 +531,14 @@
     const info = summary || {};
     const parts = [`Выбрано ${info.selected || 0} из ${info.positions || 0}`];
     if (info.selected) parts.push(`Сумма: ${formatComparisonTotal(info.sumChosen)}`);
-    if (info.potential > 0) parts.push(`Потенциал: ${formatComparisonTotal(info.potential)}`);
+    if (info.potential > 0) parts.push(`Экономия: ${formatComparisonTotal(info.potential)}`);
     else if (!info.selected && info.positions) {
       parts.push(`Минимум: ${formatComparisonTotal(info.sumMinimum)}`);
     }
     return parts.join(' · ');
   }
 
-  function makeInput(field, type, value, readOnly, sourceIndex, offerId, labelText) {
+  function makeInput(field, type, value, readOnly, sourceIndex, offerId, ariaLabel) {
     const input = document.createElement('input');
     input.type = type;
     input.value = value == null ? '' : String(value);
@@ -451,7 +546,7 @@
     input.dataset.scField = field;
     input.dataset.sourceIndex = String(sourceIndex);
     input.dataset.offerId = offerId;
-    input.setAttribute('aria-label', `${labelText} — вариант ${offerId}`);
+    input.setAttribute('aria-label', ariaLabel);
     if (type === 'checkbox') {
       input.checked = value === true;
       input.value = '';
@@ -548,6 +643,12 @@
     card.dataset.offerLabel = String(offer.supplier || offer.name || '');
     if (draftInvalidReason(offer)) card.classList.add('is-invalid');
 
+    const groupTotals = (Array.isArray(group.offers) ? group.offers : [])
+      .map((entry) => model().offerTotal(entry))
+      .filter((value) => value !== null && Number.isFinite(value));
+    const groupMinimum = groupTotals.length ? Math.min(...groupTotals) : null;
+    const totalValue = model().offerTotal(offer);
+
     const noteId = `sc-note-${sourceIndex}-${safeOfferId}`;
     const head = makeElement('header', 'sc-offer__head');
     head.appendChild(
@@ -556,8 +657,17 @@
     const total = makeElement('div', 'sc-total-cell');
     total.dataset.scTotal = '';
     total.appendChild(
-      makeElement('span', 'sc-total-cell__value', formatComparisonTotal(model().offerTotal(offer))),
+      makeElement('span', 'sc-total-cell__value', formatComparisonTotal(totalValue)),
     );
+    const delta = makeElement(
+      'span',
+      'sc-total-cell__delta',
+      totalValue !== null ? deltaText(totalValue, groupMinimum) : '',
+    );
+    if (totalValue !== null && groupMinimum !== null && totalValue === groupMinimum) {
+      delta.classList.add('sc-total-cell__delta--min');
+    }
+    total.appendChild(delta);
     const note = makeElement('span', 'sc-total-cell__note', draftInvalidReason(offer));
     note.id = noteId;
     total.appendChild(note);
@@ -579,7 +689,7 @@
         readOnly,
         group.sourceIndex,
         offerId,
-        FIELD_LABELS[field],
+        inputAriaLabel(FIELD_LABELS[field], offer),
       );
       input.id = inputId;
       if (field === 'price' || field === 'qty') {
@@ -655,6 +765,10 @@
     const opts = options || {};
     const section = makeElement('section', 'sc-group');
     section.dataset.sourceIndex = String(sectionModel.sourceIndex);
+    section.dataset.scHasValid = sectionModel.hasValid ? '1' : '0';
+    section.dataset.scNeedsAttention = sectionNeedsAttention(sectionModel) ? '1' : '0';
+    section.dataset.scSelected = sectionHasSelection(sectionModel) ? '1' : '0';
+    section.dataset.scContract = sectionHasContract(sectionModel) ? '1' : '0';
     section.appendChild(renderGroupHeading(sectionModel));
 
     const groupBody = makeElement('div', 'sc-group__body');
@@ -705,30 +819,122 @@
     return fragment;
   }
 
-  function chartBadges(row) {
+  function renderSectionToolbar(sections) {
+    const list = Array.isArray(sections) ? sections : [];
+    const toolbar = makeElement('div', 'sc-toolbar');
+    const filters = makeElement('div', 'sc-filters');
+    filters.setAttribute('role', 'group');
+    filters.setAttribute('aria-label', `Фильтр позиций: ${positionsCountText(list.length)}`);
+    const counts = filterCounts(list);
+    SECTION_FILTERS.forEach(({ key, label }) => {
+      const button = makeElement('button', 'sc-filter');
+      button.type = 'button';
+      button.dataset.scFilter = key;
+      button.setAttribute('aria-pressed', String(activeSectionFilter === key));
+      if (activeSectionFilter === key) button.classList.add('is-active');
+      button.appendChild(makeElement('span', 'sc-filter__label', label));
+      button.appendChild(makeElement('span', 'sc-filter__count', String(counts[key])));
+      filters.appendChild(button);
+    });
+    toolbar.appendChild(filters);
+
+    const actions = makeElement('div', 'sc-toolbar__actions');
+    const expand = makeElement(
+      'button',
+      'sc-expand',
+      allGroupsExpanded ? 'Свернуть всё' : 'Развернуть всё',
+    );
+    expand.type = 'button';
+    expand.dataset.scExpandAll = '';
+    expand.setAttribute('aria-pressed', String(allGroupsExpanded));
+    actions.appendChild(expand);
+
+    const dense = makeElement('button', 'sc-dense', 'Плотный режим');
+    dense.type = 'button';
+    dense.dataset.scDense = '';
+    dense.setAttribute('aria-pressed', String(denseMode));
+    if (denseMode) dense.classList.add('is-active');
+    actions.appendChild(dense);
+
+    toolbar.appendChild(actions);
+    return toolbar;
+  }
+
+  function applySectionFilter(root) {
+    if (!root) return;
+    const key = normalizeSectionFilter(activeSectionFilter);
+    const groups = Array.from(root.querySelectorAll('.sc-group'));
+    groups.forEach((group) => {
+      let match = true;
+      if (key === 'attention') match = group.dataset.scNeedsAttention === '1';
+      else if (key === 'unselected') match = group.dataset.scSelected !== '1';
+      else if (key === 'contract') match = group.dataset.scContract === '1';
+      group.hidden = !match;
+    });
+    let empty = root.querySelector('.sc-filter-empty');
+    const visible = groups.filter((group) => !group.hidden).length;
+    if (groups.length && !visible) {
+      if (!empty) {
+        empty = makeElement('p', 'sc-empty sc-filter-empty', 'Нет позиций по выбранному фильтру');
+        root.appendChild(empty);
+      }
+    } else if (empty) {
+      empty.remove();
+    }
+  }
+
+  function applyGroupsExpanded(root) {
+    if (!root) return;
+    root.querySelectorAll('[data-sc-toggle]').forEach((toggle) => {
+      toggle.setAttribute('aria-expanded', String(allGroupsExpanded));
+      const controlled = document.getElementById(toggle.getAttribute('aria-controls'));
+      if (controlled) controlled.hidden = !allGroupsExpanded;
+      const mark = toggle.querySelector('.sc-group__toggle-mark');
+      if (mark) mark.textContent = allGroupsExpanded ? '−' : '+';
+    });
+  }
+
+  function offerBadges(row) {
+    if (!row || typeof row !== 'object') return [];
     const badges = [];
-    if (row.minimum) badges.push(['sc-badge--best', 'Минимум']);
-    if (row.selected) badges.push(['sc-badge--selected', 'Выбрано']);
-    if (row.onlyOption) badges.push(['sc-badge--single', 'Единственный вариант']);
-    if (row.samePrice && !row.minimum) badges.push(['sc-badge--same', 'Одинаковая цена']);
-    if (!row.valid) badges.push(['sc-badge--invalid', row.invalidReason || 'Некорректно']);
-    return badges;
+    if (row.minimum) badges.push({ modifier: 'sc-badge--best', text: 'Минимум' });
+    if (row.selected) badges.push({ modifier: 'sc-badge--selected', text: 'Выбрано' });
+    return badges.slice(0, 2);
   }
 
   function renderContractBadge(concluded) {
-    return makeElement(
+    const wrap = makeElement(
       'span',
       'sc-contract ' + (concluded ? 'sc-contract--yes' : 'sc-contract--no'),
-      concluded ? 'Договор: да' : 'Договор: нет',
     );
+    const icon = makeElement('span', 'sc-contract__icon', concluded ? '✓' : '–');
+    icon.setAttribute('aria-hidden', 'true');
+    wrap.appendChild(icon);
+    wrap.appendChild(makeElement('span', 'sc-contract__text', contractLabel(concluded)));
+    return wrap;
+  }
+
+  function renderIssueBadge(row) {
+    if (!row || row.valid) return null;
+    const issue = makeElement('span', 'sc-issue');
+    const icon = makeElement('span', 'sc-issue__icon', '⚠');
+    icon.setAttribute('aria-hidden', 'true');
+    issue.appendChild(icon);
+    issue.appendChild(
+      makeElement('span', 'sc-issue__text', row.invalidReason || 'Некорректные данные'),
+    );
+    return issue;
   }
 
   function fillChartMeta(container, row) {
+    if (!container) return;
     container.replaceChildren();
-    chartBadges(row).forEach(([modifier, text]) => {
-      container.appendChild(makeElement('span', `sc-badge ${modifier}`, text));
+    offerBadges(row).forEach((badge) => {
+      container.appendChild(makeElement('span', `sc-badge ${badge.modifier}`, badge.text));
     });
     container.appendChild(renderContractBadge(row.contractConcluded));
+    const issue = renderIssueBadge(row);
+    if (issue) container.appendChild(issue);
   }
 
   function renderChartRow(row, minimum, max) {
@@ -1025,8 +1231,12 @@
     }
     body.appendChild(validation);
 
+    const sectionModels = buildComparisonSections(activeComparison, selections);
+    body.appendChild(renderSectionToolbar(sectionModels));
+
     const sections = makeElement('div', 'sc-sections');
     sections.id = 'supplier-comparison-charts';
+    sections.classList.toggle('is-dense', denseMode);
     sections.appendChild(
       renderComparisonSections(activeComparison, {
         mode: activeMode,
@@ -1037,6 +1247,8 @@
       }),
     );
     body.appendChild(sections);
+    applySectionFilter(sections);
+    applyGroupsExpanded(sections);
 
     const reasonId = 'supplier-comparison-action-reason';
     const reason = makeElement('span', 'sc-action-reason', action.reason || '');
@@ -1220,6 +1432,16 @@
     return offer;
   }
 
+  function groupMinimumForRow(row) {
+    if (!row || !row.parentElement) return null;
+    const sourceIndex = row.dataset.sourceIndex;
+    const totals = Array.from(row.parentElement.querySelectorAll('[data-sc-offer]'))
+      .filter((entry) => entry.dataset.sourceIndex === sourceIndex)
+      .map((entry) => model().offerTotal(readOfferFromRow(entry)))
+      .filter((value) => value !== null && Number.isFinite(value));
+    return totals.length ? Math.min(...totals) : null;
+  }
+
   function updateOfferTotal(row) {
     if (!row) return;
     const offer = readOfferFromRow(row);
@@ -1228,6 +1450,16 @@
     if (totalCell) {
       const value = totalCell.querySelector('.sc-total-cell__value');
       if (value) value.textContent = formatComparisonTotal(total);
+      const delta = totalCell.querySelector('.sc-total-cell__delta');
+      if (delta) {
+        const minimum = groupMinimumForRow(row);
+        delta.textContent =
+          total !== null && Number.isFinite(total) ? deltaText(total, minimum) : '';
+        delta.classList.toggle(
+          'sc-total-cell__delta--min',
+          total !== null && minimum !== null && total === minimum,
+        );
+      }
       const note = totalCell.querySelector('.sc-total-cell__note');
       if (note) note.textContent = draftInvalidReason(offer);
     }
@@ -1235,9 +1467,11 @@
     row.classList.toggle('is-invalid', active);
     const offerLabel = row.querySelector('.sc-offer__label');
     if (offerLabel) offerLabel.textContent = offer.supplier || offer.name || 'Вариант';
-    ['price', 'qty'].forEach((field) => {
+    TEXT_FIELDS.forEach((field) => {
       const input = row.querySelector(`[data-sc-field="${field}"]`);
       if (!input) return;
+      input.setAttribute('aria-label', inputAriaLabel(FIELD_LABELS[field], offer));
+      if (field !== 'price' && field !== 'qty') return;
       const reason = active ? fieldInvalidReason(offer, field) : '';
       if (reason) input.setAttribute('aria-invalid', 'true');
       else input.removeAttribute('aria-invalid');
@@ -1258,6 +1492,7 @@
     const header = makeElement('div', 'modal-header');
     const title = makeElement('h2', '', 'Сравнение поставщиков');
     title.id = 'supplier-comparison-title';
+    title.setAttribute('tabindex', '-1');
     header.appendChild(title);
     const closeButton = makeElement('button', 'btn-close', '×');
     closeButton.type = 'button';
@@ -1298,6 +1533,45 @@
         if (controlled) controlled.hidden = expanded;
         const mark = toggleButton.querySelector('.sc-group__toggle-mark');
         if (mark) mark.textContent = expanded ? '+' : '−';
+        allGroupsExpanded = Array.from(overlay.querySelectorAll('[data-sc-toggle]')).every(
+          (entry) => entry.getAttribute('aria-expanded') === 'true',
+        );
+        const expandAllButton = overlay.querySelector('[data-sc-expand-all]');
+        if (expandAllButton) {
+          expandAllButton.textContent = allGroupsExpanded ? 'Свернуть всё' : 'Развернуть всё';
+          expandAllButton.setAttribute('aria-pressed', String(allGroupsExpanded));
+        }
+        return;
+      }
+      const filterButton = target.closest('[data-sc-filter]');
+      if (filterButton) {
+        event.preventDefault();
+        activeSectionFilter = normalizeSectionFilter(filterButton.dataset.scFilter);
+        overlay.querySelectorAll('[data-sc-filter]').forEach((entry) => {
+          const isActive = entry.dataset.scFilter === activeSectionFilter;
+          entry.setAttribute('aria-pressed', String(isActive));
+          entry.classList.toggle('is-active', isActive);
+        });
+        applySectionFilter(document.getElementById('supplier-comparison-charts'));
+        return;
+      }
+      const expandButton = target.closest('[data-sc-expand-all]');
+      if (expandButton) {
+        event.preventDefault();
+        allGroupsExpanded = !allGroupsExpanded;
+        expandButton.textContent = allGroupsExpanded ? 'Свернуть всё' : 'Развернуть всё';
+        expandButton.setAttribute('aria-pressed', String(allGroupsExpanded));
+        applyGroupsExpanded(document.getElementById('supplier-comparison-charts'));
+        return;
+      }
+      const denseButton = target.closest('[data-sc-dense]');
+      if (denseButton) {
+        event.preventDefault();
+        denseMode = !denseMode;
+        denseButton.setAttribute('aria-pressed', String(denseMode));
+        denseButton.classList.toggle('is-active', denseMode);
+        const charts = document.getElementById('supplier-comparison-charts');
+        if (charts) charts.classList.toggle('is-dense', denseMode);
         return;
       }
       if (activeMode === 'view') return;
@@ -1333,6 +1607,12 @@
       activeComparison = current;
       renderComparisonModal();
     });
+    overlay.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      cancelSupplierComparison();
+    });
     return overlay;
   }
 
@@ -1362,8 +1642,41 @@
     return { fieldName, value: result.value, raw };
   }
 
+  function focusModalHeading(id) {
+    if (typeof document === 'undefined') return;
+    const overlay = document.getElementById(id);
+    if (!overlay) return;
+    const heading = overlay.querySelector('.modal-header h2');
+    if (!heading) return;
+    if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+    const run = () => {
+      if (typeof heading.focus !== 'function') return;
+      try {
+        heading.focus();
+      } catch (err) {
+        // Фокус не критичен для отображения модалки.
+      }
+    };
+    if (typeof setTimeout === 'function') setTimeout(run, 60);
+    else run();
+  }
+
+  function restoreComparisonFocus() {
+    const target = comparisonReturnFocus;
+    comparisonReturnFocus = null;
+    if (!target || target.isConnected === false) return;
+    if (typeof target.focus !== 'function') return;
+    try {
+      target.focus();
+    } catch (err) {
+      // Элемент-триггер мог быть удалён из DOM.
+    }
+  }
+
   function openSupplierComparison(id, mode) {
     const selectedMode = mode === 'view' ? 'view' : 'edit';
+    const opener = typeof document !== 'undefined' ? document.activeElement : null;
+    comparisonReturnFocus = opener && opener !== document.body ? opener : null;
     activeComparison = null;
     const numericId = Number(id);
     if (!Number.isSafeInteger(numericId) || numericId <= 0) {
@@ -1401,9 +1714,13 @@
       openedComparisonRaw = mapped.raw || '';
       validationErrors = [];
       operationInProgress = false;
+      activeSectionFilter = DEFAULT_SECTION_FILTER;
+      allGroupsExpanded = true;
+      denseMode = false;
       renderComparisonModal();
-      if (typeof global.openModal === 'function') global.openModal(MODAL_ID);
+      if (typeof global.openModal === 'function') global.openModal(MODAL_ID, comparisonReturnFocus);
       else ensureModal().style.display = 'flex';
+      focusModalHeading(MODAL_ID);
     } catch (err) {
       const message = err.message || 'Не удалось открыть сравнение поставщиков';
       activeComparison = null;
@@ -1432,6 +1749,7 @@
     openedComparisonRaw = '';
     validationErrors = [];
     operationInProgress = false;
+    restoreComparisonFocus();
   }
 
   function cancelSupplierComparison() {
@@ -1867,6 +2185,7 @@
     const header = makeElement('div', 'modal-header');
     const title = makeElement('h2', '', 'Выбор поставщиков');
     title.id = 'supplier-comparison-selection-title';
+    title.setAttribute('tabindex', '-1');
     header.appendChild(title);
     const closeButton = makeElement('button', 'btn-close', '×');
     closeButton.type = 'button';
@@ -1892,6 +2211,12 @@
       );
       if (target.value) selectionSelectedOffers.push({ sourceIndex, offerId: target.value });
       renderSupplierComparisonSelection();
+    });
+    overlay.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeSupplierComparisonSelection();
     });
     return overlay;
   }
@@ -1973,6 +2298,7 @@
   }
 
   function openSupplierComparisonSelection(id) {
+    const opener = typeof document !== 'undefined' ? document.activeElement : null;
     if (selectionInProgress) {
       const message = 'Операция выбора поставщиков уже выполняется';
       if (typeof global.showToast === 'function') global.showToast(message, 'error');
@@ -2025,8 +2351,10 @@
         if (!group) throw new Error(`Нет вариантов для позиции ${sourceIndex + 1}`);
       });
       renderSupplierComparisonSelection();
-      if (typeof global.openModal === 'function') global.openModal(SELECTION_MODAL_ID);
+      if (typeof global.openModal === 'function')
+        global.openModal(SELECTION_MODAL_ID, opener && opener !== document.body ? opener : null);
       else overlayShow(SELECTION_MODAL_ID);
+      focusModalHeading(SELECTION_MODAL_ID);
     } catch (err) {
       showError(err.message || 'Не удалось открыть выбор поставщиков');
     }
@@ -2360,6 +2688,22 @@
     countInvalidOffers,
     actionState,
     scaleForTotal,
+    pluralizeRu,
+    positionsCountText,
+    selectionCounterText,
+    offerDisplayName,
+    inputAriaLabel,
+    offerBadges,
+    contractLabel,
+    sectionHasContract,
+    sectionHasSelection,
+    sectionNeedsAttention,
+    normalizeSectionFilter,
+    sectionMatchesFilter,
+    filterComparisonSections,
+    filterCounts,
+    SECTION_FILTERS,
+    DEFAULT_SECTION_FILTER,
     FOOTER_LABELS,
     MODAL_ID,
   };

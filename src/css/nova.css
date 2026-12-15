@@ -500,15 +500,47 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  align-items: center;
+  gap: 4px;
+}
+
+.pos-card .form-group {
+  position: relative;
+}
+
+/* Поповер подсказок: поверх соседних полей, не обрезается карточкой. */
+.pos-card .chip-row {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  max-height: 84px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-sm);
+}
+
+.chip-row[hidden] {
+  display: none;
+}
+
+.chip-row .chip {
+  flex: 0 0 auto;
+  height: 22px;
+  padding: 0 6px;
 }
 
 .chip-hint {
+  flex: 0 0 auto;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   color: var(--ink-dim);
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  white-space: nowrap;
 }
 
 .note-badge {

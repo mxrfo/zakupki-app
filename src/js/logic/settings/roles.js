@@ -24,9 +24,12 @@ function renderSettingsTable() {
     // ── Отдел (d.NAME + авто-руководитель из Б24) ──
     const tdName = document.createElement('td');
     tdName.className = 'dept-name';
-    tdName.appendChild(document.createTextNode(String(d.NAME || '')));
+    const nameText = document.createElement('span');
+    nameText.className = 'dept-name__text';
+    nameText.textContent = String(d.NAME || '');
+    nameText.title = String(d.NAME || '');
+    tdName.appendChild(nameText);
     if (autoHeadName) {
-      tdName.appendChild(document.createTextNode(' '));
       const span = document.createElement('span');
       span.className = 'dept-auto';
       span.textContent = 'Б24: ' + autoHeadName;

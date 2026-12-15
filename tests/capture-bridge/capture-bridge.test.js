@@ -45,17 +45,11 @@ function loadBridge(overrides = {}) {
   let timerSeq = 0;
   const elements = Object.assign(
     {
-      'capture-bridge-status': makeEl(),
+      'capture-bridge-status': makeEl({ hidden: true }),
       'capture-bridge-apply': makeEl({ hidden: true }),
-      'capture-bridge-code': makeEl(),
-      'capture-bridge-copy': makeEl(),
       'capture-bridge-refresh': makeEl(),
+      'capture-bridge-clear': makeEl(),
       'capture-bridge': makeEl(),
-      'capture-bridge-setup-toggle': makeEl(),
-      'capture-bridge-setup': makeEl({ hidden: true }),
-      'capture-bridge-code-input': makeEl(),
-      'capture-bridge-code-save': makeEl(),
-      'capture-bridge-bookmarklet': makeEl(),
       'capture-bridge-open-collector': Object.assign(makeEl(), { href: '#' }),
     },
     overrides.elements || {},
@@ -750,22 +744,22 @@ test('persist-failure relay code is stable across repeated ensureRelayCode/pull 
 
   const code4 = env.sandbox.ensureRelayCode();
   assert.equal(code4, code1);
-  assert.equal(env.elements['capture-bridge-code'].textContent, code1);
 
-  // no saved code in storage
   assert.equal(env.store.has('zakupki.relay.code.v1'), false);
 
-  // toast once (honest error, no spam)
   const persistErrors = env.toasts.filter(
-    (t) => t.type === 'error' && /сохранить код синхронизации/i.test(t.msg),
+    (t) =>
+      t.type === 'error' &&
+      /\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u043a\u043e\u0434 \u0441\u0438\u043d\u0445\u0440\u043e\u043d\u0438\u0437\u0430\u0446\u0438\u0438/i.test(
+        t.msg,
+      ),
   );
   assert.equal(persistErrors.length, 1);
 
-  // pull body uses same stable code
   const pulls = fetchCalls.filter((c) => String(c.url).endsWith('/relay/pull'));
   assert.ok(pulls.length >= 2);
-  for (const pull of pulls) {
-    assert.deepEqual(JSON.parse(pull.opts.body), { code: code1 });
+  for (const p of pulls) {
+    assert.equal(JSON.parse(p.opts.body).code, code1);
   }
 });
 
@@ -915,13 +909,12 @@ test('interval callback while hidden self-stops polling', async () => {
   assert.equal(env.timers.filter((t) => t.kind === 'interval' && !t.cleared).length, 0);
 });
 
-test('ack request has POST/json headers/body and clipboard success path works', async () => {
+test('ack request has POST/json headers/body', async () => {
   const now = 1_700_000_000_000;
   const fetchCalls = [];
   const env = loadBridge({
     visibilityState: 'hidden',
     storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
-    clipboard: { writeText: async () => undefined },
     fetch: async (url, opts) => {
       fetchCalls.push({ url, opts: JSON.parse(JSON.stringify(opts || {})) });
       if (String(url).endsWith('/relay/pull')) {
@@ -941,10 +934,6 @@ test('ack request has POST/json headers/body and clipboard success path works', 
   assert.equal(ack.opts.method, 'POST');
   assert.deepEqual(ack.opts.headers, { 'Content-Type': 'application/json' });
   assert.deepEqual(JSON.parse(ack.opts.body), { code: 'ABCD2345', ids: ['cap-h'] });
-
-  const copied = await env.sandbox.copyRelayCode();
-  assert.equal(copied, true);
-  assert.ok(env.toasts.some((t) => t.type === 'success' && /Код скопирован/i.test(t.msg)));
 });
 
 test('updateCaptureBridgeStatus sets data-state (error/warn/ok/empty)', async () => {
@@ -1493,86 +1482,6 @@ test('reservations: beforeunload releases tab reservations (other tab can apply)
   assert.equal(addedB.length, 1);
 });
 
-test('copy: clipboard success shows success toast', async () => {
-  const env = loadBridge({
-    visibilityState: 'hidden',
-    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
-    clipboard: { writeText: async () => undefined },
-  });
-  const result = await env.sandbox.copyRelayCode();
-  assert.equal(result, true);
-  assert.deepEqual(env.toasts, [{ msg: 'Код скопирован', type: 'success' }]);
-});
-
-test('copy: clipboard rejection falls back to execCommand success', async () => {
-  const env = loadBridge({
-    visibilityState: 'hidden',
-    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
-    clipboard: {
-      writeText: async () => {
-        throw new Error('denied');
-      },
-    },
-    execCommand: () => true,
-  });
-  const result = await env.sandbox.copyRelayCode();
-  assert.equal(result, true);
-  assert.deepEqual(env.toasts, [{ msg: 'Код скопирован', type: 'success' }]);
-  assert.equal(env.document.body.children.length, 0);
-  assert.equal(env.document._createdElements.length, 1);
-  assert.equal(env.document._createdElements[0].value, 'ABCD2345');
-  assert.equal(env.document._createdElements[0]._selected, true);
-});
-
-test('copy: clipboard rejection + execCommand false shows honest error with code and cleans up textarea', async () => {
-  const env = loadBridge({
-    visibilityState: 'hidden',
-    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
-    clipboard: {
-      writeText: async () => {
-        throw new Error('denied');
-      },
-    },
-    execCommand: () => false,
-  });
-  const result = await env.sandbox.copyRelayCode();
-  assert.equal(result, false);
-  assert.deepEqual(env.toasts, [{ msg: 'Не удалось скопировать. Код: ABCD2345', type: 'error' }]);
-  assert.equal(env.document.body.children.length, 0);
-});
-
-test('copy: clipboard rejection + execCommand throw shows honest error with code and cleans up textarea', async () => {
-  const env = loadBridge({
-    visibilityState: 'hidden',
-    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
-    clipboard: {
-      writeText: async () => {
-        throw new Error('denied');
-      },
-    },
-    execCommand: () => {
-      throw new Error('boom');
-    },
-  });
-  const result = await env.sandbox.copyRelayCode();
-  assert.equal(result, false);
-  assert.deepEqual(env.toasts, [{ msg: 'Не удалось скопировать. Код: ABCD2345', type: 'error' }]);
-  assert.equal(env.document.body.children.length, 0);
-});
-
-test('copy: no clipboard API uses execCommand fallback', async () => {
-  const env = loadBridge({
-    visibilityState: 'hidden',
-    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
-    clipboard: null,
-    execCommand: () => true,
-  });
-  const result = await env.sandbox.copyRelayCode();
-  assert.equal(result, true);
-  assert.deepEqual(env.toasts, [{ msg: 'Код скопирован', type: 'success' }]);
-  assert.equal(env.document.body.children.length, 0);
-});
-
 test('clearCaptureIds removes only submitted ids even if DOM rows are gone', () => {
   const now = 1_700_000_000_000;
   const env = loadBridge({
@@ -1896,145 +1805,75 @@ test('handleRefreshClick: failure shows error toast and error status and reenabl
   assert.equal(btn.disabled, false);
 });
 
-test('toggleCaptureSetup toggles hidden and aria-expanded and prefill+bookmarklet on open', async () => {
-  const fetchCalls = [];
+test('open-collector link falls back to /extension without a valid code and shows exact code in href when present', () => {
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
+    elements: {
+      'capture-bridge-open-collector': Object.assign(makeEl(), { href: '#' }),
+    },
+  });
+  const link = env.elements['capture-bridge-open-collector'];
+  assert.equal(
+    link.href,
+    'https://zakupki-proxy.artemgvardin1.workers.dev/extension?code=ABCD2345',
+  );
+
+  const env2 = loadBridge({
+    visibilityState: 'hidden',
+    crypto: {
+      getRandomValues() {
+        throw new Error('no crypto');
+      },
+    },
+    storage: {},
+    elements: {
+      'capture-bridge-open-collector': Object.assign(makeEl(), { href: '#' }),
+    },
+  });
+  const link2 = env2.elements['capture-bridge-open-collector'];
+  assert.equal(link2.href, 'https://zakupki-proxy.artemgvardin1.workers.dev/extension');
+});
+
+test('status element stays hidden and refresh/clear icon titles reflect sync and queue counts', async () => {
+  const now = 1_700_000_000_000;
   const env = loadBridge({
     visibilityState: 'hidden',
     storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
     fetch: async (url) => {
-      fetchCalls.push(String(url));
-      if (String(url).endsWith('/bookmarklet')) {
+      if (String(url).endsWith('/relay/pull')) {
         return {
           ok: true,
-          json: async () => ({ ok: true, bookmarklet: "javascript:(function(){alert('x')})()" }),
+          json: async () => ({ captures: [validCapture({ id: 'cap-t1', ts: now })] }),
         };
       }
-      return { ok: true, json: async () => ({ captures: [] }) };
-    },
-  });
-  await flush();
-
-  const panel = env.elements['capture-bridge-setup'];
-  const toggle = env.elements['capture-bridge-setup-toggle'];
-  const input = env.elements['capture-bridge-code-input'];
-  const link = env.elements['capture-bridge-bookmarklet'];
-
-  // init fetches bookmarklet once
-  const bookmarkletCallsInit = fetchCalls.filter((u) => u.endsWith('/bookmarklet')).length;
-  assert.equal(bookmarkletCallsInit, 1);
-  assert.equal(link.getAttribute('href'), "javascript:(function(){alert('x')})()");
-
-  // panel is hidden initially
-  assert.equal(panel.hidden, true);
-
-  // open
-  const opened = env.sandbox.toggleCaptureSetup();
-  assert.equal(opened, true);
-  assert.equal(panel.hidden, false);
-  assert.equal(toggle.getAttribute('aria-expanded'), 'true');
-  assert.equal(input.value, 'ABCD2345');
-
-  // open again should not refetch (cached)
-  env.sandbox.toggleCaptureSetup(); // close
-  env.sandbox.toggleCaptureSetup(); // open
-  const bookmarkletCallsAfter = fetchCalls.filter((u) => u.endsWith('/bookmarklet')).length;
-  assert.equal(bookmarkletCallsAfter, 1);
-
-  // close
-  const opened2 = env.sandbox.toggleCaptureSetup();
-  assert.equal(opened2, false);
-  assert.equal(panel.hidden, true);
-  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
-});
-
-test('handleSaveRelayCode rejects invalid code with toast and does not store', () => {
-  const env = loadBridge({
-    visibilityState: 'hidden',
-    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
-  });
-  env.elements['capture-bridge-code-input'].value = 'abc';
-  const ok = env.sandbox.handleSaveRelayCode();
-  assert.equal(ok, false);
-  assert.equal(env.store.get('zakupki.relay.code.v1'), 'ABCD2345');
-  assert.ok(env.toasts.some((t) => t.type === 'error' && /8 символов/.test(t.msg)));
-});
-
-test('handleSaveRelayCode saves valid trimmed uppercase code, resets relay code and updates status', () => {
-  const env = loadBridge({
-    visibilityState: 'hidden',
-    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
-  });
-  env.elements['capture-bridge-code-input'].value = '  ab2cde34  ';
-  const ok = env.sandbox.handleSaveRelayCode();
-  assert.equal(ok, true);
-  assert.equal(env.store.get('zakupki.relay.code.v1'), 'AB2CDE34');
-  assert.equal(env.elements['capture-bridge-code'].textContent, 'AB2CDE34');
-  assert.ok(env.toasts.some((t) => t.type === 'success' && /Код сохранён/.test(t.msg)));
-  assert.match(env.elements['capture-bridge-status'].textContent, /не выполнялась/);
-});
-
-test('handleSaveRelayCode confirms when queue non-empty; cancel keeps old code', () => {
-  const now = 1_700_000_000_000;
-  const env = loadBridge({
-    visibilityState: 'hidden',
-    storage: {
-      'zakupki.relay.code.v1': 'ABCD2345',
-      'zakupki.app.captures.v1': JSON.stringify([validCapture({ id: 'cap-1', ts: now })]),
+      if (String(url).endsWith('/relay/ack')) return { ok: true, json: async () => ({ ok: true }) };
+      return { ok: false, json: async () => ({}) };
     },
   });
   env.sandbox.Date.now = () => now;
-  let asked = '';
-  env.sandbox.confirm = (msg) => {
-    asked = String(msg);
-    return false;
-  };
-  env.sandbox.window.confirm = env.sandbox.confirm;
-  env.elements['capture-bridge-code-input'].value = 'ZZZZ2222';
-  const ok = env.sandbox.handleSaveRelayCode();
-  assert.equal(ok, false);
-  assert.match(asked, /Заменить код/);
-  assert.equal(env.store.get('zakupki.relay.code.v1'), 'ABCD2345');
-});
+  await env.sandbox.pullRelayCaptures();
 
-test('handleSaveRelayCode confirms when queue non-empty; accept persists new code', () => {
-  const now = 1_700_000_000_000;
-  const env = loadBridge({
-    visibilityState: 'hidden',
-    storage: {
-      'zakupki.relay.code.v1': 'ABCD2345',
-      'zakupki.app.captures.v1': JSON.stringify([validCapture({ id: 'cap-1', ts: now })]),
-    },
-  });
-  env.sandbox.Date.now = () => now;
-  env.sandbox.confirm = () => true;
-  env.sandbox.window.confirm = env.sandbox.confirm;
-  env.elements['capture-bridge-code-input'].value = 'ZZZZ2222';
-  const ok = env.sandbox.handleSaveRelayCode();
-  assert.equal(ok, true);
-  assert.equal(env.store.get('zakupki.relay.code.v1'), 'ZZZZ2222');
-  assert.equal(env.elements['capture-bridge-code'].textContent, 'ZZZZ2222');
-});
-
-test('ensureBookmarkletHref keeps # on fetch error (no poll refetch, retry only on explicit call)', async () => {
-  const fetchCalls = [];
-  const env = loadBridge({
-    visibilityState: 'hidden',
-    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
-    fetch: async (url) => {
-      fetchCalls.push(String(url));
-      if (String(url).endsWith('/bookmarklet')) {
-        return { ok: false, status: 500, json: async () => ({}) };
-      }
-      return { ok: true, json: async () => ({ captures: [] }) };
-    },
-  });
-  await flush();
-  const link = env.elements['capture-bridge-bookmarklet'];
-  assert.equal(link.getAttribute('href'), '#');
-  const count = fetchCalls.filter((u) => u.endsWith('/bookmarklet')).length;
-  assert.equal(count, 1);
-  // no extra fetch from polling tick (no polling happened, but ensure no implicit refetch)
-  await flush();
-  const countAfterFlush = fetchCalls.filter((u) => u.endsWith('/bookmarklet')).length;
-  assert.equal(countAfterFlush, 1);
+  const status = env.elements['capture-bridge-status'];
+  const refresh = env.elements['capture-bridge-refresh'];
+  const clear = env.elements['capture-bridge-clear'];
+  assert.equal(status.hidden, true);
+  assert.match(
+    status.textContent,
+    /\u0421\u0438\u043d\u0445\u0440\u043e\u043d\u0438\u0437\u0430\u0446\u0438\u044f: \u043e\u043a/,
+  );
+  assert.match(status.textContent, /\u0432 \u043e\u0447\u0435\u0440\u0435\u0434\u0438: 1/);
+  assert.match(
+    refresh.title,
+    /\u041e\u0431\u043d\u043e\u0432\u0438\u0442\u044c \u0437\u0430\u0445\u0432\u0430\u0442\u044b/,
+  );
+  assert.match(
+    refresh.title,
+    /\u0421\u0438\u043d\u0445\u0440\u043e\u043d\u0438\u0437\u0430\u0446\u0438\u044f: \u043e\u043a/,
+  );
+  assert.match(
+    clear.title,
+    /\u041e\u0447\u0438\u0441\u0442\u0438\u0442\u044c \u043e\u0447\u0435\u0440\u0435\u0434\u044c \u0437\u0430\u0445\u0432\u0430\u0442\u043e\u0432/,
+  );
+  assert.match(clear.title, /\u0432 \u043e\u0447\u0435\u0440\u0435\u0434\u0438: 1/);
 });

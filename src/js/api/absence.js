@@ -322,6 +322,25 @@ function getNextPageStart(res, start, usersLoaded) {
   return null;
 }
 
+function mergeCurrentUserIntoList(users, currentUser) {
+  const list = Array.isArray(users) ? users.slice() : [];
+  if (
+    !currentUser ||
+    currentUser.ID === undefined ||
+    currentUser.ID === null ||
+    currentUser.ID === ''
+  ) {
+    return list;
+  }
+  const currentId = String(currentUser.ID);
+  const exists = list.some(
+    (u) => u && u.ID !== undefined && u.ID !== null && String(u.ID) === currentId,
+  );
+  if (exists) return list;
+  list.push(Object.assign({}, currentUser));
+  return list;
+}
+
 function isBitrix24Absent(user) {
   if (!user) return false;
   const value = user.absent;
@@ -673,3 +692,8 @@ window.refreshUnavailableUsersForce = refreshUnavailableUsersForce;
 window.parseAbsenceRanges = parseAbsenceRanges;
 window.runAbsenceCheck = runAbsenceCheck;
 window.matchesAdminSearch = matchesAdminSearch;
+window.mergeCurrentUserIntoList = mergeCurrentUserIntoList;
+window.trimUsersToTotal = trimUsersToTotal;
+window.getNextPageStart = getNextPageStart;
+window.isBitrix24Absent = isBitrix24Absent;
+window.customAbsenceValueMatches = customAbsenceValueMatches;

@@ -370,9 +370,9 @@
 .user-menu-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   height: var(--control-h);
-  padding: 0 6px;
+  padding: 0 8px;
   border: 1px solid transparent;
   border-radius: var(--radius-btn);
   transition:
@@ -401,6 +401,7 @@
 .user-display {
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
+  line-height: 1;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   max-width: 120px;

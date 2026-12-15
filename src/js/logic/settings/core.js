@@ -12,6 +12,9 @@ function switchAdminTab(tab) {
   });
   if (tab === 'bot') renderBotStatus();
   if (tab === 'absence') renderUnavailableUsers();
+  if (tab === 'extension-sessions' && typeof window.renderExtensionSessions === 'function') {
+    window.renderExtensionSessions();
+  }
 }
 
 function openAdminPanel() {

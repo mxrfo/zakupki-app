@@ -34,9 +34,13 @@
   var CRATE_CENTER_Y = (CRATE_BOTTOM_Y + CRATE_TOP_Y) / 2; // 0.038
   var CRATE_TUB_TOP_Y = CRATE_TOP_Y - 0.08; // 0.598 (линия разъёма откидной крышки)
   var LID_HINGE_Z = -(CRATE_D / 2 + 0.0175); // -0.6875 (задняя ось петель крышки)
-  var SCREEN_CENTER_Y = (CRATE_BOTTOM_Y + CRATE_TUB_TOP_Y) / 2; // -0.002 (центр передней грани)
+  // Центр уменьшенного OLED чуть выше середины ванны (+0.012): снизу переднюю грань
+  // теснит выступающий воротник основания, сверху остаётся место под защёлки крышки.
+  var SCREEN_CENTER_Y = (CRATE_BOTTOM_Y + CRATE_TUB_TOP_Y) / 2 + 0.012; // 0.010
 
-  var STEP_X = 2.75;
+  // Шаг карусели уже прежнего (2.75): соседний бокс целиком остаётся в кадре,
+  // а его OLED не заезжает под краевые стрелки (см. глубину/угол в tick).
+  var STEP_X = 2.5;
   var HERO_SCALE = 1.26;
   var SIDE_SCALE = 0.8;
   var BRAND_BLUE = '#003594';
@@ -60,7 +64,6 @@
     reject: '✕ ОТКЛОНИТЬ ЗАЯВКУ (ST-09)',
     spin: '↻ СМКА® · 360° ИНСПЕКЦИЯ НАБИВКИ',
     details: '▥ ДЕТАЛИ ЗАЯВКИ',
-    edit: '✎ РЕДАКТИРОВАТЬ ДАННЫЕ',
   };
 
   var QUALITY = {
@@ -71,6 +74,9 @@
       screenW: 512,
       aniso: 1,
       screws: false,
+      // Бюджет процедурных текстур: на слабом GPU 256px вместо 512 (в 4 раза меньше памяти).
+      procTexSize: 256,
+      logoTexSize: 512,
     },
     low: {
       pixelRatio: 1.5,
@@ -79,6 +85,8 @@
       screenW: 768,
       aniso: 2,
       screws: true,
+      procTexSize: 256,
+      logoTexSize: 512,
     },
     high: {
       pixelRatio: 2,
@@ -87,6 +95,8 @@
       screenW: 1024,
       aniso: 8,
       screws: true,
+      procTexSize: 512,
+      logoTexSize: 1024,
     },
   };
 
@@ -126,11 +136,18 @@
     userDragPitch: 0,
     spinVelocity: 0,
     spinYaw: 0,
+    spinTarget: 0,
     lidAngle: 0,
     detailLift: 0,
+    adaptiveRatio: 0,
+    emaDelta: 0,
+    adaptFrames: 0,
+    lastFrameMoving: false,
     activePointerId: null,
     hoverEl: null,
     focusEl: null,
+    hoverCassetteId: '',
+    lastDetailOpen: false,
     raycastList: [],
     reducedMotion: false,
     idle: false,
@@ -565,7 +582,7 @@
     ctx.fillText(truncateToWidth(ctx, '№' + String(item.id), 220), 52, 84);
 
     // Плашка стадии (считается до отдела, чтобы отдел не залезал под неё)
-    var stageText = meta.code + ' · ' + String(meta.shortName || meta.label).toUpperCase();
+    var stageText = meta.code + ' · ' + screenStageShortName(meta);
     ctx.font = '700 26px ' + mono;
     var pillW = Math.min(390, ctx.measureText(stageText).width + 42);
     stageText = truncateToWidth(ctx, stageText, pillW - 42);
@@ -580,10 +597,15 @@
     var deptMax = pillX - 280 - 16;
     ctx.fillText(truncateToWidth(ctx, dept, deptMax), 280, 84);
 
-    // Плашка стадии
-    ctx.fillStyle = meta.color;
+    // Плашка стадии: текст выбираем по фактическому контрасту к цвету плашки
+    // (meta.text может не поспевать за кастомным цветом стадии), рамка 2px в цвет текста.
+    var pillColors = oledStagePillColors(meta);
+    ctx.fillStyle = pillColors.background;
     ctx.fillRect(pillX, pillY, pillW, pillH);
-    ctx.fillStyle = meta.text;
+    ctx.strokeStyle = hexToRgba(pillColors.frame, 0.9);
+    ctx.lineWidth = 2;
+    ctx.strokeRect(pillX + 1, pillY + 1, pillW - 2, pillH - 2);
+    ctx.fillStyle = pillColors.text;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(stageText, pillX + pillW / 2, pillY + pillH / 2 + 1);
@@ -601,11 +623,20 @@
     ctx.strokeRect(52, 124, badgeW, 42);
     ctx.fillStyle = '#e2e8f0';
     ctx.fillText(sectionText, 66, 152);
-    ctx.font = '600 26px ' + sans;
-    ctx.fillStyle = '#cbd5e1';
+    // Направление — код (напр. «1320Р»), а не валюта: отделяем его от тега раздела
+    // вертикальным разделителем и моноширинным кодовым начертанием, зазор 36px вместо 18.
+    var dirX = 52 + badgeW + 36;
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(52 + badgeW + 18, 130);
+    ctx.lineTo(52 + badgeW + 18, 160);
+    ctx.stroke();
+    ctx.font = '600 25px ' + mono;
+    ctx.fillStyle = '#a5c8ff';
     ctx.fillText(
-      truncateToWidth(ctx, String(direction).toUpperCase(), Math.max(0, w - 122 - badgeW)),
-      52 + badgeW + 18,
+      truncateToWidth(ctx, String(direction).toUpperCase(), Math.max(0, w - 52 - dirX)),
+      dirX,
       154,
     );
 
@@ -636,36 +667,21 @@
       ctx.fillStyle = '#94a3b8';
       ctx.font = '600 21px ' + mono;
       ctx.fillText('ЧТО НУЖНО ЗАКУПИТЬ', 52, 206);
-      var actionChip =
-        typeof resolveScreenPrimaryAction === 'function' ? resolveScreenPrimaryAction(item) : null;
-      if (actionChip) {
-        ctx.font = '700 16px ' + mono;
-        var chipW = ctx.measureText(actionChip.label).width + 24;
-        var chipH = 32;
-        var chipX = w - 52 - chipW;
-        var chipY = 188;
-        ctx.fillStyle = actionChip.color;
-        ctx.fillRect(chipX, chipY, chipW, chipH);
-        ctx.fillStyle = actionChip.textColor;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(actionChip.label, chipX + chipW / 2, chipY + chipH / 2 + 1);
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'alphabetic';
-      }
       var desc = typeof getShortDesc === 'function' ? getShortDesc(item) : '';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '600 40px ' + sans;
+      // Кегль 46px и полоса 224–424: одна строка центрируется по средней зоне,
+      // а не прилипает к верхней границе с пустотой до цены.
+      ctx.font = '600 46px ' + sans;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       var lines = wrapText(ctx, desc, w - 104, 3);
-      var lineH = 50;
-      var bandTop = 230;
-      var bandBottom = 432;
+      var lineH = 56;
+      var bandTop = 224;
+      var bandBottom = 424;
       var startY =
         lines.length <= 2
           ? Math.round(bandTop + (bandBottom - bandTop - lines.length * lineH) / 2)
-          : 234;
+          : bandTop + 10;
       var curY = startY;
       lines.forEach(function (line) {
         ctx.fillText(line, 52, curY);
@@ -707,15 +723,6 @@
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
 
-    // Подпись электронной накладной
-    ctx.fillStyle = 'rgba(255,255,255,0.44)';
-    ctx.font = '500 16px ' + mono;
-    ctx.fillText(
-      truncateToWidth(ctx, 'ЭЛЕКТРОННАЯ ТРАНСПОРТНАЯ НАКЛАДНАЯ · ЦИФРОВОЙ ПУТЕВОЙ ЛИСТ', w - 104),
-      52,
-      606,
-    );
-
     // Рубиновый тон при отказе
     if (intentKey === 'reject') {
       ctx.fillStyle = 'rgba(220, 38, 38, 0.12)';
@@ -723,6 +730,78 @@
     }
 
     ctx.restore();
+  }
+
+  function parseHexColor(hex) {
+    var c = String(hex || '')
+      .trim()
+      .replace(/^#/, '');
+    if (c.length === 3) {
+      c = c
+        .split('')
+        .map(function (x) {
+          return x + x;
+        })
+        .join('');
+    }
+    if (c.length !== 6 || /[^0-9a-f]/i.test(c)) return null;
+    return [parseInt(c.slice(0, 2), 16), parseInt(c.slice(2, 4), 16), parseInt(c.slice(4, 6), 16)];
+  }
+
+  function relativeLuminance(rgb) {
+    var channel = function (v) {
+      var s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2]);
+  }
+
+  // Текст плашки стадии с максимальным контрастом к её фону: для светлых стадий
+  // (ST-01 #B0B2B5 и т.п.) — тёмный, для тёмных — белый, независимо от meta.text.
+  function oledStagePillColors(meta) {
+    var bg = String((meta && meta.color) || '#B0B2B5');
+    var rgb = parseHexColor(bg);
+    var dark = '#141414';
+    var light = '#ffffff';
+    if (!rgb) {
+      var fallbackText = String((meta && meta.text) || light);
+      return { background: bg, text: fallbackText, frame: fallbackText };
+    }
+    var lum = relativeLuminance(rgb);
+    var darkLum = relativeLuminance(parseHexColor(dark));
+    var contrastDark = (lum + 0.05) / (darkLum + 0.05);
+    var contrastLight = 1.05 / (lum + 0.05);
+    var text = contrastDark >= contrastLight ? dark : light;
+    return { background: bg, text: text, frame: text };
+  }
+
+  // OLED показывает короткое обозначение реальной стадии (не canned slot.shortName):
+  // напр. «ОБРАБОТКА ВХОДЯЩЕГО СЧЁТА» -> «СЧЁТ». Ширина плашки режется в drawScreenCanvas.
+  function screenStageShortName(meta) {
+    var label = String((meta && meta.label) || '').trim();
+    if (window.NovaData && typeof window.NovaData.screenStageShortName === 'function') {
+      return window.NovaData.screenStageShortName(label || (meta && meta.shortName) || '');
+    }
+    var normalized = label.toLowerCase().replace(/ё/g, 'е');
+    var rules = [
+      [/счет/, 'СЧЁТ'],
+      [/загруз/, 'ЗАГРУЗКА'],
+      [/соглас/, 'СОГЛАСОВАНИЕ'],
+      [/достав/, 'ДОСТАВКА'],
+      [/создан/, 'СОЗДАНИЕ'],
+      [/корректир/, 'КОРРЕКТИРОВКА'],
+      [/ожида/, 'ОЖИДАНИЕ'],
+      [/получ/, 'ПОЛУЧЕНИЕ'],
+      [/оплат/, 'ОПЛАТА'],
+      [/сбор/, 'СБОР ДАННЫХ'],
+      [/подтверд/, 'ПОДТВЕРЖДЕНИЕ'],
+      [/выполн|заверш/, 'ВЫПОЛНЕНО'],
+      [/отмен/, 'ОТМЕНЕНО'],
+    ];
+    for (var i = 0; i < rules.length; i += 1) {
+      if (rules[i][0].test(normalized)) return rules[i][1];
+    }
+    return (label || String((meta && meta.shortName) || '')).toUpperCase().slice(0, 18);
   }
 
   function hexToRgba(hex, alpha) {
@@ -913,14 +992,16 @@
     var tubCenterY = CRATE_BOTTOM_Y + tubH / 2; // -0.002
     var wallT = 0.14;
 
+    // Ванна и крышка сохраняют UV (keepUv=true): на них работает процедурная
+    // микротекстура полимера bodyMat. Остальная фурнитура остаётся без UV ради памяти.
     var bottomFloor = new THREE.RoundedBoxGeometry(CRATE_W, 0.14, CRATE_D - 0.004, 2, 0.035);
     bottomFloor.translate(0, CRATE_BOTTOM_Y + 0.07, 0);
-    tubParts.push(toCompatiblePart(bottomFloor, false));
+    tubParts.push(toCompatiblePart(bottomFloor, true));
 
     [-1, 1].forEach(function (sz) {
       var fbWall = new THREE.RoundedBoxGeometry(CRATE_W, tubH, wallT, 2, 0.035);
       fbWall.translate(0, tubCenterY, sz * (CRATE_D / 2 - wallT / 2));
-      tubParts.push(toCompatiblePart(fbWall, false));
+      tubParts.push(toCompatiblePart(fbWall, true));
     });
 
     [-1, 1].forEach(function (sx) {
@@ -932,22 +1013,54 @@
         0.025,
       );
       lrWall.translate(sx * (CRATE_W / 2 - wallT / 2), tubCenterY, 0);
-      tubParts.push(toCompatiblePart(lrWall, false));
+      tubParts.push(toCompatiblePart(lrWall, true));
     });
 
     var baseCollar = new THREE.RoundedBoxGeometry(CRATE_W + 0.035, 0.08, CRATE_D + 0.035, 1, 0.015);
     baseCollar.translate(0, CRATE_BOTTOM_Y + 0.04, 0);
-    tubParts.push(toCompatiblePart(baseCollar, false));
+    tubParts.push(toCompatiblePart(baseCollar, true));
+
+    // Декоративная утопленная ниша-рамка вокруг OLED: 4 тонких планок, слитых
+    // в tubGeo (ноль новых мешей и draw call). Внешний контур 1.62×1.06 при безеле
+    // 1.54×0.98: между безелем и нишей зазор 0.018, сверху ниша не доходит до
+    // линии разъёма (0.540 < 0.598), оставляя место защёлкам на стропах.
+    var nicheOuterW = 1.62;
+    var nicheOuterH = 1.06;
+    var nicheBar = 0.022;
+    var nicheDepth = 0.016;
+    var nicheZ = CRATE_D / 2 + nicheDepth / 2 - 0.004;
+    [-1, 1].forEach(function (sy) {
+      var nicheTopBottom = new THREE.RoundedBoxGeometry(
+        nicheOuterW,
+        nicheBar,
+        nicheDepth,
+        1,
+        0.005,
+      );
+      nicheTopBottom.translate(0, SCREEN_CENTER_Y + sy * (nicheOuterH / 2 - nicheBar / 2), nicheZ);
+      tubParts.push(toCompatiblePart(nicheTopBottom, true));
+    });
+    [-1, 1].forEach(function (sx) {
+      var nicheSide = new THREE.RoundedBoxGeometry(
+        nicheBar,
+        nicheOuterH - nicheBar * 2,
+        nicheDepth,
+        1,
+        0.005,
+      );
+      nicheSide.translate(sx * (nicheOuterW / 2 - nicheBar / 2), SCREEN_CENTER_Y, nicheZ);
+      tubParts.push(toCompatiblePart(nicheSide, true));
+    });
 
     // 2. Откидная крышка (в локальной системе координат lidPivot вокруг задней петли)
     var lidLocalZ = -LID_HINGE_Z; // 0.6875 -> центр в z=0 при закрытой крышке
     var lidCap = new THREE.RoundedBoxGeometry(CRATE_W, 0.08, CRATE_D, 2, 0.03);
     lidCap.translate(0, 0.04, lidLocalZ);
-    lidParts.push(toCompatiblePart(lidCap, false));
+    lidParts.push(toCompatiblePart(lidCap, true));
 
     var lidRim = new THREE.RoundedBoxGeometry(CRATE_W + 0.035, 0.08, CRATE_D + 0.035, 1, 0.015);
     lidRim.translate(0, 0.06, lidLocalZ);
-    lidParts.push(toCompatiblePart(lidRim, false));
+    lidParts.push(toCompatiblePart(lidRim, true));
 
     // 3. Внутренний ложемент из плотного EVA-пенополимера и 3 модульных кейса
     var foamBase = new THREE.BoxGeometry(
@@ -956,24 +1069,25 @@
       CRATE_D - wallT * 2 + 0.02,
     );
     foamBase.translate(0, -0.1, 0);
-    foamParts.push(toCompatiblePart(foamBase, false));
+    // UV сохранены и у EVA: на них работает bump микротекстуры foamMat.
+    foamParts.push(toCompatiblePart(foamBase, true));
 
     // Периметральный резиновый уплотнитель по верхнему торцу отсека
     [-1, 1].forEach(function (sz) {
       var sealFB = new THREE.BoxGeometry(CRATE_W - 0.22, 0.03, 0.035);
       sealFB.translate(0, CRATE_TUB_TOP_Y - 0.015, sz * (CRATE_D / 2 - wallT + 0.006));
-      foamParts.push(toCompatiblePart(sealFB, false));
+      foamParts.push(toCompatiblePart(sealFB, true));
     });
     [-1, 1].forEach(function (sx) {
       var sealLR = new THREE.BoxGeometry(0.035, 0.03, CRATE_D - 0.24);
       sealLR.translate(sx * (CRATE_W / 2 - wallT + 0.006), CRATE_TUB_TOP_Y - 0.015, 0);
-      foamParts.push(toCompatiblePart(sealLR, false));
+      foamParts.push(toCompatiblePart(sealLR, true));
     });
 
     // Внутренний уплотнитель крышки
     var lidFoam = new THREE.RoundedBoxGeometry(CRATE_W - 0.28, 0.026, CRATE_D - 0.28, 1, 0.006);
     lidFoam.translate(0, 0.004, lidLocalZ);
-    lidFoamParts.push(toCompatiblePart(lidFoam, false));
+    lidFoamParts.push(toCompatiblePart(lidFoam, true));
 
     // Три модульных закупочных кейса внутри открываемого отсека
     var case1 = new THREE.RoundedBoxGeometry(0.76, 0.34, 0.92, 1, 0.02);
@@ -1083,9 +1197,23 @@
       hingeKnuckle.translate(x, CRATE_TUB_TOP_Y - 0.01, LID_HINGE_Z + 0.0035);
       tubHwParts.push(toCompatiblePart(hingeKnuckle, false));
 
-      var lidLatch = new THREE.RoundedBoxGeometry(0.088, 0.056, 0.032, 1, 0.008);
-      lidLatch.translate(x, 0.045, lidLocalZ * 2 + 0.012);
+      var lidLatch = new THREE.RoundedBoxGeometry(0.088, 0.06, 0.032, 1, 0.008);
+      lidLatch.translate(x, 0.038, lidLocalZ * 2 + 0.012);
       lidHwParts.push(toCompatiblePart(lidLatch, false));
+
+      // Нижняя половина передней защёлки на линии стропы — двухсоставная:
+      // полимерный корпус (в tubGeo, синий) + стальная пластина на его лицевой грани
+      // (в tubHardwareGeo). Верхняя стальная скоба крышки выше с зазором 0.012 —
+      // линия разъёма читается между пластиной и скобой.
+      var latchHousing = new THREE.RoundedBoxGeometry(0.116, 0.046, 0.032, 1, 0.008);
+      latchHousing.translate(x, CRATE_TUB_TOP_Y - 0.026, CRATE_D / 2 + 0.016);
+      tubParts.push(toCompatiblePart(latchHousing, true));
+
+      // Пластина шире стропы (0.08 против 0.055), как верхняя скоба: иначе она
+      // тонет в чёрной стропе и двухсоставность защёлки не читается.
+      var latchPlate = new THREE.RoundedBoxGeometry(0.08, 0.034, 0.01, 1, 0.004);
+      latchPlate.translate(x, CRATE_TUB_TOP_Y - 0.028, CRATE_D / 2 + 0.037);
+      tubHwParts.push(toCompatiblePart(latchPlate, false));
     });
 
     // Металлические ручки на внутренних модульных кейсах
@@ -1139,10 +1267,10 @@
     });
 
     return {
-      tubGeo: mergeGeometries(tubParts, false),
-      lidGeo: mergeGeometries(lidParts, false),
-      interiorFoamGeo: mergeGeometries(foamParts, false),
-      interiorLidFoamGeo: mergeGeometries(lidFoamParts, false),
+      tubGeo: mergeGeometries(tubParts, true),
+      lidGeo: mergeGeometries(lidParts, true),
+      interiorFoamGeo: mergeGeometries(foamParts, true),
+      interiorLidFoamGeo: mergeGeometries(lidFoamParts, true),
       interiorCasesGeo: mergeGeometries(casesParts, false),
       tubHardwareGeo: mergeGeometries(tubHwParts, false),
       lidHardwareGeo: mergeGeometries(lidHwParts, false),
@@ -1151,36 +1279,44 @@
     };
   }
 
-  function createIndustrialDeckTextures() {
+  // Diamond-plate палубы. Размер задаётся QUALITY (procTexSize): 512 на high,
+  // 256 на low/software — генерация только на init, в кадре текстуры не трогаем.
+  // Материал палубы тонируется 0x4b5565, поэтому канвас светлый: ромбы #f0f3f7
+  // после умножения дают именно тон 0x4b5565, фон — темнее (контраст выше прежнего).
+  function createIndustrialDeckTextures(size) {
+    var S = size || 512;
     var mapCanvas = document.createElement('canvas');
-    mapCanvas.width = 512;
-    mapCanvas.height = 512;
+    mapCanvas.width = S;
+    mapCanvas.height = S;
     var mCtx = mapCanvas.getContext('2d');
 
     var bumpCanvas = document.createElement('canvas');
-    bumpCanvas.width = 512;
-    bumpCanvas.height = 512;
+    bumpCanvas.width = S;
+    bumpCanvas.height = S;
     var bCtx = bumpCanvas.getContext('2d');
 
     if (mCtx && bCtx) {
-      mCtx.fillStyle = '#2d333d';
-      mCtx.fillRect(0, 0, 512, 512);
+      mCtx.fillStyle = '#aeb8c4';
+      mCtx.fillRect(0, 0, S, S);
 
       bCtx.fillStyle = '#606060';
-      bCtx.fillRect(0, 0, 512, 512);
+      bCtx.fillRect(0, 0, S, S);
 
-      mCtx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+      mCtx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
       mCtx.lineWidth = 1;
-      for (var y = 0; y < 512; y += 6) {
+      var lineStep = Math.max(3, Math.round(S / 85));
+      for (var y = 0; y < S; y += lineStep) {
         mCtx.beginPath();
         mCtx.moveTo(0, y);
-        mCtx.lineTo(512, y);
+        mCtx.lineTo(S, y);
         mCtx.stroke();
       }
 
-      var stepPx = 32;
-      for (var row = 0; row < 512 / stepPx; row += 1) {
-        for (var col = 0; col < 512 / stepPx; col += 1) {
+      var stepPx = Math.max(16, S / 16);
+      var diamondW = stepPx * 0.44;
+      var diamondH = stepPx * 0.16;
+      for (var row = 0; row < S / stepPx; row += 1) {
+        for (var col = 0; col < S / stepPx; col += 1) {
           var cx = col * stepPx + (row % 2) * (stepPx / 2);
           var cy = row * stepPx + stepPx / 2;
           var angle = (row + col) % 2 === 0 ? Math.PI / 4 : -Math.PI / 4;
@@ -1188,25 +1324,28 @@
           mCtx.save();
           mCtx.translate(cx, cy);
           mCtx.rotate(angle);
-          mCtx.fillStyle = '#47505e';
-          mCtx.fillRect(-7, -2.5, 14, 5);
+          mCtx.fillStyle = '#667180';
+          mCtx.fillRect(-diamondW / 2 + 1, -diamondH / 2 + 1.5, diamondW, diamondH);
+          mCtx.fillStyle = '#f0f3f7';
+          mCtx.fillRect(-diamondW / 2, -diamondH / 2, diamondW, diamondH);
           mCtx.restore();
 
           bCtx.save();
           bCtx.translate(cx, cy);
           bCtx.rotate(angle);
           bCtx.fillStyle = '#e8e8e8';
-          bCtx.fillRect(-7, -2.5, 14, 5);
+          bCtx.fillRect(-diamondW / 2, -diamondH / 2, diamondW, diamondH);
           bCtx.restore();
         }
       }
 
-      mCtx.fillStyle = '#181c23';
-      mCtx.fillRect(0, 254, 512, 4);
-      mCtx.fillRect(254, 0, 4, 512);
+      var grooveW = Math.max(2, S / 128);
+      mCtx.fillStyle = '#2e3642';
+      mCtx.fillRect(0, S / 2 - grooveW / 2, S, grooveW);
+      mCtx.fillRect(S / 2 - grooveW / 2, 0, grooveW, S);
       bCtx.fillStyle = '#202020';
-      bCtx.fillRect(0, 254, 512, 4);
-      bCtx.fillRect(254, 0, 4, 512);
+      bCtx.fillRect(0, S / 2 - grooveW / 2, S, grooveW);
+      bCtx.fillRect(S / 2 - grooveW / 2, 0, grooveW, S);
     }
 
     var map = new THREE.CanvasTexture(mapCanvas);
@@ -1223,10 +1362,51 @@
     return { map: map, bumpMap: bumpMap };
   }
 
-  function createAlternativaLogoTexture() {
+  // Микротекстура армированного полимера корпуса: один канвас одновременно
+  // bumpMap и roughnessMap (серый шум ±10 уровней вокруг базы 132). Текстура
+  // линейная (colorSpace не трогаем — SRGB только у карт цвета), создаётся один
+  // раз в buildShared и шарится всеми кассетами; размер — QUALITY procTexSize.
+  function createBodyMicroTexture(size) {
+    var S = size || 512;
     var canvas = document.createElement('canvas');
-    canvas.width = 1024;
-    canvas.height = 1024;
+    canvas.width = S;
+    canvas.height = S;
+    var ctx = canvas.getContext('2d');
+    if (ctx) {
+      if (typeof ctx.createImageData === 'function' && typeof ctx.putImageData === 'function') {
+        var img = ctx.createImageData(S, S);
+        var data = img.data;
+        var seed = 987654321;
+        for (var y = 0; y < S; y += 1) {
+          for (var x = 0; x < S; x += 1) {
+            seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff;
+            var level =
+              132 + ((seed >> 8) % 21) - 10 + Math.round(3 * Math.sin(x * 0.11 + y * 0.03));
+            var idx = (y * S + x) * 4;
+            data[idx] = level;
+            data[idx + 1] = level;
+            data[idx + 2] = level;
+            data[idx + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      } else {
+        ctx.fillStyle = '#848484';
+        ctx.fillRect(0, 0, S, S);
+      }
+    }
+    var tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 2);
+    return tex;
+  }
+
+  function createAlternativaLogoTexture(size) {
+    var S = size || 1024;
+    var canvas = document.createElement('canvas');
+    canvas.width = S;
+    canvas.height = S;
     var tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
     var loadedImg = null;
@@ -1234,6 +1414,7 @@
     var paint = function (brandImg) {
       var ctx = canvas.getContext('2d');
       if (!ctx) return;
+      ctx.setTransform(S / 1024, 0, 0, S / 1024, 0, 0);
 
       ctx.fillStyle = '#14171f';
       ctx.fillRect(0, 0, 1024, 1024);
@@ -1355,11 +1536,13 @@
     var shadowTex = createContactShadowTexture();
     var pallet = buildIndustrialPalletGeometries();
     var crate = buildCargoCrateGeometries();
-    var deckTextures = createIndustrialDeckTextures();
-    var logoResult = createAlternativaLogoTexture();
+    var deckTextures = createIndustrialDeckTextures(q.procTexSize || 512);
+    var bodyMicroTex = createBodyMicroTexture(q.procTexSize || 512);
+    var logoResult = createAlternativaLogoTexture(q.logoTexSize || 1024);
 
     deckTextures.map.anisotropy = maxAnisotropy;
     deckTextures.bumpMap.anisotropy = maxAnisotropy;
+    bodyMicroTex.anisotropy = maxAnisotropy;
     logoResult.tex.anisotropy = maxAnisotropy;
     if (!renderer.capabilities.isWebGL2) {
       logoResult.tex.minFilter = THREE.LinearFilter;
@@ -1384,8 +1567,10 @@
       tubStrapsGeo: crate.tubStrapsGeo,
       lidStrapsGeo: crate.lidStrapsGeo,
       logoGeo: new THREE.PlaneGeometry(0.76, 0.76),
-      bezelGeo: new THREE.RoundedBoxGeometry(1.7, 1.08, 0.065, 3, 0.04),
-      screenGeo: new THREE.PlaneGeometry(1.6, 1.0),
+      // Безель и экран ужаты пропорционально (aspect 1.6 сохранён): вокруг экрана
+      // читается синий корпус и обе стропы. Винты ниже пересчитаны под эти габариты.
+      bezelGeo: new THREE.RoundedBoxGeometry(1.54, 0.98, 0.065, 3, 0.04),
+      screenGeo: new THREE.PlaneGeometry(1.44, 0.9),
       screwGeo: new THREE.CylinderGeometry(0.013, 0.013, 0.012, 10),
       shadowPlaneGeo: (function () {
         var g = new THREE.PlaneGeometry(3.6, 2.7);
@@ -1395,24 +1580,25 @@
       // Текстуры
       deckTex: deckTextures.map,
       deckBumpTex: deckTextures.bumpMap,
+      bodyMicroTex: bodyMicroTex,
       logoTex: logoResult.tex,
       repaintLogoTex: logoResult.repaint,
       shadowTex: shadowTex,
       // Материалы паллета и фурнитуры (калиброваны под свет гитхаба без пересветов)
       palletChassisMat: new THREE.MeshStandardMaterial({
-        color: 0x1e222a,
-        roughness: 0.48,
-        metalness: 0.68,
-        envMapIntensity: 0.55,
+        color: 0x2c333e,
+        roughness: 0.42,
+        metalness: 0.72,
+        envMapIntensity: 0.62,
       }),
       palletDeckMat: new THREE.MeshStandardMaterial({
         map: deckTextures.map,
         bumpMap: deckTextures.bumpMap,
-        bumpScale: 0.015,
-        color: 0xffffff,
-        roughness: 0.42,
-        metalness: 0.7,
-        envMapIntensity: 0.65,
+        bumpScale: 0.022,
+        color: 0x4b5565,
+        roughness: 0.38,
+        metalness: 0.78,
+        envMapIntensity: 0.72,
       }),
       palletBrandMat: new THREE.MeshStandardMaterial({
         color: new THREE.Color(BRAND_BLUE),
@@ -1427,16 +1613,20 @@
         envMapIntensity: 0.78,
       }),
       strapMat: new THREE.MeshStandardMaterial({
-        color: 0x181a20,
-        roughness: 0.88,
+        color: 0x22262f,
+        roughness: 0.85,
         metalness: 0.05,
-        envMapIntensity: 0.22,
+        envMapIntensity: 0.28,
       }),
+      // EVA-ложемент под открытой крышкой: глубокий графит вместо почти чёрного,
+      // та же микротекстура полимера как bump — грани и объём читаются в тени.
       foamMat: new THREE.MeshStandardMaterial({
-        color: 0x171a22,
-        roughness: 0.92,
+        color: 0x252b36,
+        bumpMap: bodyMicroTex,
+        bumpScale: 0.012,
+        roughness: 0.9,
         metalness: 0.04,
-        envMapIntensity: 0.14,
+        envMapIntensity: 0.3,
       }),
       casesMat: new THREE.MeshStandardMaterial({
         color: 0x2f3a4d,
@@ -1519,26 +1709,25 @@
       if (next[id]) return;
       state.scene.remove(cassette.group);
       if (cassette.shadow) state.scene.remove(cassette.shadow);
+      // Множества shared-геометрий/материалов считаем один раз и кэшируем на shared:
+      // раньше Object.keys+map+filter+indexOf повторялись на каждую удаляемую кассету.
       var shared = state.shared || {};
-      var sharedGeos = Object.keys(shared)
-        .map(function (k) {
-          return shared[k];
-        })
-        .filter(function (v) {
-          return v && v.isBufferGeometry;
+      if (!shared._geoSet || !shared._matSet) {
+        shared._geoSet = new Set();
+        shared._matSet = new Set();
+        Object.keys(shared).forEach(function (k) {
+          var v = shared[k];
+          if (v && v.isBufferGeometry) shared._geoSet.add(v);
+          if (v && v.isMaterial) shared._matSet.add(v);
         });
-      var sharedMats = Object.keys(shared)
-        .map(function (k) {
-          return shared[k];
-        })
-        .filter(function (v) {
-          return v && v.isMaterial;
-        });
+      }
+      var sharedGeos = shared._geoSet;
+      var sharedMats = shared._matSet;
       cassette.group.traverse(function (child) {
-        if (child.geometry && sharedGeos.indexOf(child.geometry) === -1) {
+        if (child.geometry && !sharedGeos.has(child.geometry)) {
           child.geometry.dispose();
         }
-        if (child.material && sharedMats.indexOf(child.material) === -1) {
+        if (child.material && !sharedMats.has(child.material)) {
           if (child.material.map) child.material.map.dispose();
           child.material.dispose();
         }
@@ -1561,7 +1750,8 @@
       }
     });
 
-    state.cassetteList = [];
+    if (!Array.isArray(state.cassetteList)) state.cassetteList = [];
+    state.cassetteList.length = 0;
     state.cassetteMap.forEach(function (c) {
       state.cassetteList.push(c.group);
     });
@@ -1576,10 +1766,15 @@
     group.visible = false;
     var front = CRATE_D / 2; // 0.67
 
-    // Единый фирменный тёмно-синий цвет бокса #003594 (непрозрачный, без заливки цветом стадии)
+    // Единый фирменный тёмно-синий цвет бокса #003594 (непрозрачный, без заливки цветом стадии).
+    // Материал свой у каждой кассеты (нужен покадровый оттенок по глубине), а микротекстура
+    // полимера одна на всех: roughness карты ~0.52 × roughness 0.88 ≈ прежние 0.48.
     var bodyMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color(BRAND_BLUE),
-      roughness: 0.48,
+      bumpMap: s.bodyMicroTex,
+      bumpScale: 0.005,
+      roughnessMap: s.bodyMicroTex,
+      roughness: 0.88,
       metalness: 0.22,
       envMapIntensity: 0.52,
     });
@@ -1643,7 +1838,10 @@
         [-1, 1].forEach(function (sy) {
           var screw = new THREE.Mesh(s.screwGeo, s.screwMat);
           screw.rotation.x = Math.PI / 2;
-          screw.position.set(sx * 0.82, SCREEN_CENTER_Y + sy * 0.52, front + 0.068);
+          // Под новый безель 1.54×0.98 и экран 1.44×0.90: винты по центрам боковых
+          // полос безеля (±0.74 при полуширине экрана 0.72) и ±0.45 по высоте —
+          // снаружи экрана, внутри скруглённого угла безеля (радиус 0.0325).
+          screw.position.set(sx * 0.74, SCREEN_CENTER_Y + sy * 0.45, front + 0.068);
           group.add(screw);
         });
       });
@@ -1687,11 +1885,16 @@
       targetColor: new THREE.Color(BRAND_BLUE),
       dimColor: new THREE.Color(BRAND_BLUE).multiplyScalar(0.76),
       signature: requestSignature(item),
+      screenCacheKey: screenCacheKeyFor(item, ''),
+      hoverT: 0,
+      lastGlow: -1,
       currentX: 0,
       currentY: 0,
       currentZ: 0,
       currentScale: 1,
       currentRotY: 0,
+      slotVisible: false,
+      placed: false,
     };
   }
 
@@ -1701,7 +1904,9 @@
       ? window.NovaData.getNovaStageMeta(item)
       : { code: '', label: 'Стадия', shortName: '' };
     var parts = ['Закупка №' + String(item.id)];
-    var stageText = [meta.code, meta.shortName || meta.label].filter(Boolean).join(' · ');
+    var stageText = [meta.code, screenStageShortName(meta) || meta.label]
+      .filter(Boolean)
+      .join(' · ');
     if (stageText) parts.push(stageText);
 
     var sc = typeof window !== 'undefined' ? window.SupplierComparison : null;
@@ -1771,7 +1976,48 @@
     }, 300);
   }
 
+  // Ключ кэша OLED: данные + intent + просрочка + текущий локальный день.
+  // Просрочка/день включены, потому что их меняет само время при тех же данных.
+  function screenCacheKeyFor(item, intentKey) {
+    var overdue = false;
+    if (window.NovaData && typeof window.NovaData.isPurchaseOverdue === 'function') {
+      overdue = !!window.NovaData.isPurchaseOverdue(item);
+    } else if (
+      typeof actualFields !== 'undefined' &&
+      actualFields &&
+      actualFields.deadlineZakup &&
+      item[actualFields.deadlineZakup]
+    ) {
+      overdue = new Date(item[actualFields.deadlineZakup]).getTime() < Date.now();
+    }
+    var now = new Date();
+    var day =
+      now.getFullYear() +
+      '-' +
+      String(now.getMonth() + 1).padStart(2, '0') +
+      '-' +
+      String(now.getDate()).padStart(2, '0');
+    return (
+      String(intentKey || '') +
+      '\n' +
+      requestSignature(item) +
+      '\n' +
+      (overdue ? 1 : 0) +
+      '\n' +
+      day
+    );
+  }
+
   function updateScreen(cassette, item, intentKey) {
+    // Без изменения данных канвас не перерисовываем и текстуру в GPU не льём заново
+    // (загрузка 1024×640 — главный повторяющийся расход: сбросы intent по соседям
+    // и минутный refresh в tick раньше перерисовывали экран вхолостую).
+    var cacheKey = screenCacheKeyFor(item, intentKey);
+    if (cassette.screenCacheKey === cacheKey) {
+      if (cassette.id === activeId()) queueScreenMirror(screenMirrorTextFor(item));
+      return;
+    }
+    cassette.screenCacheKey = cacheKey;
     drawScreenCanvas(cassette.screenCanvas, item, intentKey);
     cassette.screenTex.needsUpdate = true;
     if (cassette.id === activeId()) queueScreenMirror(screenMirrorTextFor(item));
@@ -2096,7 +2342,7 @@
           ? 'rework'
           : /откл|отказ|отмен|удал/i.test(label)
             ? 'reject'
-            : /заполн|загруз/i.test(label)
+            : /заполн|загруз|достав/i.test(label)
               ? 'warning'
               : /подтверд/i.test(label) || main.classList.contains('purchase-card__btn--stage')
                 ? 'stage'
@@ -2170,7 +2416,49 @@
         adminButtons.join('') +
         '</div></div></div>'
       : '';
+    // У создателя неотправленной заявки те же действия, что и в списке: правка/удаление.
+    var activeStage =
+      activeItem && typeof spStages !== 'undefined' ? spStages[activeItem.stageId] : null;
+    var activeStageName = String((activeStage && activeStage.name) || '')
+      .toLowerCase()
+      .replace(/ё/g, 'е');
+    var sentToWork =
+      !!activeItem &&
+      typeof hasBeenSentToWork === 'function' &&
+      hasBeenSentToWork(activeItem, activeStageName);
+    var isAdminDock = typeof currentRole !== 'undefined' && currentRole === 'admin';
+    var showCreatorManage =
+      activeStageName.indexOf('создание') !== -1 && (!sentToWork || isAdminDock);
+    var adminIndexBy = function (re) {
+      return showCreatorManage
+        ? adminActions.findIndex(function (b) {
+            var label = String(b.getAttribute('aria-label') || b.title || b.textContent || '');
+            return re.test(label);
+          })
+        : -1;
+    };
+    var editAdminIdx = adminIndexBy(/редакт|измен/i);
+    var deleteAdminIdx = adminIndexBy(/удал/i);
+
     var utilityButtons = [];
+    if (editAdminIdx >= 0) {
+      utilityButtons.push(
+        '<button class="action-dock__btn action-dock__btn--icon" type="button" data-admin="' +
+          editAdminIdx +
+          '" title="Редактировать" aria-label="Редактировать">' +
+          window.NovaIcons.icon('edit', 14) +
+          '</button>',
+      );
+    }
+    if (deleteAdminIdx >= 0) {
+      utilityButtons.push(
+        '<button class="action-dock__btn action-dock__btn--icon action-dock__btn--danger" type="button" data-admin="' +
+          deleteAdminIdx +
+          '" title="Удалить" aria-label="Удалить">' +
+          window.NovaIcons.icon('trash', 14) +
+          '</button>',
+      );
+    }
     if (invoice || invoiceLink) {
       utilityButtons.push(
         '<button class="action-dock__btn" type="button" data-dock="invoice">' +
@@ -2257,7 +2545,13 @@
 
   function spinActive() {
     if (state.reducedMotion) return;
-    state.spinVelocity = Math.PI * 2;
+    if (!Number.isFinite(state.spinTarget)) {
+      state.spinTarget = state.spinYaw + (state.spinVelocity || 0);
+    }
+    // Цель накапливается: повторный клик ставит ещё один полный оборот в очередь,
+    // а не перезаписывает остаток скорости посреди вращения.
+    state.spinTarget += Math.PI * 2;
+    state.spinVelocity = state.spinTarget - state.spinYaw;
     requestFrame();
   }
 
@@ -2279,6 +2573,9 @@
     var q = state.config;
     var maxRatio = Math.min(window.devicePixelRatio || 1, q.pixelRatio);
     var ratio = computePixelRatio(w, h, state.software, q.shadows, maxRatio);
+    state.adaptiveRatio = ratio;
+    state.emaDelta = 0;
+    state.adaptFrames = 0;
     state.renderer.setPixelRatio(ratio);
 
     state.renderer.setSize(w, h, false);
@@ -2319,6 +2616,15 @@
         state.raycaster.setFromCamera(_vec2, state.camera);
         var hits = state.raycaster.intersectObjects(state.raycastList, true);
         canvas.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
+        // Hover только для неактивной видимой кассеты (боковой бокс): активная
+        // и паллета под ней дают пустой hover, tick сам погасит hoverT в idle.
+        var hoverId = '';
+        if (hits.length) {
+          var hitObj = hits[0].object;
+          while (hitObj && !hitObj.userData.requestId) hitObj = hitObj.parent;
+          if (hitObj) hoverId = String(hitObj.userData.requestId);
+        }
+        state.hoverCassetteId = hoverId && hoverId !== activeId() ? hoverId : '';
       }
     }
   }
@@ -2372,6 +2678,7 @@
     var clickedId = obj.userData.requestId;
     state.userDragYaw = 0;
     state.userDragPitch = 0;
+    state.hoverCassetteId = '';
     activateSlide(clickedId);
     if (typeof openViewModal === 'function') openViewModal(clickedId);
   }
@@ -2436,6 +2743,7 @@
       if (state.shared) {
         if (state.shared.deckTex) state.shared.deckTex.needsUpdate = true;
         if (state.shared.deckBumpTex) state.shared.deckBumpTex.needsUpdate = true;
+        if (state.shared.bodyMicroTex) state.shared.bodyMicroTex.needsUpdate = true;
         if (state.shared.logoTex) state.shared.logoTex.needsUpdate = true;
       }
       resume();
@@ -2443,6 +2751,8 @@
     listen(canvas, 'pointerleave', function () {
       state.pointer.x = 0;
       state.pointer.y = 0;
+      state.hoverCassetteId = '';
+      requestFrame();
     });
   }
 
@@ -2498,20 +2808,153 @@
     else state.frameId = requestAnimationFrame(tick);
   }
 
+  // ── Непрерывная карусель: чистые helpers (тестируются без DOM/WebGL) ──
+
+  // Ближайший представитель индекса idx к непрерывной позиции pos:
+  // отличается от idx на целое число периодов, поэтому offset не телепортируется на шве.
+  function nearestRepIndex(idx, pos, length) {
+    if (!length || length <= 0) return idx;
+    return idx + length * Math.round((pos - idx) / length);
+  }
+
+  function wrappedCarouselOffset(idx, pos, length) {
+    if (!length || length <= 0) return 0;
+    return nearestRepIndex(idx, pos, length) - pos;
+  }
+
+  function carouselTargetRep(activeIdx, pos, length, stepDir) {
+    if (!length || length <= 0) return activeIdx;
+    var target = nearestRepIndex(activeIdx, pos, length);
+    // N=2: оба представителя равноудалены на половине периода, направление берём у стрелки.
+    if (length === 2 && stepDir) {
+      var dir = stepDir > 0 ? 1 : -1;
+      var tieDiff = target - pos;
+      if (Math.abs(Math.abs(tieDiff) - 1) < 0.05 && tieDiff * dir < 0) {
+        return pos + dir;
+      }
+    }
+    return target;
+  }
+
+  // Один шаг damp к ближайшему представителю активного индекса.
+  // carouselPos хранится непрерывно (без % N каждый кадр); в канонический диапазон
+  // приводится только в покое, где сдвиг на k*N не меняет ни одного offset.
+  function stepCarouselPos(pos, activeIdx, length, dampValue, stepDir) {
+    if (!length || length <= 0) {
+      return { pos: pos, target: activeIdx, moving: false, settled: true };
+    }
+    var target = carouselTargetRep(activeIdx, pos, length, stepDir);
+    var diff = target - pos;
+    if (Math.abs(diff) <= 0.0008) {
+      var canonical = ((target % length) + length) % length;
+      return { pos: canonical, target: target, moving: false, settled: true };
+    }
+    return { pos: pos + diff * dampValue, target: target, moving: true, settled: false };
+  }
+
+  // Смена длины списка: ближайший представитель активного индекса в новой длине,
+  // а не снап всей карусели в канонический индекс.
+  function remappedCarouselPos(pos, activeIdx, length) {
+    if (!length || length <= 0) return -1;
+    if (!Number.isFinite(pos) || pos < 0) return activeIdx;
+    return nearestRepIndex(activeIdx, pos, length);
+  }
+
+  // Гистерезис видимости слота: показ при <= range+0.15, скрытие при > range+0.45,
+  // между порогами сохраняется предыдущее состояние кассеты.
+  function nextSlotVisible(wasVisible, absOffset, visibleRange) {
+    if (absOffset <= visibleRange + 0.15) return true;
+    if (absOffset > visibleRange + 0.45) return false;
+    return !!wasVisible;
+  }
+
+  function detailAllowsVisible(detailOpen, heroWeight, absOffset) {
+    return !detailOpen || heroWeight > 0.5 || absOffset < 0.5;
+  }
+
+  // Поза кассеты: первый кадр после спавна — снап в слот, дальше damp к цели.
+  // Вызывается и для скрытых кассет; вызывающий учитывает возврат в moving
+  // только для видимых, поэтому скрытая поза не держит цикл в «грязном» состоянии.
+  function advanceCassettePose(
+    cassette,
+    targetX,
+    targetY,
+    targetZ,
+    targetScale,
+    targetRotY,
+    dampValue,
+  ) {
+    if (!cassette.placed) {
+      cassette.currentX = targetX;
+      cassette.currentY = targetY;
+      cassette.currentZ = targetZ;
+      cassette.currentScale = targetScale;
+      cassette.currentRotY = targetRotY;
+      cassette.placed = true;
+      return false;
+    }
+    cassette.currentX += (targetX - cassette.currentX) * dampValue;
+    cassette.currentY += (targetY - cassette.currentY) * dampValue;
+    cassette.currentZ += (targetZ - cassette.currentZ) * dampValue;
+    cassette.currentScale += (targetScale - cassette.currentScale) * dampValue;
+    cassette.currentRotY += (targetRotY - cassette.currentRotY) * dampValue;
+    return (
+      Math.abs(targetX - cassette.currentX) > 0.002 ||
+      Math.abs(targetY - cassette.currentY) > 0.002 ||
+      Math.abs(targetZ - cassette.currentZ) > 0.002 ||
+      Math.abs(targetScale - cassette.currentScale) > 0.002 ||
+      Math.abs(targetRotY - cassette.currentRotY) > 0.002
+    );
+  }
+
+  // Hover видимого бокового бокса: цель 1 только у неактивной видимой кассеты
+  // в обычном режиме (не drag, не detail, не reduced-motion). В tick hoverT
+  // дампится к цели и на границе 0.002 снапится точно в цель — цикл встаёт в idle.
+  function hoverTargetFor(isHovered, heroWeight, detailOpen, dragging, reduced) {
+    return isHovered && !detailOpen && !dragging && !reduced && heroWeight < 0.9 ? 1 : 0;
+  }
+
+  function stepHoverT(current, target, dampValue) {
+    var v = current + (target - current) * dampValue;
+    if (Math.abs(target - v) <= 0.002) v = target;
+    return v;
+  }
+
   function stepUserMotion(delta, damp14) {
-    if (!state.isDragging && state.spinVelocity <= 0.01) {
+    if (!Number.isFinite(state.spinTarget)) {
+      state.spinTarget = state.spinYaw + (state.spinVelocity || 0);
+    }
+    var spin = stepSpinYaw(state.spinYaw || 0, state.spinTarget, delta);
+    if (!state.isDragging && !spin.moving) {
       state.userDragYaw += (0 - state.userDragYaw) * damp14;
     }
     if (!state.isDragging) {
       state.userDragPitch += (0 - state.userDragPitch) * damp14;
     }
-    if (state.spinVelocity > 0.01) {
-      var spinStep = Math.min(state.spinVelocity, delta * 9.5);
-      state.spinYaw += spinStep;
-      state.spinVelocity -= spinStep;
-    } else if (state.spinYaw !== 0) {
-      state.spinYaw = 0;
+    state.spinYaw = spin.yaw;
+    state.spinTarget = spin.target;
+    state.spinVelocity = Math.abs(spin.remaining);
+  }
+
+  function normalizeYawAtRest(yaw) {
+    var twoPi = Math.PI * 2;
+    var wrapped = yaw % twoPi;
+    if (wrapped >= Math.PI) wrapped -= twoPi;
+    else if (wrapped < -Math.PI) wrapped += twoPi;
+    return wrapped === 0 ? 0 : wrapped;
+  }
+
+  // Цель спина достигается с той же скоростью, что раньше; нормализация yaw —
+  // только в покое, поэтому кадр прибытия ещё показывает полный оборот.
+  function stepSpinYaw(spinYaw, spinTarget, delta) {
+    var remaining = spinTarget - spinYaw;
+    if (Math.abs(remaining) <= 0.01) {
+      var settledYaw = normalizeYawAtRest(spinTarget);
+      return { yaw: settledYaw, target: settledYaw, remaining: 0, moving: false };
     }
+    var step = Math.min(Math.abs(remaining), delta * 9.5);
+    var yaw = spinYaw + (remaining > 0 ? step : -step);
+    return { yaw: yaw, target: spinTarget, remaining: spinTarget - yaw, moving: true };
   }
 
   function tick() {
@@ -2537,17 +2980,17 @@
 
     stepUserMotion(delta, damp14);
 
+    // Активный id считаем один раз за кадр (раньше activeSlide() дёргался дважды:
+    // в минутном refresh и здесь), дальше переиспользуем currentActiveId.
+    var currentActiveId = activeId();
+
     if (elapsed - state.lastScreenRefresh > 60) {
       state.lastScreenRefresh = elapsed;
-      var refreshSlide = activeSlide();
-      var refreshId = refreshSlide ? String(refreshSlide.dataset.id) : '';
-      var refreshCassette = state.cassetteMap ? state.cassetteMap.get(refreshId) : null;
-      var refreshItem = state.itemMap ? state.itemMap[refreshId] : null;
+      var refreshCassette = state.cassetteMap ? state.cassetteMap.get(currentActiveId) : null;
+      var refreshItem = state.itemMap ? state.itemMap[currentActiveId] : null;
       if (refreshCassette && refreshItem)
-        updateScreen(refreshCassette, refreshItem, screenIntentFor(refreshId));
+        updateScreen(refreshCassette, refreshItem, screenIntentFor(currentActiveId));
     }
-
-    var currentActiveId = activeId();
     if (currentActiveId !== state.lastActiveId) {
       var previousActiveId = state.lastActiveId;
       state.lastActiveId = currentActiveId;
@@ -2569,6 +3012,10 @@
 
     // Плавное открытие крышки активного карго-бокса при детальном просмотре
     var detailOpen = isDetailViewOpen() && list.length > 0;
+    if (document.body && state.lastDetailOpen !== detailOpen) {
+      state.lastDetailOpen = detailOpen;
+      document.body.classList.toggle('nova-detail-open', detailOpen);
+    }
     var targetLidAngle = detailOpen ? 1.05 : 0;
     var targetDetailLift = detailOpen ? 1 : 0;
     var moving = false;
@@ -2586,41 +3033,41 @@
       state.carouselPos = -1;
       state.carouselLen = 0;
       state.lastStepDir = 0;
-    } else if (state.carouselPos < 0 || state.carouselLen !== list.length) {
+    } else if (state.carouselPos < 0) {
       state.carouselPos = activeIdx;
       state.carouselLen = list.length;
       state.lastStepDir = 0;
+    } else if (state.carouselLen !== list.length) {
+      // Длина изменилась: сохраняем ближайшего представителя в новой длине,
+      // а не снапим всю карусель в канонический индекс.
+      state.carouselPos = remappedCarouselPos(state.carouselPos, activeIdx, list.length);
+      state.carouselLen = list.length;
+      state.lastStepDir = 0;
     } else {
-      var posDiff = activeIdx - state.carouselPos;
-      if (posDiff > list.length / 2) posDiff -= list.length;
-      if (posDiff < -list.length / 2) posDiff += list.length;
-      if (list.length === 2 && Math.abs(Math.abs(posDiff) - 1) < 0.05 && state.lastStepDir) {
-        posDiff = state.lastStepDir;
-      }
-      if (Math.abs(posDiff) > 0.0008) {
-        state.carouselPos =
-          (((state.carouselPos + posDiff * damp7) % list.length) + list.length) % list.length;
-        moving = true;
-      } else {
-        state.carouselPos = activeIdx;
-        state.lastStepDir = 0;
-      }
+      // carouselPos непрерывен: цель — ближайший представитель activeIdx,
+      // поэтому переход через шов (N-1 -> 0) идёт вперёд, а не телепортируется.
+      var stepped = stepCarouselPos(
+        state.carouselPos,
+        activeIdx,
+        list.length,
+        damp7,
+        state.lastStepDir,
+      );
+      state.carouselPos = stepped.pos;
+      if (stepped.moving) moving = true;
+      if (stepped.settled) state.lastStepDir = 0;
     }
 
     var activeOffset = list.length ? state.carouselPos : 0;
-    state.raycastList = [];
+    // Массив raycast переиспользуем между кадрами вместо нового [] на каждый tick.
+    if (!Array.isArray(state.raycastList)) state.raycastList = [];
+    state.raycastList.length = 0;
     for (var idx = 0; idx < list.length; idx += 1) {
       var entry = list[idx];
       var cassette = state.cassetteMap.get(entry.id);
       if (!cassette) continue;
-      var offset = idx - activeOffset;
-      if (offset > list.length / 2) offset -= list.length;
-      if (offset < -list.length / 2) offset += list.length;
+      var offset = wrappedCarouselOffset(idx, activeOffset, list.length);
       var absOffset = Math.abs(offset);
-      var wasVisible = cassette.group.visible;
-      cassette.group.visible = absOffset <= VISIBLE_RANGE + 0.15 && (!detailOpen || offset === 0);
-      if (!cassette.group.visible) continue;
-      state.raycastList.push(cassette.group);
 
       var arch = Math.min(1, absOffset);
       var archSmooth = arch * arch * (3 - 2 * arch);
@@ -2633,35 +3080,55 @@
       // Опора плавно переходит от основания паллеты (центр) к дну бокса: бокс стоит на полу.
       var targetY =
         -1.01 - (PALLET_BASE_Y + (CRATE_BOTTOM_Y - PALLET_BASE_Y) * archSmooth) * targetScale;
-      var targetZ = 0.72 - archSmooth * 1.12 - Math.pow(Math.max(0, absOffset - 0.35), 1.15) * 0.9;
+      // Глубина и угол соседей усилены вместе с STEP_X=2.5: при aspect≈2.1 OLED
+      // бокса ±1 занимает ~16–31% / 69–84% ширины вьюпорта (hero 34–66%), при
+      // aspect≈1.6 — ~6–25% / 75–95%: экран соседа целиком внутри краёв, а краевые
+      // стрелки дополнительно убраны вниз (cube.css), поэтому не перекрывают OLED.
+      var targetZ = 0.72 - archSmooth * 1.35 - Math.pow(Math.max(0, absOffset - 0.35), 1.15) * 1.1;
       var sideSign = offset === 0 ? 1 : offset > 0 ? 1 : -1;
-      var sideRotY = Math.max(-0.78, Math.min(0.78, offset * -0.22 - 0.05 * sideSign));
+      var sideRotY = Math.max(-0.78, Math.min(0.78, offset * -0.32 - 0.05 * sideSign));
       var targetRotY = sideRotY * archSmooth;
 
-      if (!wasVisible || Math.abs(targetX - cassette.currentX) > STEP_X * 1.6) {
-        cassette.currentX = targetX;
-        cassette.currentY = targetY;
-        cassette.currentZ = targetZ;
-        cassette.currentScale = targetScale;
-        cassette.currentRotY = targetRotY;
-      } else {
-        cassette.currentX += (targetX - cassette.currentX) * damp14;
-        cassette.currentY += (targetY - cassette.currentY) * damp14;
-        cassette.currentZ += (targetZ - cassette.currentZ) * damp14;
-        cassette.currentScale += (targetScale - cassette.currentScale) * damp14;
-        cassette.currentRotY += (targetRotY - cassette.currentRotY) * damp14;
-      }
-      if (
-        Math.abs(targetX - cassette.currentX) > 0.002 ||
-        Math.abs(targetY - cassette.currentY) > 0.002 ||
-        Math.abs(targetZ - cassette.currentZ) > 0.002 ||
-        Math.abs(targetScale - cassette.currentScale) > 0.002 ||
-        Math.abs(targetRotY - cassette.currentRotY) > 0.002
-      )
-        moving = true;
+      cassette.slotVisible = nextSlotVisible(cassette.slotVisible, absOffset, VISIBLE_RANGE);
+      cassette.group.visible =
+        cassette.slotVisible && detailAllowsVisible(detailOpen, heroWeight, absOffset);
 
-      cassette.group.position.set(cassette.currentX, cassette.currentY, cassette.currentZ);
-      cassette.group.scale.setScalar(cassette.currentScale);
+      // Скрытая кассета не замораживается: поза обновляется всегда, иначе появление
+      // было бы полётом из старой позиции; её дельты в moving не учитываем.
+      var poseMoving = advanceCassettePose(
+        cassette,
+        targetX,
+        targetY,
+        targetZ,
+        targetScale,
+        targetRotY,
+        damp14,
+      );
+      if (cassette.group.visible) {
+        state.raycastList.push(cassette.group);
+        if (poseMoving) moving = true;
+      }
+
+      // Hover бокового бокса — надстройка поверх позы (позу не трогаем, поэтому
+      // возврат в idle точен): +0.16 к z и ×1.05 к масштабу при hoverT=1.
+      var prevHoverT = cassette.hoverT || 0;
+      cassette.hoverT = stepHoverT(
+        prevHoverT,
+        hoverTargetFor(
+          state.hoverCassetteId === cassette.id,
+          heroWeight,
+          detailOpen,
+          state.isDragging,
+          reduced,
+        ),
+        damp8,
+      );
+      if (cassette.group.visible && cassette.hoverT !== prevHoverT) moving = true;
+      var hoverScale = 1 + cassette.hoverT * 0.05;
+      var hoverZ = cassette.currentZ + cassette.hoverT * 0.16;
+
+      cassette.group.position.set(cassette.currentX, cassette.currentY, hoverZ);
+      cassette.group.scale.setScalar(cassette.currentScale * hoverScale);
       cassette.group.rotation.y =
         cassette.currentRotY + (state.userDragYaw + state.spinYaw) * heroWeight;
       cassette.group.rotation.x = state.userDragPitch * heroWeight;
@@ -2673,9 +3140,9 @@
           cassette.shadow.position.set(
             cassette.currentX,
             PALLET_BASE_Y * HERO_SCALE - 0.004,
-            cassette.currentZ,
+            hoverZ,
           );
-          cassette.shadow.scale.setScalar(cassette.currentScale);
+          cassette.shadow.scale.setScalar(cassette.currentScale * hoverScale);
           cassette.shadow.rotation.y = cassette.group.rotation.y;
         }
       }
@@ -2690,23 +3157,32 @@
       if (cassette.interiorCases) cassette.interiorCases.visible = interiorVisible;
       if (cassette.interiorLidFoam) cassette.interiorLidFoam.visible = interiorVisible;
 
-      // 100% непрозрачные боксы #003594 с лёгким приглушением боковых позиций по глубине
-      _tmpColor.copy(cassette.dimColor).lerp(cassette.targetColor, heroWeight);
-      if (
+      // 100% непрозрачные боксы #003594 с лёгким приглушением боковых позиций по глубине.
+      // Hover поднимает боковую кассету до полной яркости (glowWeight = max(hero, hover))
+      // вместе с OLED: экран бокового бокса держим на 0.78, hover/hero — на 1.0.
+      var glowWeight = Math.max(heroWeight, cassette.hoverT || 0);
+      _tmpColor.copy(cassette.dimColor).lerp(cassette.targetColor, glowWeight);
+      var colorMoving =
         Math.abs(cassette.bodyMat.color.r - _tmpColor.r) +
           Math.abs(cassette.bodyMat.color.g - _tmpColor.g) +
           Math.abs(cassette.bodyMat.color.b - _tmpColor.b) >
-        0.002
-      )
-        moving = true;
-      cassette.bodyMat.color.lerp(_tmpColor, damp8);
+        0.002;
+      if (cassette.group.visible && colorMoving) moving = true;
+      // Lerp только при реальном расхождении: settled-кассета не дёргает материал каждый кадр.
+      if (colorMoving) cassette.bodyMat.color.lerp(_tmpColor, damp8);
+      if (
+        cassette.screenMat &&
+        (cassette.lastGlow === undefined ||
+          cassette.lastGlow < 0 ||
+          Math.abs(cassette.lastGlow - glowWeight) > 0.004)
+      ) {
+        cassette.screenMat.color.setScalar(0.78 + 0.22 * glowWeight);
+        cassette.lastGlow = glowWeight;
+      }
     }
 
-    if (state.cassetteMap) {
-      state.cassetteMap.forEach(function (c) {
-        if (c.shadow && !c.group.visible) c.shadow.visible = false;
-      });
-    }
+    // (Тень каждой кассеты уже выставлена выше как shadow.visible = group.visible —
+    // отдельный проход по cassetteMap в каждом кадре был избыточен.)
 
     // Единственный стальной смарт-паллет под центральным активным карго-боксом
     if (state.activePallet) {
@@ -2732,11 +3208,30 @@
       Math.abs(state.pointer.x - state.pointerSmooth.x) > 0.002 ||
       Math.abs(state.pointer.y - state.pointerSmooth.y) > 0.002 ||
       state.spinVelocity > 0.01 ||
+      Math.abs((state.spinTarget || 0) - state.spinYaw) > 0.01 ||
       Math.abs(state.spinYaw) > 0.002 ||
       Math.abs(state.userDragYaw) > 0.002 ||
       Math.abs(state.userDragPitch) > 0.002
     )
       moving = true;
+
+    // Адаптивное разрешение: при устойчиво тяжёлых кадрах снижаем pixel ratio,
+    // чтобы слабые GPU не проседали на high-качестве.
+    if (state.lastFrameMoving) {
+      state.emaDelta = state.emaDelta ? state.emaDelta * 0.9 + delta * 0.1 : delta;
+      state.adaptFrames += 1;
+      if (state.adaptFrames >= 90 && state.emaDelta > 0.026 && state.adaptiveRatio > 0.8) {
+        state.adaptFrames = 0;
+        state.adaptiveRatio = Math.max(0.8, state.adaptiveRatio * 0.92);
+        state.renderer.setPixelRatio(state.adaptiveRatio);
+        state.renderer.setSize(state.width, state.height, false);
+        state.emaDelta = 0;
+      }
+    } else {
+      state.emaDelta = 0;
+      state.adaptFrames = 0;
+    }
+    state.lastFrameMoving = moving;
 
     state.renderer.render(state.scene, state.camera);
     if (!moving) {
@@ -2879,9 +3374,12 @@
     state.carouselLen = 0;
     state.lastStepDir = 0;
     state.intentKey = '';
+    state.hoverCassetteId = '';
+    state.lastDetailOpen = false;
     state.lastStageCode = null;
     state.spinVelocity = 0;
     state.spinYaw = 0;
+    state.spinTarget = 0;
     state.lidAngle = 0;
     state.detailLift = 0;
     state.userDragYaw = 0;
@@ -2922,7 +3420,8 @@
     try {
       var renderer = new THREE.WebGLRenderer({
         canvas: canvas,
-        antialias: q.antialias,
+        // MSAA дорог на очень высоком DPR и почти не нужен при 2x и выше.
+        antialias: q.antialias && (window.devicePixelRatio || 1) < 2,
         alpha: true,
         powerPreference: 'high-performance',
       });
@@ -2950,7 +3449,7 @@
       state.camera = camera;
 
       // Студийное освещение из целевого репозитория (высокий контраст и мягкие тени)
-      scene.add(new THREE.HemisphereLight(0xfffaf5, 0xc2bab2, 0.55));
+      scene.add(new THREE.HemisphereLight(0xfffaf5, 0xd8d0c2, 0.62));
       var keyLight = new THREE.DirectionalLight(0xfff5ea, 1.4);
       keyLight.position.set(-3.4, 6.2, 5.4);
       if (q.shadows) {
@@ -3070,6 +3569,7 @@
     state.pagerNextEl = null;
     state.pagerStatusEl = null;
     state.pagerText = '';
+    if (document.body) document.body.classList.remove('nova-detail-open');
     releaseFence();
     state.scheduled = false;
     unlistenAll();
@@ -3140,6 +3640,7 @@
         'shadowTex',
         'deckTex',
         'deckBumpTex',
+        'bodyMicroTex',
         'logoMat',
         'logoTex',
       ].forEach(function (k) {
@@ -3182,6 +3683,8 @@
     state.entries = [];
     state.raycastList = [];
     state.intentKey = '';
+    state.hoverCassetteId = '';
+    state.lastDetailOpen = false;
     state.lastActiveId = '';
     state.carouselPos = -1;
     state.carouselLen = 0;
@@ -3189,6 +3692,7 @@
     state.lastStageCode = null;
     state.spinVelocity = 0;
     state.spinYaw = 0;
+    state.spinTarget = 0;
     state.lidAngle = 0;
     state.detailLift = 0;
     state.isDragging = false;

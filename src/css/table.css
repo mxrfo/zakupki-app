@@ -422,19 +422,6 @@
   color: var(--bg);
 }
 
-.row-action-state {
-  display: inline-flex;
-  align-items: center;
-  height: 32px;
-  padding: 0 8px;
-  border: 1px solid var(--line);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ink-dim);
-}
-
 .row-menu {
   position: relative;
   display: inline-flex;

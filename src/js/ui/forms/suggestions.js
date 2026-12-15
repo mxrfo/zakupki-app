@@ -122,16 +122,39 @@ function ensureSuggestEl() {
       if (!item || !_suggestEl || !_suggestEl.classList.contains('open')) return;
       e.preventDefault();
       const idx = +item.dataset.idx;
-      const rec = _suggestEl._list && _suggestEl._list[idx];
-      const input = _suggestEl._input;
-      const card = input && input.closest('.pos-card');
-      if (rec && card) {
-        fillCardFromSuggestion(card, rec);
-      }
-      _suggestEl.classList.remove('open');
+      selectSuggestion(idx);
     };
     _keydownHandler = function (e) {
-      if (e.key === 'Escape' && _suggestEl) _suggestEl.classList.remove('open');
+      if (!_suggestEl || !_suggestEl.classList.contains('open')) return;
+      if (document.activeElement !== _suggestEl._input) return;
+      const nodes = _suggestEl.querySelectorAll('.suggest-item');
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        hideSuggestions();
+        return;
+      }
+      let active = typeof _suggestEl._active === 'number' ? _suggestEl._active : -1;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (!nodes.length) return;
+        e.preventDefault();
+        e.stopPropagation();
+        active =
+          e.key === 'ArrowDown' ? Math.min(nodes.length - 1, active + 1) : Math.max(0, active - 1);
+        _suggestEl._active = active;
+        nodes.forEach(function (el, i) {
+          el.classList.toggle('is-active', i === active);
+        });
+        if (nodes[active] && nodes[active].scrollIntoView) {
+          nodes[active].scrollIntoView({ block: 'nearest' });
+        }
+        return;
+      }
+      if (e.key === 'Enter' && active >= 0 && nodes[active]) {
+        e.preventDefault();
+        e.stopPropagation();
+        selectSuggestion(active);
+      }
     };
     // ✅ FIX: при любом скролле (capture=true) — закрываем dropdown.
     // Позиционирование position:fixed не пересчитывается на scroll,
@@ -142,7 +165,7 @@ function ensureSuggestEl() {
       }
     };
     document.addEventListener('mousedown', _mousedownHandler);
-    document.addEventListener('keydown', _keydownHandler);
+    document.addEventListener('keydown', _keydownHandler, true);
     document.addEventListener('scroll', _scrollHandler, true);
   }
   return _suggestEl;
@@ -155,7 +178,7 @@ function cleanupSuggestions() {
     _mousedownHandler = null;
   }
   if (_keydownHandler) {
-    document.removeEventListener('keydown', _keydownHandler);
+    document.removeEventListener('keydown', _keydownHandler, true);
     _keydownHandler = null;
   }
   if (_scrollHandler) {
@@ -195,15 +218,28 @@ function showSuggestions(input) {
     dd.classList.remove('open');
     return;
   }
+  // Ранжирование: совпадение с начала названия, затем с начала слова, затем вхождение.
   const list = buildItemSuggestions()
-    .filter(function (r) {
-      return r.name.toLowerCase().indexOf(q) !== -1;
+    .map(function (r) {
+      const name = r.name.toLowerCase();
+      const idx = name.indexOf(q);
+      if (idx === -1) return null;
+      const boundary = idx === 0 || /[\s(/,.-]/.test(name.charAt(idx - 1));
+      return { r: r, rank: idx === 0 ? 0 : boundary ? 1 : 2 };
     })
-    .slice(0, 8);
+    .filter(Boolean)
+    .sort(function (a, b) {
+      return a.rank - b.rank || b.r.count - a.r.count;
+    })
+    .slice(0, 8)
+    .map(function (e) {
+      return e.r;
+    });
   if (!list.length) {
     dd.classList.remove('open');
     return;
   }
+  dd._active = -1;
   const rect = input.getBoundingClientRect();
   dd.style.position = 'fixed';
   dd.style.top = rect.bottom + 4 + 'px';
@@ -238,6 +274,15 @@ function hideSuggestions() {
     _suggestEl._list = null;
     _suggestEl._input = null;
   }
+}
+
+function selectSuggestion(idx) {
+  if (!_suggestEl || !_suggestEl._list) return;
+  const rec = _suggestEl._list[idx];
+  const input = _suggestEl._input;
+  const card = input && input.closest('.pos-card');
+  if (rec && card) fillCardFromSuggestion(card, rec);
+  hideSuggestions();
 }
 
 function fillCardFromSuggestion(card, rec) {

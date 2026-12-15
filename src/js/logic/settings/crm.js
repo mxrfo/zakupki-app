@@ -27,66 +27,31 @@ function renderFieldsStatus() {
     'supplierComparison',
   ];
   const optional = ['contractConcluded', 'deliveryDate', 'deliveryPlace'];
-  // ✅ FIX: DocumentFragment + createElement/textContent вместо innerHTML (XSS)
-  const fragment = document.createDocumentFragment();
-  [...required, ...optional].forEach((key) => {
-    const code = settings.mapping[key];
-    const exists = code && fieldDefs[code];
-    const isOptional = optional.includes(key);
 
-    const row = document.createElement('div');
-    row.className = 'field-status-row';
+  // Сводка вместо отдельного длинного списка: сам статус ✓/✗ показан в строке маппинга ниже.
+  const countMapped = (keys) =>
+    keys.reduce((acc, key) => {
+      const code = settings.mapping[key];
+      return acc + (code && fieldDefs[code] ? 1 : 0);
+    }, 0);
 
-    const nameSpan = document.createElement('span');
-    nameSpan.className = 'fs-name';
-    nameSpan.textContent = key + (isOptional ? ' (необязательно) ' : ' ');
-    const codeChip = document.createElement('code');
-    codeChip.textContent = code || '—';
-    nameSpan.appendChild(codeChip);
-
+  const summary = document.createElement('div');
+  summary.className = 'crm-status-summary';
+  [
+    ['Обязательные', required],
+    ['Необязательные', optional],
+  ].forEach(([label, keys]) => {
+    const mapped = countMapped(keys);
     const badge = document.createElement('span');
-    badge.className = 'fs-badge ' + (exists ? 'ok' : isOptional ? 'optional' : 'bad');
-    badge.textContent = exists ? '✓' : isOptional ? 'необяз.' : '✗';
-
-    row.appendChild(nameSpan);
-    row.appendChild(badge);
-    fragment.appendChild(row);
+    badge.className = 'fs-badge ' + (mapped === keys.length ? 'ok' : 'missing');
+    badge.textContent = label + ' ' + mapped + '/' + keys.length;
+    badge.setAttribute(
+      'aria-label',
+      label + ' поля: сопоставлено ' + mapped + ' из ' + keys.length,
+    );
+    summary.appendChild(badge);
   });
-  container.appendChild(fragment);
-}
-
-// ✅ FIX: createField теперь использует xmlId вместо code (BX24 REST API)
-function createField(key) {
-  const code = settings.mapping[key];
-  if (!code) {
-    showToast('Для поля "' + key + '" не задан код', 'error');
-    return;
-  }
-  if (fieldDefs[code]) {
-    showToast('Поле "' + code + '" уже существует', 'info');
-    return;
-  }
-  logAction('Создание поля: ' + code, 'info');
-  BX24.callMethod(
-    'crm.item.field.add',
-    {
-      entityTypeId: ENTITY_TYPE_ID,
-      fields: {
-        name: 'Тех: ' + key,
-        xmlId: code,
-        type: 'string',
-        multiple: 'N',
-        isRequired: 'N',
-      },
-    },
-    function (res) {
-      if (res.error()) {
-        showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
-      } else {
-        showToast('Поле создано. Обновите страницу (F5).', 'success');
-      }
-    },
-  );
+  container.appendChild(summary);
 }
 
 function autoMapFields() {
@@ -192,12 +157,17 @@ function renderMappingSettings() {
     item.className = 'map-item';
 
     const label = document.createElement('label');
-    label.textContent = f.label + ' ';
+    label.className = 'map-label';
+    const labelText = document.createElement('span');
+    labelText.className = 'map-label__text';
+    labelText.textContent = f.label;
+    labelText.title = f.label;
     const exists = settings.mapping[f.key] && fieldDefs[settings.mapping[f.key]];
     const status = document.createElement('span');
-    status.className = exists ? 'ok' : 'bad';
+    status.className = 'map-label__status ' + (exists ? 'ok' : 'bad');
     status.textContent = exists ? '✓' : '✗';
-    label.appendChild(status);
+    status.title = exists ? 'Поле найдено в CRM' : 'Поле не найдено в CRM';
+    label.append(labelText, status);
 
     const select = document.createElement('select');
     select.className = 'map-select';
@@ -225,6 +195,5 @@ function renderMappingSettings() {
 }
 
 window.renderFieldsStatus = renderFieldsStatus;
-window.createField = createField;
 window.autoMapFields = autoMapFields;
 window.renderMappingSettings = renderMappingSettings;
