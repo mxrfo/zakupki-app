@@ -18,6 +18,8 @@
   'use strict';
 
   var SOFTWARE_RE = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i;
+  var IGPU_RE =
+    /Intel.*(UHD|HD|Iris|Graphics)|Radeon\(TM\)\s*Graphics|AMD\s*Radeon.*Vega\s*[3-8]|Mali|Adreno|PowerVR/i;
   var VISIBLE_RANGE = 2;
   // Сосед на границе диапазона ещё полностью непрозрачен, в зоне ±2 плавно
   // растворяется в студийной дымке глубиной (THREE.Fog), затем за FADE_SPAN
@@ -80,24 +82,26 @@
       aniso: 1,
       screws: false,
       lowDetailGeo: true,
+      parallax: false,
       // Бюджет процедурных текстур: на слабом GPU 256px вместо 512 (в 4 раза меньше памяти).
       procTexSize: 256,
       logoTexSize: 512,
     },
     low: {
-      pixelRatio: 1.5,
-      shadows: true,
-      shadowMapSize: 512,
+      pixelRatio: 1.15,
+      shadows: false,
+      shadowMapSize: 0,
       antialias: true,
       screenW: 1024,
       aniso: 4,
       screws: true,
       lowDetailGeo: true,
+      parallax: false,
       procTexSize: 256,
       logoTexSize: 512,
     },
     high: {
-      pixelRatio: 2,
+      pixelRatio: 1.5,
       shadows: true,
       shadowMapSize: 1024,
       antialias: true,
@@ -105,6 +109,7 @@
       aniso: 8,
       screws: true,
       lowDetailGeo: false,
+      parallax: true,
       procTexSize: 512,
       logoTexSize: 1024,
     },
@@ -155,6 +160,8 @@
     emaDelta: 0,
     adaptFrames: 0,
     lastFrameMoving: false,
+    shadowDirty: true,
+    dynamicNoShadow: false,
     activePointerId: null,
     hoverEl: null,
     focusEl: null,
@@ -180,6 +187,7 @@
     lastStepDir: 0,
     cassetteMap: null,
     activePallet: null,
+    palletHitProxy: null,
     ground: null,
     shared: null,
     resizeObserver: null,
@@ -200,8 +208,9 @@
   var _vec2 = new THREE.Vector2();
   var _tmpColor = new THREE.Color();
 
-  function detectQuality(software) {
+  function detectQuality(software, gpuName) {
     if (software) return 'software';
+    if (gpuName && IGPU_RE.test(String(gpuName))) return 'low';
     var cores = navigator.hardwareConcurrency || 8;
     var memory = navigator.deviceMemory || 8;
     var mobile = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
@@ -231,7 +240,7 @@
   }
 
   function computePixelRatio(w, h, software, shadows, maxRatio) {
-    var budget = software ? 900000 : shadows ? 2600000 : 1600000;
+    var budget = software ? 850000 : shadows ? 2600000 : 1200000;
     var ratio = Math.min(maxRatio, Math.sqrt(budget / Math.max(1, w * h)));
     return Math.max(0.25, Math.min(ratio, maxRatio));
   }
@@ -252,19 +261,19 @@
     state.listeners = [];
   }
 
-  function detectSoftwareGl() {
+  function detectGpuInfo() {
     try {
       var canvas = document.createElement('canvas');
       var gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
-      if (!gl) return true;
+      if (!gl) return { software: true, renderer: '' };
       var ext = gl.getExtension('WEBGL_debug_renderer_info');
       var param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
       var gpu = String(gl.getParameter(param) || '');
       var lose = gl.getExtension('WEBGL_lose_context');
       if (lose) lose.loseContext();
-      return SOFTWARE_RE.test(gpu);
+      return { software: SOFTWARE_RE.test(gpu), renderer: gpu };
     } catch (e) {
-      return true;
+      return { software: true, renderer: '' };
     }
   }
 
@@ -857,6 +866,112 @@
     return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
   }
 
+  // Уровень срочности закупки для аппаратного LED-модуля:
+  // 'overdue' — просрочено, 'soon' — осталось <= 3 суток, 'normal' — в норме.
+  function urgencyLevelFor(item, nowMs) {
+    if (!item) return 'normal';
+    var now = typeof nowMs === 'number' ? nowMs : Date.now();
+    if (window.NovaData && typeof window.NovaData.isPurchaseOverdue === 'function') {
+      if (window.NovaData.isPurchaseOverdue(item)) return 'overdue';
+    }
+    var fields = typeof actualFields === 'object' && actualFields ? actualFields : {};
+    var raw = fields.deadlineZakup ? item[fields.deadlineZakup] : item.deadlineZakup;
+    if (!raw) return 'normal';
+    var ts = new Date(raw).getTime();
+    if (!Number.isFinite(ts)) return 'normal';
+    if (ts < now) return 'overdue';
+    if (ts - now <= 3 * 24 * 60 * 60 * 1000) return 'soon';
+    return 'normal';
+  }
+
+  // Отрисовка 8-сегментного световода LED-модуля (64×8 px, ~2 КБ):
+  // показывает цвет стадии, маркер срочности (янтарь <=3 дн. / алый при просрочке)
+  // и одноразовый световой прогон слева направо (waveT: 0 -> 1).
+  function drawLedCanvas(canvas, stageColor, urgency, waveT, glowWeight, waveColor) {
+    var ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+    if (!ctx) return;
+    var w = canvas.width || 64;
+    var h = canvas.height || 8;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#090b10';
+    ctx.fillRect(0, 0, w, h);
+
+    var segs = 8;
+    var padX = 2;
+    var gap = 2;
+    var segW = (w - padX * 2 - gap * (segs - 1)) / segs;
+    var activeWave = waveT >= 0 && waveT < 1;
+    var waveHead = activeWave ? waveT * (segs + 2.5) - 1.25 : -10;
+    var brightness = 0.62 + 0.38 * Math.max(0, Math.min(1, glowWeight));
+    var baseColor = stageColor || '#B0B2B5';
+    var pulseColor = waveColor || baseColor;
+
+    for (var i = 0; i < segs; i += 1) {
+      var x = padX + i * (segW + gap);
+      var segColor = baseColor;
+      var segAlpha = brightness;
+
+      if (urgency === 'overdue') {
+        // Чёткий аварийный паттерн: крайние и чётные маяки горят ярко-алым,
+        // внутренние — глубоким рубиновым, чтобы срочность считывалась с первого взгляда.
+        segColor = i === 0 || i === segs - 1 || i % 2 === 0 ? '#ef4444' : '#991b1b';
+        segAlpha = i === 0 || i === segs - 1 ? 1 : 0.85 * brightness;
+      } else if (urgency === 'soon') {
+        // Скоро срок (<= 3 дней): правые 2 сегмента горят тёплым янтарём.
+        if (i >= segs - 2) {
+          segColor = '#f59e0b';
+          segAlpha = Math.min(1, brightness + 0.18);
+        }
+      }
+
+      var waveBoost = 0;
+      if (activeWave) {
+        var dist = i - waveHead;
+        // Асимметричный световой шлейф: яркий фронт и плавный хвост позади волны.
+        if (dist <= 0.6 && dist >= -2.4) {
+          waveBoost = dist >= 0 ? 1 - dist / 0.6 : Math.max(0, 1 + dist / 2.4);
+          waveBoost = waveBoost * waveBoost;
+        }
+      }
+
+      ctx.fillStyle = hexToRgba(waveBoost > 0.35 ? pulseColor : segColor, Math.min(1, segAlpha));
+      ctx.fillRect(x, 1, segW, h - 2);
+
+      // Светлое ядро диода в центре сегмента (эффект объёмного световода).
+      var coreAlpha = Math.min(1, 0.28 * brightness + 0.72 * waveBoost);
+      var coreColor =
+        urgency === 'overdue' && !activeWave
+          ? '#fca5a5'
+          : urgency === 'soon' && i >= segs - 2 && !activeWave
+            ? '#fde68a'
+            : '#ffffff';
+      ctx.fillStyle = hexToRgba(coreColor, coreAlpha);
+      ctx.fillRect(x + 1, 2, Math.max(1, segW - 2), Math.max(2, h - 4));
+    }
+  }
+
+  function triggerLedWave(cassette, waveColor, duration) {
+    if (!cassette) return;
+    if (state.reducedMotion) {
+      cassette.ledWaveT = 1;
+      cassette.ledDirty = true;
+      return;
+    }
+    cassette.ledWaveT = 0;
+    cassette.ledWaveDur = duration || 0.65;
+    cassette.ledWaveColor = waveColor || cassette.ledColor || '#ffffff';
+    cassette.ledDirty = true;
+    requestFrame();
+  }
+
+  function pulseLed(id, color) {
+    if (!state.cassetteMap) return;
+    var targetId = id !== undefined && id !== null && id !== '' ? String(id) : activeId();
+    var cassette = state.cassetteMap.get(targetId);
+    if (!cassette) return;
+    triggerLedWave(cassette, color || cassette.ledColor, 0.65);
+  }
+
   // ── Геометрия смарт-паллета и карго-бокса ──────────────
 
   function toCompatiblePart(geo, keepUv) {
@@ -1280,6 +1395,12 @@
       tubHwParts.push(toCompatiblePart(latchPlate, false));
     });
 
+    // Металлическое утопленное гнездо под 8-сегментный LED-индикатор на верхней кромке безеля
+    // (слито в tubHardwareGeo = 0 лишних draw calls).
+    var ledHousing = makePartBox(0.58, 0.025, 0.008, 1, 0.003, lowDetail);
+    ledHousing.translate(0, SCREEN_CENTER_Y + 0.468, CRATE_D / 2 + 0.068);
+    tubHwParts.push(toCompatiblePart(ledHousing, false));
+
     // Металлические ручки и клипсы на внутренних модульных кейсах
     // (в отдельном interiorCasesHwGeo, чтобы подниматься вместе с кейсами при открытии).
     [
@@ -1659,6 +1780,15 @@
       logoResult.tex.generateMipmaps = false;
     }
 
+    var hitProxyGeo = new THREE.BoxGeometry(CRATE_W + 0.06, CRATE_H + 0.04, CRATE_D + 0.14);
+    hitProxyGeo.translate(0, CRATE_CENTER_Y, 0);
+    var palletHitProxyGeo = new THREE.BoxGeometry(
+      PALLET_W + 0.04,
+      PALLET_H + 0.02,
+      PALLET_D + 0.04,
+    );
+    palletHitProxyGeo.translate(0, PALLET_BASE_Y + PALLET_H / 2, 0);
+
     state.shared = {
       maxAnisotropy: maxAnisotropy,
       // Геометрии стального смарт-паллета
@@ -1666,6 +1796,7 @@
       palletDeckGeo: pallet.deckGeo,
       palletSteelGeo: pallet.steelTrimGeo,
       palletBrandGeo: pallet.brandRailGeo,
+      palletHitProxyGeo: palletHitProxyGeo,
       // Геометрии открывающегося карго-бокса
       tubGeo: crate.tubGeo,
       lidGeo: crate.lidGeo,
@@ -1678,13 +1809,15 @@
       lidLatchesGeo: crate.lidLatchesGeo,
       tubStrapsGeo: crate.tubStrapsGeo,
       lidStrapsGeo: crate.lidStrapsGeo,
+      hitProxyGeo: hitProxyGeo,
       logoGeo: mergedLogoGeo,
       // Безель и экран ужаты пропорционально (aspect 1.6 сохранён): вокруг экрана
       // читается синий корпус и обе стропы. Винты ниже пересчитаны под эти габариты.
       bezelGeo: new THREE.RoundedBoxGeometry(1.54, 0.98, 0.065, 3, 0.04),
       screenGeo: new THREE.PlaneGeometry(1.44, 0.9),
-      ledGeo: new THREE.BoxGeometry(0.14, 0.014, 0.01),
+      ledGeo: new THREE.PlaneGeometry(0.54, 0.015),
       screwGeo: new THREE.CylinderGeometry(0.013, 0.013, 0.012, 10),
+      hitProxyMat: new THREE.MeshBasicMaterial({ visible: false }),
       shadowPlaneGeo: (function () {
         var g = new THREE.PlaneGeometry(3.6, 2.7);
         g.rotateX(-Math.PI / 2);
@@ -1866,12 +1999,21 @@
         if (cassette.shadow) state.scene.add(cassette.shadow);
       } else if (cassette.signature !== signature) {
         cassette.signature = signature;
-        if (cassette.ledMat && window.NovaData && window.NovaData.getNovaStageMeta) {
-          var nextMeta = window.NovaData.getNovaStageMeta(item);
-          if (nextMeta && nextMeta.color) {
-            cassette.ledMat.color.set(nextMeta.color);
-            cassette.ledMat.emissive.set(nextMeta.color);
-          }
+        var nextStageId = String(item.stageId || '');
+        var stageChanged =
+          cassette.lastStageId !== undefined &&
+          cassette.lastStageId !== '' &&
+          cassette.lastStageId !== nextStageId;
+        cassette.lastStageId = nextStageId;
+        var nextMeta =
+          window.NovaData && window.NovaData.getNovaStageMeta
+            ? window.NovaData.getNovaStageMeta(item)
+            : null;
+        if (nextMeta && nextMeta.color) cassette.ledColor = nextMeta.color;
+        if (typeof urgencyLevelFor === 'function') cassette.ledUrgency = urgencyLevelFor(item);
+        cassette.ledDirty = true;
+        if (stageChanged && typeof triggerLedWave === 'function') {
+          triggerLedWave(cassette, cassette.ledColor, 0.65);
         }
         if (cassette.group && !cassette.group.visible) {
           cassette.screenDirty = true;
@@ -1913,6 +2055,8 @@
       // (slotFadeOpacity), а не исчезает скачком; на 1 рендер не отличается.
       transparent: true,
     });
+    // На программном WebGL убираем derivative bumpMap ради скорости кадра.
+    if (state.software) bodyMat.bumpMap = null;
 
     // Клоны общих материалов на кассету: общие экземпляры нельзя гаснуть по
     // одному (затухнет всё сразу). Клоны делят геометрии/текстуры и программу,
@@ -1933,12 +2077,20 @@
       var mesh = new THREE.Mesh(geo, mat);
       var canCast = cast !== false && q.shadows;
       mesh.castShadow = false;
-      mesh.receiveShadow = q.shadows;
+      // receiveShadow у кассет выключен: тени принимает пол и палуба паллета,
+      // что экономит ~40% фрагментной нагрузки без потери приземлённости.
+      mesh.receiveShadow = false;
       mesh.userData.requestId = id;
       if (canCast) shadowMeshes.push(mesh);
       (parent || group).add(mesh);
       return mesh;
     };
+
+    // Невидимый hit-proxy (12 треугольников вместо ~15 000): raycast на pointermove/click
+    // работает в ~1000 раз быстрее на CPU и не даёт 0 draw calls (material.visible = false).
+    var hitProxy = new THREE.Mesh(s.hitProxyGeo, s.hitProxyMat);
+    hitProxy.userData.requestId = id;
+    group.add(hitProxy);
 
     // 1. Полый нижний карго-бокс, EVA-ложемент, 3 модульных кейса, стяжки и фурнитура
     addMesh(s.tubGeo, bodyMat, group);
@@ -1984,16 +2136,24 @@
         ? window.NovaData.getNovaStageMeta(item)
         : { color: '#B0B2B5' };
     var ledColor = (stageMeta && stageMeta.color) || '#B0B2B5';
-    var ledMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(ledColor),
-      emissive: new THREE.Color(ledColor),
-      emissiveIntensity: 0.75,
-      roughness: 0.25,
-      metalness: 0.1,
+    var ledUrgency = urgencyLevelFor(item);
+    var ledCanvas = document.createElement('canvas');
+    ledCanvas.width = 64;
+    ledCanvas.height = 8;
+    drawLedCanvas(ledCanvas, ledColor, ledUrgency, 1, 1, ledColor);
+    var ledTex = new THREE.CanvasTexture(ledCanvas);
+    ledTex.colorSpace = THREE.SRGBColorSpace;
+    ledTex.minFilter = THREE.LinearFilter;
+    ledTex.magFilter = THREE.LinearFilter;
+    ledTex.generateMipmaps = false;
+    ledTex.needsUpdate = true;
+    var ledMat = new THREE.MeshBasicMaterial({
+      map: ledTex,
+      toneMapped: false,
       transparent: true,
     });
     var led = new THREE.Mesh(s.ledGeo, ledMat);
-    led.position.set(0, SCREEN_CENTER_Y + 0.468, front + 0.069);
+    led.position.set(0, SCREEN_CENTER_Y + 0.468, front + 0.073);
     led.userData.requestId = id;
     group.add(led);
 
@@ -2044,6 +2204,7 @@
     return {
       id: id,
       group: group,
+      hitProxy: hitProxy,
       shadow: shadow,
       lidPivot: lidPivot,
       latchPivot: latchPivot,
@@ -2055,6 +2216,16 @@
       shadowCaster: false,
       bodyMat: bodyMat,
       ledMat: ledMat,
+      ledTex: ledTex,
+      ledCanvas: ledCanvas,
+      ledColor: ledColor,
+      ledUrgency: ledUrgency,
+      ledWaveT: 1,
+      ledWaveDur: 0.65,
+      ledWaveColor: ledColor,
+      ledDirty: false,
+      lastLedGlow: -1,
+      lastStageId: String(item.stageId || ''),
       screenMat: screenMat,
       shadowMat: shadowMat,
       // Все материалы кассеты, чья opacity следует за slotFadeOpacity в tick.
@@ -2070,7 +2241,9 @@
         ledMat,
         screenMat,
       ],
-      lastFadeOpacity: 1,
+      // -1 гарантирует, что на первом кадре applySlotFade переведёт видимый бокс
+      // в непрозрачный opaque pass (transparent=false, depthWrite=true) для early-Z.
+      lastFadeOpacity: -1,
       screenTex: screenTex,
       screenCanvas: screenCanvas,
       screenDirty: !isInitiallyActive,
@@ -2716,26 +2889,36 @@
     var canvas = state.domEl;
     if (!canvas) return;
     if (state.activePointerId !== null && event.pointerId !== state.activePointerId) return;
-    requestFrame();
     var rect = canvas.getBoundingClientRect();
-    var nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    var ny = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-    state.pointer.x = Math.max(-1, Math.min(1, nx));
-    state.pointer.y = Math.max(-1, Math.min(1, ny));
+    var nx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
+    var ny = Math.max(-1, Math.min(1, -((event.clientY - rect.top) / rect.height) * 2 + 1));
 
     if (state.isDragging) {
+      state.pointer.x = nx;
+      state.pointer.y = ny;
       var dx = event.clientX - state.dragStartX;
       var dy = event.clientY - state.dragStartY;
       if (Math.abs(dx) > 4 || Math.abs(dy) > 4) state.dragMoved = true;
       state.userDragYaw = state.dragRotY + dx * 0.008;
       state.userDragPitch = Math.max(-0.36, Math.min(0.36, state.dragRotX + dy * 0.005));
+      requestFrame();
     } else {
+      var useParallax = !!(state.config && state.config.parallax && !state.reducedMotion);
+      if (
+        useParallax &&
+        (Math.abs(nx - state.pointer.x) > 0.008 || Math.abs(ny - state.pointer.y) > 0.008)
+      ) {
+        state.pointer.x = nx;
+        state.pointer.y = ny;
+        requestFrame();
+      }
       var now = performance.now();
-      if (now - state.lastHoverCheck > 45) {
+      if (now - state.lastHoverCheck > 60) {
         state.lastHoverCheck = now;
         _vec2.set(nx, ny);
         state.raycaster.setFromCamera(_vec2, state.camera);
-        var hits = state.raycaster.intersectObjects(state.raycastList, true);
+        // Raycast только по 12-треугольным hitProxy (без рекурсии) — ~1000× быстрее на CPU.
+        var hits = state.raycaster.intersectObjects(state.raycastList, false);
         canvas.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
         // Hover только для неактивной видимой кассеты (боковой бокс): активная
         // и паллета под ней дают пустой hover, tick сам погасит hoverT в idle.
@@ -2745,7 +2928,11 @@
           while (hitObj && !hitObj.userData.requestId) hitObj = hitObj.parent;
           if (hitObj) hoverId = String(hitObj.userData.requestId);
         }
-        state.hoverCassetteId = hoverId && hoverId !== activeId() ? hoverId : '';
+        var nextHoverId = hoverId && hoverId !== activeId() ? hoverId : '';
+        if (nextHoverId !== state.hoverCassetteId) {
+          state.hoverCassetteId = nextHoverId;
+          requestFrame();
+        }
       }
     }
   }
@@ -2791,7 +2978,7 @@
       Math.max(-1, Math.min(1, -((event.clientY - rect.top) / rect.height) * 2 + 1)),
     );
     state.raycaster.setFromCamera(_vec2, state.camera);
-    var hits = state.raycaster.intersectObjects(state.raycastList, true);
+    var hits = state.raycaster.intersectObjects(state.raycastList, false);
     if (!hits.length) return;
     var obj = hits[0].object;
     while (obj && !obj.userData.requestId) obj = obj.parent;
@@ -3003,7 +3190,8 @@
 
   // Применяет затухание ко всем материалам кассеты; значение без изменений
   // не трогает, на границах снапится точно в 0/1 — в покое цикл доходит до idle.
-  // На opacity=1 включаем depthWrite для корректного Z-порядка без перекомпиляции шейдера.
+  // На opacity=1 переводим материалы в opaque pass (transparent=false, depthWrite=true):
+  // это включает аппаратный early-Z culling и убирает 3-4× overdraw без перекомпиляции шейдера.
   function applySlotFade(cassette, fade) {
     var snapped = fade <= 0 ? 0 : fade >= 1 ? 1 : fade;
     if (cassette.lastFadeOpacity === snapped) return false;
@@ -3011,6 +3199,7 @@
     var solid = snapped >= 1;
     for (var i = 0; i < cassette.fadeMats.length; i += 1) {
       cassette.fadeMats[i].opacity = snapped;
+      cassette.fadeMats[i].transparent = !solid;
       cassette.fadeMats[i].depthWrite = solid;
     }
     if (cassette.shadowMat) cassette.shadowMat.opacity = snapped * 0.78;
@@ -3099,13 +3288,21 @@
     return next >= 0.998 ? 1 : next;
   }
 
-  // Двусторонняя адаптация разрешения: снижает pixelRatio при просадках (>38 FPS)
-  // и возвращает обратно к baseRatio после серии ровных кадров (~60 FPS).
+  // Одноразовый световой прогон по LED-индикатору (0 -> 1 за duration сек, строго idle-safe).
+  function stepLedWave(current, delta, duration, reduced) {
+    if (reduced || current >= 1) return 1;
+    var dur = duration > 0 ? duration : 0.65;
+    var next = current + Math.max(0, delta) / dur;
+    return next >= 1 ? 1 : next;
+  }
+
+  // Двусторонняя адаптация разрешения: быстро снижает pixelRatio при просадках (<36 FPS)
+  // и плавно возвращает обратно к baseRatio после серии ровных кадров (~60 FPS).
   function stepAdaptiveRatio(currentRatio, baseRatio, emaDelta) {
-    if (emaDelta > 0.026 && currentRatio > 0.8) {
-      return Math.max(0.8, currentRatio * 0.92);
+    if (emaDelta > 0.028 && currentRatio > 0.65) {
+      return Math.max(0.65, currentRatio * 0.86);
     }
-    if (emaDelta > 0 && emaDelta < 0.0165 && currentRatio < baseRatio - 0.01) {
+    if (emaDelta > 0 && emaDelta < 0.017 && currentRatio < baseRatio - 0.01) {
       return Math.min(baseRatio, currentRatio * 1.06);
     }
     return currentRatio;
@@ -3193,7 +3390,12 @@
       var previousActiveId = state.lastActiveId;
       state.lastActiveId = currentActiveId;
       state.intentKey = '';
+      state.shadowDirty = true;
       resetScreenIntents(previousActiveId, currentActiveId);
+      if (previousActiveId && currentActiveId && state.cassetteMap) {
+        var arrivedCassette = state.cassetteMap.get(currentActiveId);
+        if (arrivedCassette) triggerLedWave(arrivedCassette, arrivedCassette.ledColor, 0.48);
+      }
       updateStageMeta();
       renderDock();
       if (window.NovaApp) window.NovaApp.updateMetrics();
@@ -3267,6 +3469,7 @@
     }
 
     var activeOffset = list.length ? state.carouselPos : 0;
+    var heroShadowMoved = false;
     // Массив raycast переиспользуем между кадрами вместо нового [] на каждый tick.
     if (!Array.isArray(state.raycastList)) state.raycastList = [];
     state.raycastList.length = 0;
@@ -3327,8 +3530,11 @@
         damp14,
       );
       if (cassette.group.visible) {
-        state.raycastList.push(cassette.group);
-        if (poseMoving) moving = true;
+        state.raycastList.push(cassette.hitProxy || cassette.group);
+        if (poseMoving) {
+          moving = true;
+          if (heroWeight > 0.15) heroShadowMoved = true;
+        }
         if (cassette.spawnT !== undefined && cassette.spawnT < 1) {
           cassette.spawnT = stepSpawnT(cassette.spawnT, damp10, reduced);
           if (cassette.spawnT < 1) moving = true;
@@ -3338,9 +3544,15 @@
 
       // Тени в shadow pass бросает только центральный бокс на паллете (экономия ~75% shadow pass);
       // у боковых слотов приземлённость даёт двуслойная контактная тень.
-      var shouldCastShadow = !!(state.config && state.config.shadows && heroWeight > 0.15);
+      var shouldCastShadow = !!(
+        state.config &&
+        state.config.shadows &&
+        !state.dynamicNoShadow &&
+        heroWeight > 0.15
+      );
       if (cassette.shadowMeshes && cassette.shadowCaster !== shouldCastShadow) {
         cassette.shadowCaster = shouldCastShadow;
+        state.shadowDirty = true;
         for (var sm = 0; sm < cassette.shadowMeshes.length; sm += 1) {
           cassette.shadowMeshes[sm].castShadow = shouldCastShadow;
         }
@@ -3425,8 +3637,35 @@
           Math.abs(cassette.lastGlow - glowWeight) > 0.004)
       ) {
         cassette.screenMat.color.setScalar(0.78 + 0.22 * glowWeight);
-        if (cassette.ledMat) cassette.ledMat.emissiveIntensity = 0.55 + 0.65 * glowWeight;
         cassette.lastGlow = glowWeight;
+      }
+
+      // Аппаратный 8-сегментный LED-световод (64×8 px): обновляем только при прогоне,
+      // смене срочности/стадии или заметной смене яркости слота (строго idle-safe).
+      var ledWaving = cassette.ledWaveT !== undefined && cassette.ledWaveT < 1;
+      if (
+        cassette.group.visible &&
+        cassette.ledCanvas &&
+        (ledWaving ||
+          cassette.ledDirty ||
+          cassette.lastLedGlow === undefined ||
+          Math.abs(cassette.lastLedGlow - glowWeight) > 0.05)
+      ) {
+        if (ledWaving) {
+          cassette.ledWaveT = stepLedWave(cassette.ledWaveT, delta, cassette.ledWaveDur, reduced);
+        }
+        drawLedCanvas(
+          cassette.ledCanvas,
+          cassette.ledColor,
+          cassette.ledUrgency,
+          cassette.ledWaveT,
+          glowWeight,
+          cassette.ledWaveColor,
+        );
+        if (cassette.ledTex) cassette.ledTex.needsUpdate = true;
+        cassette.ledDirty = false;
+        cassette.lastLedGlow = glowWeight;
+        if (cassette.ledWaveT < 1) moving = true;
       }
 
       // Затухание у границы диапазона — поверх приглушения по глубине выше:
@@ -3452,11 +3691,15 @@
       state.activePallet.rotation.set(state.userDragPitch, state.userDragYaw + state.spinYaw, 0);
       // Клик по выступающей палубе открывает активную закупку, как клик по боксу.
       state.activePallet.userData.requestId = currentActiveId;
-      if (state.activePallet.visible && currentActiveId) state.raycastList.push(state.activePallet);
+      if (state.palletHitProxy) state.palletHitProxy.userData.requestId = currentActiveId;
+      if (state.activePallet.visible && currentActiveId) {
+        state.raycastList.push(state.palletHitProxy || state.activePallet);
+      }
     }
 
-    var cameraX = reduced ? 0 : state.pointerSmooth.x * 0.28;
-    var cameraY = 1.32 + state.detailLift * 0.5 - (reduced ? 0 : state.pointerSmooth.y * 0.12);
+    var useParallax = !!(state.config && state.config.parallax && !reduced);
+    var cameraX = useParallax ? state.pointerSmooth.x * 0.28 : 0;
+    var cameraY = 1.32 + state.detailLift * 0.5 - (useParallax ? state.pointerSmooth.y * 0.12 : 0);
     if (
       Math.abs(cameraX - state.camera.position.x) > 0.002 ||
       Math.abs(cameraY - state.camera.position.y) > 0.002
@@ -3466,34 +3709,66 @@
     state.camera.position.y += (cameraY - state.camera.position.y) * damp4;
     state.camera.lookAt(0, -0.16 + state.detailLift * 0.14, 0);
 
-    if (
-      Math.abs(state.pointer.x - state.pointerSmooth.x) > 0.002 ||
-      Math.abs(state.pointer.y - state.pointerSmooth.y) > 0.002 ||
+    var userMotionActive =
       state.spinVelocity > 0.01 ||
       Math.abs((state.spinTarget || 0) - state.spinYaw) > 0.01 ||
       Math.abs(state.spinYaw) > 0.002 ||
       Math.abs(state.userDragYaw) > 0.002 ||
-      Math.abs(state.userDragPitch) > 0.002
+      Math.abs(state.userDragPitch) > 0.002;
+    if (
+      userMotionActive ||
+      (useParallax &&
+        (Math.abs(state.pointer.x - state.pointerSmooth.x) > 0.002 ||
+          Math.abs(state.pointer.y - state.pointerSmooth.y) > 0.002))
     )
       moving = true;
 
-    // Двустороннее адаптивное разрешение: снижает pixel ratio при тяжёлых кадрах
-    // и возвращает обратно к baseRatio после серии ровных кадров.
+    // Обновляем shadow map по требованию (autoUpdate=false): при простом параллаксе
+    // камеры или статичном центре целый shadow pass пропускается.
+    if (
+      state.config &&
+      state.config.shadows &&
+      !state.dynamicNoShadow &&
+      (state.shadowDirty || detailMotion || heroShadowMoved || userMotionActive || state.isDragging)
+    ) {
+      state.renderer.shadowMap.needsUpdate = true;
+      state.shadowDirty = false;
+    }
+
+    // Быстрая двусторонняя адаптация каждые 24 кадра: при просадках (<36 FPS) снижает
+    // pixelRatio, а при устойчивых лагах (<28 FPS) автоматически отключает shadowMap.
     if (state.lastFrameMoving) {
-      state.emaDelta = state.emaDelta ? state.emaDelta * 0.9 + delta * 0.1 : delta;
+      state.emaDelta = state.emaDelta ? state.emaDelta * 0.88 + delta * 0.12 : delta;
       state.adaptFrames += 1;
-      if (state.adaptFrames >= 90) {
+      if (state.adaptFrames >= 24) {
         var nextRatio = stepAdaptiveRatio(
           state.adaptiveRatio,
           state.baseRatio || state.adaptiveRatio,
           state.emaDelta,
         );
+        var heavy = state.emaDelta > 0.036;
         state.adaptFrames = 0;
         state.emaDelta = 0;
         if (Math.abs(nextRatio - state.adaptiveRatio) > 0.005) {
           state.adaptiveRatio = nextRatio;
           state.renderer.setPixelRatio(state.adaptiveRatio);
           state.renderer.setSize(state.width, state.height, false);
+        }
+        if (
+          heavy &&
+          state.adaptiveRatio <= 0.72 &&
+          !state.dynamicNoShadow &&
+          state.config.shadows
+        ) {
+          state.dynamicNoShadow = true;
+          state.renderer.shadowMap.enabled = false;
+          if (state.ground) state.ground.receiveShadow = false;
+          if (state.activePallet) {
+            state.activePallet.traverse(function (ch) {
+              ch.castShadow = false;
+              ch.receiveShadow = false;
+            });
+          }
         }
       }
     } else {
@@ -3661,6 +3936,8 @@
     state.pointerSmooth.y = 0;
     state.isDragging = false;
     state.activePointerId = null;
+    state.shadowDirty = true;
+    state.dynamicNoShadow = false;
     state.raycastList = [];
     state.lastScreenRefresh = 0;
     state.reducedMotion = prefersReducedMotion();
@@ -3683,9 +3960,9 @@
       showFallback();
       return;
     }
-    var isSoftwareGl = detectSoftwareGl();
-    state.software = isSoftwareGl;
-    state.quality = detectQuality(isSoftwareGl);
+    var gpuInfo = detectGpuInfo();
+    state.software = gpuInfo.software;
+    state.quality = detectQuality(gpuInfo.software, gpuInfo.renderer);
     state.config = QUALITY[state.quality];
     var q = state.config;
     try {
@@ -3703,7 +3980,9 @@
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.05;
       renderer.shadowMap.enabled = q.shadows;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+      renderer.shadowMap.autoUpdate = false;
+      renderer.shadowMap.needsUpdate = q.shadows;
       renderer.setClearColor(0x000000, 0);
 
       var scene = new THREE.Scene();
@@ -3768,10 +4047,13 @@
       addPalletPart(state.shared.palletDeckGeo, state.shared.palletDeckMat);
       addPalletPart(state.shared.palletSteelGeo, state.shared.hardwareMat);
       addPalletPart(state.shared.palletBrandGeo, state.shared.palletBrandMat);
+      var palletHitProxy = new THREE.Mesh(state.shared.palletHitProxyGeo, state.shared.hitProxyMat);
+      activePallet.add(palletHitProxy);
       activePallet.position.set(0, 0, 0.72);
       activePallet.scale.setScalar(HERO_SCALE);
       scene.add(activePallet);
       state.activePallet = activePallet;
+      state.palletHitProxy = palletHitProxy;
 
       var ground = new THREE.Mesh(
         new THREE.PlaneGeometry(24, 12),
@@ -3886,6 +4168,7 @@
         }
         if (c.shadowMat && c.shadowMat.dispose) c.shadowMat.dispose();
         if (c.screenTex && c.screenTex.dispose) c.screenTex.dispose();
+        if (c.ledTex && c.ledTex.dispose) c.ledTex.dispose();
       });
       state.cassetteMap.clear();
       state.cassetteMap = null;
@@ -3893,6 +4176,7 @@
     if (state.activePallet) {
       if (state.scene) state.scene.remove(state.activePallet);
       state.activePallet = null;
+      state.palletHitProxy = null;
     }
     if (state.shared) {
       [
@@ -3900,6 +4184,7 @@
         'palletDeckGeo',
         'palletSteelGeo',
         'palletBrandGeo',
+        'palletHitProxyGeo',
         'tubGeo',
         'lidGeo',
         'interiorFoamGeo',
@@ -3911,6 +4196,7 @@
         'lidLatchesGeo',
         'tubStrapsGeo',
         'lidStrapsGeo',
+        'hitProxyGeo',
         'bezelGeo',
         'screenGeo',
         'ledGeo',
@@ -3930,6 +4216,7 @@
         'casesMat',
         'bezelMat',
         'screwMat',
+        'hitProxyMat',
         'shadowMat',
         'shadowTex',
         'deckTex',
@@ -4024,6 +4311,7 @@
     filterByStage: filterByStage,
     step: step,
     spin: spinActive,
+    pulseLed: pulseLed,
     setScreenIntent: setScreenIntent,
     toggleStageLegend: toggleStageLegend,
     state: state,

@@ -774,17 +774,19 @@ test('stepSpawnT settles to 1 idle-safely and stepAdaptiveRatio recovers upward'
   assert.equal(s, 1, 'spawnT must converge exactly to 1');
 
   const lowered = stepAdaptiveRatio(1.5, 1.5, 0.032);
-  assert.ok(lowered < 1.5 && lowered >= 0.8, 'heavy frames reduce pixelRatio');
+  assert.ok(lowered < 1.5 && lowered >= 0.65, 'heavy frames reduce pixelRatio');
   assert.equal(stepAdaptiveRatio(lowered, 1.5, 0.02), lowered, 'neutral band keeps ratio');
   const recovered = stepAdaptiveRatio(lowered, 1.5, 0.014);
   assert.ok(recovered > lowered && recovered <= 1.5, 'smooth frames recover pixelRatio');
 
-  // applySlotFade включает depthWrite при полной непрозрачности и выключает при fade < 1.
-  const mat = { opacity: 1, depthWrite: false };
+  // applySlotFade переводит полностью видимый бокс в opaque pass (early-Z) и обратно при fade < 1.
+  const mat = { opacity: 1, transparent: true, depthWrite: false };
   const cassette = { fadeMats: [mat], lastFadeOpacity: 0.5 };
   applySlotFade(cassette, 1);
+  assert.equal(mat.transparent, false);
   assert.equal(mat.depthWrite, true);
   applySlotFade(cassette, 0.4);
+  assert.equal(mat.transparent, true);
   assert.equal(mat.depthWrite, false);
 });
 
@@ -814,22 +816,23 @@ test('LOD makePartBox simplifies tiny bevels on lowDetail and syncCassettes defe
   assert.equal(sandbox.makePartBox(1.9, 1.2, 0.14, 2, 0.035, true).segs, 1);
   assert.equal(sandbox.makePartBox(1.9, 1.2, 0.14, 2, 0.035, false).segs, 2);
 
-  // Скрытая кассета при изменении данных не перерисовывает canvas синхронно, а ставит screenDirty.
+  // Скрытая кассета при изменении данных не перерисовывает canvas синхронно, а ставит screenDirty,
+  // обновляет цвет/срочность LED и запускает световой прогон при смене stageId.
   let screenDraws = 0;
-  let ledColor = '';
+  const waves = [];
   const hiddenCassette = {
     id: '5',
     signature: 'v1',
+    lastStageId: 'ST-01',
     screenDirty: false,
+    ledColor: '#B0B2B5',
+    ledUrgency: 'normal',
+    ledDirty: false,
     group: { visible: false },
-    ledMat: {
-      color: { set: (c) => (ledColor = c) },
-      emissive: { set() {} },
-    },
   };
   const syncSandbox = {
     state: {
-      entries: [{ id: '5', item: { id: 5 } }],
+      entries: [{ id: '5', item: { id: 5, stageId: 'ST-02' } }],
       cassetteMap: new Map([['5', hiddenCassette]]),
       scene: { remove() {} },
       shared: {},
@@ -837,6 +840,8 @@ test('LOD makePartBox simplifies tiny bevels on lowDetail and syncCassettes defe
     },
     requestSignature: () => 'v2',
     screenIntentFor: () => '',
+    urgencyLevelFor: () => 'soon',
+    triggerLedWave: (c, color, dur) => waves.push({ id: c.id, color, dur }),
     updateScreen: () => {
       screenDraws += 1;
     },
@@ -848,7 +853,89 @@ test('LOD makePartBox simplifies tiny bevels on lowDetail and syncCassettes defe
   syncSandbox.syncCassettes();
   assert.equal(screenDraws, 0, 'hidden cassette must defer OLED redraw until visible');
   assert.equal(hiddenCassette.screenDirty, true);
-  assert.equal(ledColor, '#22c55e', 'LED color stays synced with stage metadata');
+  assert.equal(hiddenCassette.ledColor, '#22c55e', 'LED color stays synced with stage metadata');
+  assert.equal(hiddenCassette.ledUrgency, 'soon');
+  assert.equal(hiddenCassette.ledDirty, true);
+  assert.equal(waves.length, 1, 'stage change triggers LED wave');
+  assert.equal(waves[0].color, '#22c55e');
+});
+
+test('iGPU detection routes integrated graphics to low tier and LED urgency + wave stay idle-safe', () => {
+  const igpuReMatch = sceneSource.match(/var IGPU_RE\s*=\s*([\s\S]*?);/);
+  assert.ok(igpuReMatch, 'IGPU_RE must exist');
+  const qSandbox = {
+    IGPU_RE: new Function(`return ${igpuReMatch[1]};`)(),
+    navigator: { hardwareConcurrency: 12, deviceMemory: 16 },
+    window: { matchMedia: () => ({ matches: false }) },
+  };
+  vm.createContext(qSandbox);
+  vm.runInContext(extractFunction(sceneSource, 'detectQuality', 'prefersReducedMotion'), qSandbox);
+
+  assert.equal(qSandbox.detectQuality(true, 'NVIDIA RTX 4090'), 'software');
+  assert.equal(qSandbox.detectQuality(false, 'ANGLE (Intel, Intel(R) UHD Graphics 630)'), 'low');
+  assert.equal(qSandbox.detectQuality(false, 'AMD Radeon(TM) Graphics'), 'low');
+  assert.equal(qSandbox.detectQuality(false, 'NVIDIA GeForce RTX 4070'), 'high');
+
+  // Срочность и световой прогон LED.
+  const now = Date.UTC(2026, 11, 16, 12, 0, 0);
+  const ledSandbox = {
+    Math,
+    Date,
+    Number,
+    actualFields: { deadlineZakup: 'deadline' },
+    window: {},
+  };
+  vm.createContext(ledSandbox);
+  vm.runInContext(extractFunction(sceneSource, 'hexToRgba', 'toCompatiblePart'), ledSandbox);
+  vm.runInContext(extractFunction(sceneSource, 'nearestRepIndex', 'stepUserMotion'), ledSandbox);
+
+  assert.equal(
+    ledSandbox.urgencyLevelFor({ deadline: new Date(now - 3600000).toISOString() }, now),
+    'overdue',
+  );
+  assert.equal(
+    ledSandbox.urgencyLevelFor({ deadline: new Date(now + 2 * 86400000).toISOString() }, now),
+    'soon',
+  );
+  assert.equal(
+    ledSandbox.urgencyLevelFor({ deadline: new Date(now + 7 * 86400000).toISOString() }, now),
+    'normal',
+  );
+
+  // stepLedWave доходит ровно до 1 за конечное число кадров и снапится при reducedMotion.
+  assert.equal(ledSandbox.stepLedWave(0, 0.016, 0.65, true), 1);
+  let t = 0;
+  for (let i = 0; i < 60 && t < 1; i += 1) {
+    t = ledSandbox.stepLedWave(t, 1 / 60, 0.65, false);
+  }
+  assert.equal(t, 1, 'LED wave must finish cleanly at 1 so tick returns to idle');
+
+  // drawLedCanvas рисует 8 сегментов + ядра и различает urgent/normal цвета.
+  const fills = [];
+  const fakeCanvas = {
+    width: 64,
+    height: 8,
+    getContext: () => ({
+      clearRect() {},
+      set fillStyle(v) {
+        this._f = v;
+      },
+      fillRect() {
+        fills.push(this._f);
+      },
+    }),
+  };
+  ledSandbox.drawLedCanvas(fakeCanvas, '#003594', 'overdue', 1, 1, '#003594');
+  assert.ok(
+    fills.some((c) => c.includes('239,68,68')),
+    'overdue LED uses red alert segments',
+  );
+  fills.length = 0;
+  ledSandbox.drawLedCanvas(fakeCanvas, '#003594', 'soon', 1, 1, '#003594');
+  assert.ok(
+    fills.some((c) => c.includes('245,158,11')),
+    'soon deadline LED uses amber segments',
+  );
 });
 
 test('hover intent debounce avoids repainting OLED on rapid button sweeps and dispose cleans cloned mats', () => {
