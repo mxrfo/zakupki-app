@@ -1,5 +1,6 @@
 ﻿import {
   WORKER_ORIGIN,
+  resolveWorkerOrigins,
   MAX_HTML_BYTES,
   normalizeCode,
   isValidCode,
@@ -13,7 +14,7 @@
 
 const COMMAND_CAPTURE = 'capture-product';
 const BADGE_CLEAR_MS = 6000;
-const FETCH_TIMEOUT_MS = 20000;
+const FETCH_TIMEOUT_MS = 10000;
 const TOAST_MS = 5000;
 
 let clearTimer = null;
@@ -94,6 +95,23 @@ async function getOrCreateInstallId() {
   }
 }
 
+async function readActiveOrigin() {
+  try {
+    const data = await chrome.storage.local.get(['activeWorkerOrigin']);
+    return typeof data?.activeWorkerOrigin === 'string' ? data.activeWorkerOrigin : '';
+  } catch (_e) {
+    return '';
+  }
+}
+
+async function saveActiveOrigin(origin) {
+  try {
+    await chrome.storage.local.set({ activeWorkerOrigin: origin });
+  } catch (_e) {
+    // Non-fatal.
+  }
+}
+
 async function sendExtensionHeartbeat() {
   try {
     const code = await readRelayCode();
@@ -102,10 +120,10 @@ async function sendExtensionHeartbeat() {
     if (!installId) return;
     const version = chrome?.runtime?.getManifest?.().version || '';
     if (!version) return;
-    await fetch(`${WORKER_ORIGIN}/relay/extension`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code, installId, version: String(version).slice(0, 32) }),
+    await postJson('/relay/extension', {
+      code,
+      installId,
+      version: String(version).slice(0, 32),
     });
   } catch (_e) {
     // non-fatal
@@ -199,7 +217,7 @@ async function saveLastCapture(entry) {
   }
 }
 
-async function postJson(path, payload, timeoutMs = FETCH_TIMEOUT_MS) {
+async function postJsonToOrigin(origin, path, payload, timeoutMs) {
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer =
     controller && timeoutMs > 0
@@ -212,7 +230,7 @@ async function postJson(path, payload, timeoutMs = FETCH_TIMEOUT_MS) {
         }, timeoutMs)
       : null;
   try {
-    const response = await fetch(`${WORKER_ORIGIN}${path}`, {
+    const response = await fetch(`${origin}${path}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -228,6 +246,27 @@ async function postJson(path, payload, timeoutMs = FETCH_TIMEOUT_MS) {
   } finally {
     if (timer) clearTimeout(timer);
   }
+}
+
+async function postJson(path, payload, timeoutMs = FETCH_TIMEOUT_MS) {
+  const preferred = await readActiveOrigin();
+  const origins = resolveWorkerOrigins(preferred);
+  let lastError = null;
+  let lastResponse = null;
+  for (const origin of origins) {
+    try {
+      const res = await postJsonToOrigin(origin, path, payload, timeoutMs);
+      if (res.status < 500) {
+        if (origin !== preferred) void saveActiveOrigin(origin);
+        return res;
+      }
+      lastResponse = res;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  if (lastResponse) return lastResponse;
+  throw lastError || new Error(`All Worker origins failed (${WORKER_ORIGIN})`);
 }
 
 function shortMessage(text, max = 160) {

@@ -82,6 +82,52 @@ function loadMorePurchases() {
   loadAllData(purchaseListNext);
 }
 
+function reconcileStageCachesWithItems(list) {
+  if (
+    !Array.isArray(list) ||
+    typeof ZakupkiPureUtils === 'undefined' ||
+    !ZakupkiPureUtils.stageWorkflowRank
+  ) {
+    return;
+  }
+  let invChanged = false;
+  let amtChanged = false;
+  list.forEach((item) => {
+    if (!item || item.id == null) return;
+    const st = spStages && spStages[item.stageId];
+    const stName = st && st.name ? String(st.name) : '';
+    const norm = stName.toLowerCase().replace(/ё/g, 'е');
+    if (norm.includes('отмен') || norm.includes('провал')) return;
+    const rank = ZakupkiPureUtils.stageWorkflowRank(stName, spStagesSorted, item.stageId);
+    if (rank > 0 && rank <= 5 && approvedInvoices && approvedInvoices[item.id] !== undefined) {
+      delete approvedInvoices[item.id];
+      invChanged = true;
+    }
+    if (rank > 0 && rank <= 4 && approvedAmounts && approvedAmounts[item.id] !== undefined) {
+      delete approvedAmounts[item.id];
+      amtChanged = true;
+    }
+  });
+  if (invChanged) {
+    if (typeof window !== 'undefined' && typeof window.saveApprovedInvoices === 'function') {
+      window.saveApprovedInvoices();
+    } else {
+      try {
+        localStorage.setItem('approved_invoices_1088', JSON.stringify(approvedInvoices));
+      } catch (e) {}
+    }
+  }
+  if (amtChanged) {
+    if (typeof window !== 'undefined' && typeof window.saveApprovedAmounts === 'function') {
+      window.saveApprovedAmounts();
+    } else {
+      try {
+        localStorage.setItem('approved_amounts_1088', JSON.stringify(approvedAmounts));
+      } catch (e) {}
+    }
+  }
+}
+
 // ✅ FIX: добавлена пагинация (start/next) для загрузки >50 закупок
 function loadAllData(start) {
   start = start || 0;
@@ -132,6 +178,7 @@ function loadAllData(start) {
         purchaseListNext = next || 0;
         purchaseListHasMore = items.length >= PURCHASE_LOAD_LIMIT && next > 0;
         logAction('Данные загружены. Всего: ' + items.length, 'success');
+        reconcileStageCachesWithItems(items);
         syncManagersFromTasks(function () {
           render();
           handleUrlParams();

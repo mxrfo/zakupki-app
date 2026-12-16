@@ -511,7 +511,7 @@ export default {
         return await handleExtensionCrx(env, corsHeaders);
       }
       if (url.pathname === '/extension/update.xml' && request.method === 'GET') {
-        return await handleExtensionUpdateXml(env, corsHeaders);
+        return await handleExtensionUpdateXml(env, corsHeaders, request.url);
       }
       if (url.pathname === '/extension/install.ps1' && request.method === 'GET') {
         return await handleExtensionInstallScript(env, corsHeaders);
@@ -589,6 +589,18 @@ async function handleExtensionBundle(env, corsHeaders) {
 const EXTENSION_ID = 'jcbpccjmecidomgfklfebhfdobekagpk';
 const EXTENSION_CRX_URL = 'https://zakupki-proxy.artemgvardin1.workers.dev/extension.crx';
 
+function resolveExtensionCrxUrl(requestUrl) {
+  try {
+    const parsed = new URL(String(requestUrl || ''));
+    if (parsed.hostname.endsWith('.pages.dev')) {
+      return `${parsed.origin}/extension.crx`;
+    }
+  } catch (_e) {
+    // fallback to default workers.dev url
+  }
+  return EXTENSION_CRX_URL;
+}
+
 async function handleExtensionCrx(env, corsHeaders) {
   try {
     if (!env || !env.CAPTURES || typeof env.CAPTURES.get !== 'function') {
@@ -611,7 +623,7 @@ async function handleExtensionCrx(env, corsHeaders) {
   }
 }
 
-async function handleExtensionUpdateXml(env, corsHeaders) {
+async function handleExtensionUpdateXml(env, corsHeaders, requestUrl) {
   try {
     if (!env || !env.CAPTURES || typeof env.CAPTURES.get !== 'function') {
       return new Response('Not found', { status: 404, headers: corsHeaders });
@@ -620,10 +632,11 @@ async function handleExtensionUpdateXml(env, corsHeaders) {
     if (!crx) return new Response('Not found', { status: 404, headers: corsHeaders });
     const versionRaw = await env.CAPTURES.get('extension:version');
     const version = typeof versionRaw === 'string' && versionRaw.trim() ? versionRaw.trim() : '0.1.0';
+    const crxUrl = resolveExtensionCrxUrl(requestUrl);
     const xml = "<?xml version='1.0' encoding='UTF-8'?>\n"
       + "<gupdate xmlns='http://www.google.com/update2/response' protocol='2.0'>\n"
       + `  <app appid='${EXTENSION_ID}'>\n`
-      + `    <updatecheck codebase='${EXTENSION_CRX_URL}' version='${version}' />\n`
+      + `    <updatecheck codebase='${crxUrl}' version='${version}' />\n`
       + "  </app>\n"
       + "</gupdate>\n";
     return new Response(xml, {

@@ -168,6 +168,8 @@ function loadBridge(overrides = {}) {
     },
     console: { debug() {}, warn() {}, error() {}, log() {} },
     URL,
+    Blob: overrides.Blob || globalThis.Blob,
+    atob: overrides.atob || globalThis.atob,
     Date,
     Math,
     JSON,
@@ -213,6 +215,17 @@ function loadBridge(overrides = {}) {
   sandbox.window.removeEventListener = () => {};
   sandbox.window.setInterval = sandbox.setInterval;
   sandbox.window.clearInterval = sandbox.clearInterval;
+  if (overrides.extBundle) {
+    sandbox.window.__ZAKUPKI_EXT_BUNDLE = overrides.extBundle;
+  }
+  if (typeof overrides.openModal === 'function') {
+    sandbox.openModal = overrides.openModal;
+    sandbox.window.openModal = overrides.openModal;
+  }
+  if (typeof overrides.showDirectoryPicker === 'function') {
+    sandbox.showDirectoryPicker = overrides.showDirectoryPicker;
+    sandbox.window.showDirectoryPicker = overrides.showDirectoryPicker;
+  }
   vm.createContext(sandbox);
   vm.runInContext(source, sandbox);
 
@@ -1835,6 +1848,40 @@ test('open-collector link falls back to /extension without a valid code and show
   assert.equal(link2.href, 'https://zakupki-proxy.artemgvardin1.workers.dev/extension');
 });
 
+test('pullRelayCaptures falls back to pages.dev when workers.dev fails', async () => {
+  const now = 1_700_000_000_000;
+  const seen = [];
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
+    fetch: async (url) => {
+      seen.push(String(url));
+      if (String(url).startsWith('https://zakupki-proxy.artemgvardin1.workers.dev')) {
+        throw new Error('network timeout');
+      }
+      if (String(url).endsWith('/relay/pull')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ captures: [validCapture({ id: 'cap-fb1', ts: now })] }),
+        };
+      }
+      if (String(url).endsWith('/relay/ack')) {
+        return { ok: true, status: 200, json: async () => ({ ok: true }) };
+      }
+      return { ok: false, status: 500, json: async () => ({}) };
+    },
+  });
+  env.sandbox.Date.now = () => now;
+  const saved = await env.sandbox.pullRelayCaptures();
+  assert.equal(saved.length, 1);
+  assert.ok(
+    seen.some((u) => u.startsWith('https://zakupki-proxy.artemgvardin1.workers.dev/relay/pull')),
+  );
+  assert.ok(seen.some((u) => u.startsWith('https://zakupki-proxy.pages.dev/relay/pull')));
+  assert.equal(env.store.get('zakupki.worker.active_origin.v1'), 'https://zakupki-proxy.pages.dev');
+});
+
 test('status element stays hidden and refresh/clear icon titles reflect sync and queue counts', async () => {
   const now = 1_700_000_000_000;
   const env = loadBridge({
@@ -1876,4 +1923,189 @@ test('status element stays hidden and refresh/clear icon titles reflect sync and
     /\u041e\u0447\u0438\u0441\u0442\u0438\u0442\u044c \u043e\u0447\u0435\u0440\u0435\u0434\u044c \u0437\u0430\u0445\u0432\u0430\u0442\u043e\u0432/,
   );
   assert.match(clear.title, /\u0432 \u043e\u0447\u0435\u0440\u0435\u0434\u0438: 1/);
+});
+
+function makeClickableEl(initial = {}) {
+  const el = makeEl(initial);
+  const handlers = {};
+  el._handlers = handlers;
+  el.addEventListener = (name, fn) => {
+    (handlers[name] ||= []).push(fn);
+  };
+  el.trigger = (name, event = {}) => {
+    (handlers[name] || []).forEach((fn) => fn(event));
+  };
+  return el;
+}
+
+test('clicking open-collector opens embedded install modal when __ZAKUPKI_EXT_BUNDLE is present', () => {
+  const opened = [];
+  const collector = Object.assign(makeClickableEl(), { href: '#' });
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
+    extBundle: {
+      version: '0.1.2',
+      zipBase64: 'UEsDBBQAAAA=',
+      files: [{ path: 'manifest.json', content: '{}' }],
+    },
+    openModal: (id) => opened.push(id),
+    elements: {
+      'capture-bridge-open-collector': collector,
+      'modal-ext-install': makeClickableEl(),
+      'ext-install-code': makeEl(),
+      'ext-install-version': makeEl(),
+      'ext-install-download-folder': makeClickableEl(),
+      'ext-install-download': makeClickableEl(),
+      'ext-install-copy-code': makeClickableEl(),
+      'ext-install-chrome-link': makeClickableEl(),
+      'ext-install-online-link': Object.assign(makeEl(), { href: '#' }),
+      'ext-install-status': makeEl(),
+    },
+  });
+
+  let prevented = false;
+  collector.trigger('click', {
+    preventDefault() {
+      prevented = true;
+    },
+  });
+
+  assert.equal(prevented, true);
+  assert.deepEqual(opened, ['modal-ext-install']);
+  assert.equal(env.elements['ext-install-code'].textContent, 'ABCD2345');
+  assert.equal(env.elements['ext-install-version'].textContent, 'v0.1.2');
+  assert.equal(env.elements['ext-install-download-folder'].disabled, false);
+  assert.equal(env.elements['ext-install-download'].disabled, false);
+  assert.equal(
+    env.elements['ext-install-online-link'].href,
+    'https://zakupki-proxy.artemgvardin1.workers.dev/extension?code=ABCD2345',
+  );
+});
+
+test('downloadEmbeddedExtensionToFolder creates zakupki-capture folder and writes safe files', async () => {
+  const writtenFiles = new Map();
+  function makeDirHandle(prefix, name) {
+    return {
+      name,
+      async getDirectoryHandle(sub) {
+        return makeDirHandle(prefix ? `${prefix}/${sub}` : sub, sub);
+      },
+      async getFileHandle(file) {
+        let buf = '';
+        return {
+          async createWritable() {
+            return {
+              async write(content) {
+                buf += content;
+              },
+              async close() {
+                writtenFiles.set(`${prefix}/${file}`, buf);
+              },
+              async abort() {},
+            };
+          },
+        };
+      },
+    };
+  }
+
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    extBundle: {
+      version: '0.1.2',
+      zipBase64: 'UEsDBBQAAAA=',
+      files: [
+        { path: 'manifest.json', content: '{"name":"Zakupki"}' },
+        { path: 'sub/lib.js', content: 'console.log(1);' },
+        { path: '../evil.js', content: 'nope' },
+      ],
+    },
+    showDirectoryPicker: async () => makeDirHandle('', 'Downloads'),
+    elements: {
+      'ext-install-status': makeEl(),
+    },
+  });
+
+  const res = await env.sandbox.downloadEmbeddedExtensionToFolder();
+  assert.equal(res.ok, true);
+  assert.equal(res.written, 2);
+  assert.equal(res.folder, 'zakupki-capture');
+  assert.equal(writtenFiles.get('zakupki-capture/manifest.json'), '{"name":"Zakupki"}');
+  assert.equal(writtenFiles.get('zakupki-capture/sub/lib.js'), 'console.log(1);');
+  assert.equal(writtenFiles.has('../evil.js'), false);
+});
+
+test('downloadEmbeddedExtensionToFolder reports SecurityError and missing showDirectoryPicker cleanly', async () => {
+  const envNoPicker = loadBridge({
+    visibilityState: 'hidden',
+    extBundle: {
+      version: '0.1.2',
+      files: [{ path: 'manifest.json', content: '{}' }],
+    },
+    elements: { 'ext-install-status': makeEl() },
+  });
+  const res1 = await envNoPicker.sandbox.downloadEmbeddedExtensionToFolder();
+  assert.equal(res1.ok, false);
+  assert.equal(res1.reason, 'no_picker');
+  assert.match(envNoPicker.elements['ext-install-status'].textContent, /Скачать ZIP/);
+
+  const envSec = loadBridge({
+    visibilityState: 'hidden',
+    extBundle: {
+      version: '0.1.2',
+      files: [{ path: 'manifest.json', content: '{}' }],
+    },
+    showDirectoryPicker: async () => {
+      const err = new Error('Cross origin sub frames');
+      err.name = 'SecurityError';
+      throw err;
+    },
+    elements: { 'ext-install-status': makeEl() },
+  });
+  const res2 = await envSec.sandbox.downloadEmbeddedExtensionToFolder();
+  assert.equal(res2.ok, false);
+  assert.equal(res2.reason, 'security_error');
+  assert.match(envSec.elements['ext-install-status'].textContent, /Скачать ZIP/);
+});
+
+test('downloadEmbeddedExtensionZip decodes base64 ZIP bytes starting with PK\\x03\\x04', () => {
+  // Valid minimal local file header bytes: PK\x03\x04 + zeros
+  const sampleBase64 = Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00]).toString('base64');
+  const env = loadBridge({
+    visibilityState: 'hidden',
+    extBundle: { version: '0.1.2', zipBase64: sampleBase64 },
+    elements: {
+      'ext-install-status': makeEl(),
+    },
+  });
+
+  const res = env.sandbox.downloadEmbeddedExtensionZip();
+  assert.equal(res.ok, true);
+  assert.equal(res.version, '0.1.2');
+  assert.equal(res.size, 6);
+  assert.deepEqual(Array.from(res.bytes.slice(0, 4)), [0x50, 0x4b, 0x03, 0x04]);
+
+  const anchor = (env.document._createdElements || []).find((el) => el.tagName === 'A');
+  assert.ok(anchor);
+  assert.equal(anchor.download, 'zakupki-capture-extension.zip');
+});
+
+test('clicking open-collector does not prevent default navigation when __ZAKUPKI_EXT_BUNDLE is absent', () => {
+  const collector = Object.assign(makeClickableEl(), { href: '#' });
+  loadBridge({
+    visibilityState: 'hidden',
+    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
+    elements: {
+      'capture-bridge-open-collector': collector,
+    },
+  });
+
+  let prevented = false;
+  collector.trigger('click', {
+    preventDefault() {
+      prevented = true;
+    },
+  });
+  assert.equal(prevented, false);
 });

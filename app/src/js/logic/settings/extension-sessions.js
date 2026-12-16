@@ -110,20 +110,33 @@
     var controller = null;
     var timer = null;
     try {
-      if (typeof AbortController !== 'undefined') controller = new AbortController();
-      if (controller)
-        timer = setTimeout(function () {
-          try {
-            controller.abort();
-          } catch (e) {}
-        }, 10000);
+      var res;
+      if (typeof window !== 'undefined' && typeof window.zakupkiWorkerFetch === 'function') {
+        res = await window.zakupkiWorkerFetch(
+          '/relay/sessions',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({}),
+          },
+          10000,
+        );
+      } else {
+        if (typeof AbortController !== 'undefined') controller = new AbortController();
+        if (controller)
+          timer = setTimeout(function () {
+            try {
+              controller.abort();
+            } catch (e) {}
+          }, 10000);
 
-      var res = await fetch(_origin() + '/relay/sessions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({}),
-        signal: controller ? controller.signal : undefined,
-      });
+        res = await fetch(_origin() + '/relay/sessions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({}),
+          signal: controller ? controller.signal : undefined,
+        });
+      }
       var data = null;
       try {
         data = await res.json();

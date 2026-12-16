@@ -4,7 +4,17 @@
 (function () {
   'use strict';
 
-  var CAPTURE_BRIDGE_ORIGIN = 'https://zakupki-proxy.artemgvardin1.workers.dev';
+  var CAPTURE_BRIDGE_ORIGINS = [
+    'https://zakupki-proxy.artemgvardin1.workers.dev',
+    'https://zakupki-proxy.pages.dev',
+  ];
+  var CAPTURE_BRIDGE_ORIGIN =
+    typeof window !== 'undefined' &&
+    typeof window.CAPTURE_BRIDGE_ORIGIN === 'string' &&
+    window.CAPTURE_BRIDGE_ORIGIN
+      ? window.CAPTURE_BRIDGE_ORIGIN
+      : CAPTURE_BRIDGE_ORIGINS[0];
+  var WORKER_ACTIVE_ORIGIN_KEY = 'zakupki.worker.active_origin.v1';
   var CAPTURE_STORAGE_KEY = 'zakupki.captures.v1'; // legacy/worker origin key (kept for compat)
   var APP_CAPTURE_STORAGE_KEY = 'zakupki.app.captures.v1';
   var RELAY_CODE_KEY = 'zakupki.relay.code.v1';
@@ -1109,6 +1119,86 @@
     _relayLastSync = message || '';
   }
 
+  function _normalizeOrigin(raw) {
+    var value = typeof raw === 'string' ? raw.trim() : '';
+    if (!value) return '';
+    try {
+      var u = new URL(value);
+      if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+      return u.origin;
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function _workerOrigins() {
+    var out = [];
+    var push = function (candidate) {
+      var origin = _normalizeOrigin(candidate);
+      if (origin && out.indexOf(origin) === -1) out.push(origin);
+    };
+    if (typeof window !== 'undefined' && Array.isArray(window.CAPTURE_BRIDGE_ORIGINS)) {
+      window.CAPTURE_BRIDGE_ORIGINS.forEach(push);
+    }
+    push(_safeGetStorage(WORKER_ACTIVE_ORIGIN_KEY));
+    push(CAPTURE_BRIDGE_ORIGIN);
+    CAPTURE_BRIDGE_ORIGINS.forEach(push);
+    return out;
+  }
+
+  function _activeWorkerOrigin() {
+    var list = _workerOrigins();
+    return list[0] || CAPTURE_BRIDGE_ORIGIN;
+  }
+
+  function _fetchWorker(path, init, timeoutMs) {
+    var origins = _workerOrigins();
+    var idx = 0;
+    var lastErr = null;
+    var lastRes = null;
+
+    function attempt() {
+      if (idx >= origins.length) {
+        if (lastRes) return Promise.resolve(lastRes);
+        return Promise.reject(lastErr || new Error('Worker unavailable'));
+      }
+      var origin = origins[idx++];
+      var ctrl = null;
+      var timer = null;
+      var reqInit = init ? Object.assign({}, init) : {};
+      if (!reqInit.signal && timeoutMs > 0 && typeof AbortController !== 'undefined') {
+        ctrl = new AbortController();
+        reqInit.signal = ctrl.signal;
+        timer = setTimeout(function () {
+          try {
+            ctrl.abort();
+          } catch (e) {}
+        }, timeoutMs);
+      }
+      return fetch(origin + path, reqInit).then(
+        function (response) {
+          if (timer) clearTimeout(timer);
+          if (response && response.status >= 500 && idx < origins.length) {
+            lastRes = response;
+            return attempt();
+          }
+          if (response && response.status < 500) {
+            _safeSetStorage(WORKER_ACTIVE_ORIGIN_KEY, origin);
+            if (typeof window !== 'undefined') window.CAPTURE_BRIDGE_ORIGIN = origin;
+          }
+          return response;
+        },
+        function (err) {
+          if (timer) clearTimeout(timer);
+          lastErr = err;
+          return attempt();
+        },
+      );
+    }
+
+    return attempt();
+  }
+
   function pullRelayCaptures() {
     try {
       if (_relayPullInFlight) return Promise.resolve(null);
@@ -1121,11 +1211,15 @@
         return Promise.resolve(null);
       }
 
-      return fetch(CAPTURE_BRIDGE_ORIGIN + '/relay/pull', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: code }),
-      })
+      return _fetchWorker(
+        '/relay/pull',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: code }),
+        },
+        8000,
+      )
         .then(function (response) {
           if (!response || !response.ok) {
             _setSyncState('error', 'Синхронизация: ошибка');
@@ -1209,7 +1303,7 @@
                 return finishOk();
               }
 
-              return fetch(CAPTURE_BRIDGE_ORIGIN + '/relay/ack', {
+              return fetch(_activeWorkerOrigin() + '/relay/ack', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ code: code, ids: idsToAck }),
@@ -1294,11 +1388,23 @@
       }
 
       var openCollectorEl = document.getElementById('capture-bridge-open-collector');
+      var collectorHref = '';
       if (openCollectorEl) {
-        openCollectorEl.href =
+        var collectorOrigin = _activeWorkerOrigin();
+        collectorHref =
           code && _isValidRelayCode(code)
-            ? CAPTURE_BRIDGE_ORIGIN + '/extension?code=' + encodeURIComponent(code)
-            : CAPTURE_BRIDGE_ORIGIN + '/extension';
+            ? collectorOrigin + '/extension?code=' + encodeURIComponent(code)
+            : collectorOrigin + '/extension';
+        openCollectorEl.href = collectorHref;
+      }
+
+      var installCodeEl = document.getElementById('ext-install-code');
+      if (installCodeEl) {
+        installCodeEl.textContent = code || '—';
+      }
+      var installOnlineLink = document.getElementById('ext-install-online-link');
+      if (installOnlineLink && collectorHref) {
+        installOnlineLink.href = collectorHref;
       }
 
       var syncText = _relayLastSync || 'не синхронизировано';
@@ -1522,16 +1628,20 @@
       if (!userName) userName = String(currentUser.ID);
       if (!portal) return;
       _lastSessionHeartbeatAt = _now();
-      fetch(CAPTURE_BRIDGE_ORIGIN + '/relay/session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          code: code,
-          userId: currentUser.ID,
-          userName: userName,
-          portal: portal,
-        }),
-      }).catch(function () {});
+      _fetchWorker(
+        '/relay/session',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            code: code,
+            userId: currentUser.ID,
+            userName: userName,
+            portal: portal,
+          }),
+        },
+        8000,
+      ).catch(function () {});
     } catch (e) {
       // never block init
     }
@@ -1593,6 +1703,365 @@
     }
   }
 
+  function _getEmbeddedExtBundle() {
+    try {
+      var bundle = typeof window !== 'undefined' ? window.__ZAKUPKI_EXT_BUNDLE : null;
+      var hasZip = bundle && typeof bundle.zipBase64 === 'string' && bundle.zipBase64.length > 0;
+      var hasFiles = bundle && Array.isArray(bundle.files) && bundle.files.length > 0;
+      if (hasZip || hasFiles) {
+        return bundle;
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function _isSafeBundlePath(filePath) {
+    if (typeof filePath !== 'string' || !filePath) return false;
+    if (filePath.indexOf('\\') !== -1) return false;
+    if (filePath.charAt(0) === '/') return false;
+    var parts = filePath.split('/');
+    for (var i = 0; i < parts.length; i++) {
+      if (!parts[i] || parts[i] === '.' || parts[i] === '..') return false;
+    }
+    return /^[A-Za-z0-9._/-]+$/.test(filePath);
+  }
+
+  function _setInstallStatus(text) {
+    try {
+      if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+      var statusEl = document.getElementById('ext-install-status');
+      if (statusEl) statusEl.textContent = text || '';
+    } catch (e) {
+      // no throw
+    }
+  }
+
+  function _fallbackCopyText(text) {
+    if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+      return false;
+    }
+    var textarea = document.createElement('textarea');
+    textarea.value = text;
+    if (textarea.style) {
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      textarea.style.left = '-9999px';
+    }
+    var parent = document.body || document.documentElement;
+    if (!parent || typeof parent.appendChild !== 'function') return false;
+    parent.appendChild(textarea);
+    try {
+      if (typeof textarea.focus === 'function') textarea.focus();
+      if (typeof textarea.select === 'function') textarea.select();
+      return typeof document.execCommand === 'function' && document.execCommand('copy');
+    } catch (e) {
+      return false;
+    } finally {
+      if (typeof parent.removeChild === 'function') {
+        parent.removeChild(textarea);
+      }
+    }
+  }
+
+  function _copyInstallText(text, okMsg) {
+    if (!text) return;
+    var onDone = function () {
+      _setInstallStatus(okMsg);
+      if (typeof showToast === 'function') {
+        showToast(okMsg, 'success');
+      }
+    };
+    var onFail = function () {
+      var errMsg = 'Не удалось скопировать автоматически — выделите и скопируйте вручную';
+      _setInstallStatus(errMsg);
+      if (typeof showToast === 'function') {
+        showToast(errMsg, 'error');
+      }
+    };
+    if (
+      typeof navigator !== 'undefined' &&
+      navigator.clipboard &&
+      typeof navigator.clipboard.writeText === 'function'
+    ) {
+      navigator.clipboard.writeText(text).then(onDone, function () {
+        if (_fallbackCopyText(text)) {
+          onDone();
+        } else {
+          onFail();
+        }
+      });
+      return;
+    }
+    if (_fallbackCopyText(text)) {
+      onDone();
+    } else {
+      onFail();
+    }
+  }
+
+  function _decodeBase64Bytes(base64) {
+    var decoder = typeof atob === 'function' ? atob : null;
+    if (!decoder && typeof window !== 'undefined' && typeof window.atob === 'function') {
+      decoder = window.atob;
+    }
+    var binary = decoder ? decoder(base64) : '';
+    var bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes;
+  }
+
+  function downloadEmbeddedExtensionZip() {
+    var bundle = _getEmbeddedExtBundle();
+    if (!bundle) {
+      var missingMsg = 'Встроенный архив недоступен — откройте онлайн-страницу установки';
+      _setInstallStatus(missingMsg);
+      if (typeof showToast === 'function') {
+        showToast(missingMsg, 'error');
+      }
+      return { ok: false, reason: 'no_bundle' };
+    }
+    try {
+      var bytes = _decodeBase64Bytes(bundle.zipBase64);
+      var urlApi =
+        typeof URL !== 'undefined'
+          ? URL
+          : typeof window !== 'undefined' && window.URL
+            ? window.URL
+            : null;
+      var href = '';
+      var objectUrl = '';
+      if (typeof Blob === 'function' && urlApi && typeof urlApi.createObjectURL === 'function') {
+        var blob = new Blob([bytes], { type: 'application/zip' });
+        objectUrl = urlApi.createObjectURL(blob);
+        href = objectUrl;
+      } else {
+        href = 'data:application/zip;base64,' + bundle.zipBase64;
+      }
+
+      if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
+        var link = document.createElement('a');
+        link.href = href;
+        link.download = 'zakupki-capture-extension.zip';
+        if (link.style) link.style.display = 'none';
+        var parent = document.body || document.documentElement;
+        if (parent && typeof parent.appendChild === 'function') {
+          parent.appendChild(link);
+        }
+        if (typeof link.click === 'function') {
+          link.click();
+        }
+        if (parent && typeof parent.removeChild === 'function') {
+          parent.removeChild(link);
+        }
+      }
+
+      if (objectUrl && urlApi && typeof urlApi.revokeObjectURL === 'function') {
+        setTimeout(function () {
+          try {
+            urlApi.revokeObjectURL(objectUrl);
+          } catch (e) {}
+        }, 1500);
+      }
+
+      var okMsg = 'Архив расширения скачан: zakupki-capture-extension.zip';
+      _setInstallStatus(okMsg);
+      if (typeof showToast === 'function') {
+        showToast('Архив расширения скачан', 'success');
+      }
+      return {
+        ok: true,
+        bytes: bytes,
+        size: bytes.length,
+        version: bundle.version || '',
+      };
+    } catch (e) {
+      var errMsg = 'Не удалось подготовить архив расширения';
+      _setInstallStatus(errMsg);
+      if (typeof showToast === 'function') {
+        showToast(errMsg, 'error');
+      }
+      return { ok: false, reason: 'decode_error', error: e };
+    }
+  }
+
+  async function downloadEmbeddedExtensionToFolder() {
+    var bundle = _getEmbeddedExtBundle();
+    var rawFiles = bundle && Array.isArray(bundle.files) ? bundle.files : [];
+    var files = [];
+    for (var f = 0; f < rawFiles.length; f++) {
+      var item = rawFiles[f];
+      if (item && _isSafeBundlePath(item.path) && typeof item.content === 'string') {
+        files.push(item);
+      }
+    }
+    if (!files.length) {
+      var noFilesMsg = 'Список файлов недоступен — воспользуйтесь кнопкой «Скачать ZIP».';
+      _setInstallStatus(noFilesMsg);
+      if (typeof showToast === 'function') {
+        showToast(noFilesMsg, 'error');
+      }
+      return { ok: false, reason: 'no_files' };
+    }
+
+    var picker =
+      typeof window !== 'undefined' && typeof window.showDirectoryPicker === 'function'
+        ? window.showDirectoryPicker
+        : null;
+    if (!picker) {
+      var noPickerMsg =
+        'Выбор папки не поддерживается в этом окне — используйте кнопку «Скачать ZIP» рядом.';
+      _setInstallStatus(noPickerMsg);
+      if (typeof showToast === 'function') {
+        showToast(noPickerMsg, 'warning');
+      }
+      return { ok: false, reason: 'no_picker' };
+    }
+
+    var rootDir;
+    try {
+      rootDir = await picker({ mode: 'readwrite' });
+    } catch (e) {
+      var errName = e && e.name ? e.name : '';
+      if (errName === 'AbortError') {
+        _setInstallStatus('Выбор папки отменён.');
+        return { ok: false, reason: 'aborted' };
+      }
+      var restrictedMsg =
+        errName === 'SecurityError'
+          ? 'Браузер ограничил выбор папки внутри окна Битрикс24 — используйте «Скачать ZIP».'
+          : 'Не удалось открыть папку — используйте «Скачать ZIP».';
+      _setInstallStatus(restrictedMsg);
+      if (typeof showToast === 'function') {
+        showToast(restrictedMsg, 'warning');
+      }
+      return {
+        ok: false,
+        reason: errName === 'SecurityError' ? 'security_error' : 'picker_error',
+        error: e,
+      };
+    }
+
+    try {
+      var folderName = 'zakupki-capture';
+      var targetDir =
+        rootDir && rootDir.name === folderName
+          ? rootDir
+          : await rootDir.getDirectoryHandle(folderName, { create: true });
+
+      var written = 0;
+      for (var i = 0; i < files.length; i++) {
+        var entry = files[i];
+        var parts = entry.path.split('/');
+        var current = targetDir;
+        for (var j = 0; j < parts.length - 1; j++) {
+          current = await current.getDirectoryHandle(parts[j], { create: true });
+        }
+        var fh = await current.getFileHandle(parts[parts.length - 1], { create: true });
+        var writable = await fh.createWritable();
+        try {
+          await writable.write(entry.content);
+          await writable.close();
+        } catch (writeErr) {
+          try {
+            await writable.abort();
+          } catch (abortErr) {}
+          throw writeErr;
+        }
+        written++;
+        _setInstallStatus('Записываю файлы: ' + written + ' из ' + files.length + '...');
+      }
+
+      var doneMsg =
+        'Готово: записано ' +
+        written +
+        ' файлов в папку «' +
+        (targetDir && targetDir.name ? targetDir.name : folderName) +
+        '». Выберите её в Chrome → Загрузить распакованное.';
+      _setInstallStatus(doneMsg);
+      if (typeof showToast === 'function') {
+        showToast('Файлы расширения сохранены в папку «' + folderName + '»', 'success');
+      }
+      return {
+        ok: true,
+        written: written,
+        folder: targetDir && targetDir.name ? targetDir.name : folderName,
+      };
+    } catch (e) {
+      var writeFailMsg = 'Не удалось записать файлы в папку — используйте «Скачать ZIP».';
+      _setInstallStatus(writeFailMsg);
+      if (typeof showToast === 'function') {
+        showToast(writeFailMsg, 'error');
+      }
+      return { ok: false, reason: 'write_error', error: e };
+    }
+  }
+
+  function openExtensionInstallModal() {
+    var code = ensureRelayCode();
+    updateCaptureBridgeStatus();
+    var bundle = _getEmbeddedExtBundle();
+    var hasFiles = !!(bundle && Array.isArray(bundle.files) && bundle.files.length > 0);
+    var hasZip = !!(bundle && typeof bundle.zipBase64 === 'string' && bundle.zipBase64.length > 0);
+    if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
+      var codeEl = document.getElementById('ext-install-code');
+      if (codeEl) codeEl.textContent = code || '—';
+
+      var versionEl = document.getElementById('ext-install-version');
+      if (versionEl) {
+        versionEl.textContent = bundle && bundle.version ? 'v' + bundle.version : '';
+      }
+
+      var folderBtn = document.getElementById('ext-install-download-folder');
+      if (folderBtn) {
+        folderBtn.disabled = !hasFiles;
+      }
+
+      var downloadBtn = document.getElementById('ext-install-download');
+      if (downloadBtn) {
+        downloadBtn.disabled = !hasZip;
+      }
+
+      var onlineLink = document.getElementById('ext-install-online-link');
+      var openCollectorEl = document.getElementById('capture-bridge-open-collector');
+      if (onlineLink && openCollectorEl && openCollectorEl.href) {
+        onlineLink.href = openCollectorEl.href;
+      }
+
+      _setInstallStatus('');
+
+      var modalEl = document.getElementById('modal-ext-install');
+      if (typeof openModal === 'function') {
+        openModal('modal-ext-install');
+      } else if (modalEl && modalEl.style) {
+        modalEl.style.display = 'flex';
+      }
+    }
+    return true;
+  }
+
+  function _handleCollectorLinkClick(event) {
+    if (!_getEmbeddedExtBundle()) return;
+    if (event && typeof event.preventDefault === 'function') {
+      event.preventDefault();
+    }
+    openExtensionInstallModal();
+  }
+
+  function _handleInstallModalBackdropClick(event) {
+    if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+    var modalEl = document.getElementById('modal-ext-install');
+    if (!modalEl || !event || event.target !== modalEl) return;
+    if (typeof closeModal === 'function') {
+      closeModal('modal-ext-install');
+    } else if (modalEl.style) {
+      modalEl.style.display = 'none';
+    }
+  }
+
   function _initCaptureBridge() {
     try {
       ensureRelayCode();
@@ -1611,6 +2080,41 @@
         clearBtn.addEventListener('click', function () {
           handleClearClick();
         });
+      }
+      var openCollectorBtn = document.getElementById('capture-bridge-open-collector');
+      if (openCollectorBtn && typeof openCollectorBtn.addEventListener === 'function') {
+        openCollectorBtn.addEventListener('click', _handleCollectorLinkClick);
+      }
+      var installFolderBtn = document.getElementById('ext-install-download-folder');
+      if (installFolderBtn && typeof installFolderBtn.addEventListener === 'function') {
+        installFolderBtn.addEventListener('click', function () {
+          downloadEmbeddedExtensionToFolder();
+        });
+      }
+      var installDownloadBtn = document.getElementById('ext-install-download');
+      if (installDownloadBtn && typeof installDownloadBtn.addEventListener === 'function') {
+        installDownloadBtn.addEventListener('click', function () {
+          downloadEmbeddedExtensionZip();
+        });
+      }
+      var installCopyCodeBtn = document.getElementById('ext-install-copy-code');
+      if (installCopyCodeBtn && typeof installCopyCodeBtn.addEventListener === 'function') {
+        installCopyCodeBtn.addEventListener('click', function () {
+          _copyInstallText(ensureRelayCode(), 'Код приложения скопирован');
+        });
+      }
+      var installChromeLink = document.getElementById('ext-install-chrome-link');
+      if (installChromeLink && typeof installChromeLink.addEventListener === 'function') {
+        installChromeLink.addEventListener('click', function () {
+          _copyInstallText(
+            'chrome://extensions',
+            'Если Chrome заблокировал переход по chrome://, адрес скопирован — вставьте его в адресную строку (Ctrl+V)',
+          );
+        });
+      }
+      var installModal = document.getElementById('modal-ext-install');
+      if (installModal && typeof installModal.addEventListener === 'function') {
+        installModal.addEventListener('click', _handleInstallModalBackdropClick);
       }
       var modalCreate = document.getElementById('modal-create');
       if (modalCreate && typeof modalCreate.addEventListener === 'function') {
@@ -1650,7 +2154,10 @@
     }
   }
 
-  window.CAPTURE_BRIDGE_ORIGIN = CAPTURE_BRIDGE_ORIGIN;
+  window.CAPTURE_BRIDGE_ORIGINS = CAPTURE_BRIDGE_ORIGINS;
+  window.CAPTURE_BRIDGE_ORIGIN = _activeWorkerOrigin();
+  window.getZakupkiWorkerOrigin = _activeWorkerOrigin;
+  window.zakupkiWorkerFetch = _fetchWorker;
   window.CAPTURE_STORAGE_KEY = CAPTURE_STORAGE_KEY;
   window.APP_CAPTURE_STORAGE_KEY = APP_CAPTURE_STORAGE_KEY;
   window.APPLIED_BUFFER_KEY = APPLIED_BUFFER_KEY;
@@ -1680,6 +2187,9 @@
   window.finalizeSubmittedCaptures = finalizeSubmittedCaptures;
   window.handleClearClick = handleClearClick;
   window.handleRefreshClick = handleRefreshClick;
+  window.openExtensionInstallModal = openExtensionInstallModal;
+  window.downloadEmbeddedExtensionToFolder = downloadEmbeddedExtensionToFolder;
+  window.downloadEmbeddedExtensionZip = downloadEmbeddedExtensionZip;
 
   if (typeof document !== 'undefined' && document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', _initCaptureBridge);

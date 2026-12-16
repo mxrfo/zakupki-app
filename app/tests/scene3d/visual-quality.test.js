@@ -215,3 +215,38 @@ test('updateScreen skips canvas redraw and texture upload when data is unchanged
   sandbox.updateScreen(cassette, item, 'invoice');
   assert.equal(draws, 3, 'data change must repaint');
 });
+
+test('screenStageShortName in data.js and scene3d.js maps ST-02 «расчет» to СБОР ДАННЫХ, not СЧЁТ', () => {
+  const dataSource = fs.readFileSync(
+    path.join(__dirname, '..', '..', 'src', 'js', 'ui', 'nova-port', 'data.js'),
+    'utf8',
+  );
+  const dataSandbox = { window: {} };
+  vm.createContext(dataSandbox);
+  vm.runInContext(dataSource, dataSandbox);
+
+  const sceneSandbox = { window: {} };
+  vm.createContext(sceneSandbox);
+  vm.runInContext(extractFunction(sceneSource, 'screenStageShortName', 'hexToRgba'), sceneSandbox);
+
+  const cases = [
+    ['Создание запроса', 'СОЗДАНИЕ'],
+    ['Сбор данных и расчет', 'СБОР ДАННЫХ'],
+    ['Согласование условий', 'СОГЛАСОВАНИЕ'],
+    ['Корректировка данных', 'КОРРЕКТИРОВКА'],
+    ['Загрузка входящего счёта', 'ЗАГРУЗКА'],
+    ['Обработка входящего счёта', 'СЧЁТ'],
+    ['Получение заказа', 'ПОЛУЧЕНИЕ'],
+    ['Исполнен', 'ВЫПОЛНЕНО'],
+    ['Отменено', 'ОТМЕНЕНО'],
+  ];
+
+  for (const [label, expected] of cases) {
+    assert.equal(
+      dataSandbox.window.NovaData.screenStageShortName(label),
+      expected,
+      `data.js: "${label}"`,
+    );
+    assert.equal(sceneSandbox.screenStageShortName({ label }), expected, `scene3d.js: "${label}"`);
+  }
+});

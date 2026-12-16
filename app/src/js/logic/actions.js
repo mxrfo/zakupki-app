@@ -385,6 +385,19 @@ ${shortDescText}`,
       ) {
         throw new Error('Конфликт: сравнение поставщиков было изменено; обновите страницу');
       }
+      const reworkPlan =
+        typeof ZakupkiPureUtils !== 'undefined' && ZakupkiPureUtils.buildStageRollbackFields
+          ? ZakupkiPureUtils.buildStageRollbackFields(item, targetStageId, 'корректировка', {
+              actualFields,
+              fieldDefs,
+              spStagesSorted,
+              excludeKeys: {
+                needOtherSuppliers: true,
+                supplierComparison: true,
+                contractConcluded: true,
+              },
+            })
+          : null;
       reworkFields = window.SupplierComparison.buildReworkCrmFields(fields, {
         checked: needOtherSuppliers,
         purchaseId: id,
@@ -395,6 +408,13 @@ ${shortDescText}`,
         fieldDefs,
         currentRaw: supplierComparisonField ? latestItem[supplierComparisonField] || '' : '',
       });
+      if (reworkPlan && reworkPlan.fields) {
+        Object.keys(reworkPlan.fields).forEach((key) => {
+          if (key !== 'stageId' && reworkFields[key] === undefined) {
+            reworkFields[key] = reworkPlan.fields[key];
+          }
+        });
+      }
     } catch (err) {
       showToast(err.message || 'Не удалось подготовить запрос на сравнение поставщиков', 'error');
       return;
@@ -421,6 +441,14 @@ ${shortDescText}`,
             Object.keys(reworkFields).forEach((key) => {
               if (key !== 'stageId') item[key] = reworkFields[key];
             });
+            if (approvedAmounts[id] !== undefined) {
+              delete approvedAmounts[id];
+              saveApprovedAmounts();
+            }
+            if (approvedInvoices[id] !== undefined) {
+              delete approvedInvoices[id];
+              saveApprovedInvoices();
+            }
             if (comment && actualFields.comment) item[actualFields.comment] = comment;
             groupStatusNotify(item, 'rework');
           } catch (err) {
@@ -593,12 +621,50 @@ function rollbackItem(id) {
     return;
   }
 
+  const prevStageObj = spStages[prevStageId];
+  const prevStageName = prevStageObj ? prevStageObj.name || '' : '';
+  const plan =
+    typeof ZakupkiPureUtils !== 'undefined' && ZakupkiPureUtils.buildStageRollbackFields
+      ? ZakupkiPureUtils.buildStageRollbackFields(item, prevStageId, prevStageName, {
+          actualFields,
+          fieldDefs,
+          spStagesSorted,
+        })
+      : {
+          targetRank: 0,
+          fields: { stageId: prevStageId },
+          clearedKeys: [],
+          clearedCodes: [],
+          clearApprovedInvoice: false,
+          clearApprovedAmount: false,
+        };
+
   BX24.callMethod(
     'crm.item.update',
-    { entityTypeId: ENTITY_TYPE_ID, id: parseInt(id, 10), fields: { stageId: prevStageId } },
+    { entityTypeId: ENTITY_TYPE_ID, id: parseInt(id, 10), fields: plan.fields },
     (res) => {
       if (res.error()) showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
       else {
+        try {
+          item.stageId = prevStageId;
+          plan.clearedCodes.forEach((code) => {
+            item[code] = plan.fields[code];
+          });
+          if (plan.clearApprovedInvoice && approvedInvoices[id] !== undefined) {
+            delete approvedInvoices[id];
+            saveApprovedInvoices();
+          }
+          if (plan.clearApprovedAmount && approvedAmounts[id] !== undefined) {
+            delete approvedAmounts[id];
+            saveApprovedAmounts();
+          }
+          if (plan.clearedKeys.length) {
+            logAction(
+              `Откат ID ${id}: очищены поля стадии (${plan.clearedKeys.join(', ')})`,
+              'info',
+            );
+          }
+        } catch (err) {}
         showToast('Стадия откачена');
         loadAllData();
       }
@@ -679,5 +745,7 @@ function rollbackSendToWork(id) {
 window.submitAction = submitAction;
 window.rollbackItem = rollbackItem;
 window.rollbackSendToWork = rollbackSendToWork;
+window.saveApprovedInvoices = saveApprovedInvoices;
+window.saveApprovedAmounts = saveApprovedAmounts;
 window.getStageIdByName = getStageIdByName;
 window.getNextStageId = getNextStageId;

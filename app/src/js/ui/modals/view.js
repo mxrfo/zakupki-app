@@ -52,8 +52,10 @@ function viewInvoiceFileMeta(info, url) {
         .pop() || '';
   }
   const infoName = cleanText(info && info.name);
-  const name = (!infoName || infoName === 'Файл' ? urlName : infoName) || 'Счёт';
-  const extMatch = /\.([A-Za-z0-9]{1,10})$/.exec(name) || /\.([A-Za-z0-9]{1,10})$/.exec(urlName);
+  const safeUrlName = /^(ajax|index)\.php$/i.test(urlName) ? '' : urlName;
+  const name = (!infoName || infoName === 'Файл' ? safeUrlName : infoName) || 'Прикреплённый файл';
+  const extMatch =
+    /\.([A-Za-z0-9]{1,10})$/.exec(name) || /\.([A-Za-z0-9]{1,10})$/.exec(safeUrlName);
   return { name, ext: extMatch ? extMatch[1].toUpperCase() : '' };
 }
 
@@ -237,10 +239,15 @@ function syncViewFooter() {
   if (!footer) return;
   const files = document.getElementById('view-files');
   const actions = document.getElementById('view-actions');
-  footer.hidden = !(files && files.innerHTML.trim()) && !(actions && actions.innerHTML.trim());
+  const prev = document.getElementById('view-nav-prev');
+  const next = document.getElementById('view-nav-next');
+  const hasFiles = Boolean(files && files.innerHTML.trim());
+  const hasActions = Boolean(actions && actions.innerHTML.trim());
+  const hasNav = Boolean((prev && !prev.disabled) || (next && !next.disabled));
+  footer.hidden = !hasFiles && !hasActions && !hasNav;
 }
 
-function renderViewFiles(item) {
+function renderViewFiles(item, opts) {
   const box = document.getElementById('view-files');
   if (!box) return;
   box.innerHTML = '';
@@ -253,13 +260,17 @@ function renderViewFiles(item) {
 
   const info = getFileInfo(item, actualFields.fileInvoice);
   if (!info) {
-    box.innerHTML = `<div class="pm-file pm-file--empty">
-      <span class="pm-file__icon" aria-hidden="true">${viewIcon('receipt', 15)}</span>
-      <span class="pm-file__meta">
-        <span class="pm-file__title">Счёт на оплату</span>
-        <span class="pm-file__name">Счёт не прикреплён</span>
-      </span>
-    </div>`;
+    const stageCodeNum = opts && opts.stageCodeNum ? Number(opts.stageCodeNum) : 0;
+    const isCancelledStage = Boolean(opts && opts.isCancelledStage);
+    if (stageCodeNum >= 5 && !isCancelledStage) {
+      box.innerHTML = `<div class="pm-file pm-file--empty">
+        <span class="pm-file__icon" aria-hidden="true">${viewIcon('receipt', 15)}</span>
+        <span class="pm-file__meta">
+          <span class="pm-file__title">Счёт на оплату</span>
+          <span class="pm-file__name">Счёт не прикреплён</span>
+        </span>
+      </div>`;
+    }
     syncViewFooter();
     return;
   }
@@ -445,7 +456,7 @@ function renderStageRoute(item, stageInfo) {
     .replace(/ё/g, 'е');
   const routeCancelled = /отмен|провал/.test(currentStageName);
 
-  const cells = list
+  const rows = list
     .map((stage, index) => {
       const meta =
         window.NovaData && window.NovaData.metaForStage
@@ -458,22 +469,21 @@ function renderStageRoute(item, stageInfo) {
         : 'var(--st-01)';
       const name = cleanText(stage.name || meta.label || '');
       const isCancelBranch = /отмен|провал/i.test(name) || meta.code === 'ST-09';
-      const spanFull = index === list.length - 1 && list.length % 2 === 1;
-      const cellClass = [
-        'pm-route__cell',
+      const rowClass = [
+        'pm-route__item',
         isPassed ? 'is-passed' : '',
         isCurrent ? 'is-current' : '',
-        spanFull ? 'pm-route__cell--wide' : '',
-        isCancelBranch ? 'pm-route__cell--cancel' : '',
+        isCancelBranch ? 'pm-route__item--cancel' : '',
       ]
         .filter(Boolean)
         .join(' ');
-      return `<div class="${cellClass}" style="--stage-color:${escapeHtml(color)}">
+      const statusText = isCurrent ? 'Текущая' : isPassed ? '✓' : '';
+      return `<li class="${rowClass}" style="--stage-color:${escapeHtml(color)}">
         <span class="pm-route__dot" aria-hidden="true"></span>
-        <b class="pm-route__code">${escapeHtml(meta.code || '')}</b>
-        ${isPassed ? '<span class="pm-route__mark" aria-hidden="true">✓</span>' : ''}
-        <em class="pm-route__name">${escapeHtml(name)}</em>
-      </div>`;
+        <span class="pm-route__code">${escapeHtml(meta.code || '')}</span>
+        <span class="pm-route__name">${escapeHtml(name)}</span>
+        ${statusText ? `<span class="pm-route__status" aria-hidden="true">${statusText}</span>` : ''}
+      </li>`;
     })
     .join('');
 
@@ -482,7 +492,7 @@ function renderStageRoute(item, stageInfo) {
       <span class="pm-route__chev" aria-hidden="true"></span>
       <span>Маршрут стадий · ${escapeHtml(stageInfo && stageInfo.code ? stageInfo.code : '')}</span>
     </summary>
-    <div class="pm-route__grid">${cells}</div>
+    <ol class="pm-route__list">${rows}</ol>
   </details>`;
 }
 
@@ -554,10 +564,12 @@ function openViewModal(id) {
   const statusKey =
     typeof getPurchaseCardStatus === 'function' ? getPurchaseCardStatus(stageNameLower) : 'other';
   const stageColor =
-    statusAccents[statusKey] ||
-    (stage && /^#[0-9a-f]{6}$/i.test(String(stage.color || ''))
-      ? String(stage.color)
-      : 'var(--st-01)');
+    stageInfo && /^#[0-9a-f]{3,8}$/i.test(String(stageInfo.color || ''))
+      ? String(stageInfo.color)
+      : statusAccents[statusKey] ||
+        (stage && /^#[0-9a-f]{6}$/i.test(String(stage.color || ''))
+          ? String(stage.color)
+          : 'var(--st-01)');
 
   const created = new Date(item.createdTime);
   const createdDate = Number.isNaN(created.getTime()) ? '—' : created.toLocaleDateString('ru-RU');
@@ -632,7 +644,8 @@ function openViewModal(id) {
   const sectionValue = sectionName && sectionName !== '—' ? sectionName : combinedParts[0] || '—';
   const directionValue =
     directionName && directionName !== '—' ? directionName : combinedParts[1] || '—';
-  const hasTaxonomy = sectionValue !== '—' || directionValue !== '—';
+  const taxonomyParts = [sectionValue, directionValue].filter((v) => v && v !== '—');
+  const taxonomyLine = taxonomyParts.join(' / ');
 
   const mgrRaw = item[actualFields.manager];
   const mgrIds = Array.isArray(mgrRaw) ? mgrRaw : mgrRaw ? [mgrRaw] : [];
@@ -755,23 +768,7 @@ function openViewModal(id) {
   const canEditCalc = /сбор данных|согласование|корректировк/.test(stageNameLower);
   const hasPositions = positionCount > 0;
 
-  const heroHtml = `<section class="pm-hero" aria-label="Ключевая информация закупки">
-    <p class="pm-eyebrow">Что нужно закупить</p>
-    <h3 class="pm-hero__title">${escapeHtml(shortDesc || '—')}</h3>
-    ${
-      hasTaxonomy
-        ? `<div class="pm-taxonomy">
-            <div class="pm-taxonomy__cell">
-              <span class="pm-taxonomy__label">Раздел</span>
-              <span class="pm-taxonomy__value">${escapeHtml(sectionValue)}</span>
-            </div>
-            <div class="pm-taxonomy__cell">
-              <span class="pm-taxonomy__label">Направление</span>
-              <span class="pm-taxonomy__value">${escapeHtml(directionValue)}</span>
-            </div>
-          </div>`
-        : ''
-    }
+  const kpiHtml = `<section class="pm-kpi-wrap" aria-label="Срок и сумма закупки">
     <div class="pm-kpi">
       <div class="pm-kpi__cell pm-kpi__cell--deadline${deadlineToneClass}">
         <span class="pm-kpi__label">Крайний срок</span>
@@ -794,6 +791,14 @@ function openViewModal(id) {
     }
   </section>`;
 
+  const heroHtml = `<section class="pm-hero" aria-label="Ключевая информация закупки">
+    <div class="pm-hero__top">
+      <p class="pm-eyebrow">Что нужно закупить</p>
+      ${taxonomyLine ? `<span class="pm-hero__taxonomy">${escapeHtml(taxonomyLine)}</span>` : ''}
+    </div>
+    <h3 class="pm-hero__title">${escapeHtml(shortDesc || '—')}</h3>
+  </section>`;
+
   const attentionBits = [];
   if (isPostponed) {
     attentionBits.push(
@@ -808,11 +813,13 @@ function openViewModal(id) {
   if (commentText) {
     const commentUpdatedText = item.updatedTime ? formatViewDate(item.updatedTime) : '—';
     const commentMetaBits = [stageCode];
-    if (commentUpdatedText !== '—') commentMetaBits.push(`обновлено ${commentUpdatedText}`);
+    if (commentUpdatedText !== '—') commentMetaBits.push(commentUpdatedText);
     attentionBits.push(
       `<div class="pm-comment">
-        <div class="pm-comment__head"><span>Комментарий</span><span class="pm-comment__author">${escapeHtml(commentAuthor)}</span></div>
-        <div class="pm-comment__meta">${escapeHtml(commentMetaBits.join(' · '))}</div>
+        <div class="pm-comment__head">
+          <span class="pm-comment__label">Комментарий · <strong class="pm-comment__author">${escapeHtml(commentAuthor)}</strong></span>
+          <span class="pm-comment__meta">${escapeHtml(commentMetaBits.join(' · '))}</span>
+        </div>
         <p class="pm-comment__text">${escapeHtml(commentText)}</p>
       </div>`,
     );
@@ -843,7 +850,7 @@ function openViewModal(id) {
               </span>`
             : ''
         }
-        ${canEditCalc ? `<button class="pm-calc-edit" type="button" onclick="openDataModal(${safeId})">${viewIcon('edit', 12)}<span>Изменить расчёт</span></button>` : ''}
+        ${canEditCalc ? `<button class="pm-calc-edit" type="button" title="Изменить расчёт" aria-label="Изменить расчёт" onclick="openDataModal(${safeId})">${viewIcon('edit', 12)}<span>Изменить</span></button>` : ''}
         ${hasPositions ? `<button class="pm-link-btn" type="button" data-details-collapse aria-expanded="true" aria-controls="pm-positions-list">Свернуть</button>` : ''}
       </span>
     </div>
@@ -852,7 +859,7 @@ function openViewModal(id) {
         ? `<div class="pm-pos-collapse" id="pm-positions-list" data-details-collapse-wrap>
             <div class="pm-pos-collapse__inner">
               <ul class="pm-pos-list" data-details-body>${posRows}</ul>
-              <div class="pm-pos-total">Итого по позициям: <span class="pm-pos-total__sum">${escapeHtml(formatMoney(positionsTotalAmount))}</span></div>
+              <div class="pm-pos-total">${viewPosPageCount > 1 ? `Итого по всем ${positionCount} поз.:` : 'Итого по позициям:'} <span class="pm-pos-total__sum">${escapeHtml(formatMoney(positionsTotalAmount))}</span></div>
             </div>
           </div>`
         : emptyHtml
@@ -867,11 +874,16 @@ function openViewModal(id) {
       </div>`
     : '';
 
+  const auditPreviewParts = [creatorDisplay];
+  if (!isManagerEmpty) auditPreviewParts.push(managerDisplay);
+  const auditPreview = auditPreviewParts.filter((part) => part && part !== '—').join(' → ');
+
   const auditHtml = `<section class="pm-section pm-audit" aria-label="Участники и аудит">
     <details class="pm-more pm-audit__more">
     <summary class="pm-audit__summary">
       <span class="pm-audit__chev" aria-hidden="true"></span>
       <span>Участники и даты</span>
+      ${auditPreview ? `<span class="pm-audit__preview">${escapeHtml(auditPreview)}</span>` : ''}
     </summary>
     <dl class="pm-audit__grid">
       <div class="pm-audit__cell">
@@ -905,7 +917,7 @@ function openViewModal(id) {
     ${renderStageRoute(item, stageInfo)}
   </section>`;
 
-  const html = `<div class="purchase-modal__content">${heroHtml}${attentionHtml}${detailsHtml}${auditHtml}</div>`;
+  const html = `<div class="purchase-modal__content">${kpiHtml}${attentionHtml}${heroHtml}${detailsHtml}${auditHtml}</div>`;
 
   const viewBody = document.getElementById('view-body');
   if (viewBody) {
@@ -990,9 +1002,10 @@ function openViewModal(id) {
   if (liveRegion) liveRegion.textContent = `${headerTitle}. ${stageName}`;
 
   renderViewMenu(item);
-  renderViewFiles(item);
+  renderViewFiles(item, { stageCodeNum, isCancelledStage });
   renderViewActions(item);
   updateViewNav(item);
+  syncViewFooter();
 
   if (viewOverlay) {
     viewOverlay.onclick = (event) => {
@@ -1057,18 +1070,11 @@ function viewNavEntries() {
     .filter((n) => !Number.isNaN(n));
 }
 
-// Навигация ‹ › живёт в футере в разметке; переносим её в шапку рядом с «···» и «×»
-// один раз без правок index.html. Повторные вызовы идемпотентны (проверка по DOM).
+// Стрелки ‹ › остаются в футере по бокам от кнопок действий; в шапку помещаем только
+// компактный счётчик «01 / 05». Повторные вызовы идемпотентны.
 function ensureViewHeaderNav() {
   const tools = document.querySelector('#modal-view .purchase-modal__tools');
-  const prev = document.getElementById('view-nav-prev');
-  const next = document.getElementById('view-nav-next');
-  if (!tools || !prev || !next) return null;
-
-  const nav =
-    (typeof prev.closest === 'function' && prev.closest('.purchase-modal__nav')) ||
-    prev.parentElement;
-  if (!nav || !nav.contains(prev) || !nav.contains(next)) return null;
+  if (!tools) return null;
 
   let counter =
     document.getElementById('view-nav-counter') ||
@@ -1080,11 +1086,8 @@ function ensureViewHeaderNav() {
     counter.setAttribute('aria-live', 'polite');
     counter.textContent = '00 / 00';
   }
-  if (!nav.contains(counter)) nav.insertBefore(counter, next);
-
-  if (tools.contains(nav)) return nav;
-  tools.insertBefore(nav, tools.firstChild);
-  return nav;
+  if (!tools.contains(counter)) tools.insertBefore(counter, tools.firstChild);
+  return counter;
 }
 
 function updateViewNav(item) {

@@ -22,42 +22,20 @@ function blockOf(css, selector) {
   assert.fail(`${selector} must close`);
 }
 
-function maskStops(block) {
-  const match = block.match(/mask-image:\s*linear-gradient\(90deg,([^)]+)\)/);
-  assert.ok(match, 'linear-gradient mask required');
-  return match[1];
-}
-
-test('canvas edge mask fades the outer 12% and leaves hero fully opaque', () => {
+test('stage canvas does not chop outer crates with a 2D CSS edge mask', () => {
   const canvas = blockOf(cubeCss, '.stage-canvas');
-  assert.match(canvas, /-webkit-mask-image:/, 'Safari prefix required like the 2D carousel');
-  const stops = maskStops(canvas);
-  assert.match(stops, /transparent 0/);
-  assert.match(stops, /#000 12%/);
-  assert.match(stops, /#000 88%/);
-  assert.match(stops, /transparent 100%/);
+  assert.doesNotMatch(canvas, /mask-image:/);
+  assert.doesNotMatch(canvas, /-webkit-mask-image:/);
 
-  // Hero OLED заканчивается максимум на ~82% ширины (aspect 0.55), при
-  // aspect >= 1.35 — на ~74%, тело hero/паллеты — до ~87%: зона от 88% их не режет.
-  const blackFrom = Number([...stops.matchAll(/#000 (\d+)%/g)][1][1]);
-  assert.ok(blackFrom >= 88, `fade must start at >=88%, got ${blackFrom}%`);
-
-  // Маска только на canvas: wrap (overflow) и стрелки внутри него не маскируются.
-  assert.doesNotMatch(blockOf(cubeCss, '.stage-canvas-wrap'), /mask-image/);
-});
-
-test('narrow screens use a tighter 8% edge fade that still spares the hero OLED', () => {
   const mediaAt = cubeCss.indexOf('@media (max-width: 767px)');
   assert.notEqual(mediaAt, -1);
-  assert.ok(mediaAt < cubeCss.indexOf('@media (max-height: 500px)'));
   const media = cubeCss.slice(mediaAt);
-  const canvas = blockOf(media, '.stage-canvas');
-  const stops = maskStops(canvas);
-  assert.match(stops, /#000 8%/);
-  assert.match(stops, /#000 92%/);
+  assert.doesNotMatch(media, /mask-image:/);
 });
 
-test('tick derives visibility from fade and applies it to per-cassette materials', () => {
+test('3D ribbon uses curved depth arc, atmospheric Three.Fog fade, and per-cassette materials', () => {
+  assert.match(sceneSource, /scene\.fog = new THREE\.Fog\(/);
+  assert.match(sceneSource, /var outerDepth = outer \* 1\.45;/);
   assert.match(sceneSource, /var FADE_SPAN = 0\.45;/);
   assert.match(
     sceneSource,
@@ -86,7 +64,6 @@ test('tick derives visibility from fade and applies it to per-cassette materials
     assert.ok(fadeMats.includes(name), `fadeMats must include ${name}`);
   }
 
-  // Клоны прозрачны с создания: переключения флага в кадре нет.
   const bodyAt = sceneSource.indexOf('var bodyMat = new THREE.MeshStandardMaterial({');
   assert.match(sceneSource.slice(bodyAt, bodyAt + 700), /transparent: true/);
   assert.match(sceneSource, /toneMapped: false,\s*\n\s*transparent: true/);

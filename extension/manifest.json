@@ -1,10 +1,13 @@
 {
   "manifest_version": 3,
   "name": "Zakupki Capture",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Захват карточки товара в Zakupki по горячей клавише.",
   "permissions": ["activeTab", "scripting", "storage"],
-  "host_permissions": ["https://zakupki-proxy.artemgvardin1.workers.dev/*"],
+  "host_permissions": [
+    "https://zakupki-proxy.artemgvardin1.workers.dev/*",
+    "https://zakupki-proxy.pages.dev/*"
+  ],
   "action": {
     "default_title": "Zakupki Capture",
     "default_popup": "popup.html"
@@ -26,7 +29,9 @@
     {
       "matches": [
         "https://zakupki-proxy.artemgvardin1.workers.dev/collector*",
-        "https://zakupki-proxy.artemgvardin1.workers.dev/extension*"
+        "https://zakupki-proxy.artemgvardin1.workers.dev/extension*",
+        "https://zakupki-proxy.pages.dev/collector*",
+        "https://zakupki-proxy.pages.dev/extension*"
       ],
       "js": ["collector-code.js"],
       "run_at": "document_idle"

@@ -1,0 +1,11 @@
+{
+  "name": "zakupki-proxy",
+  "compatibility_date": "2026-12-11",
+  "pages_build_output_dir": "../pages-dist",
+  "kv_namespaces": [
+    {
+      "binding": "CAPTURES",
+      "id": "05aa6a85a39c4ac5878a13d0df17f5af",
+    },
+  ],
+}

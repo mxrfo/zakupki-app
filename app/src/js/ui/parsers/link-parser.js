@@ -1,7 +1,11 @@
 (function () {
   'use strict';
 
-  const WORKER_URL = 'https://zakupki-proxy.artemgvardin1.workers.dev';
+  const WORKER_URLS = [
+    'https://zakupki-proxy.artemgvardin1.workers.dev',
+    'https://zakupki-proxy.pages.dev',
+  ];
+  const WORKER_URL = WORKER_URLS[0];
 
   // ============================================================
   // ЭВРИСТИКА УДАЛЕНА (по требованию).
@@ -80,8 +84,27 @@
   // ============================================================
   // 4. ЗАПРОС К CLOUDFLARE WORKER
   // ============================================================
-  async function requestJson(url, options) {
-    const response = await fetch(url, options);
+  async function requestJson(pathOrUrl, options) {
+    let response;
+    if (/^https?:\/\//i.test(String(pathOrUrl || ''))) {
+      response = await fetch(pathOrUrl, options);
+    } else if (typeof window.zakupkiWorkerFetch === 'function') {
+      response = await window.zakupkiWorkerFetch(pathOrUrl, options, 10000);
+    } else {
+      let lastErr = null;
+      for (const base of WORKER_URLS) {
+        try {
+          const res = await fetch(base + pathOrUrl, options);
+          if (res.status < 500 || base === WORKER_URLS[WORKER_URLS.length - 1]) {
+            response = res;
+            break;
+          }
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      if (!response) throw lastErr || new Error('Нет связи с сервером');
+    }
     let data;
     try {
       data = await response.json();
@@ -118,7 +141,7 @@
       throw new Error('Поддерживаются только HTTP и HTTPS ссылки');
     }
 
-    const response = await requestJson(WORKER_URL + '/parse', {
+    const response = await requestJson('/parse', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ url: parsedUrl.href }),
@@ -237,7 +260,10 @@
   // ============================================================
   // 8. ПУБЛИЧНЫЙ ИНТЕРФЕЙС
   // ============================================================
-  window.LINK_PARSER_WORKER_URL = WORKER_URL;
+  window.LINK_PARSER_WORKER_URL =
+    typeof window.getZakupkiWorkerOrigin === 'function'
+      ? window.getZakupkiWorkerOrigin()
+      : WORKER_URL;
   window.fetchParsedProduct = fetchParsedProduct;
   window.parseLinkData = parseLinkData;
   window.LinkParser = {

@@ -180,3 +180,35 @@ test('scaleForTotal: доля от максимума с ограничение�
   assert.equal(modal.scaleForTotal(null, 100), 0);
   assert.equal(modal.scaleForTotal(-10, 100), 0);
 });
+
+test('buildSupplierSummaryRows и matchesSectionSearch корректно сводят 40 позиций × 3 поставщика', () => {
+  const items = Array.from({ length: 40 }, (_, i) => ({
+    sourceIndex: i,
+    sourceName: i === 17 ? 'Кабель ВВГнг 3x2.5' : `Позиция оборудования #${i + 1}`,
+    offers: [
+      { id: `a-${i}`, supplier: 'Сигма', price: 100 + i, qty: 1, contractConcluded: true },
+      { id: `b-${i}`, supplier: 'Волков', price: i < 25 ? 80 + i : 130 + i, qty: 1 },
+      { id: `c-${i}`, supplier: 'ТехноПром', price: i < 30 ? 120 + i : '', qty: 1 },
+    ],
+  }));
+  const sections = modal.buildComparisonSections({ items }, [{ sourceIndex: 0, offerId: 'b-0' }]);
+  const sup = modal.buildSupplierSummaryRows(sections);
+  assert.equal(sup.length, 3);
+  assert.equal(sup[0].supplier, 'Волков');
+  assert.equal(sup[0].minCount, 25);
+  assert.equal(sup[0].covered, 40);
+  assert.equal(sup[0].selectedCount, 1);
+  assert.equal(sup[1].supplier, 'Сигма');
+  assert.equal(sup[1].minCount, 15);
+  assert.equal(sup[1].contractCount, 40);
+  assert.equal(sup[2].supplier, 'ТехноПром');
+  assert.equal(sup[2].covered, 30);
+
+  const byPos = sections.filter((s) => modal.matchesSectionSearch(s, 'ввг'));
+  assert.deepEqual(
+    byPos.map((s) => s.sourceIndex),
+    [17],
+  );
+  const bySup = sections.filter((s) => modal.matchesSectionSearch(s, 'технопром'));
+  assert.equal(bySup.length, 40);
+});

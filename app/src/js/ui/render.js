@@ -763,21 +763,33 @@ function initializePurchaseCarousel(container) {
   let programmaticUntil = 0;
   let scrollFrame = 0;
   let snapTimer = 0;
+  let glideRaf = 0;
   let lastWheelAt = 0;
 
   function centerLeftFor(el) {
     return el.offsetLeft + el.offsetWidth / 2 - viewport.clientWidth / 2;
   }
 
+  function stopGlide() {
+    if (glideRaf) {
+      window.cancelAnimationFrame(glideRaf);
+      glideRaf = 0;
+    }
+  }
+
   function snapSilently(realIdx) {
     if (!viewport.clientWidth) return;
     const slide = slides[realIdx];
     if (!slide) return;
-    const prevSnap = viewport.style.scrollSnapType;
+    track.classList.add('is-snapping');
     viewport.style.scrollSnapType = 'none';
+    displaySlides.forEach((el) => {
+      if (el.classList.contains('carousel__clone')) el.classList.remove('is-active');
+    });
     viewport.scrollLeft = centerLeftFor(slide);
     requestAnimationFrame(() => {
-      viewport.style.scrollSnapType = prevSnap;
+      viewport.style.scrollSnapType = '';
+      requestAnimationFrame(() => track.classList.remove('is-snapping'));
     });
   }
 
@@ -810,7 +822,7 @@ function initializePurchaseCarousel(container) {
     });
   }
 
-  function setActive(index) {
+  function setActive(index, activeCloneIdx = -1) {
     activeIndex = Math.max(0, Math.min(index, total - 1));
     activePurchaseId = Number(slides[activeIndex].dataset.id);
     slides.forEach((slide, slideIndex) => {
@@ -819,6 +831,11 @@ function initializePurchaseCarousel(container) {
       slide.inert = !isActive;
       slide.setAttribute('aria-hidden', String(!isActive));
     });
+    displaySlides.forEach((el, displayIdx) => {
+      if (el.classList.contains('carousel__clone')) {
+        el.classList.toggle('is-active', displayIdx === activeCloneIdx);
+      }
+    });
     syncDots();
     previous.disabled = total < 2;
     next.disabled = total < 2;
@@ -826,24 +843,55 @@ function initializePurchaseCarousel(container) {
 
   function scrollToDisplay(displayIdx, realIdx, behavior) {
     clearTimeout(snapTimer);
+    stopGlide();
     const targetEl = displaySlides[displayIdx];
-    setActive(realIdx);
+    const isClone = displayIdx < leftCount || displayIdx >= leftCount + total;
+    setActive(realIdx, isClone ? displayIdx : -1);
     if (!targetEl || !viewport.clientWidth) return;
     const scrollBehavior =
       behavior ||
       (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
-    const isClone = displayIdx < leftCount || displayIdx >= leftCount + total;
-    if (scrollBehavior === 'auto' && isClone) {
-      snapSilently(realIdx);
+    const targetLeft = centerLeftFor(targetEl);
+    if (scrollBehavior === 'auto') {
+      if (isClone) {
+        snapSilently(realIdx);
+        return;
+      }
+      viewport.style.scrollSnapType = 'none';
+      viewport.scrollLeft = targetLeft;
+      requestAnimationFrame(() => {
+        viewport.style.scrollSnapType = '';
+      });
       return;
     }
-    programmaticUntil = performance.now() + (scrollBehavior === 'smooth' ? 520 : 60);
-    viewport.scrollTo({ left: centerLeftFor(targetEl), behavior: scrollBehavior });
-    if (isClone) {
-      snapTimer = window.setTimeout(() => {
-        snapSilently(realIdx);
-      }, 420);
+    const startLeft = viewport.scrollLeft;
+    const deltaLeft = targetLeft - startLeft;
+    if (Math.abs(deltaLeft) < 1) {
+      if (isClone) snapSilently(realIdx);
+      return;
     }
+    const duration = Math.min(480, Math.max(320, Math.abs(deltaLeft) * 0.45));
+    const startTime = performance.now();
+    programmaticUntil = startTime + duration + 100;
+    viewport.style.scrollSnapType = 'none';
+    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+    const step = (now) => {
+      const t = Math.min(1, (now - startTime) / duration);
+      viewport.scrollLeft = startLeft + deltaLeft * easeOutCubic(t);
+      if (t < 1) {
+        programmaticUntil = performance.now() + 80;
+        glideRaf = window.requestAnimationFrame(step);
+        return;
+      }
+      glideRaf = 0;
+      programmaticUntil = performance.now() + 60;
+      if (isClone) {
+        snapSilently(realIdx);
+      } else {
+        viewport.style.scrollSnapType = '';
+      }
+    };
+    glideRaf = window.requestAnimationFrame(step);
   }
 
   function goTo(index, behavior) {
@@ -985,7 +1033,7 @@ function initializePurchaseCarousel(container) {
       if (Math.abs(delta) < 1) return;
       event.preventDefault();
       const now = Date.now();
-      if (now - lastWheelAt < 350) return;
+      if (now - lastWheelAt < 280) return;
       lastWheelAt = now;
       stepCarousel(delta > 0 ? 1 : -1);
     },
@@ -1343,15 +1391,13 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
                 <div class="nova-card__metric-sub">${amountSub}</div>
               </div>
             </div>
-            <div class="nova-card__section-title">Что нужно закупить</div>
-            <div class="nova-card__meta-chips">
-              ${sectionRaw ? `<span class="nova-card__meta-chip">${sectionName}</span>` : ''}
-              ${directionRaw ? `<span class="nova-card__meta-chip">${directionName}</span>` : ''}
+            <div class="nova-card__section-head">
+              <div class="nova-card__section-title">Что нужно закупить</div>
+              ${sectionRaw || directionRaw ? `<div class="nova-card__meta-chips">${sectionRaw ? `<span class="nova-card__meta-chip">${sectionName}</span>` : ''}${directionRaw ? `<span class="nova-card__meta-chip">${directionName}</span>` : ''}</div>` : ''}
             </div>
             <div class="nova-card__desc">${shortDesc}</div>
             ${showInvoice && fileInfo && fileInfo.url ? `<a class="nova-card__invoice" href="${escapeHtml(fileInfo.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Счёт: ${escapeHtml(fileInfo.name || '')}<span>Открыть ↗</span></a>` : ''}
             <div class="nova-card__timeline">${pips}</div>
-            <div class="nova-card__timeline-caption">Этап ${stageOrder || 1} из 8</div>
             <div class="nova-card__people"><span>Заказчик: ${escapeHtml(creatorName)}</span><span class="${managerAssigned ? '' : 'is-muted'}">Менеджер: ${escapeHtml(managerLabel)}</span></div>
           </div>
           ${actionClass ? `<div class="purchase-card__actions purchase-card__actions--${actionClass}${actionClass === 'approval' ? ' purchase-card__approval-actions' : ''}"><div class="purchase-card__actions-main">${buttonsHtml}</div>${adminMenuHtml}<div class="purchase-card__actions-details"><button class="btn purchase-card__details-btn" type="button" onclick="event.stopPropagation(); openViewModal(${safeId})">${novaBtnIcon('panel-right')}<span>Детали</span></button></div></div>` : ''}
@@ -1400,13 +1446,16 @@ function compactTableActions(html) {
       tone = 'info';
     } else if (/подтверд/.test(l)) {
       icon = 'package-check';
-      tone = 'info';
+      tone = 'stage';
     } else if (/утверд|соглас/.test(l)) {
       icon = 'check';
       tone = 'approve';
     } else if (/загруз/.test(l)) {
       icon = 'upload';
-      tone = 'info';
+      tone = 'stage';
+    } else if (/доставк/.test(l)) {
+      icon = 'truck';
+      tone = 'stage';
     } else if (/скачат|download/.test(l)) {
       icon = 'download';
       tone = 'download';
@@ -1415,7 +1464,7 @@ function compactTableActions(html) {
       tone = 'download';
     } else if (/заполн/.test(l)) {
       icon = 'edit';
-      tone = 'info';
+      tone = 'stage';
     } else if (/измен.*дан/.test(l)) {
       icon = 'edit';
       tone = 'info';

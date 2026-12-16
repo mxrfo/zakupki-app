@@ -1,4 +1,10 @@
-﻿import { normalizeCode, isValidCode, formatLastCapture } from './lib.js';
+﻿import {
+  WORKER_ORIGIN,
+  normalizeOrigin,
+  normalizeCode,
+  isValidCode,
+  formatLastCapture,
+} from './lib.js';
 
 const input = document.getElementById('relay-code-input');
 const saveBtn = document.getElementById('relay-code-save');
@@ -8,6 +14,18 @@ const captureStatusEl = document.getElementById('relay-capture-status');
 const hotkeyStatusEl = document.getElementById('hotkey-status');
 const hotkeyHintEl = document.getElementById('hotkey-hint');
 const lastCaptureEl = document.getElementById('last-capture-status');
+const collectorLinkEl = document.getElementById('open-collector-link');
+
+async function syncCollectorLink() {
+  if (!collectorLinkEl) return;
+  try {
+    const data = await chrome.storage.local.get(['activeWorkerOrigin']);
+    const origin = normalizeOrigin(data?.activeWorkerOrigin) || WORKER_ORIGIN;
+    collectorLinkEl.href = `${origin}/collector`;
+  } catch (_e) {
+    collectorLinkEl.href = `${WORKER_ORIGIN}/collector`;
+  }
+}
 
 function showStatus(message, kind) {
   statusEl.textContent = message;
@@ -213,6 +231,7 @@ input.addEventListener('keydown', (event) => {
 void loadCode();
 void loadHotkey();
 void loadLastCapture();
+void syncCollectorLink();
 try {
   void chrome.runtime.sendMessage({ type: 'popup-opened' });
 } catch (_e) {

@@ -7,6 +7,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 const archiver = require('archiver');
 const { execSync } = require('child_process');
 
@@ -28,6 +29,16 @@ const timestamp =
 const ZIP_OUTPUT = path.join(ZIP_OUTPUT_DIR, `app_${timestamp}.zip`);
 
 const FIXED_ENTRY_DATE = new Date('2000-01-01T00:00:00Z');
+const EXTENSION_DIR = path.resolve(ROOT, '..', 'extension');
+const EXTENSION_BUNDLE_FILES = [
+  'manifest.json',
+  'background.js',
+  'lib.js',
+  'popup.html',
+  'popup.js',
+  'collector-code.js',
+  'README.md',
+];
 
 const BUILD_ID_FILE = 'src/js/core/config.js';
 
@@ -152,12 +163,71 @@ function removeApplicationJsScripts(html) {
   });
 }
 
+function serializeInlineJson(value) {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
 function injectApplicationJs(html, js) {
+  if (/<\/script/i.test(js)) {
+    throw new Error('Встраиваемый JS содержит </script>, что сломает HTML-парсер браузера');
+  }
+  new vm.Script(js, { filename: 'dist/index.html (inline script)' });
   if (/<\/body>/i.test(html)) {
     // Функция-замена отключает подстановку $& / $' в минифицированном JS
     return html.replace(/<\/body>/i, () => `<script>\n${js}\n</script>\n</body>`);
   }
   throw new Error('В src/index.html не найден закрывающий тег </body>');
+}
+
+function buildExtensionZipBase64() {
+  if (!fs.existsSync(EXTENSION_DIR)) return Promise.resolve(null);
+  const manifestPath = path.join(EXTENSION_DIR, 'manifest.json');
+  if (!fs.existsSync(manifestPath)) return Promise.resolve(null);
+
+  let version = '';
+  try {
+    version = String(JSON.parse(fs.readFileSync(manifestPath, 'utf8')).version || '');
+  } catch (e) {
+    version = '';
+  }
+
+  const files = [];
+  for (const file of EXTENSION_BUNDLE_FILES) {
+    const fullPath = path.join(EXTENSION_DIR, file);
+    if (fs.existsSync(fullPath)) {
+      files.push({
+        path: file,
+        content: fs.readFileSync(fullPath, 'utf8'),
+      });
+    }
+  }
+
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    const archive = archiver('zip', { zlib: { level: 9 } });
+    archive.on('data', (chunk) => chunks.push(chunk));
+    archive.on('warning', (error) => {
+      if (error.code !== 'ENOENT') reject(error);
+    });
+    archive.on('error', reject);
+    archive.on('end', () => {
+      resolve({
+        version,
+        zipBase64: Buffer.concat(chunks).toString('base64'),
+        files,
+      });
+    });
+    for (const file of EXTENSION_BUNDLE_FILES) {
+      const fullPath = path.join(EXTENSION_DIR, file);
+      if (fs.existsSync(fullPath)) {
+        archive.file(fullPath, { name: file, date: FIXED_ENTRY_DATE });
+      }
+    }
+    archive.finalize().catch(reject);
+  });
 }
 
 function createZip() {
@@ -230,6 +300,13 @@ async function build() {
 
   // JS
   let js = '';
+  const extBundle = await buildExtensionZipBase64();
+  if (extBundle && extBundle.zipBase64) {
+    js += `window.__ZAKUPKI_EXT_BUNDLE = ${serializeInlineJson(extBundle)};\n`;
+    console.log(
+      `✅ Встроен ZIP расширения (v${extBundle.version || '?'}, ${(extBundle.zipBase64.length / 1024).toFixed(1)} КБ base64)`,
+    );
+  }
   const jsFiles = getApplicationJsFiles(html);
   for (const file of jsFiles) {
     const fullPath = path.join(ROOT, file);

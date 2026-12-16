@@ -150,12 +150,8 @@
   justify-content: center;
 }
 
-/* Краевое затухание по X: соседние боксы уходят в прозрачность к краям
-   канваса вместо резкой обрезки overflow. Маска только на canvas — стрелки
-   и fallback (соседние элементы wrap) не затрагиваются, pointer-события
-   маска не меняет. Полная непрозрачность до 88%: OLED hero даже при
-   aspect 0.55 заканчивается на ~82% ширины (при aspect >= 1.35 — на ~74%),
-   тело hero и паллета — до ~87% при aspect 1.35, так что hero не режется. */
+/* Канвас 3D-сцены без 2D-маски по краям экрана: бесконечная лента оформляется
+   за счёт 3D-дуги и естественного ухода дальних боксов в атмосферную дымку (THREE.Fog). */
 .stage-canvas {
   position: absolute;
   inset: 0;
@@ -163,8 +159,6 @@
   height: 100%;
   touch-action: none;
   cursor: grab;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%);
 }
 
 .stage-canvas:active {
@@ -547,14 +541,6 @@ body.nova-table-view .stage-viewport {
 }
 
 @media (max-width: 767px) {
-  /* На узких экранах hero занимает большую долю ширины (камера оттянута,
-     но при aspect < 0.7 тело hero доходит до ~85-94%): зона затухания уже,
-     полная непрозрачность до 92% — OLED hero (~82% максимум) не затрагивается
-     ни на каком aspect. Маска статична, анимации и reduced-motion не меняет. */
-  .stage-canvas {
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
-  }
   .stage-viewport {
     min-height: 220px;
   }

@@ -15,6 +15,10 @@ import {
   formatToastText,
   formatLastCapture,
   extractRelayCodeFromUrl,
+  WORKER_ORIGIN,
+  WORKER_ORIGINS,
+  normalizeOrigin,
+  resolveWorkerOrigins,
 } from '../lib.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -271,7 +275,10 @@ test('manifest has required MV3 fields and permissions', () => {
   assert.ok(perms.includes('storage'));
 
   const hosts = manifest.host_permissions || [];
-  assert.deepEqual(hosts, ['https://zakupki-proxy.artemgvardin1.workers.dev/*']);
+  assert.deepEqual(hosts, [
+    'https://zakupki-proxy.artemgvardin1.workers.dev/*',
+    'https://zakupki-proxy.pages.dev/*',
+  ]);
 
   const cmd = manifest.commands?.['capture-product'];
   assert.ok(cmd);
@@ -291,8 +298,20 @@ test('manifest has required MV3 fields and permissions', () => {
   assert.deepEqual(entry.matches, [
     'https://zakupki-proxy.artemgvardin1.workers.dev/collector*',
     'https://zakupki-proxy.artemgvardin1.workers.dev/extension*',
+    'https://zakupki-proxy.pages.dev/collector*',
+    'https://zakupki-proxy.pages.dev/extension*',
   ]);
   assert.ok((entry.js || []).includes('collector-code.js'));
+});
+
+test('resolveWorkerOrigins puts preferred origin first and deduplicates mirrors', () => {
+  assert.equal(WORKER_ORIGIN, 'https://zakupki-proxy.artemgvardin1.workers.dev');
+  assert.deepEqual(resolveWorkerOrigins(''), WORKER_ORIGINS);
+  assert.deepEqual(resolveWorkerOrigins('https://zakupki-proxy.pages.dev/foo'), [
+    'https://zakupki-proxy.pages.dev',
+    'https://zakupki-proxy.artemgvardin1.workers.dev',
+  ]);
+  assert.equal(normalizeOrigin('ftp://bad.example'), '');
 });
 
 test('extractRelayCodeFromUrl reads code from query, hash param, or plain hash', () => {

@@ -301,7 +301,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 6px;
   flex-wrap: nowrap;
 }
 
@@ -333,7 +333,7 @@
   flex: none;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-btn);
-  background: var(--surface);
+  background: var(--surface-elevated);
   color: var(--ink);
   transition:
     background-color var(--dur-base) ease,
@@ -361,6 +361,13 @@
   transform: scale(0.98);
 }
 
+.table-action-icon:disabled,
+.row-actions .action-icon-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 .table-action-icon--info {
   color: #2563eb;
 }
@@ -372,15 +379,13 @@
 }
 
 .table-action-icon--stage {
-  border-color: color-mix(in srgb, var(--stage-color, var(--ink)) 62%, var(--line-strong));
-  background: color-mix(in srgb, var(--stage-color, var(--ink)) 14%, var(--surface));
-  color: color-mix(in srgb, var(--stage-color, var(--ink)) 88%, var(--ink));
+  color: var(--stage-color, var(--ink));
 }
 
 .table-action-icon--stage:hover {
-  border-color: color-mix(in srgb, var(--stage-color, var(--ink)) 82%, var(--ink));
-  background: color-mix(in srgb, var(--stage-color, var(--ink)) 24%, var(--surface));
-  color: color-mix(in srgb, var(--stage-color, var(--ink)) 95%, var(--ink));
+  border-color: var(--stage-color, var(--ink));
+  background: color-mix(in srgb, var(--stage-color, var(--ink)) 14%, var(--surface-elevated));
+  color: color-mix(in srgb, var(--stage-color, var(--ink)) 92%, var(--ink));
 }
 
 .table-action-icon--approve {

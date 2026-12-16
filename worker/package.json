@@ -8,7 +8,8 @@
     "test": "node --test tests",
     "check": "node --check src/worker.js",
     "dev": "npx wrangler dev",
-    "deploy": "npx wrangler deploy --keep-vars"
+    "deploy": "npx wrangler deploy --keep-vars",
+    "deploy:pages": "node scripts/build-pages.mjs && cd pages && npx wrangler pages deploy ../pages-dist --project-name zakupki-proxy --branch main"
   },
   "engines": {
     "node": ">=20.0.0"

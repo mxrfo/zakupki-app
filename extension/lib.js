@@ -1,6 +1,39 @@
 ﻿export const WORKER_ORIGIN = 'https://zakupki-proxy.artemgvardin1.workers.dev';
+export const WORKER_ORIGINS = [
+  'https://zakupki-proxy.artemgvardin1.workers.dev',
+  'https://zakupki-proxy.pages.dev',
+];
 export const MAX_HTML_BYTES = 3 * 1024 * 1024;
 export const CODE_RE = /^[A-HJ-NP-Z2-9]{8}$/;
+
+/**
+ * Normalizes a mirror URL to its http(s) origin string, or returns '' if invalid.
+ */
+export function normalizeOrigin(raw) {
+  const value = typeof raw === 'string' ? raw.trim() : '';
+  if (!value) return '';
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return '';
+    return url.origin;
+  } catch (_e) {
+    return '';
+  }
+}
+
+/**
+ * Returns deduplicated Worker origins starting with preferredOrigin when valid.
+ */
+export function resolveWorkerOrigins(preferredOrigin) {
+  const list = [];
+  const push = (candidate) => {
+    const origin = normalizeOrigin(candidate);
+    if (origin && !list.includes(origin)) list.push(origin);
+  };
+  push(preferredOrigin);
+  WORKER_ORIGINS.forEach(push);
+  return list;
+}
 
 const ERROR_TITLES = {
   'no-code': 'Введи код приложения в расширении',

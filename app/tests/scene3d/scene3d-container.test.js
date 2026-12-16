@@ -648,3 +648,243 @@ test('intentFor maps unified action keys to screen intents', () => {
   assert.equal(sandbox.intentFor(btn({ 'data-action-key': 'fill' })), 'stage');
   assert.equal(sandbox.intentFor(btn({ 'data-dock': 'details' })), 'details');
 });
+
+test('onPointerUp activates inactive box without opening modal, opens active box', () => {
+  const chunk = extractFunction(sceneSource, 'onPointerUp', 'onPointerCancel');
+  let hitId = '2';
+  let currentActive = '1';
+  const activated = [];
+  const opened = [];
+  let frameRequests = 0;
+
+  const sandbox = {
+    Math,
+    _vec2: { set() {} },
+    state: {
+      activePointerId: 1,
+      isDragging: true,
+      dragMoved: false,
+      userDragYaw: 0.4,
+      userDragPitch: 0.2,
+      hoverCassetteId: '2',
+      camera: {},
+      raycastList: [{}],
+      raycaster: {
+        setFromCamera() {},
+        intersectObjects() {
+          return [{ object: { userData: { requestId: hitId } } }];
+        },
+      },
+      domEl: {
+        getBoundingClientRect: () => ({
+          left: 0,
+          right: 200,
+          top: 0,
+          bottom: 200,
+          width: 200,
+          height: 200,
+        }),
+      },
+    },
+    activeId: () => currentActive,
+    activateSlide: (id) => activated.push(id),
+    openViewModal: (id) => opened.push(id),
+    requestFrame: () => {
+      frameRequests += 1;
+    },
+  };
+
+  vm.createContext(sandbox);
+  vm.runInContext(chunk, sandbox);
+
+  // Клик по неактивному боксу: перемещается на паллет, но не открывается.
+  sandbox.onPointerUp({ pointerId: 1, clientX: 100, clientY: 100 });
+  assert.deepEqual(activated, ['2']);
+  assert.deepEqual(opened, []);
+  assert.equal(sandbox.state.hoverCassetteId, '');
+  assert.equal(sandbox.state.userDragYaw, 0);
+  assert.equal(sandbox.state.userDragPitch, 0);
+  assert.equal(frameRequests, 1);
+
+  // Повторный клик по уже активному боксу на паллете: открывает просмотр.
+  currentActive = '2';
+  sandbox.state.activePointerId = 1;
+  sandbox.state.isDragging = true;
+  sandbox.state.dragMoved = false;
+  sandbox.onPointerUp({ pointerId: 1, clientX: 100, clientY: 100 });
+  assert.deepEqual(activated, ['2']);
+  assert.deepEqual(opened, ['2']);
+  assert.equal(frameRequests, 2);
+});
+
+test('two-phase detail opening sequences latches, lid, and interior cases smoothly', () => {
+  const sandbox = { Math };
+  vm.createContext(sandbox);
+  vm.runInContext(extractFunction(sceneSource, 'nearestRepIndex', 'stepUserMotion'), sandbox);
+  const { latchOpenAngle, lidOpenAngle, casesLiftOffset } = sandbox;
+
+  assert.equal(latchOpenAngle(0), 0);
+  assert.equal(lidOpenAngle(0), 0);
+  assert.equal(casesLiftOffset(0), 0);
+
+  // Фаза 1: сначала откидываются скобы, крышка и кейсы ещё на месте.
+  assert.ok(latchOpenAngle(0.1) > 0);
+  assert.equal(lidOpenAngle(0.1), 0);
+  assert.equal(casesLiftOffset(0.1), 0);
+
+  // Фаза 2: скобы открыты полностью, крышка идёт вверх, кейсы ещё ждут.
+  assert.equal(latchOpenAngle(0.25), 0.55);
+  assert.ok(lidOpenAngle(0.25) > 0 && lidOpenAngle(0.25) < 1.05);
+  assert.equal(casesLiftOffset(0.25), 0);
+
+  // Финиш: точные целевые значения без overshoot.
+  assert.equal(latchOpenAngle(1), 0.55);
+  assert.equal(lidOpenAngle(1), 1.05);
+  assert.equal(casesLiftOffset(1), 0.04);
+
+  // Монотонность на всём интервале.
+  let prevLatch = 0;
+  let prevLid = 0;
+  let prevCases = 0;
+  for (let i = 1; i <= 50; i += 1) {
+    const t = i / 50;
+    const l = latchOpenAngle(t);
+    const d = lidOpenAngle(t);
+    const c = casesLiftOffset(t);
+    assert.ok(l >= prevLatch - 1e-12);
+    assert.ok(d >= prevLid - 1e-12);
+    assert.ok(c >= prevCases - 1e-12);
+    prevLatch = l;
+    prevLid = d;
+    prevCases = c;
+  }
+});
+
+test('stepSpawnT settles to 1 idle-safely and stepAdaptiveRatio recovers upward', () => {
+  const sandbox = { Math };
+  vm.createContext(sandbox);
+  vm.runInContext(extractFunction(sceneSource, 'nearestRepIndex', 'stepUserMotion'), sandbox);
+  const { stepSpawnT, stepAdaptiveRatio, applySlotFade } = sandbox;
+
+  assert.equal(stepSpawnT(0, 0.2, true), 1, 'reduced motion snaps spawn immediately');
+  let s = 0;
+  for (let i = 0; i < 120 && s < 1; i += 1) {
+    s = stepSpawnT(s, 0.2, false);
+  }
+  assert.equal(s, 1, 'spawnT must converge exactly to 1');
+
+  const lowered = stepAdaptiveRatio(1.5, 1.5, 0.032);
+  assert.ok(lowered < 1.5 && lowered >= 0.8, 'heavy frames reduce pixelRatio');
+  assert.equal(stepAdaptiveRatio(lowered, 1.5, 0.02), lowered, 'neutral band keeps ratio');
+  const recovered = stepAdaptiveRatio(lowered, 1.5, 0.014);
+  assert.ok(recovered > lowered && recovered <= 1.5, 'smooth frames recover pixelRatio');
+
+  // applySlotFade включает depthWrite при полной непрозрачности и выключает при fade < 1.
+  const mat = { opacity: 1, depthWrite: false };
+  const cassette = { fadeMats: [mat], lastFadeOpacity: 0.5 };
+  applySlotFade(cassette, 1);
+  assert.equal(mat.depthWrite, true);
+  applySlotFade(cassette, 0.4);
+  assert.equal(mat.depthWrite, false);
+});
+
+test('LOD makePartBox simplifies tiny bevels on lowDetail and syncCassettes defers hidden OLED redraws', () => {
+  const calls = [];
+  const sandbox = {
+    Math,
+    THREE: {
+      BoxGeometry: function BoxGeometry(w, h, d) {
+        calls.push(['box', w, h, d]);
+        return { kind: 'box' };
+      },
+      RoundedBoxGeometry: function RoundedBoxGeometry(w, h, d, segs, radius) {
+        calls.push(['rounded', w, h, d, segs, radius]);
+        return { kind: 'rounded', segs };
+      },
+    },
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(
+    extractFunction(sceneSource, 'makePartBox', 'buildIndustrialPalletGeometries'),
+    sandbox,
+  );
+
+  assert.equal(sandbox.makePartBox(0.1, 0.05, 0.03, 1, 0.01, true).kind, 'box');
+  assert.equal(sandbox.makePartBox(0.1, 0.05, 0.03, 1, 0.01, false).kind, 'rounded');
+  assert.equal(sandbox.makePartBox(1.9, 1.2, 0.14, 2, 0.035, true).segs, 1);
+  assert.equal(sandbox.makePartBox(1.9, 1.2, 0.14, 2, 0.035, false).segs, 2);
+
+  // Скрытая кассета при изменении данных не перерисовывает canvas синхронно, а ставит screenDirty.
+  let screenDraws = 0;
+  let ledColor = '';
+  const hiddenCassette = {
+    id: '5',
+    signature: 'v1',
+    screenDirty: false,
+    group: { visible: false },
+    ledMat: {
+      color: { set: (c) => (ledColor = c) },
+      emissive: { set() {} },
+    },
+  };
+  const syncSandbox = {
+    state: {
+      entries: [{ id: '5', item: { id: 5 } }],
+      cassetteMap: new Map([['5', hiddenCassette]]),
+      scene: { remove() {} },
+      shared: {},
+      cassetteList: [],
+    },
+    requestSignature: () => 'v2',
+    screenIntentFor: () => '',
+    updateScreen: () => {
+      screenDraws += 1;
+    },
+    createCassette() {},
+    window: { NovaData: { getNovaStageMeta: () => ({ color: '#22c55e' }) } },
+  };
+  vm.createContext(syncSandbox);
+  vm.runInContext(extractFunction(sceneSource, 'syncCassettes', 'createCassette'), syncSandbox);
+  syncSandbox.syncCassettes();
+  assert.equal(screenDraws, 0, 'hidden cassette must defer OLED redraw until visible');
+  assert.equal(hiddenCassette.screenDirty, true);
+  assert.equal(ledColor, '#22c55e', 'LED color stays synced with stage metadata');
+});
+
+test('hover intent debounce avoids repainting OLED on rapid button sweeps and dispose cleans cloned mats', () => {
+  let scheduledFn = null;
+  let clears = 0;
+  const applied = [];
+  const sandbox = {
+    state: { intentTimer: null, disposed: false },
+    clearTimeout(id) {
+      if (id) clears += 1;
+    },
+    setTimeout(fn) {
+      scheduledFn = fn;
+      return clears + 1;
+    },
+    effectiveIntent: () => 'approve',
+    setScreenIntent(key) {
+      applied.push(key);
+    },
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(extractFunction(sceneSource, 'scheduleHoverIntent', 'stagePagerInfo'), sandbox);
+
+  sandbox.scheduleHoverIntent();
+  sandbox.scheduleHoverIntent();
+  sandbox.scheduleHoverIntent();
+  assert.equal(applied.length, 0, 'rapid hover sweep must not repaint synchronously');
+  assert.ok(clears >= 2, 'previous pending hover timers must be cancelled');
+  scheduledFn();
+  assert.deepEqual(applied, ['approve']);
+
+  // Проверка очистки клонированных материалов и новых геометрий в dispose().
+  const disposeBody = extractFunction(sceneSource, 'dispose', 'filterByStage');
+  assert.match(disposeBody, /c\.fadeMats/);
+  assert.match(disposeBody, /c\.shadowMat/);
+  assert.match(disposeBody, /'ledGeo'/);
+  assert.match(disposeBody, /'lidLatchesGeo'/);
+  assert.match(disposeBody, /'interiorCasesHwGeo'/);
+});

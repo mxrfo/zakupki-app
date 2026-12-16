@@ -1803,6 +1803,92 @@
         </div>
       </div>
     </div>
+    <div
+      id="modal-ext-install"
+      class="modal-overlay action-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="ext-install-title"
+    >
+      <div class="modal modal-md ext-install-modal">
+        <div class="modal-header">
+          <h3 class="modal-title" id="ext-install-title">Установка расширения Chrome</h3>
+          <button
+            class="btn-close"
+            type="button"
+            onclick="closeModal('modal-ext-install')"
+            aria-label="Закрыть"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body ext-install-modal__body">
+          <p class="ext-install-modal__lead">
+            Файлы расширения встроены прямо в приложение — сохраняются в папку на компьютере без
+            доступа к внешним сайтам и VPN.
+          </p>
+          <div class="ext-install-modal__code-box">
+            <div>
+              <div class="ext-install-modal__label">Код приложения</div>
+              <code class="ext-install-modal__code" id="ext-install-code">—</code>
+            </div>
+            <button type="button" class="btn btn-sm" id="ext-install-copy-code">
+              Копировать код
+            </button>
+          </div>
+          <div class="ext-install-modal__cta">
+            <button type="button" class="btn btn-primary" id="ext-install-download-folder">
+              Выбрать папку и скачать файлы
+            </button>
+            <button type="button" class="btn" id="ext-install-download">Скачать ZIP</button>
+            <span class="ext-install-modal__version" id="ext-install-version"></span>
+          </div>
+          <ol class="ext-install-modal__steps">
+            <li>
+              Нажмите <strong>Выбрать папку и скачать файлы</strong> (создастся папка
+              <code>zakupki-capture</code> с файлами) или скачайте ZIP и распакуйте его вручную.
+            </li>
+            <li>
+              Откройте в Chrome
+              <a
+                href="chrome://extensions"
+                target="_blank"
+                rel="noopener noreferrer"
+                id="ext-install-chrome-link"
+                >chrome://extensions</a
+              >
+              и включите <strong>Режим разработчика</strong>.
+            </li>
+            <li>
+              Нажмите <strong>Загрузить распакованное</strong> и выберите папку
+              <code>zakupki-capture</code>.
+            </li>
+            <li>
+              Нажмите на иконку <strong>Zakupki Capture</strong> в панели Chrome и введите код
+              приложения.
+            </li>
+          </ol>
+          <p class="ext-install-modal__status" id="ext-install-status" role="status"></p>
+          <p class="ext-install-modal__fallback">
+            <a
+              id="ext-install-online-link"
+              href="https://zakupki-proxy.artemgvardin1.workers.dev/extension"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Открыть онлайн-страницу установки ↗</a
+            >
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn" type="button" onclick="closeModal('modal-ext-install')">
+            Закрыть
+          </button>
+        </div>
+      </div>
+    </div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script src="src/vendor/three.global.js" defer></script>
     <script src="src/js/core/pure-utils.js" defer></script>

@@ -37,7 +37,9 @@
   }
 
   function workerUrl() {
-    return window.LINK_PARSER_WORKER_URL || 'https://zakupki-proxy.artemgvardin1.workers.dev';
+    if (window.LINK_PARSER_WORKER_URL) return window.LINK_PARSER_WORKER_URL;
+    if (typeof window.getZakupkiWorkerOrigin === 'function') return window.getZakupkiWorkerOrigin();
+    return 'https://zakupki-proxy.artemgvardin1.workers.dev';
   }
 
   function compressImageToBase64(file) {
@@ -591,6 +593,18 @@
   };
 
   function fetchWithTimeout(url, options, ms) {
+    if (!window.LINK_PARSER_WORKER_URL && typeof window.zakupkiWorkerFetch === 'function') {
+      var base = workerUrl();
+      if (String(url).indexOf(base) === 0) {
+        var relPath = String(url).slice(base.length);
+        return window
+          .zakupkiWorkerFetch(relPath, Object.assign({}, options, { cache: 'no-store' }), ms)
+          .catch(function (e) {
+            if (e && e.name === 'AbortError') throw new Error('timeout');
+            throw new Error('network:' + (e && e.message ? e.message : 'failed'));
+          });
+      }
+    }
     var ctrl = new AbortController();
     var timer = setTimeout(function () {
       ctrl.abort();

@@ -75,3 +75,98 @@ test('rollbackSendToWork clears task and manager fields and deletes the task', (
   assert.ok(actionsSource.includes('tasks.task.delete'));
   assert.ok(actionsSource.includes('window.rollbackSendToWork = rollbackSendToWork'));
 });
+
+test('rollbackItem clears future-stage CRM fields and caches (invoice on ST-06 -> ST-05)', () => {
+  const pureUtils = require(path.join(root, 'src/js/core/pure-utils.js'));
+  const syncSource = fs.readFileSync(path.join(root, 'src/js/api/sync.js'), 'utf8');
+
+  const actualFields = {
+    approvedInvoice: 'ufApprovedInv',
+    paymentDate: 'ufPayDate',
+    deliveryDate: 'ufDelDate',
+    deliveryPlace: 'ufDelPlace',
+    fileInvoice: 'ufFileInv',
+    deadlinePay: 'ufDeadlinePay',
+    approver: 'ufApprover',
+    approvedAmount: 'ufApprovedAmt',
+    taskZagruz: 'ufTaskZagruz',
+    needOtherSuppliers: 'ufNeedSuppliers',
+    supplierComparison: 'ufSupComp',
+    contractConcluded: 'ufContract',
+    taskSbor: 'ufTaskSbor',
+  };
+  const fieldDefs = {
+    ufApprovedInv: { type: 'boolean', isMultiple: false },
+    ufPayDate: { type: 'datetime', isMultiple: false },
+    ufDelDate: { type: 'date', isMultiple: false },
+    ufDelPlace: { type: 'string', isMultiple: false },
+    ufFileInv: { type: 'file', isMultiple: true },
+    ufDeadlinePay: { type: 'date', isMultiple: false },
+    ufApprover: { type: 'employee', isMultiple: true },
+    ufApprovedAmt: { type: 'string', isMultiple: false },
+    ufTaskZagruz: { type: 'string', isMultiple: false },
+    ufNeedSuppliers: { type: 'boolean', isMultiple: false },
+    ufSupComp: { type: 'string', isMultiple: false },
+    ufContract: { type: 'boolean', isMultiple: false },
+    ufTaskSbor: { type: 'string', isMultiple: false },
+  };
+  const item = {
+    id: 42,
+    ufFileInv: [{ id: 10, url: 'https://b24/file.pdf', name: 'bill.pdf' }],
+    ufDeadlinePay: '2026-12-30',
+    ufApprovedInv: 'Y',
+    ufPayDate: '2026-12-20',
+    ufApprover: ['7'],
+    ufApprovedAmt: '50000',
+  };
+
+  // Откат с ST-06 «Обработка счёта» на ST-05 «Загрузка входящего счёта»
+  const toUpload = pureUtils.buildStageRollbackFields(item, 'ST5', 'Загрузка входящего счёта', {
+    actualFields,
+    fieldDefs,
+  });
+  assert.equal(toUpload.targetRank, 5);
+  assert.equal(toUpload.fields.stageId, 'ST5');
+  assert.deepEqual(toUpload.fields.ufFileInv, []);
+  assert.equal(toUpload.fields.ufDeadlinePay, null);
+  assert.equal(toUpload.fields.ufApprovedInv, 'N');
+  assert.equal(toUpload.fields.ufPayDate, null);
+  assert.equal(toUpload.fields.ufDelDate, null);
+  assert.equal(toUpload.fields.ufDelPlace, null);
+  assert.equal(toUpload.fields.ufApprover, undefined, 'approver stays intact on ST-05');
+  assert.equal(toUpload.fields.ufApprovedAmt, undefined, 'approvedAmount stays intact on ST-05');
+  assert.equal(toUpload.clearApprovedInvoice, true);
+  assert.equal(toUpload.clearApprovedAmount, false);
+
+  // Одиночное файловое поле очищается через null
+  const singleFilePlan = pureUtils.buildStageRollbackFields(
+    { ufFileInv: { id: 10, name: 'bill.pdf' } },
+    'ST5',
+    'Загрузка счёта',
+    {
+      actualFields,
+      fieldDefs: { ...fieldDefs, ufFileInv: { type: 'file', isMultiple: false } },
+    },
+  );
+  assert.equal(singleFilePlan.fields.ufFileInv, null);
+
+  // Откат на ST-02 чистит согласование, сравнение поставщиков, счёт и доставку
+  const toCollect = pureUtils.buildStageRollbackFields(item, 'ST2', 'Сбор данных и расчет', {
+    actualFields,
+    fieldDefs,
+  });
+  assert.equal(toCollect.targetRank, 2);
+  assert.deepEqual(toCollect.fields.ufApprover, []);
+  assert.equal(toCollect.fields.ufApprovedAmt, null);
+  assert.equal(toCollect.fields.ufNeedSuppliers, 'N');
+  assert.equal(toCollect.fields.ufSupComp, null);
+  assert.equal(toCollect.fields.ufContract, 'N');
+  assert.equal(toCollect.fields.ufTaskSbor, undefined);
+  assert.equal(toCollect.clearApprovedAmount, true);
+  assert.equal(toCollect.clearApprovedInvoice, true);
+
+  assert.match(actionsSource, /ZakupkiPureUtils\.buildStageRollbackFields/);
+  assert.match(actionsSource, /saveApprovedInvoices/);
+  assert.match(actionsSource, /saveApprovedAmounts/);
+  assert.match(syncSource, /reconcileStageCachesWithItems/);
+});
