@@ -8,7 +8,7 @@
 
 **Tech Stack:** Cloudflare Worker (vanilla JS, Wrangler 4.173.1), Bitrix24 local app (classic scripts, Node 26 tests via `node:test` + `vm`), agent-browser for browser e2e.
 
-**Spec:** `C:\Users\gvardin\Downloads\zakupki-app\docs\superpowers\specs\2026-12-11-capture-bridge-design.md`
+**Spec:** `C:\Users\gvardin\Downloads\zakupki\app\docs\superpowers\specs\2026-12-11-capture-bridge-design.md`
 
 ## Global Constraints
 
@@ -108,9 +108,9 @@
 
 **Files:**
 
-- Create: `C:\Users\gvardin\Downloads\zakupki-app\src\js\ui\parsers\capture-bridge.js`
-- Modify: `C:\Users\gvardin\Downloads\zakupki-app\src\index.html` (script include before `ai-parser.js`; bridge controls in `.position-list-footer`)
-- Test: `C:\Users\gvardin\Downloads\zakupki-app\tests\capture-bridge.test.js`
+- Create: `C:\Users\gvardin\Downloads\zakupki\app\src\js\ui\parsers\capture-bridge.js`
+- Modify: `C:\Users\gvardin\Downloads\zakupki\app\src\index.html` (script include before `ai-parser.js`; bridge controls in `.position-list-footer`)
+- Test: `C:\Users\gvardin\Downloads\zakupki\app\tests\capture-bridge.test.js`
 
 **Interfaces (globals):**
 
@@ -131,10 +131,10 @@
 
 **Files:**
 
-- Modify: `C:\Users\gvardin\Downloads\zakupki-app\src\js\ui\forms\wizard.js` (`openCreateModal`)
-- Modify: `C:\Users\gvardin\Downloads\zakupki-app\src\js\ui\forms\submit.js` (`submitCreateRequest` success branch)
-- Modify: `C:\Users\gvardin\Downloads\zakupki-app\src\js\ui\parsers\capture-bridge.js`
-- Test: `C:\Users\gvardin\Downloads\zakupki-app\tests\capture-bridge-apply.test.js`
+- Modify: `C:\Users\gvardin\Downloads\zakupki\app\src\js\ui\forms\wizard.js` (`openCreateModal`)
+- Modify: `C:\Users\gvardin\Downloads\zakupki\app\src\js\ui\forms\submit.js` (`submitCreateRequest` success branch)
+- Modify: `C:\Users\gvardin\Downloads\zakupki\app\src\js\ui\parsers\capture-bridge.js`
+- Test: `C:\Users\gvardin\Downloads\zakupki\app\tests\capture-bridge-apply.test.js`
 
 **Interfaces:**
 
@@ -153,7 +153,7 @@
 **Files:**
 
 - Modify: `C:\Users\gvardin\Downloads\zakupki-proxy-worker\SESSION-NOTES.md`
-- Modify: `C:\Users\gvardin\Downloads\zakupki-app\docs\PROJECT_CONTEXT.md` only via `npm run context:update` if the project expects it.
+- Modify: `C:\Users\gvardin\Downloads\zakupki\app\docs\PROJECT_CONTEXT.md` only via `npm run context:update` if the project expects it.
 - Test: manual in Bitrix24 portal + all automated suites.
 
 **Interfaces:**

@@ -8,7 +8,7 @@
 
 **Tech Stack:** Manifest V3, vanilla JS ES modules, Node `node:test`, no build step.
 
-**Spec:** `C:\Users\gvardin\Downloads\zakupki-app\docs\superpowers\specs\2026-12-14-browser-extension-design.md`
+**Spec:** `C:\Users\gvardin\Downloads\zakupki\app\docs\superpowers\specs\2026-12-14-browser-extension-design.md`
 
 ## Global Constraints
 

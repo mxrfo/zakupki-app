@@ -1,0 +1,16 @@
+{
+  "name": "zakupki-proxy",
+  "version": "1.0.0",
+  "description": "Cloudflare Worker: разбор карточек товаров, ИИ и relay захватов для «АЛЬТЕРНАТИВА · Закупки»",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests",
+    "check": "node --check src/worker.js",
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy --keep-vars"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -335,4 +335,4 @@ const workflowAllowed =
 
 ---
 
-_Документ описывает ТЕКУЩУЮ реализацию Nova. Все file:line ссылки приводятся относительно корня репозитория `C:\Users\gvardin\Downloads\zakupki-app`._
+_Документ описывает ТЕКУЩУЮ реализацию Nova. Все file:line ссылки приводятся относительно корня репозитория `C:\Users\gvardin\Downloads\zakupki\app`._

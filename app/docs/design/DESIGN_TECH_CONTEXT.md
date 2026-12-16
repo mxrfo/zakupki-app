@@ -6,7 +6,7 @@ Separate technical pilot «Входящие — Карточки» for ООО «
 
 **Edit only `pilot-tech.html` + `src/css/design-tech.css`.** Do not edit `pilot-card.html`, `src/css/design-v2.css`, `docs/design/DESIGN.md`, app source, tests, config, or unrelated user changes. No commit/push/reset/checkout/clean/revert.
 
-Root `C:\Users\gvardin\Downloads\zakupki-app`. Use `read`, `edit`, `write`, `grep`, `glob` for Cyrillic. No PowerShell `Get-Content` / `Set-Content`. No PowerShell `&&`.
+Root `C:\Users\gvardin\Downloads\zakupki\app`. Use `read`, `edit`, `write`, `grep`, `glob` for Cyrillic. No PowerShell `Get-Content` / `Set-Content`. No PowerShell `&&`.
 
 Preserve all scenarios and hooks: sidebar, carousel, `render`, `renderPurchaseTable`, `openModal`, `showToast`, `setPilotView`, modal, wizard, nested wizard, filters, sorting, grid/table, `.pilot-fab`. The actual renderer functions are `render`, `renderPurchaseTable`, `openModal`, `showToast`, `setPilotView`.
 

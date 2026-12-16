@@ -1,6 +1,19 @@
 ﻿# Zakupki Capture — мини-расширение
 
-Мини-расширение Chrome (Manifest V3) захватывает карточку товара на открытой странице маркетплейса по горячей клавише и отправляет её в приложение Zakupki через relay Worker.
+Мини-расширение Chrome (Manifest V3) захватывает карточку товара на открытой странице маркетплейса по горячей клавише и отправляет её в приложение Zakupki через relay [Worker](../worker/README.md). Общий обзор системы — в [корневом README](../README.md).
+
+## Файлы
+
+| Файл                            | Назначение                                                               |
+| ------------------------------- | ------------------------------------------------------------------------ |
+| `manifest.json`                 | Права: `activeTab`, `scripting`, `storage`; сеть только к Worker         |
+| `background.js`                 | Service worker: горячая клавиша, захват, `/parse` → `/relay/push`, бейдж |
+| `lib.js`                        | Чистые функции (код пары, форматирование) — покрыты тестами              |
+| `popup.html`, `popup.js`        | Ввод кода и ручной захват                                                |
+| `collector-code.js`             | Content script: забирает код со страниц `/collector` и `/extension`      |
+| `scripts/install-capture.ps1`   | Установка через политику `ExtensionInstallForcelist` (Chrome/Edge)       |
+| `scripts/uninstall-capture.ps1` | Удаление политики                                                        |
+| `tests/`                        | `node --test tests`                                                      |
 
 ## Как это работает
 
@@ -21,6 +34,22 @@
 5. Убедитесь, что расширение появилось без ошибок.
 
 После изменений в файлах нажмите кнопку обновления на карточке расширения.
+
+### Установка через политику (автообновление)
+
+```powershell
+.\scripts\install-capture.ps1 -Code ABCD2345        # текущий пользователь, Chrome и Edge
+.\scripts\install-capture.ps1 -Machine -Browser Chrome  # все пользователи (нужен админ)
+```
+
+Браузер скачает CRX и обновления с Worker (`/extension/update.xml`).
+
+### Выпуск новой версии
+
+1. Поднимите `version` в `manifest.json`.
+2. Упакуйте тем же ключом, иначе изменится ID расширения:
+   `chrome.exe --pack-extension=<путь>\extension --pack-extension-key=<путь>\.keys\zakupki-capture.pem`
+3. Загрузите CRX и версию в KV — см. [README Worker](../worker/README.md#ключи-kv-для-расширения).
 
 ## Горячая клавиша
 

@@ -1,33 +1,18 @@
+# Зависимости и локальное окружение
 node_modules/
-dist/
-used-classes.txt
-*.log
-.DS_Store
-/docs/context-chunks/
-src/vendor/three.global.js
 .env
 .env.*
 !.env.example
-
-# AI Studio, локальный сервер и мок для автономного предпросмотра
-metadata.json
-server.js
-bun.lock
-src/js/core/bx24-standalone.js
-.aistudio/
-
-# Тестовые отчёты и временные файлы
-coverage/
-.nyc_output/
-test-results/
-
-# Скрытый scratch-каталог агентов
-.superpowers/
-
-# Собранный пакет расширения (генерируется из extension/)
-extension.crx
-
-# wrangler files
-.wrangler
 .dev.vars*
 !.dev.vars.example
+.wrangler/
+
+# Ключ подписи расширения и собранные пакеты
+.keys/
+*.crx
+*.pem
+
+# Логи, ОС, scratch агентов
+*.log
+.DS_Store
+.superpowers/

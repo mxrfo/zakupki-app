@@ -1,0 +1,56 @@
+{
+  "name": "zakupki-app",
+  "version": "7.0.0",
+  "description": "Локальное приложение Битрикс24 «АЛЬТЕРНАТИВА · Закупки»",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "dev": "npm run watch",
+    "build": "node scripts/build.js",
+    "test": "node --test tests",
+    "watch": "npx nodemon --watch src/js --watch src/css --ext js,css,html -x \"node scripts/build.js\"",
+    "lint:css": "stylelint \"src/css/**/*.css\"",
+    "lint:css:fix": "stylelint \"src/css/**/*.css\" --fix",
+    "lint:js": "eslint \"src/js/**/*.js\"",
+    "lint:js:fix": "eslint \"src/js/**/*.js\" --fix",
+    "lint": "npm run lint:css && npm run lint:js",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "extract:classes": "node scripts/extract-classes.js",
+    "check": "npm run format:check && npm run lint",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "release": "npm run clean && npm run build && npm run check",
+    "start": "npm run watch",
+    "split": "node scripts/split-file.js",
+    "context:update": "node scripts/update-project-context.js",
+    "context:watch": "nodemon --watch . --ignore .git/** --ignore node_modules/** --ignore dist/** --ignore backup/** --ignore backup_before_refactor/** --ignore docs/PROJECT_CONTEXT.md --ignore docs/PROJECT_CONTEXT.md.tmp --ignore docs/context-chunks/** --ignore css-audit-report.md --ignore used-classes.txt --ext js,mjs,cjs,css,html,json,md,mdx,txt,yml,yaml,svg,ts,tsx,jsx,xml,py,sh,ps1,sql,ini,bat,cmd,go,rs,java,c,cpp,h --delay 500ms --exec \"npm run context:update && npm run context:split\"",
+    "context:split": "node scripts/split-project-context.js",
+    "deploy": "wrangler deploy",
+    "preview": "wrangler dev"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "archiver": "^7.0.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.0",
+    "globals": "^15.15.0",
+    "nodemon": "^3.1.0",
+    "prettier": "^3.10.1",
+    "stylelint": "^16.26.1",
+    "stylelint-config-standard": "^36.0.1",
+    "wrangler": "^4.173.1"
+  },
+  "dependencies": {
+    "buffer": "^6.0.3"
+  },
+  "overrides": {
+    "glob": "^14.0.2",
+    "minimatch": "^11.0.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

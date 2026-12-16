@@ -1,0 +1,19 @@
+# Генерируемые файлы приложения (общие правила — в корневом .gitignore)
+dist/
+used-classes.txt
+src/vendor/three.global.js
+/docs/PROJECT_CONTEXT.md
+/docs/PROJECT_CONTEXT.md.tmp
+/docs/context-chunks/
+
+# AI Studio, локальный сервер и мок для автономного предпросмотра
+metadata.json
+server.js
+bun.lock
+src/js/core/bx24-standalone.js
+.aistudio/
+
+# Тестовые отчёты
+coverage/
+.nyc_output/
+test-results/

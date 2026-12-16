@@ -23,7 +23,7 @@ The bookmarklet requires a bookmark click. The user wants a real hotkey and no b
 
 ## Architecture
 
-Location: `C:\Users\gvardin\Downloads\zakupki-app\extension\`.
+Location: `C:\Users\gvardin\Downloads\zakupki\app\extension\`.
 
 - `manifest.json` (MV3): permissions `activeTab`, `scripting`, `storage`; host permission for the Worker origin; command `capture-product` (`Ctrl+Shift+L`, Mac `Command+Shift+L`); action popup; content script on the collector page.
 - `background.js` (module service worker):
