@@ -623,15 +623,17 @@
 .nova-card__meta-chip {
   display: inline-flex;
   align-items: center;
-  height: 20px;
-  padding: 0 6px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-btn);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: 0.03em;
   color: var(--ink-dim);
+}
+
+.nova-card__meta-chip + .nova-card__meta-chip::before {
+  content: "·";
+  margin-right: 4px;
+  color: var(--ink-faint);
 }
 
 .nova-card__timeline span.is-current {
@@ -675,6 +677,7 @@
 
 .purchase-card__actions .btn,
 .purchase-card__actions .btn-sm {
+  flex: 0 0 auto;
   height: 36px;
   padding: 0 12px;
   border-color: var(--line-strong);
@@ -700,6 +703,10 @@
   flex-wrap: nowrap;
   flex: 1 1 auto;
   min-width: 0;
+  /* Кнопки не сжимаются: при нехватке ширины ряд скроллится, подписи не накладываются. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
 }
 
 .purchase-card__actions-admin {
@@ -772,6 +779,19 @@
   display: none;
 }
 
+/* Базовый hover объявлен ДО тональных правил (как в cube.css у дока):
+   иначе сплошная заливка перебивает цветные hover-состояния при равной
+   специфичности. */
+.purchase-card__actions .btn:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.purchase-card__actions .btn:hover svg {
+  color: var(--bg);
+}
+
 .purchase-card__btn-icon--info,
 .purchase-card__actions .purchase-card__btn--info svg {
   color: #2563eb;
@@ -823,16 +843,6 @@
   color: #dc2626;
 }
 
-.purchase-card__actions .btn:hover {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--bg);
-}
-
-.purchase-card__actions .btn:hover svg {
-  color: var(--bg);
-}
-
 .purchase-card__actions .purchase-card__btn--info:hover {
   border-color: #2563eb;
   background: rgba(37, 99, 235, 0.12);
@@ -850,7 +860,7 @@
 }
 
 .purchase-card__actions .purchase-card__btn--stage:hover svg {
-  color: color-mix(in srgb, var(--pc-stage-color, var(--ink)) 90%, var(--ink));
+  color: color-mix(in srgb, var(--pc-stage-color, var(--ink)) 95%, var(--ink));
 }
 
 .purchase-card__actions .purchase-card__btn--approve:hover {

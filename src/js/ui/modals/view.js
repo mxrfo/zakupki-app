@@ -288,6 +288,71 @@ function renderViewFiles(item) {
   syncViewFooter();
 }
 
+// Действия футера строятся единой моделью NovaData.buildPurchaseActions
+// (тот же набор, порядок и тона, что в 3D-доке scene3d.js): инлайн-слоты
+// главное → сравнение → доработка → отказ → счёт, остальное — в «…».
+// «Детали» здесь нет: drawer и есть детали, его слот — только в доке.
+
+let drawerOverflowBound = false;
+
+function closeDrawerOverflow() {
+  const menu = document.getElementById('drawer-overflow-menu');
+  const list = document.getElementById('drawer-overflow-list');
+  const trigger = document.getElementById('drawer-overflow-trigger');
+  if (menu) menu.classList.remove('is-open');
+  if (list) list.hidden = true;
+  if (trigger) trigger.setAttribute('aria-expanded', 'false');
+}
+
+function bindDrawerOverflow() {
+  if (drawerOverflowBound) return;
+  const box = document.getElementById('view-actions');
+  if (!box) return;
+  drawerOverflowBound = true;
+
+  box.addEventListener('click', (event) => {
+    const trigger = event.target.closest('#drawer-overflow-trigger');
+    if (trigger) {
+      const list = document.getElementById('drawer-overflow-list');
+      const menu = document.getElementById('drawer-overflow-menu');
+      if (!list || !menu) return;
+      const willOpen = list.hidden;
+      list.hidden = !willOpen;
+      trigger.setAttribute('aria-expanded', String(willOpen));
+      menu.classList.toggle('is-open', willOpen);
+      if (willOpen) {
+        const first = list.querySelector('button:not([disabled])');
+        if (first) first.focus();
+      }
+      return;
+    }
+    if (event.target.closest('#drawer-overflow-list')) closeDrawerOverflow();
+  });
+
+  document.addEventListener('click', (event) => {
+    const menu = document.getElementById('drawer-overflow-menu');
+    if (menu && !menu.contains(event.target)) closeDrawerOverflow();
+  });
+
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key !== 'Escape') return;
+      const list = document.getElementById('drawer-overflow-list');
+      if (!list || list.hidden) return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeDrawerOverflow();
+      const trigger = document.getElementById('drawer-overflow-trigger');
+      if (trigger) trigger.focus();
+    },
+    true,
+  );
+}
+
+const DRAWER_OVERFLOW_ICON =
+  '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></svg>';
+
 function renderViewActions(item) {
   const box = document.getElementById('view-actions');
   if (!box) return;
@@ -296,10 +361,6 @@ function renderViewActions(item) {
     typeof purchaseActionFlags === 'function' && typeof buildRulesContext === 'function'
       ? purchaseActionFlags(item, buildRulesContext(activeTab))
       : {};
-  const isAdmin = currentRole === 'admin';
-  const isEcon = isAdmin || currentRole === 'econ';
-  const isMgr = isAdmin || currentRole === 'manager';
-  const isHead = isAdmin || currentRole === 'head';
   const stage = spStages[item.stageId];
   const stName = String((stage && stage.name) || '')
     .toLowerCase()
@@ -311,156 +372,62 @@ function renderViewActions(item) {
   const stageColor = /^#[0-9a-f]{3,8}$/i.test(String(meta.color || ''))
     ? meta.color
     : 'var(--st-01)';
-  const safeId = parseInt(item.id, 10);
-  const actions = [];
-  const add = (key, label, iconName, tone, onclick) =>
-    actions.push({ key, label, iconName, tone, onclick });
+  const canSeeInvoice = !(activeTab === 'all' && currentRole !== 'admin' && currentRole !== 'econ');
+  const comparison =
+    typeof readSupplierComparisonForRender === 'function'
+      ? readSupplierComparisonForRender(item)
+      : null;
+  const nova = window.NovaData || {};
+  const actions =
+    typeof nova.buildPurchaseActions === 'function'
+      ? nova.buildPurchaseActions(item, {
+          flags,
+          role: currentRole,
+          dataSent,
+          invoiceApproved:
+            typeof isInvoiceApproved === 'function' ? isInvoiceApproved(item) : false,
+          comparisonRequested:
+            typeof isSupplierComparisonRequested === 'function' &&
+            isSupplierComparisonRequested(item),
+          comparisonSaved:
+            typeof hasSavedSupplierComparison === 'function' && hasSavedSupplierComparison(item),
+          comparisonStatus: comparison ? comparison.status : '',
+          invoiceUrl:
+            typeof nova.purchaseInvoiceUrl === 'function'
+              ? nova.purchaseInvoiceUrl(item, stName, canSeeInvoice)
+              : '',
+        })
+      : [];
+  const split =
+    typeof nova.splitPurchaseActions === 'function'
+      ? nova.splitPurchaseActions(actions)
+      : { primaryKey: '', inline: actions, overflow: [] };
 
-  if (flags.sendToWork) {
-    add(
-      'send_to_work',
-      'В работу',
-      'arrow-right',
-      'info',
-      `openActionModal(${safeId}, 'send_to_work')`,
-    );
-  }
-  if (flags.confirmReceipt) {
-    add(
-      'confirm_receipt',
-      'Подтвердить получение',
-      'package-check',
-      'stage',
-      `openActionModal(${safeId}, 'confirm_receipt')`,
-    );
-  }
+  const buttonHtml = (action) =>
+    `<button class="drawer-action drawer-action--${action.tone}${
+      action.key === split.primaryKey ? ' drawer-action--primary' : ''
+    }" type="button" data-action-key="${escapeHtml(action.key)}"${
+      action.tone === 'stage' || action.tone === 'stage-quiet'
+        ? ` style="--stage-color:${escapeHtml(stageColor)}"`
+        : ''
+    }${action.disabled ? ' disabled' : ''}${
+      action.disabled || !action.onclick ? '' : ` onclick="${action.onclick}"`
+    }>${viewIcon(action.icon)}<span>${escapeHtml(action.label)}</span></button>`;
 
-  if (isMgr || isEcon || isHead) {
-    if (flags.fillData && !dataSent) {
-      add('fill', 'Заполнить', 'edit', 'stage-quiet', `openDataModal(${safeId})`);
-    }
-    if (flags.correctData && !dataSent) {
-      add('correct', 'Исправить данные', 'rotate-ccw', 'stage-quiet', `openDataModal(${safeId})`);
-    }
-    if (flags.compareSuppliers) {
-      const requested =
-        typeof isSupplierComparisonRequested === 'function' && isSupplierComparisonRequested(item);
-      if (isMgr && requested) {
-        add(
-          'compare_edit',
-          'Сравнить поставщиков',
-          'arrow-down-up',
-          'info',
-          `openSupplierComparison(${safeId}, 'edit')`,
-        );
-        if (typeof hasSavedSupplierComparison === 'function' && hasSavedSupplierComparison(item)) {
-          add(
-            'compare_view',
-            'Просмотреть сравнение',
-            'file-text',
-            'info',
-            `openSupplierComparisonView(${safeId})`,
-          );
-        }
-      }
-      const comparison =
-        typeof readSupplierComparisonForRender === 'function'
-          ? readSupplierComparisonForRender(item)
-          : null;
-      if (
-        isEcon &&
-        comparison &&
-        (comparison.status === 'sent' || comparison.status === 'selected')
-      ) {
-        add(
-          'compare_select',
-          'Выбрать поставщиков',
-          'check',
-          'approve',
-          `openSupplierComparisonSelection(${safeId})`,
-        );
-      }
-    }
-    if (flags.uploadInvoice) {
-      add(
-        'upload_invoice',
-        'Загрузить счёт',
-        'upload',
-        'stage-quiet',
-        `openUploadModal(${safeId})`,
-      );
-    }
-    if (flags.approveTerms) {
-      add(
-        'approve_terms',
-        'Согласовать',
-        'check',
-        'approve',
-        `openActionModal(${safeId}, 'approve_terms')`,
-      );
-      add(
-        'send_to_rework',
-        'На доработку',
-        'rotate-ccw',
-        'rework',
-        `openActionModal(${safeId}, 'send_to_rework')`,
-      );
-      add('reject_terms', 'Отказ', 'x', 'reject', `openActionModal(${safeId}, 'reject_terms')`);
-    }
-    if (flags.processInvoice) {
-      const approved = typeof isInvoiceApproved === 'function' && isInvoiceApproved(item);
-      add(
-        'process_invoice',
-        approved ? 'Подтвердить оплату' : 'Утвердить счёт',
-        approved ? 'credit-card' : 'check',
-        'approve',
-        `openActionModal(${safeId}, '${approved ? 'confirm_payment' : 'approve_invoice'}')`,
-      );
-      add(
-        'reject_invoice',
-        'Отклонить счёт',
-        'x',
-        'reject',
-        `openActionModal(${safeId}, 'reject_invoice')`,
-      );
-    }
-    if (flags.manageDelivery) {
-      add(
-        'manage_delivery',
-        flags.deliveryAssigned ? 'Изменить доставку' : 'Назначить доставку',
-        'truck',
-        'stage-quiet',
-        `openDeliveryModal(${safeId})`,
-      );
-    }
-  }
+  const overflowHtml = split.overflow.length
+    ? `<div class="purchase-modal__menu drawer-actions__menu" id="drawer-overflow-menu"><button class="purchase-modal__menu-trigger drawer-actions__trigger" id="drawer-overflow-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="drawer-overflow-list" aria-label="Дополнительные действия" title="Дополнительные действия">${DRAWER_OVERFLOW_ICON}</button><div class="purchase-modal__menu-list drawer-actions__list" id="drawer-overflow-list" role="menu" hidden>${split.overflow
+        .map(
+          (action) =>
+            `<button class="pm-menu__item" type="button" role="menuitem" data-action-key="${escapeHtml(action.key)}"${
+              action.disabled || !action.onclick ? ' disabled' : ` onclick="${action.onclick}"`
+            }>${viewIcon(action.icon)}<span>${escapeHtml(action.label)}</span></button>`,
+        )
+        .join('')}</div></div>`
+    : '';
 
-  const primaryOrder = [
-    'fill',
-    'correct',
-    'confirm_receipt',
-    'approve_terms',
-    'process_invoice',
-    'send_to_work',
-    'upload_invoice',
-    'compare_select',
-    'compare_edit',
-    'manage_delivery',
-  ];
-  const primaryKey = primaryOrder.find((key) => actions.some((action) => action.key === key)) || '';
-
-  box.innerHTML = actions
-    .map(
-      (action) =>
-        `<button class="drawer-action drawer-action--${action.tone}${
-          action.key === primaryKey ? ' drawer-action--primary' : ''
-        }" type="button"${
-          action.tone === 'stage' || action.tone === 'stage-quiet'
-            ? ` style="--stage-color:${escapeHtml(stageColor)}"`
-            : ''
-        } onclick="${action.onclick}">${viewIcon(action.iconName)}<span>${escapeHtml(action.label)}</span></button>`,
-    )
-    .join('');
+  box.innerHTML = split.inline.map(buttonHtml).join('') + overflowHtml;
+  bindDrawerOverflow();
+  closeDrawerOverflow();
   syncViewFooter();
 }
 

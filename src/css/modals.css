@@ -1467,9 +1467,12 @@
   --data-accent: #003594;
   --data-accent-soft: rgba(0, 53, 148, 0.06);
   --data-stage-color: #64748b;
+  --data-modal-width: min(1120px, 94vw);
 }
 
 .data-modal .modal {
+  width: var(--data-modal-width);
+  max-width: var(--data-modal-width);
   border-top: 6px solid var(--data-stage-color);
   max-height: min(90vh, 900px);
 }
@@ -1646,6 +1649,8 @@
 }
 
 .data-kpi__field input {
+  /* ₽ вплотную к числу: правый отступ только под сам знак, без лишнего зазора. */
+  padding-right: 24px;
   line-height: 1.2;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -1668,7 +1673,7 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-height: 36px;
   font-family: var(--font-mono);
   font-size: var(--text-2xl);
@@ -1696,7 +1701,7 @@
 
 .detail-table {
   width: 100%;
-  min-width: 980px;
+  min-width: 900px;
   font-size: var(--text-sm);
   table-layout: fixed;
 }
@@ -1715,7 +1720,9 @@
   color: var(--ink-dim);
   background: var(--surface);
   border-bottom: 1px solid var(--line-strong);
-  white-space: nowrap;
+  /* Заголовки показываются целиком: перенос по словам вместо обрезки. */
+  white-space: normal;
+  line-height: 1.3;
 }
 
 .detail-table tbody tr {
@@ -1821,9 +1828,32 @@
 }
 
 .detail-table input:focus,
-.detail-table select:focus {
+.detail-table select:focus,
+.detail-table textarea:focus {
   border-color: var(--data-accent);
   box-shadow: 0 0 0 1px var(--data-accent);
+}
+
+/* Наименование — textarea с auto-grow: длинные названия читаются в 2+ строки. */
+.detail-table textarea.data-det-name {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  resize: none;
+  overflow: hidden;
+}
+
+.detail-table textarea.data-det-name:hover {
+  border-color: rgba(0, 53, 148, 0.3);
 }
 
 .detail-table .data-det-price,
@@ -1836,11 +1866,25 @@
 
 .detail-table .data-det-total {
   display: block;
-  padding-right: 20px;
+  /* Число + «₽» одной группой у правого края: отступ ровно под знак и зазор. */
+  padding-right: 22px;
   border-color: transparent;
   background: transparent;
   font-weight: 600;
   color: var(--ink);
+}
+
+.detail-table .col-total .cell-unit {
+  justify-content: flex-end;
+}
+
+/* «₽»/«шт.» не слипаются с числом: отступ под единицу шире, чем у базового input. */
+.detail-table .col-price .cell-unit input {
+  padding-right: 24px;
+}
+
+.detail-table .col-qty .cell-unit input {
+  padding-right: 32px;
 }
 
 /* Пустая сумма строки — лёгкое тире вместо «0 ₽». */
@@ -1858,28 +1902,34 @@
   width: 34px;
 }
 .detail-table .col-name {
-  width: 27%;
+  width: 28%;
 }
 .detail-table .col-purpose {
-  width: 12%;
+  width: 16%;
 }
 .detail-table .col-price {
   width: 92px;
 }
 .detail-table .col-qty {
-  width: 66px;
+  width: 72px;
 }
 .detail-table .col-total {
-  width: 92px;
+  width: 88px;
 }
 .detail-table .col-supplier {
-  width: 12%;
+  width: 14%;
 }
 .detail-table .col-link {
-  width: 146px;
+  width: 132px;
 }
 .detail-table .col-actions {
-  width: 34px;
+  width: 36px;
+}
+
+.detail-table td.col-actions {
+  padding-left: 2px;
+  padding-right: 4px;
+  text-align: center;
 }
 
 .detail-table .col-actions__icon {
@@ -1909,7 +1959,7 @@
   pointer-events: none;
 }
 
-/* Ссылка: без URL — одна кнопка «+ Ссылка»; с URL — домен, открытие и изменение. */
+/* Ссылка: без URL — одна кнопка «+ Ссылка»; с URL — кликабельный домен ↗ и карандаш. */
 .link-cell {
   display: flex;
   align-items: center;
@@ -1920,54 +1970,76 @@
 .link-cell__domain {
   display: none;
   flex: 1 1 auto;
+  align-items: center;
+  gap: 2px;
   min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-dim);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.link-cell.has-link .link-cell__domain {
+  display: inline-flex;
+}
+
+.link-cell__domain-text {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
-  color: var(--ink-dim);
 }
 
-.link-cell.has-link .link-cell__domain {
-  display: block;
-}
-
-.link-cell .btn-icon-link {
-  display: none;
-  width: 22px;
-  height: 22px;
-  border-color: transparent;
-  color: var(--ink-dim);
-}
-
-.link-cell.has-link .btn-icon-link {
-  display: inline-flex;
-}
-
-.link-cell .btn-icon-link:hover:not(:disabled) {
-  border-color: var(--line-strong);
-  background: transparent;
+.link-cell__domain:hover .link-cell__domain-text {
   color: var(--data-accent);
+  text-decoration: underline;
+}
+
+.link-cell__arrow {
+  flex: none;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--ink-dim);
 }
 
 .link-cell .btn-link-action {
   flex: none;
-  padding: 2px 3px;
-  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
   background: transparent;
-  color: var(--ink);
+  color: var(--ink-dim);
   white-space: nowrap;
 }
 
 .link-cell .btn-link-action:hover {
+  border-color: var(--line-strong);
   color: var(--data-accent);
 }
 
-.link-cell:not(.has-link) .btn-link-action {
+.link-cell.has-link .link-cell__edit .bl-txt {
+  display: none;
+}
+
+.link-cell:not(.has-link) .link-cell__edit {
   flex: 1 1 auto;
+  width: auto;
   justify-content: flex-start;
-  padding-left: 2px;
+  padding: 2px 3px;
+  border-color: transparent;
+  color: var(--ink);
+}
+
+.link-cell:not(.has-link) .link-cell__edit-icon {
+  display: none;
 }
 
 .link-cell .bl-txt {
@@ -1977,7 +2049,11 @@
   text-transform: uppercase;
 }
 
-.link-cell .btn-icon-link svg {
+.link-cell__edit-icon {
+  display: inline-flex;
+}
+
+.link-cell__edit-icon svg {
   width: 13px;
   height: 13px;
 }
@@ -2081,17 +2157,9 @@
 .data-details__actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 10px;
   margin-top: 8px;
-}
-
-.data-details__count {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink-dim);
 }
 
 .data-details__add {
@@ -2155,6 +2223,19 @@
 
 .data-modal .data-modal__footer .btn-primary[data-ready="true"] {
   box-shadow: 0 0 0 3px rgba(0, 53, 148, 0.16);
+}
+
+/* «Сохранить» — контурная кнопка: строгая рамка 1px var(--ink), без заливки. */
+.data-modal__btn-draft {
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+}
+
+.data-modal__btn-draft:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
 }
 
 @media (max-width: 720px) {

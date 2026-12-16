@@ -102,7 +102,7 @@ test('Σ строк синхронизируется с data-amount-product', ()
   const { sandbox, els } = setupDom(rows);
   sandbox.window.syncDataDetailTotals();
   // Σ строк = 100×2 + 50×1 = 250
-  assert.equal(els['data-amount-product'].value, '250.00');
+  assert.equal(els['data-amount-product'].value, '250');
   assert.equal(rows[0].querySelector('.data-det-total').value, '200');
   assert.equal(rows[1].querySelector('.data-det-total').value, '50');
   assert.ok(els['data-sum-summary'].innerText.includes('Σ без доставки'));
@@ -112,7 +112,7 @@ test('итог с доставкой = Σ строк + доставка', () => 
   const rows = [makeRow('100', '2'), makeRow('50', '1')];
   const { sandbox, els } = setupDom(rows, { delivery: '100' });
   sandbox.window.syncDataDetailTotals();
-  assert.equal(els['data-amount-product'].value, '250.00');
+  assert.equal(els['data-amount-product'].value, '250');
   assert.ok(els['data-sum-summary'].innerText.includes('350 ₽'), els['data-sum-summary'].innerText);
   assert.ok(els['data-sum-summary'].innerText.includes('250 ₽'), els['data-sum-summary'].innerText);
 });

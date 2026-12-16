@@ -5,6 +5,7 @@
 let absenceSearchQuery = '';
 let absenceFilter = 'all';
 let adminSearchQuery = '';
+let absenceCheckRunning = false;
 
 const ADMIN_REQUIRED_CRM_FIELDS = [
   'manager',
@@ -46,8 +47,33 @@ function isActiveUser(user) {
     : user.ACTIVE !== false;
 }
 
+function getUsersDirectory() {
+  const directory = typeof window !== 'undefined' ? window.allUsersDirectory : null;
+  if (Array.isArray(directory) && directory.length) return directory;
+  return typeof allUsers === 'object' && Array.isArray(allUsers) ? allUsers : [];
+}
+
+function buildAbsenceRowSearchText(user, deptName) {
+  if (typeof window !== 'undefined' && typeof window.buildUserSearchText === 'function')
+    return window.buildUserSearchText(user, deptName);
+  if (!user) return '';
+  return [user.LAST_NAME, user.NAME, user.SECOND_NAME, deptName, user.ID]
+    .filter((part) => part !== undefined && part !== null && part !== '')
+    .join(' ');
+}
+
 function getUserLoadError() {
   return typeof window.getLastUserLoadError === 'function' ? window.getLastUserLoadError() : '';
+}
+
+function getUserLoadInfo() {
+  return typeof window.getLastUserLoadInfo === 'function' ? window.getLastUserLoadInfo() : null;
+}
+
+function formatLoadProgress(loaded, total) {
+  if (typeof window.formatUserLoadProgress === 'function')
+    return window.formatUserLoadProgress(loaded, total);
+  return total ? loaded + ' из ' + total : String(loaded || 0);
 }
 
 function makeAdminButton(label, className, onClick) {
@@ -141,7 +167,9 @@ function renderAdminHealthInner() {
       label: 'Сотрудники',
       value: String(activeUsers.length),
       ok: activeUsers.length > 0,
-      hint: userLoadError ? 'Ошибка загрузки: ' + userLoadError : 'Активных в загруженном списке',
+      hint: userLoadError
+        ? 'Ошибка загрузки: ' + userLoadError
+        : 'Активные сотрудники портала (неактивные не загружаются)',
     },
     {
       label: 'Отсутствуют',
@@ -382,13 +410,22 @@ function applyAbsenceFilters() {
   rows.forEach((row) => {
     const checkbox = row.querySelector('.unavail-check');
     const absent = !!(checkbox && checkbox.checked);
-    const stateMatch = absenceFilter === 'all' || (absenceFilter === 'absent' ? absent : !absent);
+    const active = row.dataset.active !== 'false';
+    const stateMatch =
+      absenceFilter === 'all' || (absenceFilter === 'absent' ? absent : active && !absent);
     const queryMatch = textMatch(row.dataset.search || row.textContent, query);
     row.hidden = !(stateMatch && queryMatch);
     if (!row.hidden) visible++;
   });
   const count = document.getElementById('absence-result-count');
-  if (count) count.textContent = visible + ' из ' + rows.length;
+  if (count) {
+    count.textContent = visible + ' из ' + rows.length;
+    const loadInfo = getUserLoadInfo();
+    count.title =
+      loadInfo && loadInfo.loading
+        ? 'Загрузка справочника: ' + formatLoadProgress(loadInfo.loaded, loadInfo.total)
+        : '';
+  }
   const empty = container.querySelector('.absence-filter-empty');
   if (empty) empty.hidden = visible > 0 || rows.length === 0;
 }
@@ -473,12 +510,24 @@ function renderAbsenceMetaInner() {
   if (typeof lastAbsenceCheckError === 'string' && lastAbsenceCheckError)
     parts.push('Ошибка: ' + lastAbsenceCheckError);
   const userLoadError = getUserLoadError();
-  if (userLoadError) parts.push('Ошибка сотрудников: ' + userLoadError);
+  const loadInfo = getUserLoadInfo();
+  if (loadInfo && loadInfo.loading) {
+    parts.push('Загрузка сотрудников: ' + formatLoadProgress(loadInfo.loaded, loadInfo.total));
+  } else if (userLoadError) {
+    parts.push('Ошибка сотрудников: ' + userLoadError);
+  } else if (loadInfo && loadInfo.complete === false) {
+    parts.push(
+      loadInfo.total !== null && loadInfo.loaded < loadInfo.total
+        ? 'Bitrix24 вернул ' + loadInfo.loaded + ' из ' + loadInfo.total + ' сотрудников'
+        : 'Список сотрудников неполный',
+    );
+  }
   meta.textContent = parts.join(' · ');
-  meta.classList.toggle(
-    'is-error',
-    (typeof lastAbsenceCheckError === 'string' && !!lastAbsenceCheckError) || !!userLoadError,
-  );
+  const isError =
+    (typeof lastAbsenceCheckError === 'string' && lastAbsenceCheckError !== '') ||
+    (Boolean(userLoadError) && !(loadInfo && loadInfo.loading)) ||
+    (loadInfo && !loadInfo.loading && loadInfo.complete === false);
+  meta.classList.toggle('is-error', Boolean(isError));
 }
 
 function renderUnavailableUsers() {
@@ -508,7 +557,7 @@ function renderUnavailableUsersInner() {
     search.id = 'absence-search';
     search.name = 'absence-search';
     search.type = 'search';
-    search.placeholder = 'Имя, фамилия, отдел или ID…';
+    search.placeholder = 'ФИО, отдел, e-mail или ID…';
     search.autocomplete = 'off';
     search.addEventListener('input', function () {
       absenceSearchQuery = search.value;
@@ -546,12 +595,21 @@ function renderUnavailableUsersInner() {
   if (search) search.value = absenceSearchQuery;
   if (filter) filter.value = absenceFilter;
 
-  if (!allUsers || !allUsers.length) {
+  const directory = getUsersDirectory();
+  if (!directory.length) {
     const empty = document.createElement('p');
     empty.className = 'empty-note';
-    empty.textContent = getUserLoadError()
-      ? 'Список не загружен. ' + getUserLoadError()
-      : 'Список не загружен';
+    const loadInfo = getUserLoadInfo();
+    if (loadInfo && loadInfo.loading) {
+      empty.textContent =
+        'Загружаем список сотрудников: ' +
+        formatLoadProgress(loadInfo.loaded, loadInfo.total) +
+        '… Список обновится автоматически.';
+    } else if (getUserLoadError()) {
+      empty.textContent = 'Список не загружен. ' + getUserLoadError();
+    } else {
+      empty.textContent = 'Список не загружен';
+    }
     container.appendChild(empty);
     renderAdminHealth();
     return;
@@ -559,31 +617,30 @@ function renderUnavailableUsersInner() {
 
   const list = (settings.unavailableUsers || []).map(String);
   const fragment = document.createDocumentFragment();
-  let rendered = 0;
-  allUsers.forEach((u) => {
-    if (!isActiveUser(u)) return;
-    rendered++;
+  directory.forEach((u) => {
+    const active = isActiveUser(u);
     const checked = list.includes(String(u.ID));
     const deptName = userDepts[u.ID] || '';
-    const employeeName =
-      ((u.LAST_NAME || '') + ' ' + (u.NAME || '') + ' ' + (u.SECOND_NAME || '')).trim() ||
-      'Сотрудник';
-    const rowSearchText = employeeName + ' ' + deptName + ' ' + (u.ID || '');
+    const rowSearchText = buildAbsenceRowSearchText(u, deptName);
 
     const label = document.createElement('label');
-    label.className = 'user-row';
+    label.className = 'user-row' + (active ? '' : ' user-row--inactive');
     label.dataset.search = rowSearchText;
+    label.dataset.active = active ? 'true' : 'false';
 
     const input = document.createElement('input');
     input.type = 'checkbox';
     input.className = 'unavail-check';
     input.setAttribute('data-uid', String(u.ID));
     input.checked = checked;
+    input.disabled = !active;
     input.addEventListener('change', applyAbsenceFilters);
 
     const nameSpan = document.createElement('span');
     nameSpan.className = 'ur-name';
-    nameSpan.textContent = (u.LAST_NAME || '') + ' ' + (u.NAME || '');
+    // Справочник содержит только активных (серверный фильтр): суффиксов
+    // про неактивность в списке больше нет.
+    nameSpan.textContent = ((u.LAST_NAME || '') + ' ' + (u.NAME || '')).trim();
 
     const deptSpan = document.createElement('span');
     deptSpan.className = 'ur-dept';
@@ -595,19 +652,12 @@ function renderUnavailableUsersInner() {
     fragment.appendChild(label);
   });
 
-  if (rendered === 0) {
-    const empty = document.createElement('p');
-    empty.className = 'empty-note';
-    empty.textContent = 'Активные сотрудники не найдены';
-    container.appendChild(empty);
-  } else {
-    container.appendChild(fragment);
-    const noMatch = document.createElement('p');
-    noMatch.className = 'empty-note absence-filter-empty';
-    noMatch.textContent = 'Ничего не найдено. Измените запрос или фильтр.';
-    noMatch.hidden = true;
-    container.appendChild(noMatch);
-  }
+  container.appendChild(fragment);
+  const noMatch = document.createElement('p');
+  noMatch.className = 'empty-note absence-filter-empty';
+  noMatch.textContent = 'Ничего не найдено. Измените запрос или фильтр.';
+  noMatch.hidden = true;
+  container.appendChild(noMatch);
   applyAbsenceFilters();
   renderAdminHealth();
 }
@@ -693,20 +743,56 @@ function ensureAdminEnhancements() {
 }
 
 function runManualAbsenceCheck() {
+  if (absenceCheckRunning) return;
   const btn = document.getElementById('btn-absence-check');
+  absenceCheckRunning = true;
   if (btn) {
     btn.disabled = true;
-    btn.textContent = 'Проверка...';
+    btn.textContent = 'Проверка…';
   }
-  refreshUnavailableUsersForce(function (ok) {
-    if (btn) {
-      btn.disabled = false;
-      btn.textContent = 'Проверить отсутствия сейчас';
+  let finished = false;
+  function finishCheck(ok) {
+    if (finished) return;
+    finished = true;
+    absenceCheckRunning = false;
+    // Сброс кнопки — в finally-логике: ни ошибка рендера, ни исключение
+    // в callback не оставляют кнопку вечно в «Проверка…».
+    try {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Проверить отсутствия сейчас';
+      }
+      renderUnavailableUsers();
+      if (typeof showToast === 'function') {
+        if (ok === false) showToast('Не удалось проверить отсутствия', 'error');
+        else showToast('Проверка отсутствий выполнена', 'success');
+      }
+    } catch (e) {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Проверить отсутствия сейчас';
+      }
+      if (typeof logAction === 'function')
+        logAction(
+          'Ошибка завершения проверки отсутствий: ' + (e && e.message ? e.message : String(e)),
+          'error',
+        );
     }
-    renderUnavailableUsers();
-    if (ok === false) showToast('Не удалось проверить отсутствия', 'error');
-    else showToast('Проверка отсутствий выполнена', 'success');
-  });
+  }
+  try {
+    refreshUnavailableUsersForce(finishCheck, function (progress) {
+      if (!btn || finished || !progress) return;
+      const label = progress.phase === 'absent' ? 'Проверка absent…' : 'Проверка…';
+      btn.textContent = label + ' ' + formatLoadProgress(progress.loaded, progress.total);
+    });
+  } catch (e) {
+    if (typeof logAction === 'function')
+      logAction(
+        'Ошибка запуска проверки отсутствий: ' + (e && e.message ? e.message : String(e)),
+        'error',
+      );
+    finishCheck(false);
+  }
 }
 
 window.renderUnavailableUsers = renderUnavailableUsers;

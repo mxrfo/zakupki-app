@@ -135,28 +135,74 @@ test('remappedCarouselPos keeps the nearest representative on list length change
   }
 });
 
-test('slot visibility uses hysteresis between show and hide thresholds', () => {
-  const { nextSlotVisible } = loadCarouselHelpers();
+test('slot fade is full inside the range and reaches zero at its end', () => {
+  const { slotFadeOpacity } = loadCarouselHelpers();
 
-  // Показ при <= 2.15, скрытие при > 2.45, между порогами — предыдущее состояние.
-  assert.equal(nextSlotVisible(false, 2.15, 2), true);
-  assert.equal(nextSlotVisible(false, 2.16, 2), false);
-  assert.equal(nextSlotVisible(false, 2.45, 2), false);
-  assert.equal(nextSlotVisible(true, 2.15, 2), true);
-  assert.equal(nextSlotVisible(true, 2.45, 2), true);
-  assert.equal(nextSlotVisible(true, 2.46, 2), false);
-  assert.equal(nextSlotVisible(true, 0, 2), true);
-  assert.equal(nextSlotVisible(false, 4, 2), false);
+  // Hero и соседи до ±2 — без изменений, дальше smoothstep к нулю на 2.45
+  // (прежняя граница скрытия гистерезиса): объект гаснет в 0 до скрытия.
+  assert.equal(slotFadeOpacity(0, 2), 1);
+  assert.equal(slotFadeOpacity(1.99, 2), 1);
+  assert.equal(slotFadeOpacity(2, 2), 1);
+  assert.equal(slotFadeOpacity(2.45, 2), 0);
+  assert.equal(slotFadeOpacity(2.46, 2), 0);
+  assert.equal(slotFadeOpacity(10, 2), 0);
 
-  // Осцилляция внутри мёртвой зоны не мерцает ни из одного начального состояния.
-  let shown = true;
-  let hidden = false;
-  for (let i = 0; i < 10; i += 1) {
-    shown = nextSlotVisible(shown, i % 2 ? 2.4 : 2.2, 2);
-    hidden = nextSlotVisible(hidden, i % 2 ? 2.4 : 2.2, 2);
+  // Smoothstep внутри окна: середина — 0.5, четверть — 1 - t²(3-2t).
+  assert.ok(Math.abs(slotFadeOpacity(2.225, 2) - 0.5) < 1e-9);
+  assert.ok(Math.abs(slotFadeOpacity(2.1125, 2) - 0.84375) < 1e-12);
+  assert.ok(Math.abs(slotFadeOpacity(-2.225, 2) - 0.5) < 1e-12, 'sign is ignored (absOffset)');
+
+  // Явный span и другой диапазон не зашиты в константы 2 / 0.45.
+  assert.equal(slotFadeOpacity(1, 1), 1);
+  assert.ok(Math.abs(slotFadeOpacity(1.225, 1, 0.45) - 0.5) < 1e-9);
+  assert.equal(slotFadeOpacity(1.45, 1, 0.45), 0);
+
+  assert.equal(slotFadeOpacity(Number.NaN, 2), 0);
+  assert.equal(slotFadeOpacity(Infinity, 2), 0);
+});
+
+test('slot fade is monotonic, clamped and continuous (no pop)', () => {
+  const { slotFadeOpacity } = loadCarouselHelpers();
+
+  let previous = slotFadeOpacity(1.8, 2);
+  for (let offset = 1.81; offset <= 2.6; offset += 0.01) {
+    const fade = slotFadeOpacity(offset, 2);
+    assert.ok(fade >= 0 && fade <= 1, `fade clamped at ${offset}: ${fade}`);
+    assert.ok(fade <= previous + 1e-12, `fade monotonic at ${offset}`);
+    // Max slope smoothstep = 1.5/span; шаг 0.01 не должен давать скачка opacity.
+    assert.ok(previous - fade <= 0.034, `no pop at ${offset}: ${previous} -> ${fade}`);
+    previous = fade;
   }
-  assert.equal(shown, true);
-  assert.equal(hidden, false);
+  assert.equal(previous, 0);
+});
+
+test('applySlotFade snaps to 0/1, touches only changed values and fades shadow', () => {
+  const { applySlotFade } = loadCarouselHelpers();
+  const mats = [{ opacity: 1 }, { opacity: 1 }, { opacity: 1 }];
+  const cassette = { fadeMats: mats, shadowMat: { opacity: 0.78 }, lastFadeOpacity: 1 };
+
+  assert.equal(applySlotFade(cassette, 1), false, 'unchanged fade must not touch materials');
+  assert.equal(applySlotFade(cassette, 0.5), true);
+  assert.deepEqual(
+    mats.map((m) => m.opacity),
+    [0.5, 0.5, 0.5],
+  );
+  assert.equal(cassette.shadowMat.opacity, 0.39);
+  assert.equal(applySlotFade(cassette, 0.5), false, 'settled fade stays idle-safe');
+
+  assert.equal(applySlotFade(cassette, 0), true);
+  assert.equal(cassette.shadowMat.opacity, 0);
+  assert.equal(applySlotFade(cassette, -1), false, 'below-range input snaps to settled 0');
+
+  assert.equal(applySlotFade(cassette, 2), true, 'above-range input snaps to 1');
+  assert.deepEqual(
+    mats.map((m) => m.opacity),
+    [1, 1, 1],
+  );
+
+  const noShadow = { fadeMats: [{ opacity: 1 }], lastFadeOpacity: 1 };
+  assert.equal(applySlotFade(noShadow, 0.25), true);
+  assert.equal(noShadow.fadeMats[0].opacity, 0.25);
 });
 
 test('detail visibility keeps the hero through the middle of a transition', () => {

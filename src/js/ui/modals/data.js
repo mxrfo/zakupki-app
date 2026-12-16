@@ -122,31 +122,257 @@ function openDataModal(id) {
   }
   const modalTitle = document.querySelector('#modal-data .modal-header h2');
   const submitBtn = document.querySelector('#form-data button[type="submit"]');
+  const draftBtn = document.getElementById('data-btn-save-draft');
+  if (draftBtn) draftBtn.disabled = false;
   if (allowApprovalEdit) {
     if (modalTitle) modalTitle.innerText = 'Редактирование данных (согласование)';
     if (submitBtn) {
       submitBtn.innerText = 'Сохранить изменения';
       submitBtn.className = 'btn btn-primary';
     }
+    if (draftBtn) draftBtn.innerText = 'Сохранить черновик';
   } else if (stName.includes('корректировк')) {
     if (modalTitle) modalTitle.innerText = 'Корректировка данных';
     if (submitBtn) {
       submitBtn.innerText = 'Отправить на согласование';
       submitBtn.className = 'btn btn-primary';
     }
+    if (draftBtn) draftBtn.innerText = 'Сохранить';
   } else {
     if (modalTitle) modalTitle.innerText = 'Сбор данных и расчёт';
     if (submitBtn) {
       submitBtn.innerText = 'Отправить на согласование';
       submitBtn.className = 'btn btn-primary';
     }
+    if (draftBtn) draftBtn.innerText = 'Сохранить';
   }
   const modal = document.querySelector('#modal-data .modal');
   if (modal) modal.style.setProperty('--data-stage-color', stage ? stage.color : '#64748b');
   document.getElementById('modal-data').style.display = 'flex';
   setTimeout(function () {
     initResizableTable('data-detail-table');
+    if (typeof window.autoGrowDataName === 'function') {
+      const nameEls = document.querySelectorAll('#data-detail-tbody .data-det-name');
+      if (nameEls && typeof nameEls.forEach === 'function') {
+        nameEls.forEach(function (el) {
+          window.autoGrowDataName(el);
+        });
+      }
+    }
   }, 50);
+}
+
+// parseDataDraftAmount — разбор суммы для черновика: пусто допустимо, ошибки — отдельно.
+function parseDataDraftAmount(raw) {
+  const s = raw === undefined || raw === null ? '' : String(raw).trim();
+  if (s === '') return { ok: true, value: null, error: null };
+  const parsed = typeof parseAmount === 'function' ? parseAmount(s) : Number(s);
+  if (!Number.isFinite(parsed)) return { ok: false, value: null, error: 'nan' };
+  if (parsed < 0) return { ok: false, value: null, error: 'negative' };
+  return { ok: true, value: parsed, error: null };
+}
+
+// buildDataDraftFields — поля crm.item.update как в submitData, но без stageId:
+// сохранение прогресса не переводит закупку на следующую стадию.
+function buildDataDraftFields(payload) {
+  const p = payload || {};
+  const rows = Array.isArray(p.rows) ? p.rows : [];
+  const amountProduct = parseDataDraftAmount(p.amountProductRaw);
+  const amountDelivery = parseDataDraftAmount(p.amountDeliveryRaw);
+  const arrNames = [],
+    arrPurposes = [],
+    arrPrices = [],
+    arrQtys = [],
+    arrLinks = [],
+    arrSuppliers = [];
+  let hasDetails = false;
+  rows.forEach(function (row) {
+    const r = row || {};
+    const n = String(r.name || '').trim();
+    const purpose = String(r.purpose || '').trim();
+    const pr = String(r.price || '').trim();
+    const q = String(r.qty || '').trim();
+    const l = String(r.link || '').trim();
+    const s = String(r.supplier || '').trim();
+    if (n || purpose || pr || q || l || s) {
+      const parsedPrice = parseDataDraftAmount(pr);
+      const safePrice = parsedPrice.ok && parsedPrice.value !== null ? parsedPrice.value : 0;
+      arrNames.push(n);
+      arrPurposes.push(purpose);
+      arrPrices.push(pr !== '' ? safePrice + '|RUB' : '0|RUB');
+      arrQtys.push(q);
+      arrLinks.push(l);
+      arrSuppliers.push(s);
+      hasDetails = true;
+    }
+  });
+  const fields = {};
+  fields[actualFields.amountProduct] = amountProduct.value || 0;
+  if (amountDelivery.value !== null) fields[actualFields.amountDelivery] = amountDelivery.value;
+  const supplierField = actualFields.detailSupplier;
+  const canSaveSupplier = !!(
+    supplierField &&
+    typeof fieldDefs !== 'undefined' &&
+    fieldDefs[supplierField]
+  );
+  if (hasDetails) {
+    fields[actualFields.detailName] = arrNames;
+    fields[actualFields.detailPurpose] = arrPurposes;
+    fields[actualFields.detailPrice] = arrPrices;
+    fields[actualFields.detailQty] = arrQtys;
+    fields[actualFields.detailLink] = arrLinks;
+    if (canSaveSupplier) fields[supplierField] = arrSuppliers;
+  } else {
+    fields[actualFields.detailName] = [];
+    fields[actualFields.detailPurpose] = [];
+    fields[actualFields.detailPrice] = [];
+    fields[actualFields.detailQty] = [];
+    fields[actualFields.detailLink] = [];
+    if (canSaveSupplier) fields[supplierField] = [];
+  }
+  return fields;
+}
+
+function collectDataModalRows() {
+  if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') {
+    return [];
+  }
+  const nodes = document.querySelectorAll('#data-detail-tbody tr');
+  const read = function (tr, sel) {
+    const el = tr && tr.querySelector ? tr.querySelector(sel) : null;
+    return el ? String(el.value || '').trim() : '';
+  };
+  return Array.prototype.map.call(nodes || [], function (tr) {
+    return {
+      name: read(tr, '.data-det-name'),
+      purpose: read(tr, '.data-det-purpose'),
+      price: read(tr, '.data-det-price'),
+      qty: read(tr, '.data-det-qty'),
+      link: read(tr, '.data-det-link'),
+      supplier: read(tr, '.data-det-supplier'),
+    };
+  });
+}
+
+// saveDataDraft — «Сохранить»: тот же crm.item.update, что и submitData,
+// но без stageId, без обязательных полей и без уведомлений об отправке.
+// Частично заполненные строки допустимы; блокируются только нечисловые/отрицательные суммы.
+function saveDataDraft(e) {
+  if (e && typeof e.preventDefault === 'function') e.preventDefault();
+  const rawOf = function (elementId) {
+    const el = document.getElementById(elementId);
+    return el ? String(el.value || '').trim() : '';
+  };
+  const id = rawOf('data-id');
+  if (!id) {
+    if (typeof showToast === 'function') showToast('Не выбрана закупка для сохранения', 'error');
+    return;
+  }
+  const amountProductRaw = rawOf('data-amount-product');
+  const amountDeliveryRaw = rawOf('data-amount-delivery');
+  const productCheck = parseDataDraftAmount(amountProductRaw);
+  if (!productCheck.ok && typeof showToast === 'function') {
+    showToast(
+      productCheck.error === 'negative'
+        ? 'Сумма товаров не может быть отрицательной'
+        : 'Сумма товаров должна быть числом',
+      'error',
+    );
+    return;
+  }
+  const deliveryCheck = parseDataDraftAmount(amountDeliveryRaw);
+  if (!deliveryCheck.ok && typeof showToast === 'function') {
+    showToast(
+      deliveryCheck.error === 'negative'
+        ? 'Сумма доставки не может быть отрицательной'
+        : 'Сумма доставки должна быть числом',
+      'error',
+    );
+    return;
+  }
+  const rows = collectDataModalRows();
+  let filledIndex = 0;
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    if (!r.name && !r.purpose && !r.price && !r.qty && !r.link && !r.supplier) continue;
+    filledIndex++;
+    const priceCheck = parseDataDraftAmount(r.price);
+    if (!priceCheck.ok) {
+      if (typeof showToast === 'function') {
+        showToast(
+          'Строка ' +
+            filledIndex +
+            ': ' +
+            (priceCheck.error === 'negative'
+              ? 'цена не может быть отрицательной'
+              : 'цена должна быть числом'),
+          'error',
+        );
+      }
+      return;
+    }
+    const qtyCheck = parseDataDraftAmount(r.qty);
+    if (!qtyCheck.ok) {
+      if (typeof showToast === 'function') {
+        showToast(
+          'Строка ' +
+            filledIndex +
+            ': ' +
+            (qtyCheck.error === 'negative'
+              ? 'количество не может быть отрицательным'
+              : 'количество должно быть числом'),
+          'error',
+        );
+      }
+      return;
+    }
+  }
+  if (typeof BX24 === 'undefined' || !BX24 || typeof BX24.callMethod !== 'function') {
+    if (typeof showToast === 'function') showToast('Ошибка: Bitrix24 недоступен', 'error');
+    return;
+  }
+  const fields = buildDataDraftFields({
+    amountProductRaw: amountProductRaw,
+    amountDeliveryRaw: amountDeliveryRaw,
+    rows: rows,
+  });
+  const draftBtn = document.getElementById('data-btn-save-draft');
+  if (draftBtn) draftBtn.disabled = true;
+  const restoreDraftBtn = function () {
+    if (draftBtn) draftBtn.disabled = false;
+  };
+  if (typeof logAction === 'function') logAction('Сохранение прогресса расчёта...', 'info');
+  BX24.callMethod(
+    'crm.item.update',
+    { entityTypeId: ENTITY_TYPE_ID, id: id, fields: fields },
+    function (res) {
+      restoreDraftBtn();
+      if (res && typeof res.error === 'function' && res.error()) {
+        const errMsg =
+          typeof getApiErrorMessage === 'function' ? getApiErrorMessage(res) : 'ошибка сохранения';
+        if (typeof logAction === 'function')
+          logAction('Ошибка сохранения прогресса: ' + errMsg, 'error');
+        if (typeof showToast === 'function') showToast('Ошибка: ' + errMsg, 'error');
+        return;
+      }
+      // Локально обновляем только суммы: stageId не трогаем, стадия остаётся текущей.
+      if (typeof items !== 'undefined' && Array.isArray(items)) {
+        const item = items.find(function (i) {
+          return String(i.id) === String(id);
+        });
+        if (item) {
+          item[actualFields.amountProduct] = productCheck.value || 0;
+          if (deliveryCheck.value !== null) item[actualFields.amountDelivery] = deliveryCheck.value;
+        }
+      }
+      if (typeof logAction === 'function') logAction('Прогресс расчёта сохранён', 'success');
+      if (typeof showToast === 'function')
+        showToast('Прогресс сохранён без отправки на согласование');
+      if (typeof closeModal === 'function') closeModal('modal-data');
+      if (typeof invalidateSuggestions === 'function') invalidateSuggestions();
+      if (typeof loadAllData === 'function') loadAllData();
+    },
+  );
 }
 
 function focusDataAmountProduct() {
@@ -156,3 +382,7 @@ function focusDataAmountProduct() {
 
 window.openDataModal = openDataModal;
 window.focusDataAmountProduct = focusDataAmountProduct;
+window.saveDataDraft = saveDataDraft;
+window.buildDataDraftFields = buildDataDraftFields;
+window.collectDataModalRows = collectDataModalRows;
+window.parseDataDraftAmount = parseDataDraftAmount;

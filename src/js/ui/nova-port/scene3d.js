@@ -1,4 +1,4 @@
-/* global THREE */
+/* global THREE, purchaseActionFlags, buildRulesContext, isDataAlreadySent, isInvoiceApproved, isSupplierComparisonRequested, hasSavedSupplierComparison, readSupplierComparisonForRender */
 /* ============================================================
    scene3d.js — 3D-карусель смарт-паллетов и карго-боксов «Альтернатива»
    с открывающейся крышкой и OLED-экраном (электронная накладная).
@@ -19,6 +19,10 @@
 
   var SOFTWARE_RE = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i;
   var VISIBLE_RANGE = 2;
+  // Сосед на границе диапазона ещё полностью непрозрачен, дальше за FADE_SPAN
+  // шага он плавно гаснет в ноль (smoothstep в slotFadeOpacity) — та же граница,
+  // на которой раньше кассета скрывалась гистерезисом скачком.
+  var FADE_SPAN = 0.45;
 
   // Габариты стального смарт-паллета и открывающегося карго-бокса
   var PALLET_W = 2.28;
@@ -1712,23 +1716,29 @@
       // Множества shared-геометрий/материалов считаем один раз и кэшируем на shared:
       // раньше Object.keys+map+filter+indexOf повторялись на каждую удаляемую кассету.
       var shared = state.shared || {};
-      if (!shared._geoSet || !shared._matSet) {
+      if (!shared._geoSet || !shared._matSet || !shared._texSet) {
         shared._geoSet = new Set();
         shared._matSet = new Set();
+        shared._texSet = new Set();
         Object.keys(shared).forEach(function (k) {
           var v = shared[k];
           if (v && v.isBufferGeometry) shared._geoSet.add(v);
           if (v && v.isMaterial) shared._matSet.add(v);
+          if (v && v.isTexture) shared._texSet.add(v);
         });
       }
       var sharedGeos = shared._geoSet;
       var sharedMats = shared._matSet;
+      var sharedTexs = shared._texSet;
       cassette.group.traverse(function (child) {
         if (child.geometry && !sharedGeos.has(child.geometry)) {
           child.geometry.dispose();
         }
         if (child.material && !sharedMats.has(child.material)) {
-          if (child.material.map) child.material.map.dispose();
+          // Клоны материалов кассеты делят общие текстуры (логотип, микротекстура):
+          // их не диспоузим, иначе текстура пропадёт у живых кассет.
+          if (child.material.map && !sharedTexs.has(child.material.map))
+            child.material.map.dispose();
           child.material.dispose();
         }
       });
@@ -1777,6 +1787,23 @@
       roughness: 0.88,
       metalness: 0.22,
       envMapIntensity: 0.52,
+      // transparent с opacity 1: сосед гаснет по opacity у границы диапазона
+      // (slotFadeOpacity), а не исчезает скачком; на 1 рендер не отличается.
+      transparent: true,
+    });
+
+    // Клоны общих материалов на кассету: общие экземпляры нельзя гаснуть по
+    // одному (затухнет всё сразу). Клоны делят геометрии/текстуры и программу,
+    // лишняя память — только uniform-ы материалов видимых кассет.
+    var foamMat = s.foamMat.clone();
+    var casesMat = s.casesMat.clone();
+    var strapMat = s.strapMat.clone();
+    var hardwareMat = s.hardwareMat.clone();
+    var logoMat = s.logoMat.clone();
+    var bezelMat = s.bezelMat.clone();
+    var screwMat = s.screwMat.clone();
+    [foamMat, casesMat, strapMat, hardwareMat, logoMat, bezelMat, screwMat].forEach(function (m) {
+      m.transparent = true;
     });
 
     var addMesh = function (geo, mat, parent, cast) {
@@ -1790,45 +1817,45 @@
 
     // 1. Полый нижний карго-бокс, EVA-ложемент, 3 модульных кейса, стяжки и фурнитура
     addMesh(s.tubGeo, bodyMat, group);
-    var interiorFoam = addMesh(s.interiorFoamGeo, s.foamMat, group, false);
-    var interiorCases = addMesh(s.interiorCasesGeo, s.casesMat, group, false);
+    var interiorFoam = addMesh(s.interiorFoamGeo, foamMat, group, false);
+    var interiorCases = addMesh(s.interiorCasesGeo, casesMat, group, false);
     interiorFoam.visible = false;
     interiorCases.visible = false;
-    addMesh(s.tubStrapsGeo, s.strapMat, group);
-    addMesh(s.tubHardwareGeo, s.hardwareMat, group);
+    addMesh(s.tubStrapsGeo, strapMat, group);
+    addMesh(s.tubHardwareGeo, hardwareMat, group);
 
     // 2. Откидная верхняя крышка на задней петлевой оси
     var lidPivot = new THREE.Group();
     lidPivot.position.set(0, CRATE_TUB_TOP_Y, LID_HINGE_Z);
     lidPivot.userData.requestId = id;
     addMesh(s.lidGeo, bodyMat, lidPivot);
-    var interiorLidFoam = addMesh(s.interiorLidFoamGeo, s.foamMat, lidPivot, false);
+    var interiorLidFoam = addMesh(s.interiorLidFoamGeo, foamMat, lidPivot, false);
     interiorLidFoam.visible = false;
-    addMesh(s.lidStrapsGeo, s.strapMat, lidPivot);
-    addMesh(s.lidHardwareGeo, s.hardwareMat, lidPivot);
+    addMesh(s.lidStrapsGeo, strapMat, lidPivot);
+    addMesh(s.lidHardwareGeo, hardwareMat, lidPivot);
     group.add(lidPivot);
 
     // 3. Три индустриальных шильда «Альтернатива» на правой, левой и задней стенках бокса
-    var logoR = new THREE.Mesh(s.logoGeo, s.logoMat);
+    var logoR = new THREE.Mesh(s.logoGeo, logoMat);
     logoR.position.set(CRATE_W / 2 + 0.004, CRATE_CENTER_Y, 0);
     logoR.rotation.y = Math.PI / 2;
     logoR.userData.requestId = id;
     group.add(logoR);
 
-    var logoL = new THREE.Mesh(s.logoGeo, s.logoMat);
+    var logoL = new THREE.Mesh(s.logoGeo, logoMat);
     logoL.position.set(-(CRATE_W / 2 + 0.004), CRATE_CENTER_Y, 0);
     logoL.rotation.y = -Math.PI / 2;
     logoL.userData.requestId = id;
     group.add(logoL);
 
-    var logoB = new THREE.Mesh(s.logoGeo, s.logoMat);
+    var logoB = new THREE.Mesh(s.logoGeo, logoMat);
     logoB.position.set(0, CRATE_CENTER_Y, -(CRATE_D / 2 + 0.004));
     logoB.rotation.y = Math.PI;
     logoB.userData.requestId = id;
     group.add(logoB);
 
     // 4. Фронтальная OLED-рамка и цифровой экран электронной накладной
-    var bezel = new THREE.Mesh(s.bezelGeo, s.bezelMat);
+    var bezel = new THREE.Mesh(s.bezelGeo, bezelMat);
     bezel.position.set(0, SCREEN_CENTER_Y, front + 0.038);
     bezel.userData.requestId = id;
     group.add(bezel);
@@ -1836,7 +1863,7 @@
     if (q.screws) {
       [-1, 1].forEach(function (sx) {
         [-1, 1].forEach(function (sy) {
-          var screw = new THREE.Mesh(s.screwGeo, s.screwMat);
+          var screw = new THREE.Mesh(s.screwGeo, screwMat);
           screw.rotation.x = Math.PI / 2;
           // Под новый безель 1.54×0.98 и экран 1.44×0.90: винты по центрам боковых
           // полос безеля (±0.74 при полуширине экрана 0.72) и ±0.45 по высоте —
@@ -1860,13 +1887,19 @@
     screenTex.generateMipmaps = canMipmap;
     screenTex.needsUpdate = true;
 
-    var screenMat = new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false });
+    var screenMat = new THREE.MeshBasicMaterial({
+      map: screenTex,
+      toneMapped: false,
+      transparent: true,
+    });
     var screen = new THREE.Mesh(s.screenGeo, screenMat);
     screen.position.set(0, SCREEN_CENTER_Y, front + 0.072);
     screen.userData.requestId = id;
     group.add(screen);
 
-    var shadow = new THREE.Mesh(s.shadowPlaneGeo, s.shadowMat);
+    // Клон тени: пятно под кассетой гаснет вместе с ней, а не появляется скачком.
+    var shadowMat = s.shadowMat.clone();
+    var shadow = new THREE.Mesh(s.shadowPlaneGeo, shadowMat);
     shadow.position.set(0, PALLET_BASE_Y * HERO_SCALE - 0.004, 0);
     shadow.raycast = function () {};
 
@@ -1880,6 +1913,20 @@
       interiorLidFoam: interiorLidFoam,
       bodyMat: bodyMat,
       screenMat: screenMat,
+      shadowMat: shadowMat,
+      // Все материалы кассеты, чья opacity следует за slotFadeOpacity в tick.
+      fadeMats: [
+        bodyMat,
+        foamMat,
+        casesMat,
+        strapMat,
+        hardwareMat,
+        logoMat,
+        bezelMat,
+        screwMat,
+        screenMat,
+      ],
+      lastFadeOpacity: 1,
       screenTex: screenTex,
       screenCanvas: screenCanvas,
       targetColor: new THREE.Color(BRAND_BLUE),
@@ -2169,11 +2216,42 @@
     }
   }
 
+  var DOCK_TONE_CLASS = {
+    approve: ' action-dock__btn--approve',
+    info: ' action-dock__btn--info',
+    rework: ' action-dock__btn--rework',
+    reject: ' action-dock__btn--danger',
+    stage: ' action-dock__btn--stage',
+    'stage-quiet': ' action-dock__btn--warning',
+  };
+
+  var DOCK_ICON_TONE = {
+    approve: 'approve',
+    info: 'info',
+    rework: 'rework',
+    reject: 'reject',
+    stage: 'stage',
+    'stage-quiet': 'warning',
+  };
+
   function intentFor(btn) {
     var dock = btn.getAttribute('data-dock');
     if (dock === 'invoice') return 'invoice';
     if (dock === 'spin') return 'spin';
     if (dock === 'details') return 'details';
+    var key = btn.getAttribute('data-action-key') || '';
+    if (key === 'approve_terms' || key === 'process_invoice' || key === 'compare_select')
+      return 'approve';
+    if (key === 'send_to_rework' || key === 'correct') return 'rework';
+    if (key.indexOf('reject') === 0) return 'reject';
+    if (key === 'invoice') return 'invoice';
+    if (
+      key === 'fill' ||
+      key === 'upload_invoice' ||
+      key === 'confirm_receipt' ||
+      key === 'manage_delivery'
+    )
+      return 'stage';
     var label = (
       btn.textContent ||
       btn.getAttribute('title') ||
@@ -2203,59 +2281,6 @@
     )
       tone = 'stage';
     return 'custom:' + tone + ':' + label;
-  }
-
-  function pickDockActions(actions) {
-    var findType = function (type) {
-      return actions.find(function (b) {
-        return b.classList && b.classList.contains('purchase-card__action--' + type);
-      });
-    };
-    var question = findType('question') || findType('warning');
-    var reject = findType('reject') || findType('danger');
-    var isUtility = function (b) {
-      return (
-        b === question ||
-        b === reject ||
-        isSupplierCompareAction(b) ||
-        (b.classList &&
-          (b.classList.contains('delete') ||
-            b.classList.contains('purchase-card__action--download') ||
-            b.classList.contains('purchase-card__details-btn')))
-      );
-    };
-    var main =
-      findType('approve') ||
-      findType('primary') ||
-      actions.find(function (b) {
-        return !isUtility(b);
-      });
-    return { main: main || null, question: question || null, reject: reject || null };
-  }
-
-  function isSupplierCompareAction(btn) {
-    if (!btn || !btn.getAttribute) return false;
-    var oc = String(btn.getAttribute('onclick') || '');
-    if (oc.indexOf('openSupplierComparison(') === -1) return false;
-    if (oc.indexOf('openSupplierComparisonView(') !== -1) return false;
-    if (oc.indexOf('openSupplierComparisonSelection(') !== -1) return false;
-    return true;
-  }
-
-  function pickCompareAction(actions, main) {
-    return (
-      (actions || []).find(function (b) {
-        return b && b !== main && !b.disabled && isSupplierCompareAction(b);
-      }) || null
-    );
-  }
-
-  function pickInvoiceAction(actions) {
-    return (
-      (actions || []).find(function (b) {
-        return b && b.classList && b.classList.contains('purchase-card__action--download');
-      }) || null
-    );
   }
 
   function effectiveIntent() {
@@ -2292,104 +2317,103 @@
       dock.style.setProperty('--stage-text', activeMeta.text);
     }
     var card = active.querySelector('.purchase-card') || active;
-    var primaryActions = Array.prototype.slice.call(
-      card.querySelectorAll('.purchase-card__actions-main button, .purchase-card__actions-main a'),
-    );
     var adminActions = Array.prototype.slice.call(
       card.querySelectorAll(
         '.purchase-card__actions-admin .action-icon-btn:not(.row-menu__trigger)',
       ),
     );
-    var actions = primaryActions.filter(function (b) {
-      return !b.disabled;
-    });
-    var picked = pickDockActions(actions);
-    var main = picked.main;
-    var question = picked.question;
-    var reject = picked.reject;
-    var compare = pickCompareAction(actions, main);
-    var invoice = pickInvoiceAction(actions);
-    var invoiceLink = active.querySelector('.nova-card__invoice, .purchase-card__link');
-    var iconFor = function (kind, label) {
-      if (kind === 'question') return 'rotate-ccw';
-      if (kind === 'reject') return 'x';
-      if (kind === 'invoice') return 'download';
-      var t = String(label || '').toLowerCase();
-      if (/соглас|утверд|одобр/i.test(t)) return 'check';
-      if (/загруз|прикреп|файл/i.test(t)) return 'upload';
-      if (/оплат|счёт|счет/i.test(t)) return 'credit-card';
-      if (/достав/i.test(t)) return 'truck';
-      if (/подтверд/i.test(t)) return 'package-check';
-      if (/отчет|отчёт|провер/i.test(t)) return 'file-check';
-      if (/заполн|исправ/i.test(t)) return 'edit';
-      return 'arrow-right';
-    };
-
-    var mainButtons = [];
-    if (main) {
-      var kind = main.getAttribute('data-action') || 'main';
-      var label = String(
-        main.textContent ||
-          main.getAttribute('title') ||
-          main.getAttribute('aria-label') ||
-          'Далее',
-      ).trim();
-      var tone = /оплат|соглас|утверд|одобр|выбрат/i.test(label)
-        ? 'approve'
-        : /доработ|коррект|исправ/i.test(label) ||
-            main.classList.contains('purchase-card__action--warning') ||
-            main.classList.contains('purchase-card__btn--rework')
-          ? 'rework'
-          : /откл|отказ|отмен|удал/i.test(label)
-            ? 'reject'
-            : /заполн|загруз|достав/i.test(label)
-              ? 'warning'
-              : /подтверд/i.test(label) || main.classList.contains('purchase-card__btn--stage')
-                ? 'stage'
-                : 'info';
-      var kindClass =
-        tone === 'approve'
-          ? ' action-dock__btn--approve'
-          : tone === 'rework'
-            ? ' action-dock__btn--rework'
-            : tone === 'reject'
-              ? ' action-dock__btn--danger'
-              : tone === 'warning'
-                ? ' action-dock__btn--warning'
-                : tone === 'stage'
-                  ? ' action-dock__btn--stage'
-                  : ' action-dock__btn--info';
-      var iconClass = 'action-dock__icon' + (tone ? ' action-dock__icon--' + tone : '');
-      mainButtons.push(
+    // Единая модель действий (NovaData): тот же набор, порядок и тона,
+    // что показывает drawer. «Детали» док добавляет сам — drawer и есть детали.
+    var activeStage =
+      activeItem && typeof spStages !== 'undefined' ? spStages[activeItem.stageId] : null;
+    var activeStageName = String((activeStage && activeStage.name) || '')
+      .toLowerCase()
+      .replace(/ё/g, 'е');
+    var flags = {};
+    if (
+      activeItem &&
+      typeof purchaseActionFlags === 'function' &&
+      typeof buildRulesContext === 'function'
+    ) {
+      flags = purchaseActionFlags(
+        activeItem,
+        buildRulesContext(typeof activeTab !== 'undefined' ? activeTab : ''),
+      );
+    }
+    var comparison = null;
+    if (activeItem && typeof readSupplierComparisonForRender === 'function') {
+      comparison = readSupplierComparisonForRender(activeItem);
+    }
+    var canSeeInvoice = !(
+      typeof activeTab !== 'undefined' &&
+      activeTab === 'all' &&
+      currentRole !== 'admin' &&
+      currentRole !== 'econ'
+    );
+    var nova = window.NovaData || {};
+    var actions =
+      activeItem && typeof nova.buildPurchaseActions === 'function'
+        ? nova.buildPurchaseActions(activeItem, {
+            flags: flags,
+            role: typeof currentRole !== 'undefined' ? currentRole : '',
+            dataSent:
+              activeItem && typeof isDataAlreadySent === 'function'
+                ? isDataAlreadySent(activeItem, activeStageName)
+                : false,
+            invoiceApproved:
+              activeItem && typeof isInvoiceApproved === 'function'
+                ? isInvoiceApproved(activeItem)
+                : false,
+            comparisonRequested:
+              activeItem && typeof isSupplierComparisonRequested === 'function'
+                ? isSupplierComparisonRequested(activeItem)
+                : false,
+            comparisonSaved:
+              activeItem && typeof hasSavedSupplierComparison === 'function'
+                ? hasSavedSupplierComparison(activeItem)
+                : false,
+            comparisonStatus: comparison ? comparison.status : '',
+            invoiceUrl:
+              typeof nova.purchaseInvoiceUrl === 'function'
+                ? nova.purchaseInvoiceUrl(activeItem, activeStageName, canSeeInvoice)
+                : '',
+          })
+        : [];
+    var split =
+      typeof nova.splitPurchaseActions === 'function'
+        ? nova.splitPurchaseActions(actions)
+        : { primaryKey: '', inline: actions, overflow: [] };
+    var dockButton = function (action, slot, inMenu) {
+      var iconTone = DOCK_ICON_TONE[action.tone] || 'info';
+      return (
         '<button class="action-dock__btn' +
-          kindClass +
-          '" type="button" data-dock="main">' +
-          window.NovaIcons.icon(iconFor(kind, label), 14, iconClass) +
-          escapeHtml(label) +
-          '</button>',
+        (DOCK_TONE_CLASS[action.tone] || ' action-dock__btn--info') +
+        '" type="button" data-dock="' +
+        slot +
+        '" data-action-key="' +
+        escapeHtml(action.key) +
+        '"' +
+        (inMenu ? ' role="menuitem"' : '') +
+        (action.disabled
+          ? ' disabled'
+          : ' onclick="event.stopPropagation();' + action.onclick + '"') +
+        '>' +
+        window.NovaIcons.icon(action.icon, 14, 'action-dock__icon action-dock__icon--' + iconTone) +
+        escapeHtml(action.label) +
+        '</button>'
       );
-    }
-    if (compare) {
-      mainButtons.push(
-        '<button class="action-dock__btn action-dock__btn--info" type="button" data-dock="compare">' +
-          window.NovaIcons.icon('arrow-down-up', 14, 'action-dock__icon') +
-          'Сравнить</button>',
-      );
-    }
-    if (question) {
-      mainButtons.push(
-        '<button class="action-dock__btn action-dock__btn--rework" type="button" data-dock="question">' +
-          window.NovaIcons.icon('rotate-ccw', 14, 'action-dock__icon action-dock__icon--rework') +
-          'Доработка</button>',
-      );
-    }
-    if (reject) {
-      mainButtons.push(
-        '<button class="action-dock__btn action-dock__btn--danger" type="button" data-dock="reject">' +
-          window.NovaIcons.icon('x', 14, 'action-dock__icon action-dock__icon--reject') +
-          'Отказ</button>',
-      );
-    }
+    };
+    var slotFor = function (action) {
+      return typeof nova.purchaseActionSlot === 'function'
+        ? nova.purchaseActionSlot(action, split.primaryKey)
+        : 'other';
+    };
+    var mainButtons = split.inline.map(function (action) {
+      return dockButton(action, slotFor(action), false);
+    });
+    var overflowButtons = split.overflow.map(function (action) {
+      return dockButton(action, 'other', true);
+    });
 
     var adminButtons = [];
     adminActions.forEach(function (b, i) {
@@ -2411,66 +2435,19 @@
           '</button>',
       );
     });
-    var adminMenuHtml = adminButtons.length
-      ? '<div class="action-dock__admin"><div class="row-menu"><button type="button" class="action-dock__btn action-dock__btn--icon row-menu__trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Дополнительные действия" title="Дополнительные действия" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button><div class="row-menu__list action-dock__menu-list" role="menu" hidden>' +
-        adminButtons.join('') +
-        '</div></div></div>'
-      : '';
-    // У создателя неотправленной заявки те же действия, что и в списке: правка/удаление.
-    var activeStage =
-      activeItem && typeof spStages !== 'undefined' ? spStages[activeItem.stageId] : null;
-    var activeStageName = String((activeStage && activeStage.name) || '')
-      .toLowerCase()
-      .replace(/ё/g, 'е');
-    var sentToWork =
-      !!activeItem &&
-      typeof hasBeenSentToWork === 'function' &&
-      hasBeenSentToWork(activeItem, activeStageName);
-    var isAdminDock = typeof currentRole !== 'undefined' && currentRole === 'admin';
-    var showCreatorManage =
-      activeStageName.indexOf('создание') !== -1 && (!sentToWork || isAdminDock);
-    var adminIndexBy = function (re) {
-      return showCreatorManage
-        ? adminActions.findIndex(function (b) {
-            var label = String(b.getAttribute('aria-label') || b.title || b.textContent || '');
-            return re.test(label);
-          })
-        : -1;
-    };
-    var editAdminIdx = adminIndexBy(/редакт|измен/i);
-    var deleteAdminIdx = adminIndexBy(/удал/i);
+    var adminMenuHtml =
+      overflowButtons.length || adminButtons.length
+        ? '<div class="action-dock__admin"><div class="row-menu"><button type="button" class="action-dock__btn action-dock__btn--icon row-menu__trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Дополнительные действия" title="Дополнительные действия" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button><div class="row-menu__list action-dock__menu-list" role="menu" hidden>' +
+          overflowButtons.join('') +
+          adminButtons.join('') +
+          '</div></div></div>'
+        : '';
 
-    var utilityButtons = [];
-    if (editAdminIdx >= 0) {
-      utilityButtons.push(
-        '<button class="action-dock__btn action-dock__btn--icon" type="button" data-admin="' +
-          editAdminIdx +
-          '" title="Редактировать" aria-label="Редактировать">' +
-          window.NovaIcons.icon('edit', 14) +
-          '</button>',
-      );
-    }
-    if (deleteAdminIdx >= 0) {
-      utilityButtons.push(
-        '<button class="action-dock__btn action-dock__btn--icon action-dock__btn--danger" type="button" data-admin="' +
-          deleteAdminIdx +
-          '" title="Удалить" aria-label="Удалить">' +
-          window.NovaIcons.icon('trash', 14) +
-          '</button>',
-      );
-    }
-    if (invoice || invoiceLink) {
-      utilityButtons.push(
-        '<button class="action-dock__btn" type="button" data-dock="invoice">' +
-          window.NovaIcons.icon('download', 14) +
-          'Счёт</button>',
-      );
-    }
-    utilityButtons.push(
+    var utilityButtons = [
       '<button class="action-dock__btn" type="button" data-dock="details">' +
         window.NovaIcons.icon('panel-right', 14) +
         'Детали</button>',
-    );
+    ];
 
     dock.innerHTML =
       '<div class="action-dock__main">' +
@@ -2483,27 +2460,9 @@
       adminMenuHtml +
       '</div>';
 
-    dock.querySelectorAll('[data-dock]').forEach(function (btn) {
+    dock.querySelectorAll('[data-dock="details"]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var kind = btn.getAttribute('data-dock');
-        if (kind === 'spin') {
-          spinActive();
-          return;
-        }
-        if (kind === 'details') {
-          if (typeof openViewModal === 'function') openViewModal(id);
-          return;
-        }
-        var target = null;
-        if (kind === 'main') target = main;
-        else if (kind === 'question') target = question;
-        else if (kind === 'reject') target = reject;
-        else if (kind === 'compare') target = compare;
-        else if (kind === 'invoice') target = invoice;
-        if (target) target.click();
-        else if (kind === 'invoice' && invoiceLink && invoiceLink.href) {
-          window.open(invoiceLink.href, '_blank', 'noopener');
-        }
+        if (typeof openViewModal === 'function') openViewModal(id);
       });
     });
     dock.querySelectorAll('[data-admin]').forEach(function (btn) {
@@ -2860,12 +2819,32 @@
     return nearestRepIndex(activeIdx, pos, length);
   }
 
-  // Гистерезис видимости слота: показ при <= range+0.15, скрытие при > range+0.45,
-  // между порогами сохраняется предыдущее состояние кассеты.
-  function nextSlotVisible(wasVisible, absOffset, visibleRange) {
-    if (absOffset <= visibleRange + 0.15) return true;
-    if (absOffset > visibleRange + 0.45) return false;
-    return !!wasVisible;
+  // Затухание кассеты по глубине слота: 1 при absOffset <= visibleRange,
+  // 0 при absOffset >= visibleRange + FADE_SPAN, между — smoothstep.
+  // Видимость в tick выводится из opacity > 0: кассета гаснет в ноль до
+  // скрытия и появляется из нуля, поэтому прежний «поп» на границе
+  // гистерезиса (показ на 2.15 / скрытие на 2.45) исчезает без мёртвой зоны:
+  // carouselPos идёт к цели монотонно и не осциллирует вокруг порога.
+  function slotFadeOpacity(absOffset, visibleRange, fadeSpan) {
+    if (!Number.isFinite(absOffset)) return 0;
+    var span = fadeSpan > 0 ? fadeSpan : 0.45;
+    var t = (Math.abs(absOffset) - visibleRange) / span;
+    if (t <= 0) return 1;
+    if (t >= 1) return 0;
+    return 1 - t * t * (3 - 2 * t);
+  }
+
+  // Применяет затухание ко всем материалам кассеты; значение без изменений
+  // не трогает, на границах снапится точно в 0/1 — в покое цикл доходит до idle.
+  function applySlotFade(cassette, fade) {
+    var snapped = fade <= 0 ? 0 : fade >= 1 ? 1 : fade;
+    if (cassette.lastFadeOpacity === snapped) return false;
+    cassette.lastFadeOpacity = snapped;
+    for (var i = 0; i < cassette.fadeMats.length; i += 1) {
+      cassette.fadeMats[i].opacity = snapped;
+    }
+    if (cassette.shadowMat) cassette.shadowMat.opacity = snapped * 0.78;
+    return true;
   }
 
   function detailAllowsVisible(detailOpen, heroWeight, absOffset) {
@@ -3089,7 +3068,10 @@
       var sideRotY = Math.max(-0.78, Math.min(0.78, offset * -0.32 - 0.05 * sideSign));
       var targetRotY = sideRotY * archSmooth;
 
-      cassette.slotVisible = nextSlotVisible(cassette.slotVisible, absOffset, VISIBLE_RANGE);
+      // Видимость следует за затуханием: на ~2.45 opacity уже 0, поэтому
+      // кассета гаснет до скрытия и появляется из прозрачности, без «попа».
+      var fadeOpacity = slotFadeOpacity(absOffset, VISIBLE_RANGE, FADE_SPAN);
+      cassette.slotVisible = fadeOpacity > 0;
       cassette.group.visible =
         cassette.slotVisible && detailAllowsVisible(detailOpen, heroWeight, absOffset);
 
@@ -3179,6 +3161,11 @@
         cassette.screenMat.color.setScalar(0.78 + 0.22 * glowWeight);
         cassette.lastGlow = glowWeight;
       }
+
+      // Затухание у границы диапазона — поверх приглушения по глубине выше:
+      // hero (absOffset 0) и соседи до ±2 остаются на opacity 1, дальше материалы
+      // гаснут к 0. Без изменений значения материалы не трогаем (idle-safe).
+      if (applySlotFade(cassette, fadeOpacity) && cassette.group.visible) moving = true;
     }
 
     // (Тень каждой кассеты уже выставлена выше как shadow.visible = group.visible —

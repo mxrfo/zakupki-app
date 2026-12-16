@@ -14,7 +14,17 @@ function itemVisibleInTab(tab, item, ctx) {
   const actual = context.actualFields || {};
   const settingsRef = context.settings || {};
   if (!item) return false;
-  const isCreator = String(item.createdBy) === String(user.ID);
+  // createdBy может быть техническим пользователем: реального заказчика
+  // приложение берёт из маппинга actualFields.creator (см. getCreatorInfo).
+  const creatorValue = actual.creator ? item[actual.creator] : null;
+  const creatorIds = Array.isArray(creatorValue)
+    ? creatorValue
+    : creatorValue
+      ? [creatorValue]
+      : [];
+  const isCreator =
+    String(item.createdBy) === String(user.ID) ||
+    creatorIds.some((id) => String(id) === String(user.ID));
   if (tab === 'my_requests') return isCreator;
 
   const stage = context.spStages ? context.spStages[item.stageId] : null;
@@ -70,6 +80,13 @@ function itemVisibleInTab(tab, item, ctx) {
   const paymentConfirmed = actual.paymentDate
     ? Boolean(String(item[actual.paymentDate] || '').trim())
     : false;
+  // На стадии получения заказа оплата уже состоялась по смыслу процесса, а поле
+  // «Дата оплаты» может быть не заполнено: действие «Подтвердить оплату» двигает
+  // только стадию. Без этого менеджер не видит заказ во «Входящих».
+  const isReceiptOrderStage =
+    (stageName.includes('ожидани') && stageName.includes('получ')) ||
+    (stageName.includes('получени') && stageName.includes('заказ'));
+  const paymentSettled = paymentConfirmed || isReceiptOrderStage;
 
   if (tab === 'all') {
     if (stageName.includes('создание')) return false;
@@ -117,7 +134,7 @@ function itemVisibleInTab(tab, item, ctx) {
         return false;
       }
       if (hasNeedle(['достав', 'ожидан', 'получени'])) {
-        return paymentConfirmed && (ownsDept || isAssignedManager);
+        return paymentSettled && (ownsDept || isAssignedManager);
       }
       return ownsDept || isAssignedManager;
     }
@@ -144,7 +161,17 @@ function purchaseActionFlags(item, ctx) {
   const isHead = role === 'head';
   const isManager = role === 'manager';
   const isEconRole = isAdmin || isEcon;
-  const isCreator = String(target.createdBy) === String(user.ID);
+  // createdBy может быть техническим пользователем: реального заказчика
+  // приложение берёт из маппинга actualFields.creator (см. getCreatorInfo).
+  const creatorValue = actual.creator ? target[actual.creator] : null;
+  const creatorIds = Array.isArray(creatorValue)
+    ? creatorValue
+    : creatorValue
+      ? [creatorValue]
+      : [];
+  const isCreator =
+    String(target.createdBy) === String(user.ID) ||
+    creatorIds.some((id) => String(id) === String(user.ID));
 
   const isCreation = stageName.includes('создание');
   const isCollection = stageName.includes('сбор данных');
@@ -161,6 +188,14 @@ function purchaseActionFlags(item, ctx) {
   const paymentConfirmed = actual.paymentDate
     ? Boolean(String(target[actual.paymentDate] || '').trim())
     : false;
+  // На стадии получения заказа оплата уже состоялась по смыслу процесса, а поле
+  // «Дата оплаты» может быть не заполнено: действие «Подтвердить оплату» двигает
+  // только стадию. Иначе менеджер никогда не назначит доставку, а создатель не
+  // подтвердит получение.
+  const isReceiptOrderStage =
+    (stageName.includes('ожидани') && stageName.includes('получ')) ||
+    (stageName.includes('получени') && stageName.includes('заказ'));
+  const paymentSettled = paymentConfirmed || isReceiptOrderStage;
 
   const deliveryDate = actual.deliveryDate ? target[actual.deliveryDate] : null;
   const deliveryPlace = actual.deliveryPlace ? target[actual.deliveryPlace] : null;
@@ -202,7 +237,10 @@ function purchaseActionFlags(item, ctx) {
       workflowAllowed &&
       (isAdmin || (isManager && tab !== 'all') || isHead) &&
       isDeliveryStage &&
-      paymentConfirmed,
+      paymentSettled,
+    // Создатель на стадии получения видит, что подтверждение ещё недоступно:
+    // сначала менеджер должен назначить срок и место доставки.
+    receiptPending: isCreator && isDeliveryStage && !deliveryAssigned,
     correctData:
       workflowAllowed && (isAdmin || isManager || isHead) && stageName.includes('корректировк'),
     compareSuppliers:
@@ -376,16 +414,14 @@ function novaBtnIcon(name, extraClass) {
   return window.NovaIcons.icon(name, 14, extraClass || 'ico');
 }
 
+// В 2D (карточка и таблица) доступ только к edit/select: просмотр
+// сохранённого сравнения здесь не рендерим, он живёт в buildPurchaseActions.
 function renderSupplierComparisonActions(item, safeId, isEconUI, isMgrUI) {
   if (!isSupplierComparisonRequested(item)) return '';
   let buttons = '';
   const comparison = readSupplierComparisonForRender(item);
-  const saved = hasSavedSupplierComparison(item);
   if (isMgrUI) {
     buttons += `<button type="button" class="btn btn-sm btn-info purchase-card__btn--info" title="Сравнить поставщиков" onclick="event.stopPropagation(); openSupplierComparison(${safeId}, 'edit')">${novaBtnIcon('arrow-down-up', 'purchase-card__btn-icon--info')}<span>Сравнить поставщиков</span></button>`;
-    if (saved) {
-      buttons += `<button type="button" class="btn btn-sm" title="Просмотреть сравнение" onclick="event.stopPropagation(); openSupplierComparisonView(${safeId})">${novaBtnIcon('file-text')}<span>Просмотреть сравнение</span></button>`;
-    }
   }
   if (
     isEconUI &&
@@ -1120,6 +1156,9 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
       if (actionFlags.deliveryAssigned && isReceiptStage(stName)) {
         buttonsHtml += `<span class="purchase-card__pill purchase-card__pill--delivery" role="status">${novaBtnIcon('truck')}<span>Доставка назначена</span></span>`;
       }
+      if (actionFlags.receiptPending) {
+        buttonsHtml += `<span class="purchase-card__pill purchase-card__pill--delivery" role="status" title="Подтверждение получения станет доступно после назначения доставки">${novaBtnIcon('truck')}<span>Ожидает доставки</span></span>`;
+      }
       if (isMgrUI || isEconUI || isHeadUI) {
         if (actionFlags.fillData && !dataSent) {
           buttonsHtml += `<button type="button" class="btn purchase-card__btn--stage-soft" onclick="event.stopPropagation(); openDataModal(${safeId})">${novaBtnIcon('edit', 'purchase-card__btn-icon--stage-soft')}<span>Заполнить</span></button>`;
@@ -1501,6 +1540,9 @@ function renderTable(container, filtered) {
     }
     if (actionFlags.confirmReceipt) {
       buttonsHtml += `<button class="btn btn-sm" title="Подтвердить получение" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')">Подтвердить</button>`;
+    }
+    if (actionFlags.receiptPending) {
+      buttonsHtml += `<button class="btn btn-sm" type="button" disabled title="Сначала назначьте доставку">Подтвердить</button>`;
     }
     if (isMgrUI || isEconUI || isHeadUI) {
       if (actionFlags.fillData && !dataSent) {

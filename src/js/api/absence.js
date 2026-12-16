@@ -1,9 +1,28 @@
 // js/api/absence.js — Проверка отсутствий сотрудников
 
 const ABSENCE_PAGE_SIZE = 50;
+const IM_ABSENT_CHUNK_SIZE = 50;
+const USER_LOAD_DEADLINE_MS = 300000;
+// Watchdog для блокирующей загрузки при старте приложения (init.js): если
+// страницы перестали приносить прогресс или загрузка идёт дольше абсолютного
+// лимита — приложение открывается с тем, что успело загрузиться.
+const USER_LOAD_STALL_MS = 45000;
+const USER_LOAD_MAX_WAIT_MS = 180000;
+// Сколько подряд страниц подряд могут не давать ни одного нового уникального
+// сотрудника, прежде чем пагинация признаётся зависшей (портал отдаёт
+// пересекающиеся окна, а next/more продолжают обещать дальше).
+const MAX_STAGNANT_PAGES = 2;
+const USER_PARTIAL_CACHE_KEY = 'b24_users_partial_v1';
+const USER_PARTIAL_CACHE_TTL_MS = 30 * 60 * 1000;
+const USER_PARTIAL_SAVE_EVERY_PAGES = 5;
 let lastAbsenceCheckError = '';
 let lastAbsenceCheckSummary = null;
 let lastUserLoadError = '';
+let lastUserLoadTotal = null;
+let lastUserLoadCount = 0;
+let lastUserLoadComplete = true;
+let lastUserLoadLoading = false;
+let absenceCheckInFlight = false;
 
 function isUserAccountActive(user) {
   if (!user || user.ACTIVE === undefined || user.ACTIVE === null) return true;
@@ -20,7 +39,7 @@ function isUserUnavailable(userId) {
   return !!u && !isUserAccountActive(u);
 }
 
-function refreshUnavailableUsers(done) {
+function refreshUnavailableUsers(done, onProgress) {
   done = done || function () {};
   const today = new Date().toISOString().slice(0, 10);
   let checkedToday = false;
@@ -34,10 +53,10 @@ function refreshUnavailableUsers(done) {
     logAction('Отсутствия уже обновлены сегодня', 'info');
     return done(true);
   }
-  runAbsenceCheck(done);
+  runAbsenceCheck(done, onProgress);
 }
 
-function refreshUnavailableUsersForce(done) {
+function refreshUnavailableUsersForce(done, onProgress) {
   done = done || function () {};
   try {
     localStorage.removeItem('b24_absence_check_date');
@@ -45,7 +64,7 @@ function refreshUnavailableUsersForce(done) {
     if (typeof logAction === 'function')
       logAction('Ошибка сброса cache проверки отсутствий', 'error');
   }
-  runAbsenceCheck(done);
+  runAbsenceCheck(done, onProgress);
 }
 
 function parseAbsenceDate(value) {
@@ -143,7 +162,13 @@ function matchesAdminSearch(text, query) {
   return needle.split(/\s+/).every((token) => haystack.includes(token));
 }
 
-const USER_PAGE_TIMEOUT_MS = 30000;
+// Страница user.get (50 строк, минимальный select) на живом портале обычно
+// укладывается в секунды; 20 с — запас на медленный портал/VPN без вечного ожидания.
+const USER_PAGE_TIMEOUT_MS = 20000;
+// 3 попытки на страницу (1 основная + 2 повтора) с растущей паузой: переживаем
+// единичный таймаут/429 портала, но не долбим его бесконечно.
+const USER_PAGE_MAX_ATTEMPTS = 3;
+const USER_PAGE_RETRY_BASE_MS = 300;
 const MAX_USER_PAGES = 1000;
 
 function logUserGet(source, event, details, type) {
@@ -155,23 +180,425 @@ function logUserGet(source, event, details, type) {
     logAction('[user.get][' + source + '] ' + event + suffix, type || 'info');
 }
 
-function fetchAllBitrixUsers(select, onSuccess, onError, source) {
-  const users = [];
-  const requestedPages = new Set();
+function scheduleAfter(delayMs, fn) {
+  if (typeof setTimeout === 'function') setTimeout(fn, delayMs);
+  else fn();
+}
+
+// Отдаём управление event loop между страницами/чанкками: основной поток
+// успевает перерисоваться, а портал не получает пачку запросов подряд без паузы.
+function yieldToEventLoop(fn) {
+  scheduleAfter(0, fn);
+}
+
+function isRetryableLoadError(kind) {
+  return ['timeout', 'transport', 'api', 'invalid-response', 'sync', 'exception'].includes(kind);
+}
+
+// attempt — номер уже провалившейся попытки (1-based): 300 мс, 600 мс, 1200 мс...
+function getPageRetryDelayMs(attempt) {
+  const safeAttempt = typeof attempt === 'number' && attempt > 0 ? Math.floor(attempt) : 1;
+  return USER_PAGE_RETRY_BASE_MS * Math.pow(2, safeAttempt - 1);
+}
+
+function chunkArray(list, size) {
+  const safeSize =
+    typeof size === 'number' && Number.isFinite(size) && size > 0 ? Math.floor(size) : 50;
+  const arr = Array.isArray(list) ? list : [];
+  const chunks = [];
+  for (let i = 0; i < arr.length; i += safeSize) chunks.push(arr.slice(i, i + safeSize));
+  return chunks;
+}
+
+function formatUserLoadProgress(loaded, total) {
+  const loadedCount =
+    typeof loaded === 'number' && Number.isFinite(loaded) && loaded > 0 ? loaded : 0;
+  if (typeof total === 'number' && Number.isFinite(total) && total > 0)
+    return loadedCount + ' из ' + total;
+  return String(loadedCount);
+}
+
+// Чистая проверка для watchdog-а в init.js: загрузка «зависла», если с момента
+// последнего прогресса прошло больше USER_LOAD_STALL_MS или весь запуск —
+// дольше USER_LOAD_MAX_WAIT_MS, даже если прогресс формально идёт.
+function isUserLoadStalled(startedAt, lastProgressAt, now) {
+  const currentTime = typeof now === 'number' ? now : Date.now();
+  if (typeof startedAt === 'number' && currentTime - startedAt > USER_LOAD_MAX_WAIT_MS) return true;
+  if (typeof lastProgressAt === 'number' && currentTime - lastProgressAt > USER_LOAD_STALL_MS)
+    return true;
+  return false;
+}
+
+function partialUsersSelectKey(select) {
+  return (Array.isArray(select) ? select : []).join(',');
+}
+
+function makePartialUsersState(select, users, nextStart, total, savedAt, pageStep, walkState) {
+  const mode = walkState && walkState.mode === 'id' ? 'id' : 'start';
+  return {
+    v: 1,
+    selectKey: partialUsersSelectKey(select),
+    users: Array.isArray(users) ? users : [],
+    nextStart: nextStart,
+    total: total === undefined ? null : total,
+    pageStep:
+      typeof pageStep === 'number' && Number.isFinite(pageStep) && pageStep > 0
+        ? Math.floor(pageStep)
+        : null,
+    mode: mode,
+    anchorId:
+      mode === 'id' &&
+      walkState &&
+      typeof walkState.anchorId === 'number' &&
+      Number.isFinite(walkState.anchorId) &&
+      walkState.anchorId >= 0
+        ? walkState.anchorId
+        : null,
+    savedAt: typeof savedAt === 'number' ? savedAt : Date.now(),
+  };
+}
+
+// Максимальный числовой ID страницы (ID могут быть строками или числами).
+function getPageMaxId(page) {
+  if (!Array.isArray(page)) return null;
+  let maxId = null;
+  page.forEach((u) => {
+    if (!u || u.ID === undefined || u.ID === null) return;
+    const numericId = Number(u.ID);
+    if (Number.isFinite(numericId) && (maxId === null || numericId > maxId)) maxId = numericId;
+  });
+  return maxId;
+}
+
+// Параметры user.get для ID-обхода: фильтр по возрастанию ID вместо start.
+// Некоторые порталы/прокси игнорируют start, но оператор '>ID' поддерживают.
+function buildIdWalkParams(select, anchorId) {
+  const filter = { ACTIVE: true };
+  if (typeof anchorId === 'number' && Number.isFinite(anchorId) && anchorId >= 0)
+    filter['>ID'] = anchorId;
+  return { filter: filter, select: select, order: { ID: 'ASC' } };
+}
+
+function parsePartialUsersState(raw, select, now) {
+  let parsed = raw;
+  try {
+    if (typeof raw === 'string') parsed = JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+  if (!parsed || typeof parsed !== 'object' || parsed.v !== 1) return null;
+  if (parsed.selectKey !== partialUsersSelectKey(select)) return null;
+  if (!Array.isArray(parsed.users)) return null;
+  const total =
+    typeof parsed.total === 'number' && Number.isFinite(parsed.total) && parsed.total >= 0
+      ? parsed.total
+      : null;
+  const pageStep =
+    typeof parsed.pageStep === 'number' && Number.isFinite(parsed.pageStep) && parsed.pageStep > 0
+      ? Math.floor(parsed.pageStep)
+      : ABSENCE_PAGE_SIZE;
+  const mode = parsed.mode === 'id' ? 'id' : 'start';
+  if (mode === 'id') {
+    // ID-обход: nextStart не используется, якорь обязан быть валидным целым >= 0.
+    if (
+      typeof parsed.anchorId !== 'number' ||
+      !Number.isFinite(parsed.anchorId) ||
+      parsed.anchorId < 0
+    )
+      return null;
+  } else {
+    // Отравленный resume (например, start=9200 при total=64 из сломанной
+    // версии) выбрасываем: start должен быть целым кратным шагу страницы
+    // и строго меньше total, иначе продолжаем с нуля.
+    if (
+      typeof parsed.nextStart !== 'number' ||
+      !Number.isFinite(parsed.nextStart) ||
+      !Number.isInteger(parsed.nextStart) ||
+      parsed.nextStart <= 0 ||
+      parsed.nextStart % pageStep !== 0 ||
+      (total !== null && parsed.nextStart >= total)
+    )
+      return null;
+  }
+  const currentTime = typeof now === 'number' ? now : Date.now();
+  if (typeof parsed.savedAt !== 'number' || parsed.savedAt > currentTime) return null;
+  if (currentTime - parsed.savedAt > USER_PARTIAL_CACHE_TTL_MS) return null;
+  return {
+    users: parsed.users.filter((u) => u && u.ID !== undefined && u.ID !== null),
+    nextStart: typeof parsed.nextStart === 'number' ? parsed.nextStart : 0,
+    total: total,
+    pageStep: pageStep,
+    mode: mode,
+    anchorId:
+      mode === 'id' &&
+      typeof parsed.anchorId === 'number' &&
+      Number.isFinite(parsed.anchorId) &&
+      parsed.anchorId >= 0
+        ? parsed.anchorId
+        : null,
+    savedAt: parsed.savedAt,
+  };
+}
+
+function readPartialUsersState(select) {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    return parsePartialUsersState(localStorage.getItem(USER_PARTIAL_CACHE_KEY), select);
+  } catch (e) {
+    return null;
+  }
+}
+
+function savePartialUsersState(state) {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(USER_PARTIAL_CACHE_KEY, JSON.stringify(state));
+  } catch (e) {
+    if (typeof logAction === 'function')
+      logAction('Не удалось сохранить частичный кэш сотрудников', 'error');
+  }
+}
+
+function clearPartialUsersState() {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.removeItem(USER_PARTIAL_CACHE_KEY);
+  } catch (e) {}
+}
+
+// Один REST-вызов с таймаутом (bx24CallWithTimeout, а если его нет — BX24.callMethod)
+// и повторами с backoff. callback(res, null) при успехе, callback(null, {message, kind})
+// после исчерпания попыток. Каждый ответ обрабатывается ровно один раз (settled),
+// поэтому поздний ответ после таймаута не задвоит страницу.
+function callBitrixWithRetry(method, params, timeoutMs, maxAttempts, callback) {
+  const attemptsLimit = maxAttempts && maxAttempts > 0 ? Math.floor(maxAttempts) : 1;
+  let attempt = 0;
+  let finished = false;
+
+  function finish(res, failure) {
+    if (finished) return;
+    finished = true;
+    callback(res, failure);
+  }
+
+  function failOrRetry(message, kind) {
+    if (attempt < attemptsLimit && isRetryableLoadError(kind)) {
+      const delayMs = getPageRetryDelayMs(attempt);
+      if (typeof logAction === 'function')
+        logAction(
+          '[bitrix-retry] ' +
+            method +
+            ' попытка ' +
+            attempt +
+            ' не удалась (' +
+            (kind || 'error') +
+            '), повтор через ' +
+            delayMs +
+            ' мс: ' +
+            message,
+          'info',
+        );
+      scheduleAfter(delayMs, tryOnce);
+    } else {
+      finish(null, { message: message, kind: kind || 'exception' });
+    }
+  }
+
+  function tryOnce() {
+    attempt++;
+    let settled = false;
+    function handle(res, transportError) {
+      if (settled || finished) return;
+      settled = true;
+      try {
+        if (transportError) {
+          failOrRetry(
+            transportError === 'timeout' ? 'Таймаут запроса ' + method : String(transportError),
+            transportError === 'timeout' ? 'timeout' : 'transport',
+          );
+          return;
+        }
+        if (!res || typeof res.error !== 'function') {
+          failOrRetry('Пустой ответ Bitrix24 (' + method + ')', 'invalid-response');
+          return;
+        }
+        if (res.error()) {
+          failOrRetry(getApiErrorMessage(res), 'api');
+          return;
+        }
+        finish(res, null);
+      } catch (e) {
+        failOrRetry(e && e.message ? e.message : String(e), 'exception');
+      }
+    }
+    try {
+      if (typeof bx24CallWithTimeout === 'function') {
+        bx24CallWithTimeout(method, params, handle, timeoutMs);
+      } else {
+        BX24.callMethod(method, params, function (res) {
+          handle(res, null);
+        });
+      }
+    } catch (e) {
+      if (!settled) {
+        settled = true;
+        failOrRetry(e && e.message ? e.message : String(e), 'sync');
+      }
+    }
+  }
+
+  tryOnce();
+}
+
+function fetchAllBitrixUsers(select, onSuccess, onError, source, onProgress) {
+  // Серверный filter.ACTIVE: портал отдаёт только активных — уволенные не
+  // занимают страницы и не раздувают список. Текущего пользователя при
+  // необходимости добавит init.js (mergeCurrentUserIntoList) на клиенте.
+  const effectiveSelect = select || [
+    'ID',
+    'NAME',
+    'LAST_NAME',
+    'SECOND_NAME',
+    'UF_DEPARTMENT',
+    'ACTIVE',
+    'EMAIL',
+  ];
   const sourceName = source || 'users';
   const startedAt = Date.now();
-  let currentStart = 0;
   onError = onError || function () {};
   onSuccess = onSuccess || function () {};
 
-  function fail(message, kind) {
-    lastUserLoadError = message || 'Не удалось загрузить сотрудников';
+  // Инкрементальный кэш: прошлый незавершённый запуск продолжается с места обрыва,
+  // а не грузится заново. Частичный список никогда не помечается complete.
+  const resumed = readPartialUsersState(effectiveSelect);
+  // Частичный кэш мог быть записан старой версией без серверного фильтра:
+  // неактивных из него в новый справочник не переносим.
+  const users = resumed ? resumed.users.filter(isUserAccountActive) : [];
+  const loadedIds = new Set();
+  users.forEach((u) => {
+    if (u && u.ID !== undefined && u.ID !== null) loadedIds.add(String(u.ID));
+  });
+  const requestedPages = new Set();
+  let currentStart = resumed ? resumed.nextStart : 0;
+  let lastKnownTotal = resumed ? resumed.total : null;
+  let pagesSincePartialSave = 0;
+  let stagnantPages = 0;
+  let emptyStreak = 0;
+  // Шаг детерминированного обхода = фактическая длина первой страницы.
+  // При resume длина первой страницы неизвестна — серверный размер 50.
+  let pageStep = resumed ? resumed.pageStep || ABSENCE_PAGE_SIZE : null;
+  // Обход по ID-фильтру (>ID) — включается, когда портал игнорирует start:
+  // страница при новом start возвращает только уже загруженных.
+  let walkMode = resumed && resumed.mode === 'id' ? 'id' : 'start';
+  let idAnchor = resumed && typeof resumed.anchorId === 'number' ? resumed.anchorId : null;
+  let maxIdSoFar = getPageMaxId(users);
+  // Ровно один терминальный callback на всю загрузку — на любом пути,
+  // включая дедлайн, стагнацию и поздние ответы после таймаута.
+  let loadSettled = false;
+
+  lastUserLoadLoading = true;
+  lastUserLoadComplete = false;
+  lastUserLoadError = '';
+  lastUserLoadCount = loadedIds.size;
+  lastUserLoadTotal = lastKnownTotal;
+
+  function notifyProgress() {
+    lastUserLoadCount = loadedIds.size;
+    lastUserLoadTotal = lastKnownTotal;
+    if (typeof onProgress !== 'function') return;
+    try {
+      onProgress({
+        loaded: loadedIds.size,
+        total: lastKnownTotal,
+        loading: true,
+        complete: false,
+        // Копия: внутренний массив продолжит расти со следующими страницами.
+        users: trimUsersToTotal(users, null).slice(),
+      });
+    } catch (e) {
+      if (typeof logAction === 'function')
+        logAction(
+          '[user.get][' + sourceName + '] progress callback error: ' + (e && e.message),
+          'error',
+        );
+    }
+  }
+
+  function savePartialForNextPage(nextStart) {
+    pagesSincePartialSave++;
+    if (pagesSincePartialSave < USER_PARTIAL_SAVE_EVERY_PAGES) return;
+    pagesSincePartialSave = 0;
+    savePartialUsersState(
+      makePartialUsersState(
+        effectiveSelect,
+        users.slice(),
+        nextStart,
+        lastKnownTotal,
+        undefined,
+        pageStep,
+        {
+          mode: walkMode,
+          anchorId: idAnchor,
+        },
+      ),
+    );
+  }
+
+  function finishLoad(total, reason, resumeStart) {
+    if (loadSettled) return;
+    loadSettled = true;
+    lastUserLoadLoading = false;
+    const resultUsers = trimUsersToTotal(users, total);
+    const effectiveTotal = total === null || total === undefined ? lastKnownTotal : total;
+    lastUserLoadCount = resultUsers.length;
+    lastUserLoadTotal = effectiveTotal;
+    lastUserLoadComplete =
+      !reason && (effectiveTotal === null || resultUsers.length >= effectiveTotal);
+    lastUserLoadError = reason
+      ? reason
+      : lastUserLoadComplete
+        ? ''
+        : 'Bitrix24 вернул ' + resultUsers.length + ' из ' + lastUserLoadTotal + ' сотрудников';
+    if (lastUserLoadComplete) {
+      clearPartialUsersState();
+    } else if (resumeStart && resumeStart > 0 && resultUsers.length > 0) {
+      savePartialUsersState(
+        makePartialUsersState(
+          effectiveSelect,
+          resultUsers,
+          resumeStart,
+          lastUserLoadTotal,
+          undefined,
+          pageStep,
+          { mode: walkMode, anchorId: idAnchor },
+        ),
+      );
+    }
     logUserGet(
       sourceName,
-      'error',
+      lastUserLoadComplete ? 'success' : 'incomplete',
+      {
+        pages: requestedPages.size,
+        usersLoaded: resultUsers.length,
+        total: lastUserLoadTotal,
+        message: lastUserLoadError || null,
+        elapsedMs: Date.now() - startedAt,
+      },
+      lastUserLoadComplete ? 'info' : 'error',
+    );
+    onSuccess(resultUsers);
+  }
+
+  // Терминальная ошибка: если хоть что-то загружено — честный частичный результат
+  // через onSuccess (complete=false, текст ошибки), а не потеря данных в onError.
+  function failTerminal(message, kind) {
+    if (loadSettled) return;
+    logUserGet(
+      sourceName,
+      users.length > 0 ? 'partial-after-error' : 'error',
       {
         kind: kind || 'exception',
-        message: lastUserLoadError,
+        message: message || 'Не удалось загрузить сотрудников',
         page: requestedPages.size,
         start: currentStart,
         usersLoaded: users.length,
@@ -180,25 +607,45 @@ function fetchAllBitrixUsers(select, onSuccess, onError, source) {
       },
       'error',
     );
+    if (users.length > 0) {
+      finishLoad(
+        lastKnownTotal,
+        message || 'Не удалось загрузить сотрудников',
+        currentStart > 0 ? currentStart : null,
+      );
+      return;
+    }
+    loadSettled = true;
+    lastUserLoadLoading = false;
+    lastUserLoadError = message || 'Не удалось загрузить сотрудников';
+    lastUserLoadComplete = false;
+    lastUserLoadCount = 0;
+    lastUserLoadTotal = lastKnownTotal;
+    clearPartialUsersState();
     onError(lastUserLoadError);
   }
 
   function requestPage(start) {
+    if (loadSettled) return;
     currentStart = start;
     if (requestedPages.has(start)) {
-      fail('Повторная страница пользователей: start=' + start, 'pagination');
+      failTerminal('Повторная страница пользователей: start=' + start, 'pagination');
       return;
     }
     if (requestedPages.size >= MAX_USER_PAGES) {
-      fail('Превышен лимит страниц пользователей: ' + MAX_USER_PAGES, 'page-limit');
+      failTerminal('Превышен лимит страниц пользователей: ' + MAX_USER_PAGES, 'page-limit');
+      return;
+    }
+    if (Date.now() - startedAt > USER_LOAD_DEADLINE_MS) {
+      failTerminal(
+        'Превышен общий лимит времени загрузки сотрудников: загружено ' +
+          formatUserLoadProgress(loadedIds.size, lastKnownTotal),
+        'deadline',
+      );
       return;
     }
     requestedPages.add(start);
-    const params = {
-      filter: { ACTIVE: true },
-      select: select || ['ID', 'NAME', 'LAST_NAME', 'UF_DEPARTMENT', 'ACTIVE'],
-      start,
-    };
+    const params = { filter: { ACTIVE: true }, select: effectiveSelect, start };
     const pageStartedAt = Date.now();
     logUserGet(sourceName, 'request', {
       page: requestedPages.size,
@@ -207,79 +654,298 @@ function fetchAllBitrixUsers(select, onSuccess, onError, source) {
       elapsedMs: pageStartedAt - startedAt,
     });
 
-    function handleResponse(res, transportError) {
-      try {
-        if (transportError) {
-          fail(
-            transportError === 'timeout'
-              ? 'Таймаут загрузки страницы пользователей: start=' + start
-              : String(transportError),
-            transportError === 'timeout' ? 'timeout' : 'transport',
-          );
+    callBitrixWithRetry(
+      'user.get',
+      params,
+      USER_PAGE_TIMEOUT_MS,
+      USER_PAGE_MAX_ATTEMPTS,
+      function (res, failure) {
+        if (loadSettled) return;
+        if (failure) {
+          failTerminal(failure.message, failure.kind);
           return;
         }
-        if (!res || typeof res.error !== 'function') {
-          fail('Пустой ответ Bitrix24', 'invalid-response');
-          return;
-        }
-        if (res.error()) {
-          fail(getApiErrorMessage(res), 'api');
-          return;
-        }
-        const rawPage = res.data();
-        const page = Array.isArray(rawPage) ? rawPage : [];
-        users.push(...page);
-        const nextStart = getNextPageStart(res, start, users.length);
-        let total;
-        let more;
         try {
-          if (typeof res.total === 'function') total = res.total();
-        } catch (e) {}
-        try {
-          if (typeof res.more === 'function') more = res.more();
-        } catch (e) {}
-        logUserGet(sourceName, 'page', {
-          page: requestedPages.size,
-          start,
-          pageLength: page.length,
-          usersLoaded: users.length,
-          nextStart: nextStart === null ? null : nextStart,
-          total: total === undefined ? null : total,
-          more: more === undefined ? null : more,
-          pageMs: Date.now() - pageStartedAt,
-          elapsedMs: Date.now() - startedAt,
-        });
-        if (nextStart === null || nextStart === undefined) {
-          lastUserLoadError = '';
-          const resultUsers = trimUsersToTotal(users, getResponseTotal(res));
-          logUserGet(sourceName, 'success', {
-            pages: requestedPages.size,
-            usersLoaded: resultUsers.length,
+          const rawPage = res.data();
+          const page = Array.isArray(rawPage) ? rawPage : [];
+          const uniqueBeforePage = loadedIds.size;
+          page.forEach((u) => {
+            if (u && u.ID !== undefined && u.ID !== null) loadedIds.add(String(u.ID));
+          });
+          // Детерминированный обход по смещениям: next()/more() — только
+          // подсказка, не условие остановки. Шаг = фактическая длина первой
+          // страницы; идём start+=шаг, пока не набран total уникальных,
+          // не получено две пустые страницы подряд или две страницы подряд
+          // без новых уникальных (признак «start игнорируется транспортом»).
+          const newUniqueCount = loadedIds.size - uniqueBeforePage;
+          if (newUniqueCount > 0) stagnantPages = 0;
+          else stagnantPages++;
+          if (page.length === 0) emptyStreak++;
+          else emptyStreak = 0;
+          if (page.length > 0 && pageStep === null) pageStep = page.length;
+          const pageMaxId = getPageMaxId(page);
+          if (pageMaxId !== null && (maxIdSoFar === null || pageMaxId > maxIdSoFar))
+            maxIdSoFar = pageMaxId;
+          users.push(...page);
+          const total = getResponseTotal(res);
+          if (total !== null) lastKnownTotal = total;
+          const hintNextStart = getNextPageStart(res, start, loadedIds.size, page.length);
+          const step = pageStep || ABSENCE_PAGE_SIZE;
+          const deterministicNextStart = start + step;
+          const reachedTotal =
+            lastKnownTotal !== null &&
+            loadedIds.size >= lastKnownTotal &&
+            (lastKnownTotal > 0 || page.length === 0);
+          let more;
+          try {
+            if (typeof res.more === 'function') more = res.more();
+          } catch (e) {}
+          const pageId = (u) => (u && u.ID !== undefined && u.ID !== null ? String(u.ID) : null);
+          logUserGet(sourceName, 'page', {
+            page: requestedPages.size,
+            start,
+            pageLength: page.length,
+            firstId: page.length ? pageId(page[0]) : null,
+            lastId: page.length ? pageId(page[page.length - 1]) : null,
+            pageMaxId: pageMaxId,
+            newUniqueUsers: newUniqueCount,
+            usersLoaded: users.length,
+            uniqueUsers: loadedIds.size,
+            nextStart: hintNextStart,
+            deterministicNextStart: deterministicNextStart,
+            total: total,
+            more: more === undefined ? null : more,
+            pageMs: Date.now() - pageStartedAt,
             elapsedMs: Date.now() - startedAt,
           });
-          onSuccess(resultUsers);
-        } else if (page.length === 0) {
-          fail('Пустая страница пользователей при признаке следующей страницы', 'empty-page');
-        } else if (nextStart <= start) {
-          fail('Некорректная пагинация пользователей', 'pagination');
-        } else requestPage(nextStart);
-      } catch (e) {
-        fail(e && e.message ? e.message : String(e), 'exception');
-      }
-    }
 
-    try {
-      if (typeof bx24CallWithTimeout === 'function') {
-        bx24CallWithTimeout('user.get', params, handleResponse, USER_PAGE_TIMEOUT_MS);
-      } else {
-        BX24.callMethod('user.get', params, handleResponse);
-      }
-    } catch (e) {
-      fail(e && e.message ? e.message : String(e), 'sync');
-    }
+          if (reachedTotal) {
+            finishLoad(total);
+          } else if (emptyStreak >= 2) {
+            finishLoad(
+              total,
+              'Две пустые страницы подряд при детерминированном обходе: загружено ' +
+                formatUserLoadProgress(loadedIds.size, lastKnownTotal),
+              deterministicNextStart,
+            );
+          } else if (page.length > 0 && newUniqueCount === 0 && walkMode === 'start') {
+            // Живой сигнал с портала: на разные start приходят одни и те же
+            // ID — портал/транспорт игнорирует параметр start. Не долбим
+            // смещения дальше: переключаемся на обход фильтром >ID.
+            if (maxIdSoFar === null) {
+              finishLoad(
+                total,
+                'Портал не принимает параметр start и не отдаёт числовые ID для ID-обхода: загружено ' +
+                  formatUserLoadProgress(loadedIds.size, lastKnownTotal) +
+                  '. См. логи [user.get]',
+                deterministicNextStart,
+              );
+            } else {
+              walkMode = 'id';
+              idAnchor = maxIdSoFar;
+              logUserGet(sourceName, 'switch-id-walk', {
+                fromStart: start,
+                anchorId: idAnchor,
+                pageLength: page.length,
+                newUniqueUsers: newUniqueCount,
+                uniqueUsers: loadedIds.size,
+                total: lastKnownTotal,
+              });
+              notifyProgress();
+              yieldToEventLoop(function () {
+                requestIdPage();
+              });
+            }
+          } else if (
+            page.length > 0 &&
+            newUniqueCount === 0 &&
+            stagnantPages >= MAX_STAGNANT_PAGES
+          ) {
+            finishLoad(
+              total,
+              'Портал не принимает параметр start: разные start возвращают одних и тех же сотрудников, загружено ' +
+                formatUserLoadProgress(loadedIds.size, lastKnownTotal) +
+                '. См. логи [user.get]',
+              deterministicNextStart,
+            );
+          } else {
+            let effectiveNextStart = deterministicNextStart;
+            if (hintNextStart !== null && hintNextStart > effectiveNextStart)
+              effectiveNextStart = hintNextStart;
+            if (effectiveNextStart <= start || requestedPages.has(effectiveNextStart)) {
+              effectiveNextStart = getRescueNextStart(start, page.length);
+            }
+            if (effectiveNextStart <= start || requestedPages.has(effectiveNextStart)) {
+              finishLoad(
+                total,
+                'Не удалось продвинуть пагинацию пользователей: загружено ' +
+                  formatUserLoadProgress(loadedIds.size, lastKnownTotal),
+                start,
+              );
+              return;
+            }
+            if (effectiveNextStart !== hintNextStart) {
+              logUserGet(sourceName, 'det-next', {
+                fromStart: start,
+                deterministicNextStart: deterministicNextStart,
+                hintNextStart: hintNextStart,
+                effectiveNextStart: effectiveNextStart,
+                pageStep: step,
+                pageLength: page.length,
+                newUniqueUsers: newUniqueCount,
+                uniqueUsers: loadedIds.size,
+                total: lastKnownTotal,
+              });
+            }
+            notifyProgress();
+            savePartialForNextPage(effectiveNextStart);
+            yieldToEventLoop(function () {
+              requestPage(effectiveNextStart);
+            });
+          }
+        } catch (e) {
+          failTerminal(e && e.message ? e.message : String(e), 'exception');
+        }
+      },
+    );
   }
 
-  requestPage(0);
+  // ID-обход: фильтр '>ID' вместо start. total() под фильтром — остаток
+  // по фильтру, не общий размер: для trim/complete не используем, критерий
+  // конца — пустая или короткая страница либо набран исходный total.
+  function requestIdPage() {
+    if (loadSettled) return;
+    if (requestedPages.size >= MAX_USER_PAGES) {
+      failTerminal('Превышен лимит страниц пользователей: ' + MAX_USER_PAGES, 'page-limit');
+      return;
+    }
+    if (Date.now() - startedAt > USER_LOAD_DEADLINE_MS) {
+      failTerminal(
+        'Превышен общий лимит времени загрузки сотрудников: загружено ' +
+          formatUserLoadProgress(loadedIds.size, lastKnownTotal),
+        'deadline',
+      );
+      return;
+    }
+    const anchorKey = 'id:' + idAnchor;
+    if (requestedPages.has(anchorKey)) {
+      failTerminal('Повторный ID-якорь: ' + idAnchor, 'pagination');
+      return;
+    }
+    requestedPages.add(anchorKey);
+    const params = buildIdWalkParams(effectiveSelect, idAnchor);
+    const pageStartedAt = Date.now();
+    logUserGet(sourceName, 'id-request', {
+      anchor: idAnchor,
+      params,
+      timeoutMs: USER_PAGE_TIMEOUT_MS,
+      elapsedMs: pageStartedAt - startedAt,
+    });
+    callBitrixWithRetry(
+      'user.get',
+      params,
+      USER_PAGE_TIMEOUT_MS,
+      USER_PAGE_MAX_ATTEMPTS,
+      function (res, failure) {
+        if (loadSettled) return;
+        if (failure) {
+          failTerminal(failure.message, failure.kind);
+          return;
+        }
+        try {
+          const rawPage = res.data();
+          const page = Array.isArray(rawPage) ? rawPage : [];
+          const uniqueBeforePage = loadedIds.size;
+          page.forEach((u) => {
+            if (u && u.ID !== undefined && u.ID !== null) loadedIds.add(String(u.ID));
+          });
+          const newUniqueCount = loadedIds.size - uniqueBeforePage;
+          const pageMaxId = getPageMaxId(page);
+          const anchorBefore = idAnchor;
+          const pageId = (u) => (u && u.ID !== undefined && u.ID !== null ? String(u.ID) : null);
+          logUserGet(sourceName, 'id-page', {
+            maxIdFrom: anchorBefore,
+            maxIdTo: pageMaxId,
+            pageLength: page.length,
+            firstId: page.length ? pageId(page[0]) : null,
+            lastId: page.length ? pageId(page[page.length - 1]) : null,
+            newUniqueUsers: newUniqueCount,
+            uniqueUsers: loadedIds.size,
+            filteredTotal: getResponseTotal(res),
+            pageMs: Date.now() - pageStartedAt,
+            elapsedMs: Date.now() - startedAt,
+          });
+          users.push(...page);
+          if (page.length === 0) {
+            if (lastKnownTotal !== null && loadedIds.size < lastKnownTotal) {
+              finishLoad(
+                lastKnownTotal,
+                'ID-обход завершился пустой страницей, но загружено ' +
+                  formatUserLoadProgress(loadedIds.size, lastKnownTotal),
+                null,
+              );
+            } else {
+              finishLoad(lastKnownTotal);
+            }
+            return;
+          }
+          if (pageMaxId === null || pageMaxId <= anchorBefore) {
+            finishLoad(
+              lastKnownTotal,
+              'Портал игнорирует фильтр по ID (>ID): max ID ответа (' +
+                pageMaxId +
+                ') не больше якоря (' +
+                anchorBefore +
+                '), загружено ' +
+                formatUserLoadProgress(loadedIds.size, lastKnownTotal) +
+                '. См. логи [user.get]',
+              null,
+            );
+            return;
+          }
+          idAnchor = pageMaxId;
+          if (maxIdSoFar === null || pageMaxId > maxIdSoFar) maxIdSoFar = pageMaxId;
+          const reachedDirectoryTotal =
+            lastKnownTotal !== null && lastKnownTotal > 0 && loadedIds.size >= lastKnownTotal;
+          const step = pageStep || ABSENCE_PAGE_SIZE;
+          if (reachedDirectoryTotal || page.length < step) {
+            finishLoad(lastKnownTotal);
+            return;
+          }
+          notifyProgress();
+          savePartialUsersState(
+            makePartialUsersState(
+              effectiveSelect,
+              users.slice(),
+              0,
+              lastKnownTotal,
+              undefined,
+              pageStep,
+              { mode: 'id', anchorId: idAnchor },
+            ),
+          );
+          yieldToEventLoop(function () {
+            requestIdPage();
+          });
+        } catch (e) {
+          failTerminal(e && e.message ? e.message : String(e), 'exception');
+        }
+      },
+    );
+  }
+
+  if (resumed) {
+    logUserGet(sourceName, 'resume', {
+      usersLoaded: users.length,
+      start: currentStart,
+      total: lastKnownTotal,
+      mode: walkMode,
+      anchorId: idAnchor,
+    });
+    notifyProgress();
+  }
+  if (walkMode === 'id') requestIdPage();
+  else requestPage(currentStart);
 }
 
 function getResponseTotal(res) {
@@ -308,17 +974,73 @@ function trimUsersToTotal(users, total) {
     seenIds.add(key);
     unique.push(user);
   });
+  // total=0 при непустой странице означает некорректный ответ API: данные важнее.
+  if (!(total > 0)) return unique;
   return unique.slice(0, total);
 }
 
-function getNextPageStart(res, start, usersLoaded) {
+function getResponseNext(res, start) {
+  if (!res) return null;
+  let next;
+  try {
+    next = typeof res.next === 'function' ? res.next() : res.next;
+  } catch (e) {
+    next = null;
+  }
+  let numeric = null;
+  if (typeof next === 'number') numeric = next;
+  else if (typeof next === 'string' && /^\d+$/.test(next.trim())) numeric = Number(next.trim());
+  if (numeric === null || !Number.isFinite(numeric) || numeric <= start) return null;
+  return numeric;
+}
+
+function getResponseMore(res) {
+  if (!res) return false;
+  try {
+    if (typeof res.more === 'function') return !!res.more();
+    return !!res.more;
+  } catch (e) {
+    return false;
+  }
+}
+
+// Rescue-сдвиг пагинации: следующий start по фактически полученной длине
+// страницы (для пустой страницы — на серверный размер 50).
+function getRescueNextStart(start, pageLength) {
+  const safeStart = typeof start === 'number' && Number.isFinite(start) && start >= 0 ? start : 0;
+  const safeLength =
+    typeof pageLength === 'number' && Number.isFinite(pageLength) && pageLength > 0
+      ? Math.floor(pageLength)
+      : 0;
+  return safeStart + (safeLength > 0 ? safeLength : ABSENCE_PAGE_SIZE);
+}
+
+function getNextPageStart(res, start, usersLoaded, pageLength) {
   if (!res) return null;
   const total = getResponseTotal(res);
-  if (total !== null && usersLoaded !== undefined && usersLoaded >= total) return null;
-  if (total === 0) return null;
-  if (typeof res.next === 'number') return res.next;
-  if (typeof res.next === 'string' && /^\d+$/.test(res.next)) return Number(res.next);
-  if (typeof res.more === 'function' && res.more()) return start + ABSENCE_PAGE_SIZE;
+  // usersLoaded должен быть числом УНИКАЛЬНЫХ пользователей: total считает
+  // уникальных, а страницы Bitrix24 могут пересекаться.
+  if (total !== null && total > 0 && usersLoaded !== undefined && usersLoaded >= total) return null;
+  const next = getResponseNext(res, start);
+  if (next !== null) return next;
+  if (getResponseMore(res)) return getRescueNextStart(start, pageLength);
+  // next() присутствует, но битый (тот же/меньший start), more() молчит,
+  // а total ещё не набран: пробуем сдвинуться на длину страницы.
+  // Если next() просто отсутствует — портал сказал «конец»: уважаем это
+  // и завершаемся честным shortfall по total, без лишних запросов.
+  let rawNext;
+  try {
+    rawNext = typeof res.next === 'function' ? res.next() : res.next;
+  } catch (e) {
+    rawNext = null;
+  }
+  const brokenNext =
+    (typeof rawNext === 'number' && Number.isFinite(rawNext) && rawNext <= start) ||
+    (typeof rawNext === 'string' &&
+      /^\d+$/.test(rawNext.trim()) &&
+      Number(rawNext.trim()) <= start);
+  if (brokenNext && total !== null && total > 0 && usersLoaded !== undefined && usersLoaded < total)
+    return getRescueNextStart(start, pageLength);
   return null;
 }
 
@@ -365,7 +1087,7 @@ function normalizeImUserList(value) {
   });
 }
 
-function queryBitrix24AbsentUserIds(list, onSuccess, onError) {
+function queryBitrix24AbsentUserIds(list, onSuccess, onError, onProgress) {
   const ids = [];
   list.forEach((user) => {
     if (!user) return;
@@ -379,15 +1101,18 @@ function queryBitrix24AbsentUserIds(list, onSuccess, onError) {
     return;
   }
 
-  const params = { ID: ids, RESULT_TYPE: 'array', AVATAR_HR: 'N' };
+  // Раньше все ID уходили одним im.user.list.get — на большом портале такой
+  // запрос не укладывался в таймаут. Теперь последовательно по 50 ID на чанк.
+  const chunks = chunkArray(ids, IM_ABSENT_CHUNK_SIZE);
+  const absentIds = [];
+  let chunkIndex = 0;
+  let checkedCount = 0;
   let settled = false;
-  if (typeof logAction === 'function')
-    logAction('[im.user.list.get] request ' + JSON.stringify({ usersRequested: ids.length }));
 
-  function succeed(absentIds) {
+  function succeed() {
     if (settled) return;
     settled = true;
-    onSuccess(absentIds);
+    onSuccess(absentIds.filter(Boolean));
   }
 
   function reject(message, kind) {
@@ -396,60 +1121,100 @@ function queryBitrix24AbsentUserIds(list, onSuccess, onError) {
     onError(message || 'Не удалось получить Bitrix24 absent', kind || 'exception');
   }
 
-  function handleResponse(res, transportError) {
+  function notifyChunkProgress() {
+    if (typeof onProgress !== 'function') return;
     try {
-      if (settled) return;
-      if (transportError) {
-        reject(
-          transportError === 'timeout'
-            ? 'Таймаут проверки Bitrix24 absent'
-            : String(transportError),
-          transportError === 'timeout' ? 'timeout' : 'transport',
-        );
-        return;
-      }
-      if (!res || typeof res.error !== 'function') {
-        reject('Пустой ответ Bitrix24 im.user.list.get', 'invalid-response');
-        return;
-      }
-      if (res.error()) {
-        reject(getApiErrorMessage(res), 'api');
-        return;
-      }
-      const imUsers = normalizeImUserList(res.data() || []);
-      const absentIds = imUsers.filter(isBitrix24Absent).map((user) => {
-        const id =
-          user.id !== undefined && user.id !== null
-            ? user.id
-            : user.ID !== undefined && user.ID !== null
-              ? user.ID
-              : '';
-        return String(id);
-      });
-      if (typeof logAction === 'function')
-        logAction(
-          '[im.user.list.get] page ' +
-            JSON.stringify({ usersChecked: imUsers.length, absent: absentIds.length }),
-        );
-      succeed(absentIds.filter(Boolean));
-    } catch (e) {
-      reject(e && e.message ? e.message : String(e), 'exception');
-    }
+      onProgress({ phase: 'absent', loaded: checkedCount, total: ids.length });
+    } catch (e) {}
   }
 
-  try {
-    if (typeof bx24CallWithTimeout === 'function') {
-      bx24CallWithTimeout('im.user.list.get', params, handleResponse, USER_PAGE_TIMEOUT_MS);
-    } else {
-      BX24.callMethod('im.user.list.get', params, handleResponse);
-    }
-  } catch (e) {
-    reject(e && e.message ? e.message : String(e), 'sync');
+  function extractAbsentIds(imUsers) {
+    return imUsers.filter(isBitrix24Absent).map((user) => {
+      const id =
+        user.id !== undefined && user.id !== null
+          ? user.id
+          : user.ID !== undefined && user.ID !== null
+            ? user.ID
+            : '';
+      return String(id);
+    });
   }
+
+  function requestChunk() {
+    if (settled) return;
+    if (chunkIndex >= chunks.length) {
+      succeed();
+      return;
+    }
+    const chunk = chunks[chunkIndex];
+    const chunkNumber = chunkIndex + 1;
+    chunkIndex++;
+    const params = { ID: chunk, RESULT_TYPE: 'array', AVATAR_HR: 'N' };
+    if (typeof logAction === 'function')
+      logAction(
+        '[im.user.list.get] request ' +
+          JSON.stringify({
+            chunk: chunkNumber,
+            chunks: chunks.length,
+            usersRequested: chunk.length,
+            usersTotal: ids.length,
+          }),
+      );
+    callBitrixWithRetry(
+      'im.user.list.get',
+      params,
+      USER_PAGE_TIMEOUT_MS,
+      USER_PAGE_MAX_ATTEMPTS,
+      function (res, failure) {
+        if (settled) return;
+        if (failure) {
+          reject(
+            failure.message +
+              ' (проверено ' +
+              checkedCount +
+              ' из ' +
+              ids.length +
+              ' пользователей)',
+            failure.kind,
+          );
+          return;
+        }
+        try {
+          const imUsers = normalizeImUserList(res.data() || []);
+          absentIds.push(...extractAbsentIds(imUsers));
+          checkedCount += chunk.length;
+          if (typeof logAction === 'function')
+            logAction(
+              '[im.user.list.get] page ' +
+                JSON.stringify({
+                  chunk: chunkNumber,
+                  chunks: chunks.length,
+                  usersChecked: checkedCount,
+                  absent: absentIds.length,
+                }),
+            );
+          notifyChunkProgress();
+          yieldToEventLoop(requestChunk);
+        } catch (e) {
+          reject(e && e.message ? e.message : String(e), 'exception');
+        }
+      },
+    );
+  }
+
+  requestChunk();
 }
 
-function runAbsenceCheck(done) {
+function runAbsenceCheck(done, onProgress) {
   done = done || function () {};
+  // Вторая параллельная проверка только удваивает нагрузку на портал и путает
+  // callback-и кнопки: честно завершаем повторный запуск как неуспешный.
+  if (absenceCheckInFlight) {
+    logAction('Проверка отсутствий уже запущена — повторный запуск отклонён', 'info');
+    done(false);
+    return;
+  }
+  absenceCheckInFlight = true;
   const customField = (settings.absenceField || '').trim();
   const values = (settings.absenceValues || 'отпуск,больничный,командировка,не в офисе')
     .split(',')
@@ -467,15 +1232,61 @@ function runAbsenceCheck(done) {
   );
 
   const users = [];
+  const loadedIds = new Set();
   const requestedPages = new Set();
   const startedAt = Date.now();
   let currentStart = 0;
   let completed = false;
+  let lastKnownTotal = null;
+  let stagnantPages = 0;
+  let emptyStreak = 0;
+  let pageStep = null;
+  let walkMode = 'start';
+  let idAnchor = null;
+  let maxIdSoFar = null;
+
+  function proceedToImCheck() {
+    // lastKnownTotal — исходный total из start-страниц; total под ID-фильтром
+    // (остаток) для trim не используем. При неизвестном total — только дедуп.
+    const resultUsers = trimUsersToTotal(
+      users,
+      lastKnownTotal !== null ? lastKnownTotal : Number.MAX_SAFE_INTEGER,
+    );
+    logUserGet('absence', 'pagination-complete', {
+      pages: requestedPages.size,
+      usersLoaded: resultUsers.length,
+      walkMode: walkMode,
+      elapsedMs: Date.now() - startedAt,
+    });
+    notifyUsersProgress();
+    queryBitrix24AbsentUserIds(
+      resultUsers,
+      (bitrix24AbsentIds) => finishCheck(resultUsers, bitrix24AbsentIds),
+      fail,
+      onProgress,
+    );
+  }
+
+  function notifyUsersProgress() {
+    if (typeof onProgress !== 'function') return;
+    try {
+      onProgress({ phase: 'users', loaded: loadedIds.size, total: lastKnownTotal });
+    } catch (e) {}
+  }
 
   function complete(ok) {
     if (completed) return;
     completed = true;
-    if (typeof done === 'function') done(ok);
+    absenceCheckInFlight = false;
+    try {
+      if (typeof done === 'function') done(ok);
+    } catch (e) {
+      if (typeof logAction === 'function')
+        logAction(
+          'Ошибка callback проверки отсутствий: ' + (e && e.message ? e.message : String(e)),
+          'error',
+        );
+    }
   }
 
   function fail(message, kind) {
@@ -509,6 +1320,14 @@ function runAbsenceCheck(done) {
       fail('Превышен лимит страниц пользователей: ' + MAX_USER_PAGES, 'page-limit');
       return;
     }
+    if (Date.now() - startedAt > USER_LOAD_DEADLINE_MS) {
+      fail(
+        'Превышен общий лимит времени проверки отсутствий: загружено ' +
+          formatUserLoadProgress(loadedIds.size, lastKnownTotal),
+        'deadline',
+      );
+      return;
+    }
     requestedPages.add(start);
     const params = { filter: { ACTIVE: true }, select, start };
     const pageStartedAt = Date.now();
@@ -519,82 +1338,262 @@ function runAbsenceCheck(done) {
       elapsedMs: pageStartedAt - startedAt,
     });
 
-    function handleResponse(res, transportError) {
-      try {
-        if (transportError) {
-          fail(
-            transportError === 'timeout'
-              ? 'Таймаут загрузки страницы пользователей: start=' + start
-              : String(transportError),
-            transportError === 'timeout' ? 'timeout' : 'transport',
-          );
+    callBitrixWithRetry(
+      'user.get',
+      params,
+      USER_PAGE_TIMEOUT_MS,
+      USER_PAGE_MAX_ATTEMPTS,
+      function (res, failure) {
+        if (failure) {
+          fail(failure.message, failure.kind);
           return;
         }
-        if (!res || typeof res.error !== 'function') {
-          fail('Пустой ответ Bitrix24', 'invalid-response');
-          return;
-        }
-        const error = res.error();
-        if (error) {
-          fail(getApiErrorMessage(res), 'api');
-          return;
-        }
-        const rawPage = res.data();
-        const page = Array.isArray(rawPage) ? rawPage : [];
-        users.push(...page);
-        const nextStart = getNextPageStart(res, start, users.length);
-        let total;
-        let more;
         try {
-          if (typeof res.total === 'function') total = res.total();
-        } catch (e) {}
-        try {
-          if (typeof res.more === 'function') more = res.more();
-        } catch (e) {}
-        logUserGet('absence', 'page', {
-          page: requestedPages.size,
-          start,
-          pageLength: page.length,
-          usersLoaded: users.length,
-          nextStart: nextStart === null ? null : nextStart,
-          total: total === undefined ? null : total,
-          more: more === undefined ? null : more,
-          pageMs: Date.now() - pageStartedAt,
-          elapsedMs: Date.now() - startedAt,
-        });
-        if (nextStart === null || nextStart === undefined) {
-          const resultUsers = trimUsersToTotal(users, getResponseTotal(res));
-          logUserGet('absence', 'pagination-complete', {
-            pages: requestedPages.size,
-            usersLoaded: resultUsers.length,
+          const rawPage = res.data();
+          const page = Array.isArray(rawPage) ? rawPage : [];
+          const uniqueBeforePage = loadedIds.size;
+          page.forEach((u) => {
+            if (u && u.ID !== undefined && u.ID !== null) loadedIds.add(String(u.ID));
+          });
+          // Детерминированный обход как в загрузке справочника: шаг первой
+          // страницы, next()/more() — только подсказка.
+          const newUniqueCount = loadedIds.size - uniqueBeforePage;
+          if (newUniqueCount > 0) stagnantPages = 0;
+          else stagnantPages++;
+          if (page.length === 0) emptyStreak++;
+          else emptyStreak = 0;
+          if (page.length > 0 && pageStep === null) pageStep = page.length;
+          const pageMaxId = getPageMaxId(page);
+          if (pageMaxId !== null && (maxIdSoFar === null || pageMaxId > maxIdSoFar))
+            maxIdSoFar = pageMaxId;
+          users.push(...page);
+          let hintNextStart = getNextPageStart(res, start, loadedIds.size, page.length);
+          let total = getResponseTotal(res);
+          if (total !== null) lastKnownTotal = total;
+          const step = pageStep || ABSENCE_PAGE_SIZE;
+          const deterministicNextStart = start + step;
+          const reachedTotal =
+            lastKnownTotal !== null &&
+            loadedIds.size >= lastKnownTotal &&
+            (lastKnownTotal > 0 || page.length === 0);
+          let more;
+          try {
+            if (typeof res.more === 'function') more = res.more();
+          } catch (e) {}
+          const pageId = (u) => (u && u.ID !== undefined && u.ID !== null ? String(u.ID) : null);
+          logUserGet('absence', 'page', {
+            page: requestedPages.size,
+            start,
+            pageLength: page.length,
+            firstId: page.length ? pageId(page[0]) : null,
+            lastId: page.length ? pageId(page[page.length - 1]) : null,
+            pageMaxId: pageMaxId,
+            newUniqueUsers: newUniqueCount,
+            usersLoaded: users.length,
+            uniqueUsers: loadedIds.size,
+            nextStart: hintNextStart,
+            deterministicNextStart: deterministicNextStart,
+            total: total === undefined ? null : total,
+            more: more === undefined ? null : more,
+            pageMs: Date.now() - pageStartedAt,
             elapsedMs: Date.now() - startedAt,
           });
-          queryBitrix24AbsentUserIds(
-            resultUsers,
-            (bitrix24AbsentIds) => finishCheck(resultUsers, bitrix24AbsentIds),
-            fail,
-          );
-        } else if (page.length === 0) {
-          fail('Пустая страница пользователей при признаке следующей страницы', 'empty-page');
-        } else if (nextStart <= start) {
-          fail('Некорректная пагинация пользователей: start=' + nextStart, 'pagination');
-        } else {
-          requestPage(nextStart);
+          let failReason = null;
+          let failKind = null;
+          let switchToId = false;
+          if (!reachedTotal && hintNextStart !== null) {
+            if (emptyStreak >= 2) {
+              failReason =
+                'Две пустые страницы подряд при детерминированном обходе: загружено ' +
+                formatUserLoadProgress(loadedIds.size, lastKnownTotal);
+              failKind = 'empty-page';
+            } else if (page.length > 0 && newUniqueCount === 0 && walkMode === 'start') {
+              // Портал игнорирует start (живой сигнал: одинаковые ID на
+              // разных start) — переключаемся на ID-обход, а не сдаёмся.
+              if (maxIdSoFar === null) {
+                failReason =
+                  'Портал не принимает параметр start и не отдаёт числовые ID для ID-обхода: загружено ' +
+                  formatUserLoadProgress(loadedIds.size, lastKnownTotal) +
+                  '. См. логи [user.get]';
+                failKind = 'stagnation';
+              } else {
+                switchToId = true;
+              }
+            } else if (
+              page.length > 0 &&
+              newUniqueCount === 0 &&
+              stagnantPages >= MAX_STAGNANT_PAGES
+            ) {
+              failReason =
+                'Портал не принимает параметр start: разные start возвращают одних и тех же сотрудников, загружено ' +
+                formatUserLoadProgress(loadedIds.size, lastKnownTotal) +
+                '. См. логи [user.get]';
+              failKind = 'stagnation';
+            }
+          }
+          let nextStart = hintNextStart;
+          if (!failReason && switchToId) {
+            walkMode = 'id';
+            idAnchor = maxIdSoFar;
+            logUserGet('absence', 'switch-id-walk', {
+              fromStart: start,
+              anchorId: idAnchor,
+              pageLength: page.length,
+              newUniqueUsers: newUniqueCount,
+              uniqueUsers: loadedIds.size,
+              total: lastKnownTotal,
+            });
+            notifyUsersProgress();
+            yieldToEventLoop(function () {
+              requestIdPageAbsence();
+            });
+          } else if (!failReason && !reachedTotal && hintNextStart !== null) {
+            nextStart = deterministicNextStart;
+            if (hintNextStart > nextStart) nextStart = hintNextStart;
+            if (nextStart <= start || requestedPages.has(nextStart))
+              nextStart = getRescueNextStart(start, page.length);
+            if (nextStart !== hintNextStart) {
+              logUserGet('absence', 'det-next', {
+                fromStart: start,
+                deterministicNextStart: deterministicNextStart,
+                hintNextStart: hintNextStart,
+                effectiveNextStart: nextStart,
+                pageStep: step,
+                pageLength: page.length,
+                newUniqueUsers: newUniqueCount,
+                uniqueUsers: loadedIds.size,
+                total: lastKnownTotal,
+              });
+            }
+            if (nextStart <= start || requestedPages.has(nextStart)) {
+              failReason =
+                'Не удалось продвинуть пагинацию пользователей: загружено ' +
+                formatUserLoadProgress(loadedIds.size, lastKnownTotal);
+              failKind = 'pagination';
+            }
+          }
+          if (failReason) {
+            fail(failReason, failKind);
+          } else if (switchToId) {
+            // requestIdPageAbsence уже запланирован выше
+          } else if (reachedTotal || nextStart === null || nextStart === undefined) {
+            proceedToImCheck();
+          } else if (nextStart <= start) {
+            fail('Некорректная пагинация пользователей: start=' + nextStart, 'pagination');
+          } else {
+            notifyUsersProgress();
+            yieldToEventLoop(function () {
+              requestPage(nextStart);
+            });
+          }
+        } catch (e) {
+          fail(e && e.message ? e.message : String(e), 'exception');
         }
-      } catch (e) {
-        fail(e && e.message ? e.message : String(e), 'exception');
-      }
-    }
+      },
+    );
+  }
 
-    try {
-      if (typeof bx24CallWithTimeout === 'function') {
-        bx24CallWithTimeout('user.get', params, handleResponse, USER_PAGE_TIMEOUT_MS);
-      } else {
-        BX24.callMethod('user.get', params, handleResponse);
-      }
-    } catch (e) {
-      fail(e && e.message ? e.message : String(e), 'sync');
+  // ID-обход проверки отсутствий: фильтр '>ID' вместо игнорируемого start.
+  // total() под фильтром не используем (остаток), конец — пустая/короткая
+  // страница или набран исходный total из start-страниц.
+  function requestIdPageAbsence() {
+    if (completed) return;
+    if (requestedPages.size >= MAX_USER_PAGES) {
+      fail('Превышен лимит страниц пользователей: ' + MAX_USER_PAGES, 'page-limit');
+      return;
     }
+    if (Date.now() - startedAt > USER_LOAD_DEADLINE_MS) {
+      fail(
+        'Превышен общий лимит времени проверки отсутствий: загружено ' +
+          formatUserLoadProgress(loadedIds.size, lastKnownTotal),
+        'deadline',
+      );
+      return;
+    }
+    const anchorKey = 'id:' + idAnchor;
+    if (requestedPages.has(anchorKey)) {
+      fail('Повторный ID-якорь: ' + idAnchor, 'pagination');
+      return;
+    }
+    requestedPages.add(anchorKey);
+    const params = buildIdWalkParams(select, idAnchor);
+    const pageStartedAt = Date.now();
+    logUserGet('absence', 'id-request', {
+      anchor: idAnchor,
+      params,
+      timeoutMs: USER_PAGE_TIMEOUT_MS,
+      elapsedMs: pageStartedAt - startedAt,
+    });
+    callBitrixWithRetry(
+      'user.get',
+      params,
+      USER_PAGE_TIMEOUT_MS,
+      USER_PAGE_MAX_ATTEMPTS,
+      function (res, failure) {
+        if (completed) return;
+        if (failure) {
+          fail(failure.message, failure.kind);
+          return;
+        }
+        try {
+          const rawPage = res.data();
+          const page = Array.isArray(rawPage) ? rawPage : [];
+          const uniqueBeforePage = loadedIds.size;
+          page.forEach((u) => {
+            if (u && u.ID !== undefined && u.ID !== null) loadedIds.add(String(u.ID));
+          });
+          const newUniqueCount = loadedIds.size - uniqueBeforePage;
+          const pageMaxId = getPageMaxId(page);
+          const anchorBefore = idAnchor;
+          const pageId = (u) => (u && u.ID !== undefined && u.ID !== null ? String(u.ID) : null);
+          logUserGet('absence', 'id-page', {
+            maxIdFrom: anchorBefore,
+            maxIdTo: pageMaxId,
+            pageLength: page.length,
+            firstId: page.length ? pageId(page[0]) : null,
+            lastId: page.length ? pageId(page[page.length - 1]) : null,
+            newUniqueUsers: newUniqueCount,
+            uniqueUsers: loadedIds.size,
+            filteredTotal: getResponseTotal(res),
+            pageMs: Date.now() - pageStartedAt,
+            elapsedMs: Date.now() - startedAt,
+          });
+          users.push(...page);
+          if (page.length === 0) {
+            proceedToImCheck();
+            return;
+          }
+          if (pageMaxId === null || pageMaxId <= anchorBefore) {
+            fail(
+              'Портал игнорирует фильтр по ID (>ID): max ID ответа (' +
+                pageMaxId +
+                ') не больше якоря (' +
+                anchorBefore +
+                '), загружено ' +
+                formatUserLoadProgress(loadedIds.size, lastKnownTotal) +
+                '. См. логи [user.get]',
+              'stagnation',
+            );
+            return;
+          }
+          idAnchor = pageMaxId;
+          if (maxIdSoFar === null || pageMaxId > maxIdSoFar) maxIdSoFar = pageMaxId;
+          const reachedDirectoryTotal =
+            lastKnownTotal !== null && lastKnownTotal > 0 && loadedIds.size >= lastKnownTotal;
+          const step = pageStep || ABSENCE_PAGE_SIZE;
+          if (reachedDirectoryTotal || page.length < step) {
+            proceedToImCheck();
+            return;
+          }
+          notifyUsersProgress();
+          yieldToEventLoop(function () {
+            requestIdPageAbsence();
+          });
+        } catch (e) {
+          fail(e && e.message ? e.message : String(e), 'exception');
+        }
+      },
+    );
   }
 
   function finishCheck(list, bitrix24AbsentIds) {
@@ -681,11 +1680,28 @@ function runAbsenceCheck(done) {
   requestPage(0);
 }
 
+function buildUserSearchText(user, deptName) {
+  if (!user) return '';
+  return [user.LAST_NAME, user.NAME, user.SECOND_NAME, deptName, user.EMAIL, user.ID]
+    .filter((part) => part !== undefined && part !== null && part !== '')
+    .join(' ');
+}
+
 window.isUserUnavailable = isUserUnavailable;
 window.isUserAccountActive = isUserAccountActive;
 window.getLastUserLoadError = function () {
   return lastUserLoadError;
 };
+window.getLastUserLoadInfo = function () {
+  return {
+    loaded: lastUserLoadCount,
+    total: lastUserLoadTotal,
+    complete: lastUserLoadComplete,
+    loading: lastUserLoadLoading,
+    error: lastUserLoadError,
+  };
+};
+window.buildUserSearchText = buildUserSearchText;
 window.fetchAllBitrixUsers = fetchAllBitrixUsers;
 window.refreshUnavailableUsers = refreshUnavailableUsers;
 window.refreshUnavailableUsersForce = refreshUnavailableUsersForce;
@@ -697,3 +1713,15 @@ window.trimUsersToTotal = trimUsersToTotal;
 window.getNextPageStart = getNextPageStart;
 window.isBitrix24Absent = isBitrix24Absent;
 window.customAbsenceValueMatches = customAbsenceValueMatches;
+window.isUserLoadStalled = isUserLoadStalled;
+window.getPageMaxId = getPageMaxId;
+window.buildIdWalkParams = buildIdWalkParams;
+window.getRescueNextStart = getRescueNextStart;
+window.chunkArray = chunkArray;
+window.formatUserLoadProgress = formatUserLoadProgress;
+window.getPageRetryDelayMs = getPageRetryDelayMs;
+window.isRetryableLoadError = isRetryableLoadError;
+window.makePartialUsersState = makePartialUsersState;
+window.parsePartialUsersState = parsePartialUsersState;
+window.queryBitrix24AbsentUserIds = queryBitrix24AbsentUserIds;
+window.refreshUnavailableUsersForce = refreshUnavailableUsersForce;

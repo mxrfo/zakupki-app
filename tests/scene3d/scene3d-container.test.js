@@ -472,41 +472,16 @@ test('active slide falls back when its item is missing from items', () => {
   assert.deepEqual(activated, ['2']);
 });
 
-test('dock picks plain main actions and maps question/reject', () => {
-  const el = (classes) => ({ classList: { contains: (name) => classes.includes(name) } });
-  const plain = el(['btn']);
-  const approve = el(['purchase-card__action', 'purchase-card__action--approve']);
-  const question = el(['purchase-card__action', 'purchase-card__action--question']);
-  const reject = el(['purchase-card__action', 'purchase-card__action--reject']);
-  const download = el(['purchase-card__action', 'purchase-card__action--download']);
-  const details = el(['purchase-card__details-btn']);
-  const remove = el(['delete']);
-  const sandbox = {};
-  vm.createContext(sandbox);
-  vm.runInContext(extractFunction(sceneSource, 'pickDockActions', 'effectiveIntent'), sandbox);
+test('dock uses the unified NovaData model instead of DOM pickers', () => {
+  assert.doesNotMatch(sceneSource, /function pickDockActions/);
+  assert.doesNotMatch(sceneSource, /function pickCompareAction/);
+  assert.doesNotMatch(sceneSource, /function pickInvoiceAction/);
 
-  const picked = sandbox.pickDockActions([plain, question, reject, download, details, remove]);
-  assert.equal(picked.main, plain, 'plain main action must not be dropped');
-  assert.equal(picked.question, question);
-  assert.equal(picked.reject, reject);
-
-  assert.equal(sandbox.pickDockActions([plain, approve]).main, approve);
-  assert.equal(sandbox.pickDockActions([download, details, remove]).main, null);
-});
-
-test('invoice dock action only picks the real download, not an approval button', () => {
-  const el = (classes, text) => ({
-    classList: { contains: (name) => classes.includes(name) },
-    textContent: text || '',
-  });
-  const approve = el(['btn', 'purchase-card__action--approve'], 'Утвердить счёт');
-  const download = el(['purchase-card__action', 'purchase-card__action--download'], '');
-  const sandbox = {};
-  vm.createContext(sandbox);
-  vm.runInContext(extractFunction(sceneSource, 'pickInvoiceAction', 'effectiveIntent'), sandbox);
-
-  assert.equal(sandbox.pickInvoiceAction([approve, download]), download);
-  assert.equal(sandbox.pickInvoiceAction([approve]), null);
+  const body = extractFunction(sceneSource, 'renderDock', 'spinActive');
+  assert.match(body, /buildPurchaseActions/);
+  assert.match(body, /splitPurchaseActions/);
+  assert.match(body, /data-dock="details"/);
+  assert.match(body, /data-action-key=/);
 });
 
 test('OLED screws are mounted on bezel outside the display', () => {
@@ -566,6 +541,7 @@ test('OLED screws are mounted on bezel outside the display', () => {
     THREE: { Mesh: FakeMesh },
     q: { screws: true },
     s: { screwMat: {} },
+    screwMat: {},
     group: {
       add(mesh) {
         screws.push(mesh);
@@ -653,32 +629,22 @@ test('carousel layout keeps every visible box above the floor', () => {
   );
 });
 
-test('pickCompareAction finds supplier compare button but not view/selection or main', () => {
-  const source = [
-    extractFunction(sceneSource, 'isSupplierCompareAction', 'pickCompareAction'),
-    extractFunction(sceneSource, 'pickCompareAction', 'effectiveIntent'),
-  ].join('\n');
-  const sandbox = {};
+test('intentFor maps unified action keys to screen intents', () => {
+  const chunk = extractFunction(sceneSource, 'intentFor', 'effectiveIntent');
+  const sandbox = { state: {} };
   vm.createContext(sandbox);
-  vm.runInContext(source, sandbox);
+  vm.runInContext(chunk, sandbox);
 
-  const mkBtn = (onclick, disabled) => ({
-    disabled: Boolean(disabled),
-    getAttribute(name) {
-      if (name === 'onclick') return String(onclick || '');
-      return null;
-    },
+  const btn = (attrs) => ({
+    getAttribute: (name) => attrs[name] || null,
+    textContent: '',
+    classList: { contains: () => false },
   });
 
-  const compare = mkBtn("event.stopPropagation(); openSupplierComparison(42, 'edit')");
-  const view = mkBtn('event.stopPropagation(); openSupplierComparisonView(42)');
-  const selection = mkBtn('event.stopPropagation(); openSupplierComparisonSelection(42)');
-  const main = mkBtn('approveStage(42)');
-  const disabledCompare = mkBtn("openSupplierComparison(7, 'edit')", true);
-
-  assert.equal(sandbox.pickCompareAction([main, view, compare, selection], main), compare);
-  assert.equal(sandbox.pickCompareAction([main, compare], compare), null);
-  assert.equal(sandbox.pickCompareAction([main, disabledCompare], main), null);
-  assert.equal(sandbox.pickCompareAction([main, view, selection], main), null);
-  assert.equal(sandbox.pickCompareAction([], null), null);
+  assert.equal(sandbox.intentFor(btn({ 'data-action-key': 'approve_terms' })), 'approve');
+  assert.equal(sandbox.intentFor(btn({ 'data-action-key': 'send_to_rework' })), 'rework');
+  assert.equal(sandbox.intentFor(btn({ 'data-action-key': 'reject_invoice' })), 'reject');
+  assert.equal(sandbox.intentFor(btn({ 'data-action-key': 'invoice' })), 'invoice');
+  assert.equal(sandbox.intentFor(btn({ 'data-action-key': 'fill' })), 'stage');
+  assert.equal(sandbox.intentFor(btn({ 'data-dock': 'details' })), 'details');
 });

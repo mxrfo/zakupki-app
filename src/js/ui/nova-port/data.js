@@ -184,6 +184,293 @@ var novaStageFilter = '';
     return meta.code + ' (' + meta.label + ')';
   }
 
+  // ── Единая модель действий закупки ──────────────────────────
+  // Один источник правды для 3D-дока (scene3d.js) и drawer (view.js):
+  // действие = { key, label, icon, tone, disabled, onclick }.
+  // Порядок слотов: главное (primary) → сравнение → доработка →
+  // отказ → счёт (invoice) → остальное («…»). Тоны — набор drawer:
+  // info / approve / rework / reject / stage / stage-quiet.
+  var PURCHASE_ACTION_PRIMARY_ORDER = [
+    'approve_terms',
+    'process_invoice',
+    'compare_select',
+    'confirm_receipt',
+    'send_to_work',
+    'upload_invoice',
+    'fill',
+    'correct',
+    'manage_delivery',
+  ];
+
+  function purchaseActionRank(action, primaryKey) {
+    var key = String((action && action.key) || '');
+    if (key && key === primaryKey) return 0;
+    if (key === 'send_to_rework') return 2;
+    if (key.indexOf('compare_') === 0) return 1;
+    if (key.indexOf('reject') === 0) return 3;
+    if (key.indexOf('invoice') !== -1) return 4;
+    return 5;
+  }
+
+  function primaryPurchaseActionKey(actions) {
+    var list = actions || [];
+    for (var i = 0; i < PURCHASE_ACTION_PRIMARY_ORDER.length; i += 1) {
+      var key = PURCHASE_ACTION_PRIMARY_ORDER[i];
+      var found = list.find(function (action) {
+        return action && action.key === key && !action.disabled;
+      });
+      if (found) return key;
+    }
+    // Включённых главных нет (например, только disabled-подтверждение
+    // получения): главное место всё равно занимает оно — в обоих потребителях.
+    for (var j = 0; j < PURCHASE_ACTION_PRIMARY_ORDER.length; j += 1) {
+      var anyKey = PURCHASE_ACTION_PRIMARY_ORDER[j];
+      var any = list.find(function (action) {
+        return action && action.key === anyKey;
+      });
+      if (any) return anyKey;
+    }
+    return '';
+  }
+
+  function orderPurchaseActions(actions, primaryKey) {
+    var pk = primaryKey || primaryPurchaseActionKey(actions);
+    return (actions || [])
+      .map(function (action, index) {
+        return { action: action, index: index };
+      })
+      .sort(function (a, b) {
+        return (
+          purchaseActionRank(a.action, pk) - purchaseActionRank(b.action, pk) || a.index - b.index
+        );
+      })
+      .map(function (entry) {
+        return entry.action;
+      });
+  }
+
+  function purchaseActionSlot(action, primaryKey) {
+    var key = String((action && action.key) || '');
+    if (key && key === primaryKey) return 'main';
+    if (key.indexOf('compare_') === 0) return 'compare';
+    if (key === 'send_to_rework') return 'question';
+    if (key.indexOf('reject') === 0) return 'reject';
+    if (key === 'invoice') return 'invoice';
+    return 'other';
+  }
+
+  // Разбивка на инлайн-слоты и «…»: док и drawer берут отсюда один и тот же
+  // набор в том же порядке; «Детали» док добавляет сам (drawer — это детали).
+  function splitPurchaseActions(actions) {
+    var primaryKey = primaryPurchaseActionKey(actions);
+    var ordered = orderPurchaseActions(actions, primaryKey);
+    var inline = [];
+    var used = {};
+    function take(slot) {
+      var action = ordered.find(function (entry) {
+        return !used[entry.key] && purchaseActionSlot(entry, primaryKey) === slot;
+      });
+      if (action) {
+        used[action.key] = 1;
+        inline.push(action);
+      }
+      return action || null;
+    }
+    take('main');
+    take('compare');
+    take('question');
+    take('reject');
+    take('invoice');
+    var overflow = ordered.filter(function (entry) {
+      return !used[entry.key];
+    });
+    return { primaryKey: primaryKey, inline: inline, overflow: overflow, ordered: ordered };
+  }
+
+  function purchaseInvoiceUrl(item, stName, canSeeInvoice) {
+    if (!item || canSeeInvoice === false) return '';
+    if (typeof getFileInfo !== 'function') return '';
+    if (typeof actualFields === 'undefined' || !actualFields.fileInvoice) return '';
+    if (typeof isSafeHttpUrl !== 'function') return '';
+    var info = getFileInfo(item, actualFields.fileInvoice);
+    if (!info || !info.url || !isSafeHttpUrl(info.url)) return '';
+    var name = String(stName || '');
+    var invoiceStage =
+      name.indexOf('загрузка') !== -1 ||
+      name.indexOf('обработка') !== -1 ||
+      name.indexOf('ожидание') !== -1 ||
+      name.indexOf('получение') !== -1 ||
+      name.indexOf('исполнено') !== -1 ||
+      name.indexOf('успех') !== -1;
+    return invoiceStage ? String(info.url) : '';
+  }
+
+  // Чистый builder (без DOM): флаги/роль/сравнение приходят в ctx от вызывающего.
+  function buildPurchaseActions(item, ctx) {
+    var context = ctx || {};
+    var flags = context.flags || {};
+    var role = String(context.role || '');
+    var isAdmin = role === 'admin';
+    var isEcon = isAdmin || role === 'econ';
+    var isMgr = isAdmin || role === 'manager';
+    var isHead = isAdmin || role === 'head';
+    var safeId = parseInt(item && item.id, 10);
+    var actions = [];
+    function add(key, label, icon, tone, onclick, disabled) {
+      actions.push({
+        key: key,
+        label: label,
+        icon: icon,
+        tone: tone,
+        disabled: !!disabled,
+        onclick: onclick || '',
+      });
+    }
+    if (flags.sendToWork) {
+      add(
+        'send_to_work',
+        'В работу',
+        'arrow-right',
+        'info',
+        'openActionModal(' + safeId + ", 'send_to_work')",
+      );
+    }
+    if (flags.confirmReceipt) {
+      add(
+        'confirm_receipt',
+        'Подтвердить получение',
+        'package-check',
+        'stage',
+        'openActionModal(' + safeId + ", 'confirm_receipt')",
+      );
+    } else if (flags.receiptPending) {
+      add('confirm_receipt', 'Подтвердить получение', 'package-check', 'stage', '', true);
+    }
+    if (isMgr || isEcon || isHead) {
+      if (flags.fillData && !context.dataSent) {
+        add('fill', 'Заполнить', 'edit', 'stage-quiet', 'openDataModal(' + safeId + ')');
+      }
+      if (flags.correctData && !context.dataSent) {
+        add(
+          'correct',
+          'Исправить данные',
+          'rotate-ccw',
+          'stage-quiet',
+          'openDataModal(' + safeId + ')',
+        );
+      }
+      if (flags.compareSuppliers) {
+        if (isMgr && context.comparisonRequested) {
+          add(
+            'compare_edit',
+            'Сравнить поставщиков',
+            'arrow-down-up',
+            'info',
+            'openSupplierComparison(' + safeId + ", 'edit')",
+          );
+        }
+        // Просмотр — только строгий econ (не admin-подмена isEcon выше)
+        // и только после отправки ему сравнения (status === 'sent').
+        if (role === 'econ' && context.comparisonStatus === 'sent') {
+          add(
+            'compare_view',
+            'Просмотреть сравнение',
+            'file-text',
+            'info',
+            'openSupplierComparisonView(' + safeId + ')',
+          );
+        }
+        if (
+          isEcon &&
+          (context.comparisonStatus === 'sent' || context.comparisonStatus === 'selected')
+        ) {
+          add(
+            'compare_select',
+            'Выбрать поставщиков',
+            'check',
+            'approve',
+            'openSupplierComparisonSelection(' + safeId + ')',
+          );
+        }
+      }
+      if (flags.uploadInvoice) {
+        add(
+          'upload_invoice',
+          'Загрузить счёт',
+          'upload',
+          'stage-quiet',
+          'openUploadModal(' + safeId + ')',
+        );
+      }
+      if (flags.approveTerms) {
+        add(
+          'approve_terms',
+          'Согласовать',
+          'check',
+          'approve',
+          'openActionModal(' + safeId + ", 'approve_terms')",
+        );
+        add(
+          'send_to_rework',
+          'Доработка',
+          'rotate-ccw',
+          'rework',
+          'openActionModal(' + safeId + ", 'send_to_rework')",
+        );
+        add(
+          'reject_terms',
+          'Отказ',
+          'x',
+          'reject',
+          'openActionModal(' + safeId + ", 'reject_terms')",
+        );
+      }
+      if (flags.processInvoice) {
+        var approved = !!context.invoiceApproved;
+        add(
+          'process_invoice',
+          approved ? 'Подтвердить оплату' : 'Утвердить счёт',
+          approved ? 'credit-card' : 'check',
+          'approve',
+          'openActionModal(' +
+            safeId +
+            ", '" +
+            (approved ? 'confirm_payment' : 'approve_invoice') +
+            "')",
+        );
+        add(
+          'reject_invoice',
+          'Отклонить счёт',
+          'x',
+          'reject',
+          'openActionModal(' + safeId + ", 'reject_invoice')",
+        );
+      }
+      if (flags.manageDelivery) {
+        add(
+          'manage_delivery',
+          flags.deliveryAssigned ? 'Изменить доставку' : 'Назначить доставку',
+          'truck',
+          'stage-quiet',
+          'openDeliveryModal(' + safeId + ')',
+        );
+      }
+    }
+    if (context.invoiceUrl) {
+      var safeUrl = String(context.invoiceUrl).replace(/["'\\]/g, '');
+      if (safeUrl) {
+        add(
+          'invoice',
+          'Счёт',
+          'download',
+          'info',
+          "window.open('" + safeUrl + "', '_blank', 'noopener')",
+        );
+      }
+    }
+    return actions;
+  }
+
   window.NovaData = {
     slots: SLOTS,
     stageList: stageList,
@@ -197,6 +484,11 @@ var novaStageFilter = '';
     getNovaStageMeta: getNovaStageMeta,
     getNovaStageCode: getNovaStageCode,
     screenStageShortName: screenStageShortName,
+    buildPurchaseActions: buildPurchaseActions,
+    orderPurchaseActions: orderPurchaseActions,
+    splitPurchaseActions: splitPurchaseActions,
+    purchaseActionSlot: purchaseActionSlot,
+    purchaseInvoiceUrl: purchaseInvoiceUrl,
   };
 
   window.getNovaStageMeta = getNovaStageMeta;

@@ -1040,7 +1040,7 @@
                     required
                     step="0.01"
                     min="0"
-                    placeholder="0.00"
+                    placeholder="0"
                     oninput="refreshDataSumSummary()"
                   />
                   <span class="unit">₽</span>
@@ -1057,7 +1057,7 @@
                     id="data-amount-delivery"
                     step="0.01"
                     min="0"
-                    placeholder="0.00"
+                    placeholder="0"
                     oninput="refreshDataSumSummary()"
                   />
                   <span class="unit">₽</span>
@@ -1126,7 +1126,6 @@
                   </table>
                 </div>
                 <div class="data-details__actions">
-                  <span class="data-details__count" id="data-details-count">0 позиций</span>
                   <button
                     type="button"
                     class="btn btn-sm data-details__add"
@@ -1148,6 +1147,14 @@
             </div>
             <div class="data-modal__footer-actions">
               <button type="button" class="btn" onclick="closeModal('modal-data')">Отмена</button>
+              <button
+                type="button"
+                id="data-btn-save-draft"
+                class="btn btn-dark data-modal__btn-draft"
+                onclick="saveDataDraft(event)"
+              >
+                Сохранить
+              </button>
               <button type="submit" class="btn btn-primary">Отправить на согласование</button>
             </div>
           </div>

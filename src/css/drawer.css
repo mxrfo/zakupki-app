@@ -646,6 +646,13 @@
   background: rgba(20, 20, 20, 0.05);
 }
 
+/* Детализация — отдельный блок Nova: рамка/фон/паддинг поверх .pm-section. */
+.pm-details {
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
 /* ── Позиции ───────────────────────────────────────────── */
 
 .pm-pos-collapse {
@@ -1169,28 +1176,39 @@
   color: var(--bg);
 }
 
+/* Один горизонтальный ряд: при нехватке ширины контейнер скроллится по X,
+   кнопки не переносятся на вторую строку и не сжимаются в нечитаемое. */
 .purchase-modal__actions {
   display: flex;
   flex: 1 1 auto;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px;
+  min-width: 0;
+  padding: 3px 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 4px;
 }
 
 /* ── Кнопки бизнес-процесса ────────────────────────────── */
 
+/* Размеры 1 в 1 как у .purchase-card__actions .btn (cards.css): 36px / 0 12px / 11px. */
 .drawer-action {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 32px;
-  padding: 0 10px;
+  height: 36px;
+  scroll-margin-inline: 4px;
+  padding: 0 12px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-btn);
   background: transparent;
   color: var(--ink);
   font-family: var(--font-mono);
-  font-size: var(--text-2xs);
+  font-size: 11px;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1205,6 +1223,40 @@
 
 .drawer-action:active {
   transform: scale(0.98);
+}
+
+.drawer-action:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.drawer-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.drawer-action:disabled:active {
+  transform: none;
+}
+
+/* Меню «…» футера: тот же паттерн, что в шапке, открывается вверх. */
+.drawer-actions__menu {
+  flex: none;
+}
+
+.drawer-actions__trigger {
+  width: 36px;
+  height: 36px;
+}
+
+.drawer-actions__menu .purchase-modal__menu-list {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.pm-menu__item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .drawer-action svg {
@@ -1228,26 +1280,30 @@
 }
 
 .drawer-action--stage {
-  border-color: color-mix(in srgb, var(--stage-color, var(--ink)) 55%, var(--line-strong));
+  border-color: color-mix(in srgb, var(--stage-color, var(--ink)) 62%, var(--line-strong));
+  background: color-mix(in srgb, var(--stage-color, var(--ink)) 14%, var(--surface));
+  color: var(--ink);
 }
 
 .drawer-action--stage svg {
-  color: color-mix(in srgb, var(--stage-color, var(--ink)) 82%, var(--ink));
+  color: color-mix(in srgb, var(--stage-color, var(--ink)) 78%, var(--ink));
 }
 
 .drawer-action--stage:hover {
-  border-color: color-mix(in srgb, var(--stage-color, var(--ink)) 80%, var(--ink));
-  background: color-mix(in srgb, var(--stage-color, var(--ink)) 16%, var(--bg));
+  border-color: color-mix(in srgb, var(--stage-color, var(--ink)) 82%, var(--ink));
+  background: color-mix(in srgb, var(--stage-color, var(--ink)) 24%, var(--surface));
   color: var(--ink);
 }
 
 .drawer-action--stage:hover svg {
-  color: color-mix(in srgb, var(--stage-color, var(--ink)) 92%, var(--ink));
+  color: color-mix(in srgb, var(--stage-color, var(--ink)) 95%, var(--ink));
 }
 
-/* Stage-colored icon without the colored outline in rest state. */
+/* Аналог .purchase-card__btn--stage-soft: нейтральная рамка, иконка цвета стадии. */
 .drawer-action--stage-quiet {
   border-color: var(--line-strong);
+  background: var(--surface-elevated);
+  color: var(--ink);
 }
 
 .drawer-action--stage-quiet svg {
@@ -1255,8 +1311,8 @@
 }
 
 .drawer-action--stage-quiet:hover {
-  border-color: color-mix(in srgb, var(--stage-color, var(--ink)) 80%, var(--ink));
-  background: color-mix(in srgb, var(--stage-color, var(--ink)) 16%, var(--bg));
+  border-color: var(--stage-color, var(--ink));
+  background: color-mix(in srgb, var(--stage-color, var(--ink)) 14%, transparent);
   color: var(--ink);
 }
 
@@ -1306,17 +1362,11 @@
   color: #b91c1c;
 }
 
-/* Главное действие текущей стадии: сплошная primary-кнопка. */
-.drawer-action--primary,
-.drawer-action--primary:hover {
-  border-color: #141414;
-  background: #141414;
-  color: #fff;
-}
-
-.drawer-action--primary svg,
-.drawer-action--primary:hover svg {
-  color: #fff;
+/* Главное действие в покое — та же нейтральная рамка, что у остальных кнопок:
+   никакой тёмной обводки. Фон, цвет текста и иконки задаёт тон выше;
+   его :hover специфичнее этого правила и в покое рамку не меняет. */
+.drawer-action--primary {
+  border-color: var(--line-strong);
 }
 
 /* ── Навигация ────────────────────────────────────────── */
@@ -1394,7 +1444,7 @@
   }
 
   .purchase-modal__actions .drawer-action {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     min-height: 40px;
   }
 

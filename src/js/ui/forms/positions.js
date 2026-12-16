@@ -4,6 +4,8 @@ const ICON_LINK =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
 const ICON_OPEN_LINK =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+const ICON_PENCIL =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
 function renderEmptyState() {
   const container = document.getElementById('purchase-items-container');
   if (!container) return;
@@ -93,11 +95,23 @@ function updateLinkBtnState(card) {
     cell.classList.toggle('has-link', has);
     const domain = cell.querySelector('.link-cell__domain');
     if (domain) {
-      domain.textContent = dataLinkDomain(url);
+      const domainText = domain.querySelector
+        ? domain.querySelector('.link-cell__domain-text')
+        : null;
+      (domainText || domain).textContent = dataLinkDomain(url);
       domain.title = url;
+      if (domain.dataset) domain.dataset.url = url;
+      if ('disabled' in domain) domain.disabled = !has;
     }
+    // С URL — только иконка карандаша; без URL — компактная кнопка «+ Ссылка».
     const editTxt = cell.querySelector('.link-cell__edit .bl-txt');
-    if (editTxt) editTxt.textContent = has ? 'Изменить' : '+ Ссылка';
+    if (editTxt) editTxt.textContent = has ? '' : '+ Ссылка';
+    const editBtn = cell.querySelector('.link-cell__edit');
+    if (editBtn && typeof editBtn.setAttribute === 'function') {
+      const editLabel = has ? 'Изменить ссылку' : '+ Ссылка';
+      editBtn.setAttribute('aria-label', editLabel);
+      editBtn.title = editLabel;
+    }
   }
 }
 
@@ -313,10 +327,10 @@ function dataDetailRowHtml(values) {
   const link = v.link === undefined || v.link === null ? '' : String(v.link).trim();
   const hasLink = link !== '';
   const domain = dataLinkDomain(link);
-  const linkTitle = hasLink ? 'Открыть ссылку' : 'Ссылка не добавлена';
+  const editLabel = hasLink ? 'Изменить ссылку' : '+ Ссылка';
   return (
     `<td class="col-index"><span class="data-row-index">${esc(index)}</span></td>` +
-    `<td class="col-name"><input type="text" class="data-det-name" placeholder="Наименование" value="${esc(v.name || '')}"></td>` +
+    `<td class="col-name"><textarea rows="1" class="data-det-name" placeholder="Наименование" oninput="autoGrowDataName(this)">${esc(v.name || '')}</textarea></td>` +
     `<td class="col-purpose"><input type="text" class="data-det-purpose" placeholder="Для чего закупается" value="${esc(v.purpose || '')}"></td>` +
     `<td class="col-price"><span class="cell-unit"><input type="number" class="data-det-price" step="0.01" min="0" placeholder="0" value="${esc(v.price || '')}" oninput="calculateDataRowTotal(this)"><i>₽</i></span></td>` +
     `<td class="col-qty"><span class="cell-unit"><input type="number" class="data-det-qty" step="1" min="0" placeholder="0" value="${esc(v.qty || '')}" oninput="calculateDataRowTotal(this)"><i>шт.</i></span></td>` +
@@ -325,13 +339,19 @@ function dataDetailRowHtml(values) {
     `<td class="col-link">` +
     `<input type="url" class="data-det-link link-hidden" aria-label="Ссылка на позицию" value="${esc(link)}">` +
     `<div class="link-cell${hasLink ? ' has-link' : ''}">` +
-    `<span class="link-cell__domain" title="${esc(link)}">${esc(domain)}</span>` +
-    `<button type="button" class="btn-icon-link" title="${linkTitle}" aria-label="${linkTitle}" data-url="${esc(link)}" onclick="openLink(this)"${hasLink ? '' : ' disabled'}>${ICON_OPEN_LINK}</button>` +
-    `<button type="button" class="btn-link-action link-cell__edit" onclick="openAiParseModal(this)"><span class="bl-txt">${hasLink ? 'Изменить' : '+ Ссылка'}</span></button>` +
+    `<button type="button" class="link-cell__domain" title="${esc(link)}" aria-label="${hasLink ? 'Открыть ссылку: ' + esc(domain) : 'Ссылка не добавлена'}" data-url="${esc(link)}" onclick="openLink(this)"${hasLink ? '' : ' disabled'}><span class="link-cell__domain-text">${esc(domain)}</span><span class="link-cell__arrow" aria-hidden="true">↗</span></button>` +
+    `<button type="button" class="btn-link-action link-cell__edit" title="${esc(editLabel)}" aria-label="${esc(editLabel)}" onclick="openAiParseModal(this)"><span class="link-cell__edit-icon" aria-hidden="true">${ICON_PENCIL}</span><span class="bl-txt">${hasLink ? '' : '+ Ссылка'}</span></button>` +
     `</div>` +
     `</td>` +
     `<td class="col-actions"><button type="button" class="btn-remove-row" title="Удалить строку" aria-label="Удалить строку" onclick="removeDataRow(this);">&times;</button></td>`
   );
+}
+
+// autoGrowDataName — наименование в 2+ строки вместо горизонтальной прокрутки input.
+function autoGrowDataName(input) {
+  if (!input || !input.style) return;
+  input.style.height = 'auto';
+  if (typeof input.scrollHeight === 'number') input.style.height = input.scrollHeight + 'px';
 }
 
 function addDataDetailRow() {
@@ -453,7 +473,8 @@ function syncDataDetailTotals() {
   });
   if (allValid && hasAnyValue) {
     const amountInput = document.getElementById('data-amount-product');
-    if (amountInput) amountInput.value = sum > 0 ? sum.toFixed(2) : '';
+    // Единый формат с итогом строки/KPI: без trailing «.00» (250, а не 250.00).
+    if (amountInput) amountInput.value = sum > 0 ? String(Number(sum.toFixed(2))) : '';
   }
   updateDataSumSummary(count);
 }
@@ -497,7 +518,6 @@ function updateDataSumSummary(count) {
   setText('data-kpi-total', formatDataMoneyValue(totalWith));
   setText('data-kpi-count', formatPositionCount(filled));
   setText('data-modal-sub', 'Заполнено: ' + formatPositionCount(filled));
-  setText('data-details-count', formatPositionCount(filled));
   setText('data-details-count-inline', '· ' + formatPositionCount(filled));
   setText('data-footer-count', String(filled));
   setText('data-footer-total', fmt(totalWith));
@@ -614,6 +634,7 @@ window.calculateAllTotals = calculateAllTotals;
 window.updateHeaderSum = updateHeaderSum;
 window.addDataDetailRow = addDataDetailRow;
 window.dataDetailRowHtml = dataDetailRowHtml;
+window.autoGrowDataName = autoGrowDataName;
 window.pluralizeRu = pluralizeRu;
 window.formatPositionCount = formatPositionCount;
 window.isDataDetailRowFilled = isDataDetailRowFilled;

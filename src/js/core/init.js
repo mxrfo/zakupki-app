@@ -478,6 +478,18 @@ function init() {
               spStagesSorted = parsed.spStagesSorted || [];
               departments = parsed.departments || [];
               allUsers = parsed.allUsers || [];
+              window.allUsersDirectory = Array.isArray(parsed.allUsersDirectory)
+                ? parsed.allUsersDirectory
+                : allUsers;
+              // Старый кэш мог содержать полный справочник с неактивными
+              // сотрудниками: сервер теперь отдаёт только активных, и в UI
+              // неактивные из кэша снова не попадают.
+              if (typeof window.isUserAccountActive === 'function') {
+                allUsers = allUsers.filter((u) => window.isUserAccountActive(u));
+                window.allUsersDirectory = window.allUsersDirectory.filter((u) =>
+                  window.isUserAccountActive(u),
+                );
+              }
               userNames = { ...userNames, ...(parsed.userNames || {}) };
               userDepts = { ...userDepts, ...(parsed.userDepts || {}) };
               logAction(
@@ -493,6 +505,10 @@ function init() {
         function ensureCurrentUserInAllUsers() {
           if (typeof window.mergeCurrentUserIntoList === 'function') {
             allUsers = window.mergeCurrentUserIntoList(allUsers, currentUser);
+            window.allUsersDirectory = window.mergeCurrentUserIntoList(
+              window.allUsersDirectory,
+              currentUser,
+            );
           } else if (
             currentUser &&
             !allUsers.some((u) => String(u && u.ID) === String(currentUser.ID))
@@ -503,6 +519,37 @@ function init() {
             userNames[currentUser.ID] =
               `${currentUser.NAME || ''} ${currentUser.LAST_NAME || ''}`.trim();
           }
+        }
+
+        function applyUsersDirectory(users) {
+          const list = Array.isArray(users) ? users : [];
+          // Справочник — только активные (серверный фильтр + страховка на
+          // клиенте). Текущего пользователя при необходимости после этого
+          // добавляет ensureCurrentUserInAllUsers.
+          const activeList =
+            typeof window.isUserAccountActive === 'function'
+              ? list.filter((u) => window.isUserAccountActive(u))
+              : list.slice();
+          window.allUsersDirectory = activeList;
+          allUsers = activeList.slice();
+        }
+
+        function sortUsersByName(list) {
+          list.sort((a, b) => {
+            const lastName = String(a.LAST_NAME || '').localeCompare(
+              String(b.LAST_NAME || ''),
+              'ru',
+            );
+            if (lastName) return lastName;
+            return String(a.NAME || '').localeCompare(String(b.NAME || ''), 'ru');
+          });
+          return list;
+        }
+
+        function isUserListComplete() {
+          return typeof window.getLastUserLoadInfo === 'function'
+            ? window.getLastUserLoadInfo().complete !== false
+            : true;
         }
 
         function indexUserDirectory(users) {
@@ -517,7 +564,7 @@ function init() {
               if (deptNames.length > 0) userDepts[u.ID] = deptNames.join(', ');
             }
           });
-          if (!userDepts[currentUser.ID] && currentUser && currentUser.UF_DEPARTMENT) {
+          if (currentUser && !userDepts[currentUser.ID] && currentUser.UF_DEPARTMENT) {
             const dIds = Array.isArray(currentUser.UF_DEPARTMENT)
               ? currentUser.UF_DEPARTMENT
               : [currentUser.UF_DEPARTMENT];
@@ -531,23 +578,63 @@ function init() {
           }
         }
 
+        let appDataLoadStarted = false;
+
+        function setLoadingLineText(text) {
+          const container = document.getElementById('app-container');
+          const line = container ? container.querySelector('.loading div') : null;
+          if (line) line.textContent = text;
+        }
+
+        function startAppDataLoadOnce() {
+          if (appDataLoadStarted) return;
+          appDataLoadStarted = true;
+          setLoadingStep(5, 5);
+          loadAllData();
+        }
+
+        // Ожидание проверки отсутствий жёстко ограничено сверху: экран нельзя
+        // держать на загрузке дольше этого срока ни при каком раскладе —
+        // приложение открывается, а проверка догоняет результат в фоне.
+        function loadDataAfterAbsenceCheck() {
+          const absenceWaitTimer = setTimeout(function () {
+            logAction(
+              'Проверка отсутствий не завершилась вовремя — открываем приложение без неё',
+              'error',
+            );
+            startAppDataLoadOnce();
+          }, 60000);
+          refreshUnavailableUsers(
+            function () {
+              clearTimeout(absenceWaitTimer);
+              if (typeof window.renderUnavailableUsers === 'function')
+                window.renderUnavailableUsers();
+              startAppDataLoadOnce();
+            },
+            function (progress) {
+              if (!progress || appDataLoadStarted) return;
+              const counts =
+                typeof window.formatUserLoadProgress === 'function'
+                  ? window.formatUserLoadProgress(progress.loaded, progress.total)
+                  : String(progress.loaded);
+              setLoadingLineText(
+                (progress.phase === 'absent' ? 'Проверка absent… ' : 'Проверка отсутствий… ') +
+                  counts,
+              );
+            },
+          );
+        }
+
         function refreshUsersListInBackground() {
           if (typeof window.fetchAllBitrixUsers !== 'function') return;
+          let lastProgressRenderAt = 0;
           window.fetchAllBitrixUsers(
-            ['ID', 'NAME', 'LAST_NAME', 'SECOND_NAME', 'UF_DEPARTMENT', 'ACTIVE'],
+            ['ID', 'NAME', 'LAST_NAME', 'SECOND_NAME', 'UF_DEPARTMENT', 'ACTIVE', 'EMAIL'],
             (users) => {
-              allUsers = Array.isArray(users) ? users : [];
-              allUsersComplete = true;
-              allUsers.sort((a, b) => {
-                const lastName = String(a.LAST_NAME || '').localeCompare(
-                  String(b.LAST_NAME || ''),
-                  'ru',
-                );
-                if (lastName) return lastName;
-                return String(a.NAME || '').localeCompare(String(b.NAME || ''), 'ru');
-              });
+              applyUsersDirectory(sortUsersByName(Array.isArray(users) ? users : []));
+              allUsersComplete = isUserListComplete();
               ensureCurrentUserInAllUsers();
-              indexUserDirectory(allUsers);
+              indexUserDirectory(window.allUsersDirectory);
               saveToCacheWithTimestamp();
               if (typeof window.renderUnavailableUsers === 'function')
                 window.renderUnavailableUsers();
@@ -561,6 +648,22 @@ function init() {
               logAction('Фоновое обновление пользователей не удалось: ' + error, 'error');
             },
             'metadata-bg',
+            (progress) => {
+              // Страницы применяются по ходу загрузки: открытая админка видит
+              // сотрудников сразу, а не после последней страницы. Полный
+              // re-render списка — не чаще раза в 1,5 с, чтобы не морозить UI.
+              if (!progress || !Array.isArray(progress.users)) return;
+              applyUsersDirectory(progress.users);
+              allUsersComplete = false;
+              ensureCurrentUserInAllUsers();
+              const now = Date.now();
+              if (now - lastProgressRenderAt >= 1500) {
+                lastProgressRenderAt = now;
+                indexUserDirectory(window.allUsersDirectory);
+                if (typeof window.renderUnavailableUsers === 'function')
+                  window.renderUnavailableUsers();
+              }
+            },
           );
         }
 
@@ -573,12 +676,7 @@ function init() {
           checkUserRoles();
           ensureCurrentUserInAllUsers();
           refreshUsersListInBackground();
-          refreshUnavailableUsers(function () {
-            setLoadingStep(5, 5);
-            if (typeof window.renderUnavailableUsers === 'function')
-              window.renderUnavailableUsers();
-            loadAllData();
-          });
+          loadDataAfterAbsenceCheck();
           return;
         }
 
@@ -633,43 +731,98 @@ function init() {
               departments.sort((a, b) => a.NAME.localeCompare(b.NAME));
             }
 
+            let metadataFinished = false;
+            let usersLoadWatchdog = null;
+
             function finishMetadata() {
+              if (metadataFinished) return;
+              metadataFinished = true;
+              if (usersLoadWatchdog) clearInterval(usersLoadWatchdog);
               saveToCacheWithTimestamp();
               checkUserRoles();
               if (typeof window.renderUnavailableUsers === 'function')
                 window.renderUnavailableUsers();
-              refreshUnavailableUsers(function () {
-                setLoadingStep(5, 5);
-                loadAllData();
-              });
+              loadDataAfterAbsenceCheck();
             }
 
+            // Жёсткий верхний предел блокирующей загрузки справочника:
+            // если страницы перестали давать прогресс (зависшая страница,
+            // пересекающиеся окна портала) или загрузка идёт дольше
+            // абсолютного лимита — приложение открывается с тем, что уже
+            // загружено, а не висит на экране загрузки навсегда.
+            const usersLoadStartedAt = Date.now();
+            let usersLoadLastProgressAt = usersLoadStartedAt;
+            usersLoadWatchdog = setInterval(function () {
+              if (metadataFinished) {
+                clearInterval(usersLoadWatchdog);
+                return;
+              }
+              const stalled =
+                typeof window.isUserLoadStalled === 'function'
+                  ? window.isUserLoadStalled(
+                      usersLoadStartedAt,
+                      usersLoadLastProgressAt,
+                      Date.now(),
+                    )
+                  : Date.now() - usersLoadStartedAt > 180000;
+              if (!stalled) return;
+              clearInterval(usersLoadWatchdog);
+              logAction(
+                'Загрузка сотрудников не завершается вовремя — открываем приложение с загруженным списком: ' +
+                  (window.allUsersDirectory || []).length,
+                'error',
+              );
+              finishMetadata();
+            }, 5000);
+
             window.fetchAllBitrixUsers(
-              ['ID', 'NAME', 'LAST_NAME', 'SECOND_NAME', 'UF_DEPARTMENT', 'ACTIVE'],
+              ['ID', 'NAME', 'LAST_NAME', 'SECOND_NAME', 'UF_DEPARTMENT', 'ACTIVE', 'EMAIL'],
               (users) => {
-                allUsers = Array.isArray(users) ? users : [];
-                allUsersComplete = true;
-                allUsers.sort((a, b) => {
-                  const lastName = String(a.LAST_NAME || '').localeCompare(
-                    String(b.LAST_NAME || ''),
-                    'ru',
-                  );
-                  if (lastName) return lastName;
-                  return String(a.NAME || '').localeCompare(String(b.NAME || ''), 'ru');
-                });
+                applyUsersDirectory(sortUsersByName(Array.isArray(users) ? users : []));
+                allUsersComplete = isUserListComplete();
                 ensureCurrentUserInAllUsers();
-                indexUserDirectory(allUsers);
-                logAction(`Загружено пользователей: ${allUsers.length} (все страницы)`, 'info');
+                indexUserDirectory(window.allUsersDirectory);
+                logAction(
+                  `Загружено пользователей: ${allUsers.length} активных из ${window.allUsersDirectory.length}` +
+                    (allUsersComplete
+                      ? ' (все страницы)'
+                      : ' (НЕПОЛНЫЙ список: ' +
+                        (typeof window.getLastUserLoadError === 'function'
+                          ? window.getLastUserLoadError()
+                          : '') +
+                        ')'),
+                  allUsersComplete ? 'info' : 'error',
+                );
+                if (metadataFinished) {
+                  // Watchdog уже открыл приложение: поздно пришедший результат
+                  // всё равно применяем и сохраняем, но старт не повторяем.
+                  saveToCacheWithTimestamp();
+                  if (typeof window.renderUnavailableUsers === 'function')
+                    window.renderUnavailableUsers();
+                  return;
+                }
                 finishMetadata();
               },
               (error) => {
                 allUsersComplete = false;
                 ensureCurrentUserInAllUsers();
-                indexUserDirectory(allUsers);
+                indexUserDirectory(window.allUsersDirectory);
                 logAction('Ошибка загрузки сотрудников: ' + error, 'error');
                 finishMetadata();
               },
               'metadata',
+              (progress) => {
+                usersLoadLastProgressAt = Date.now();
+                if (!progress || !Array.isArray(progress.users)) return;
+                applyUsersDirectory(progress.users);
+                allUsersComplete = false;
+                ensureCurrentUserInAllUsers();
+                const counts =
+                  typeof window.formatUserLoadProgress === 'function'
+                    ? window.formatUserLoadProgress(progress.loaded, progress.total)
+                    : String(progress.loaded);
+                setLoadingLineText('Загрузка сотрудников… ' + counts);
+              },
             );
           },
         );
@@ -749,6 +902,7 @@ function saveToCacheWithTimestamp() {
         spStagesSorted,
         departments,
         allUsers,
+        allUsersDirectory: window.allUsersDirectory || allUsers,
         usersComplete: allUsersComplete,
         userNames,
         userDepts,

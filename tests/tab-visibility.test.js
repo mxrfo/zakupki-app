@@ -316,6 +316,119 @@ test('delivery badge appears once term and place are saved', () => {
   );
 });
 
+// ── Стадия получения заказа (ST-07) ──────────────────
+
+const receiptFields = {
+  dept: 'DEPT',
+  manager: 'MANAGER',
+  paymentDate: 'PAYMENT_DATE',
+  deliveryDate: 'DELIVERY_DATE',
+  deliveryPlace: 'DELIVERY_PLACE',
+};
+
+test('receipt stage: manager gets delivery action even without a payment date', () => {
+  const rules = loadRules();
+  const ctx = {
+    ...makeCtx('manager', 'Получение заказа'),
+    tab: 'inbox',
+    actualFields: receiptFields,
+  };
+  const flags = rules.purchaseActionFlags(makeItem(), ctx);
+  assert.equal(flags.manageDelivery, true);
+  assert.equal(flags.deliveryAssigned, false);
+});
+
+test('receipt stage: manager sees the item in inbox even without a payment date', () => {
+  const rules = loadRules();
+  const ctx = { ...makeCtx('manager', 'Получение заказа'), actualFields: receiptFields };
+  assert.equal(rules.itemVisibleInTab('inbox', makeItem(), ctx), true);
+});
+
+test('receipt stage bypass does not remove the payment gate from the delivery stage', () => {
+  const rules = loadRules();
+  const ctx = { ...makeCtx('manager', 'Доставка'), tab: 'inbox', actualFields: receiptFields };
+  assert.equal(rules.purchaseActionFlags(makeItem(), ctx).manageDelivery, false);
+  assert.equal(
+    rules.purchaseActionFlags(makeItem({ PAYMENT_DATE: '2026-12-10' }), ctx).manageDelivery,
+    true,
+  );
+});
+
+test('receipt stage: head and admin also get delivery action without a payment date', () => {
+  const rules = loadRules();
+  for (const role of ['head', 'admin']) {
+    const ctx = {
+      ...makeCtx(role, 'Получение заказа'),
+      tab: role === 'head' ? 'inbox' : 'my_requests',
+      actualFields: receiptFields,
+    };
+    assert.equal(
+      rules.purchaseActionFlags(makeItem(), ctx).manageDelivery,
+      true,
+      `${role} must manage delivery at the receipt stage`,
+    );
+  }
+});
+
+test('receipt stage: creator gets confirm receipt once delivery is assigned', () => {
+  const rules = loadRules();
+  const ctx = {
+    ...makeCtx('manager', 'Получение заказа'),
+    tab: 'my_requests',
+    actualFields: receiptFields,
+  };
+  const assigned = makeItem({ DELIVERY_DATE: '2026-12-20', DELIVERY_PLACE: 'Склад Москва' });
+  const flags = rules.purchaseActionFlags(assigned, ctx);
+  assert.equal(flags.confirmReceipt, true);
+  assert.equal(flags.receiptPending, false);
+  const pendingFlags = rules.purchaseActionFlags(makeItem(), ctx);
+  assert.equal(pendingFlags.confirmReceipt, false);
+  assert.equal(pendingFlags.receiptPending, true);
+});
+
+test('creator is resolved from the mapped creator field when createdBy is technical', () => {
+  const rules = loadRules();
+  const ctx = {
+    ...makeCtx('manager', 'Получение заказа'),
+    tab: 'my_requests',
+    actualFields: { ...receiptFields, creator: 'CREATOR' },
+  };
+  const item = makeItem({
+    createdBy: '175',
+    CREATOR: ['1'],
+    DELIVERY_DATE: '2026-12-20',
+    DELIVERY_PLACE: 'Склад Москва',
+  });
+  assert.equal(rules.purchaseActionFlags(item, ctx).confirmReceipt, true);
+  assert.equal(rules.itemVisibleInTab('my_requests', item, ctx), true);
+});
+
+test('my requests still hides delivery from a manager at the receipt stage', () => {
+  const rules = loadRules();
+  const ctx = {
+    ...makeCtx('manager', 'Получение заказа'),
+    tab: 'my_requests',
+    actualFields: receiptFields,
+  };
+  assert.equal(
+    rules.purchaseActionFlags(makeItem({ PAYMENT_DATE: '2026-12-10' }), ctx).manageDelivery,
+    false,
+  );
+});
+
+test('all requests still hides delivery from a manager at the receipt stage', () => {
+  const rules = loadRules();
+  const ctx = {
+    ...makeCtx('manager', 'Получение заказа'),
+    tab: 'all',
+    actualFields: receiptFields,
+  };
+  assert.equal(
+    rules.purchaseActionFlags(makeItem({ PAYMENT_DATE: '2026-12-10' }), ctx).manageDelivery,
+    false,
+  );
+});
+
 test('my requests hides workflow stage actions from a manager', () => {
   const rules = loadRules();
   const ctx = { ...makeCtx('manager', 'Корректировка данных'), tab: 'my_requests' };
