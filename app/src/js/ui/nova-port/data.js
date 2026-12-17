@@ -131,8 +131,27 @@ var novaStageFilter = '';
 
   function getStageProgress(item) {
     var meta = getNovaStageMeta(item);
-    var total = Math.max(stageList().length, 1);
     var segments = 8;
+    var norm = String((meta && meta.label) || '')
+      .toLowerCase()
+      .replace(/ё/g, 'е');
+    if (
+      /отмен|провал/.test(norm) ||
+      meta.code === 'ST-09' ||
+      /исполн|выполн|заверш|успех/.test(norm) ||
+      meta.code === 'ST-08'
+    ) {
+      return segments;
+    }
+    // Ветка отмены — альтернативный исход (ST-08 Исполнен ИЛИ ST-09 Отменён),
+    // поэтому в шкалу прогресса из 8 шагов она не добавляется 9-м этапом.
+    var activeStages = stageList().filter(function (s) {
+      var n = String((s && s.name) || '')
+        .toLowerCase()
+        .replace(/ё/g, 'е');
+      return !/отмен|провал/.test(n);
+    });
+    var total = Math.max(activeStages.length, 1);
     var filled = Math.round((meta.order / total) * segments);
     return Math.max(1, Math.min(segments, filled));
   }
@@ -200,6 +219,7 @@ var novaStageFilter = '';
     'process_invoice',
     'compare_select',
     'confirm_receipt',
+    'mark_delivery_arrived',
     'send_to_work',
     'upload_invoice',
     'fill',
@@ -210,11 +230,12 @@ var novaStageFilter = '';
   function purchaseActionRank(action, primaryKey) {
     var key = String((action && action.key) || '');
     if (key && key === primaryKey) return 0;
-    if (key === 'send_to_rework') return 2;
     if (key.indexOf('compare_') === 0) return 1;
-    if (key.indexOf('reject') === 0) return 3;
-    if (key.indexOf('invoice') !== -1) return 4;
-    return 5;
+    if (key === 'correct') return 2;
+    if (key === 'send_to_rework') return 3;
+    if (key.indexOf('reject') === 0) return 4;
+    if (key.indexOf('invoice') !== -1) return 5;
+    return 6;
   }
 
   function primaryPurchaseActionKey(actions) {
@@ -258,9 +279,11 @@ var novaStageFilter = '';
     var key = String((action && action.key) || '');
     if (key && key === primaryKey) return 'main';
     if (key.indexOf('compare_') === 0) return 'compare';
+    if (key === 'correct') return 'correct';
     if (key === 'send_to_rework') return 'question';
     if (key.indexOf('reject') === 0) return 'reject';
     if (key === 'invoice') return 'invoice';
+    if (key === 'manage_delivery') return 'delivery';
     return 'other';
   }
 
@@ -283,9 +306,11 @@ var novaStageFilter = '';
     }
     take('main');
     take('compare');
+    take('correct');
     take('question');
     take('reject');
     take('invoice');
+    take('delivery');
     var overflow = ordered.filter(function (entry) {
       return !used[entry.key];
     });
@@ -321,7 +346,7 @@ var novaStageFilter = '';
     var isHead = isAdmin || role === 'head';
     var safeId = parseInt(item && item.id, 10);
     var actions = [];
-    function add(key, label, icon, tone, onclick, disabled) {
+    function add(key, label, icon, tone, onclick, disabled, title) {
       actions.push({
         key: key,
         label: label,
@@ -329,6 +354,7 @@ var novaStageFilter = '';
         tone: tone,
         disabled: !!disabled,
         onclick: onclick || '',
+        title: title || '',
       });
     }
     if (flags.sendToWork) {
@@ -348,8 +374,6 @@ var novaStageFilter = '';
         'stage',
         'openActionModal(' + safeId + ", 'confirm_receipt')",
       );
-    } else if (flags.receiptPending) {
-      add('confirm_receipt', 'Подтвердить получение', 'package-check', 'stage', '', true);
     }
     if (isMgr || isEcon || isHead) {
       if (flags.fillData && !context.dataSent) {
@@ -451,6 +475,15 @@ var novaStageFilter = '';
           'openActionModal(' + safeId + ", 'reject_invoice')",
         );
       }
+      if (flags.markDeliveryArrived) {
+        add(
+          'mark_delivery_arrived',
+          'Доставка пришла',
+          'package-check',
+          'stage',
+          'markDeliveryArrived(' + safeId + ')',
+        );
+      }
       if (flags.manageDelivery) {
         add(
           'manage_delivery',
@@ -464,12 +497,15 @@ var novaStageFilter = '';
     if (context.invoiceUrl) {
       var safeUrl = String(context.invoiceUrl).replace(/["'\\]/g, '');
       if (safeUrl) {
+        // Просмотр счёта в окне приложения; без id карточки — прежнее открытие ссылки.
         add(
           'invoice',
           'Счёт',
-          'download',
+          'receipt',
           'info',
-          "window.open('" + safeUrl + "', '_blank', 'noopener')",
+          isFinite(safeId)
+            ? 'openInvoicePreview(' + safeId + ')'
+            : "window.open('" + safeUrl + "', '_blank', 'noopener')",
         );
       }
     }

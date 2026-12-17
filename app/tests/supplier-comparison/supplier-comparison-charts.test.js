@@ -1,5 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 require('../../src/js/core/supplier-comparison.js');
 const modal = require('../../src/js/ui/modals/supplier-comparison.js');
 
@@ -211,4 +213,83 @@ test('buildSupplierSummaryRows и matchesSectionSearch корректно сво
   );
   const bySup = sections.filter((s) => modal.matchesSectionSearch(s, 'технопром'));
   assert.equal(bySup.length, 40);
+});
+
+test('EDITOR_FIELDS исключает purpose, а MODAL_TABS и buildSupplierAnalytics формируют 2 вкладки и аналитику', () => {
+  assert.equal(modal.EDITOR_FIELDS.includes('purpose'), false);
+  assert.deepEqual(modal.EDITOR_FIELDS, [
+    'supplier',
+    'name',
+    'price',
+    'qty',
+    'link',
+    'contractConcluded',
+  ]);
+  assert.deepEqual(
+    modal.MODAL_TABS.map((t) => t.key),
+    ['positions', 'suppliers'],
+  );
+  assert.equal(modal.normalizeModalTab('suppliers'), 'suppliers');
+  assert.equal(modal.normalizeModalTab('positions'), 'positions');
+  assert.equal(modal.normalizeModalTab('unknown'), 'positions');
+
+  const sections = modal.buildComparisonSections(
+    {
+      items: [
+        {
+          sourceIndex: 0,
+          sourceName: 'Профиль',
+          offers: [
+            { id: 'o1', supplier: 'ВсеИнструменты', price: 1400, qty: 2, contractConcluded: true },
+            { id: 'o2', supplier: 'Ozon', price: 12000, qty: 2, contractConcluded: false },
+          ],
+        },
+      ],
+    },
+    [],
+  );
+  const analytics = modal.buildSupplierAnalytics(sections);
+  assert.equal(analytics.suppliers.length, 2);
+  assert.equal(analytics.fullCoverageCount, 2);
+  assert.equal(analytics.contractSuppliersCount, 1);
+  assert.equal(analytics.bestSupplier.supplier, 'ВсеИнструменты');
+  assert.equal(analytics.minBasket, 2800);
+  assert.equal(analytics.maxBasket, 24000);
+  assert.equal(analytics.basketSpread, 21200);
+  assert.equal(analytics.positionSpreads.length, 1);
+  assert.equal(analytics.positionSpreads[0].points.length, 2);
+  assert.equal(analytics.suppliers[0].winSharePct, 100);
+  assert.equal(analytics.suppliers[1].winSharePct, 0);
+});
+
+test('модалка сравнения: одна позиция за раз с пагинатором, валюта/шт. и бренд-акцент #003594', () => {
+  const modalSrc = fs.readFileSync(
+    path.join(__dirname, '../../src/js/ui/modals/supplier-comparison.js'),
+    'utf8',
+  );
+  const cssSrc = fs.readFileSync(
+    path.join(__dirname, '../../src/css/supplier-comparison.css'),
+    'utf8',
+  );
+
+  assert.equal(
+    modalSrc.includes('Свернуть всё'),
+    false,
+    'кнопка «Свернуть всё» должна быть убрана',
+  );
+  assert.equal(modalSrc.includes('#16a34a'), false, 'зелёный цвет должен быть заменён на #003594');
+  assert.match(modalSrc, /data-sc-pos-step|dataset\.scPosStep/);
+  assert.match(modalSrc, /field === 'price' \? '₽' : 'шт\.'/);
+  assert.match(modalSrc, /sc-input--num/);
+  assert.match(modalSrc, /nova-rainbow-hover/);
+  assert.match(cssSrc, /--sc-brand:\s*#003594;/);
+  assert.match(cssSrc, /--success:\s*#003594;/);
+  assert.match(cssSrc, /\.sc-offer__field input\.sc-input--num/);
+
+  const positionsSrc = fs.readFileSync(
+    path.join(__dirname, '../../src/js/ui/forms/positions.js'),
+    'utf8',
+  );
+  assert.match(positionsSrc, /class="det-link link-hidden"/);
+  assert.match(positionsSrc, /onclick="openAiParseModal\(this\)"/);
 });

@@ -203,11 +203,17 @@
   align-items: center;
   gap: 6px;
   flex-wrap: nowrap;
-  justify-content: center;
+  justify-content: safe center;
   width: 100%;
   max-width: 620px;
   margin: 12px auto 2px;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.carousel__quick::-webkit-scrollbar {
+  display: none;
 }
 
 .carousel__quick-gap {
@@ -308,7 +314,7 @@
   height: 14px;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .carousel__mobile-nav {
     display: flex;
   }
@@ -597,6 +603,78 @@
   background: rgba(20, 20, 20, 0.04);
 }
 
+.nova-card__delivery {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border: 1px solid var(--line-strong);
+  border-left: 2px solid color-mix(in srgb, var(--st-delivery) 88%, var(--ink));
+  border-radius: var(--radius-btn);
+  background: color-mix(in srgb, var(--st-delivery) 7%, var(--surface));
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink);
+}
+
+.nova-card__delivery.is-arrived {
+  border-left-color: var(--st-done);
+  background: color-mix(in srgb, var(--st-done) 7%, var(--surface));
+}
+
+.nova-card__delivery-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex: none;
+  font-weight: 500;
+}
+
+.nova-card__delivery-main svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: color-mix(in srgb, var(--st-delivery) 88%, var(--ink));
+}
+
+.nova-card__delivery.is-arrived .nova-card__delivery-main svg {
+  color: var(--st-done);
+}
+
+.nova-card__delivery-place {
+  color: var(--ink-dim);
+  font-size: var(--text-2xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.nova-card__stage-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.nova-card__stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-dim);
+}
+
 .nova-card__timeline {
   display: flex;
   gap: 4px;
@@ -669,7 +747,7 @@
   z-index: 2;
   display: flex;
   align-items: center;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 6px;
   min-height: 56px;
   margin-top: auto;
@@ -702,13 +780,9 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: nowrap;
-  flex: 1 1 auto;
+  flex-wrap: wrap;
+  flex: 1 1 220px;
   min-width: 0;
-  /* Кнопки не сжимаются: при нехватке ширины ряд скроллится, подписи не накладываются. */
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
 }
 
 .purchase-card__actions-admin {
@@ -716,7 +790,11 @@
   align-items: center;
   gap: 4px;
   flex: none;
-  margin-left: 0;
+  margin-left: auto;
+}
+
+.purchase-card__actions-main + .purchase-card__actions-details {
+  margin-left: auto;
 }
 
 .purchase-card__actions-admin .row-menu__list {
@@ -800,19 +878,19 @@
 }
 
 .purchase-card__actions .purchase-card__btn--stage {
-  border-color: color-mix(in srgb, var(--pc-stage-color, var(--ink)) 62%, var(--line-strong));
-  background: color-mix(in srgb, var(--pc-stage-color, var(--ink)) 14%, var(--surface));
+  border-color: var(--line-strong);
+  background: transparent;
   color: var(--ink);
 }
 
 .purchase-card__btn-icon--stage,
 .purchase-card__actions .purchase-card__btn--stage svg {
-  color: color-mix(in srgb, var(--pc-stage-color, var(--ink)) 78%, var(--ink));
+  color: color-mix(in srgb, var(--pc-stage-color, var(--ink)) 88%, var(--ink));
 }
 
 .purchase-card__actions .purchase-card__btn--stage-soft {
   border-color: var(--line-strong);
-  background: var(--surface-elevated);
+  background: transparent;
   color: var(--ink);
 }
 
@@ -1006,14 +1084,27 @@
 .purchase-card__pill {
   display: inline-flex;
   align-items: center;
-  height: 26px;
-  padding: 0 8px;
+  gap: 5px;
+  height: 36px;
+  padding: 0 10px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-btn);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  color: var(--ink-dim);
+}
+
+.purchase-card__actions .btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.purchase-card__actions .btn:disabled:hover {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--ink);
 }
 
 .purchase-card__warning {
@@ -1232,7 +1323,7 @@
   }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .carousel-arrow {
     display: none;
   }
@@ -1240,10 +1331,62 @@
   .carousel__clone {
     max-width: 100%;
   }
+}
+
+@media (max-width: 639px) {
+  .nova-card__body {
+    padding: 16px;
+    gap: 10px;
+  }
+  .purchase-card__actions {
+    padding: 10px 16px;
+  }
+  .nova-card__comment {
+    margin: 0 16px 12px;
+  }
+  .purchase-card__warning {
+    margin: 0 16px 10px;
+  }
   .nova-card__metrics {
     grid-template-columns: 1fr;
   }
   .nova-card__metric-right {
     text-align: left;
+  }
+}
+
+/* Ноутбуки и невысокие экраны (например, 1366×768 / 1280×720 во фрейме Bitrix24) */
+@media (max-height: 780px) {
+  .purchase-carousel,
+  .notes-grid {
+    margin-top: 8px;
+  }
+  .nova-card__body {
+    padding: 16px 20px;
+    gap: 9px;
+  }
+  .nova-card__metrics {
+    padding: 8px 0;
+  }
+  .nova-card__deadline {
+    font-size: 18px;
+  }
+  .nova-card__amount-value {
+    font-size: 21px;
+  }
+  .nova-card__stage-block {
+    padding-top: 8px;
+    gap: 5px;
+  }
+  .purchase-card__actions {
+    min-height: 48px;
+    padding: 8px 20px;
+  }
+  .nova-card__comment {
+    margin: 0 20px 10px;
+    padding: 6px 10px;
+  }
+  .carousel__quick {
+    margin: 6px auto 2px;
   }
 }

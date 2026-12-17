@@ -53,7 +53,13 @@ const actionModalConfigs = {
     title: 'Подтвердить получение',
     label: 'Комментарий',
     submitLabel: 'Подтвердить',
-    submitClass: 'btn-primary',
+    submitClass: 'nova-rainbow-hover',
+  },
+  mark_delivery_arrived: {
+    title: 'Подтвердить прибытие доставки',
+    label: 'Комментарий (необязательно)',
+    submitLabel: 'Доставка пришла',
+    submitClass: 'nova-rainbow-hover',
   },
   remove_postpone: {
     title: 'Снять отложенную дату',
@@ -124,12 +130,37 @@ function openActionModal(id, type) {
   form.reset();
   form.querySelector('[data-action-id]').value = id;
   form.querySelector('[data-action-type]').value = type;
+  const postponeInput = form.querySelector('[data-postpone-date]');
+  if (postponeInput) {
+    postponeInput.classList.remove('field-error');
+    if (typeof window.attachDatePicker === 'function') window.attachDatePicker(postponeInput);
+  }
   const needOtherSuppliersGroup = modal.querySelector('[data-need-other-suppliers-group]');
   if (needOtherSuppliersGroup) needOtherSuppliersGroup.hidden = type !== 'send_to_rework';
   const needOtherSuppliers = modal.querySelector('[data-need-other-suppliers]');
   if (needOtherSuppliers) needOtherSuppliers.checked = false;
   modal.querySelector('[data-action-title]').textContent = config.title;
-  commentLabel.textContent = config.label;
+  if (type === 'mark_delivery_arrived') {
+    const item = items.find((entry) => String(entry.id) === String(id));
+    const rawPlace =
+      item && actualFields.deliveryPlace
+        ? String(item[actualFields.deliveryPlace] || '')
+            .replace(/\s*\[Доставлено\]\s*/gi, ' ')
+            .trim()
+        : '';
+    const rawDate =
+      item && actualFields.deliveryDate
+        ? String(item[actualFields.deliveryDate] || '').split('T')[0]
+        : '';
+    const mDate = /^(\d{4})-(\d{2})-(\d{2})$/.exec(rawDate);
+    const fmtDate = mDate ? `${mDate[3]}.${mDate[2]}.${mDate[1]}` : rawDate;
+    const summaryParts = [fmtDate, rawPlace].filter(Boolean);
+    commentLabel.textContent = summaryParts.length
+      ? `Доставка (${summaryParts.join(' · ')}). После подтверждения заказчик сможет отметить получение. Комментарий (необязательно):`
+      : config.label;
+  } else {
+    commentLabel.textContent = config.label;
+  }
 
   const footer = form.querySelector('[data-action-footer]');
   footer.replaceChildren();
@@ -165,11 +196,13 @@ function openActionModal(id, type) {
   if (window.NovaIcons) {
     const iconName = /approve|confirm_payment/.test(type)
       ? 'check'
-      : /rework/.test(type)
-        ? 'rotate-ccw'
-        : /reject/.test(type)
-          ? 'x'
-          : 'send';
+      : /mark_delivery_arrived|confirm_receipt/.test(type)
+        ? 'package-check'
+        : /rework/.test(type)
+          ? 'rotate-ccw'
+          : /reject/.test(type)
+            ? 'x'
+            : 'send';
     submitButton.insertAdjacentHTML('afterbegin', window.NovaIcons.icon(iconName, 14));
   }
   if (type === 'send_to_rework' && window.NovaData) {

@@ -58,8 +58,13 @@ test('carousel compression keeps side OLEDs away from the edge arrows', () => {
   const arrowAt = cubeCss.indexOf('.stage-arrow {');
   assert.notEqual(arrowAt, -1);
   const arrowBlock = cubeCss.slice(arrowAt, cubeCss.indexOf('}', arrowAt));
-  assert.match(arrowBlock, /bottom: 12px/, 'arrows sit below the OLED band, not over it');
+  assert.match(
+    arrowBlock,
+    /bottom: clamp\(32px, 14vh, 96px\)/,
+    'arrows sit cleanly below the OLED band, not over it',
+  );
   assert.doesNotMatch(arrowBlock, /translateY\(-50%\)/);
+  assert.doesNotMatch(arrowBlock, /backdrop-filter:/);
 });
 
 test('body microtexture is shared, linear (no SRGB) and budgeted by QUALITY', () => {

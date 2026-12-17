@@ -1,6 +1,9 @@
 // js/ui/modals/past.js — Модалка "Выбрать из прошлых закупок"
 
-function openPastItemsModal() {
+let _pastModalTarget = 'create';
+
+function openPastItemsModal(target) {
+  _pastModalTarget = target === 'data' ? 'data' : 'create';
   buildItemSuggestions();
   const search = document.getElementById('past-search');
   if (search) search.value = '';
@@ -86,19 +89,28 @@ function addSelectedPastItems() {
   if (!checks.length) return showToast('Выберите хотя бы одну позицию', 'error');
   checks.forEach(function (ch) {
     const rec = list._filtered[+ch.dataset.idx];
-    addDetailRow({
+    const rowData = {
       name: rec.name,
       link: rec.link || '',
       qty: rec.qty || '',
       price: rec.price || '',
       supplier: rec.supplier || '',
       purpose: rec.purpose || '',
-    });
+    };
+    if (_pastModalTarget === 'data' && typeof window.addDataDetailRow === 'function') {
+      window.addDataDetailRow(rowData);
+    } else {
+      addDetailRow(rowData);
+    }
   });
   closeModal('modal-past');
   showToast('Добавлено позиций: ' + checks.length, 'success');
-  calculateAllTotals();
-  maybeAutoFillShortDesc();
+  if (_pastModalTarget === 'data' && typeof window.syncDataDetailTotals === 'function') {
+    window.syncDataDetailTotals();
+  } else {
+    calculateAllTotals();
+    maybeAutoFillShortDesc();
+  }
 }
 
 document.addEventListener('change', function (event) {

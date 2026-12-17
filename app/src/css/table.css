@@ -43,7 +43,7 @@
   text-align: right;
 }
 
-.data-table thead th.is-right:last-child {
+.data-table thead th.is-center {
   text-align: center;
 }
 
@@ -241,6 +241,13 @@
   white-space: nowrap;
 }
 
+.cell-people__dept {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--ink-dim);
+}
+
 /* ── Срок ─────────────────────────────────────────────── */
 
 .cell-deadline {
@@ -248,6 +255,10 @@
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
+}
+
+.cell-deadline__date {
+  display: block;
 }
 
 .cell-deadline__date.is-overdue {
@@ -261,6 +272,33 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--danger);
+}
+
+.cell-deadline__delivery {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.25;
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+
+.cell-deadline__delivery svg {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  color: color-mix(in srgb, var(--st-delivery) 88%, var(--ink));
+}
+
+.cell-deadline__delivery.is-arrived {
+  color: var(--st-done);
+}
+
+.cell-deadline__delivery.is-arrived svg {
+  color: var(--st-done);
 }
 
 /* ── Итого ────────────────────────────────────────────── */
@@ -379,7 +417,7 @@
 }
 
 .table-action-icon--stage {
-  color: var(--stage-color, var(--ink));
+  color: color-mix(in srgb, var(--stage-color, var(--ink)) 88%, var(--ink));
 }
 
 .table-action-icon--stage:hover {
@@ -439,9 +477,10 @@
   z-index: 20;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
+  min-width: 200px;
   padding: 4px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--line-strong);
   background: var(--surface-elevated);
   box-shadow: var(--shadow-sm);
 }
@@ -452,9 +491,57 @@
 
 /* ── Адаптив ─────────────────────────────────────────── */
 
-@media (min-width: 1280px) {
+@media (min-width: 960px) {
   .col-participants {
     display: table-cell;
+  }
+}
+
+@media (max-width: 1200px) {
+  .data-table {
+    min-width: 680px;
+  }
+  .data-table thead th,
+  .data-table tbody td {
+    padding: 9px 8px;
+  }
+  .cell-stage {
+    min-width: 145px;
+  }
+  .cell-stage__name {
+    max-width: 120px;
+  }
+  .stage-pips {
+    width: 118px;
+    margin-top: 6px;
+  }
+  .cell-buy {
+    max-width: 220px;
+  }
+  .row-actions {
+    gap: 4px;
+  }
+  .table-action-icon,
+  .row-actions .action-icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (max-height: 780px) {
+  .table-view {
+    margin-top: 8px;
+  }
+  .data-table thead th {
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+  .data-table tbody td {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .table-pagination {
+    padding: 7px 12px;
   }
 }
 

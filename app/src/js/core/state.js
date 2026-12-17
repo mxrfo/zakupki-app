@@ -13,7 +13,7 @@ let currentUser = null;
 // UI-состояние
 let activeTab = 'my_requests';
 let searchQuery = '';
-let currentView = 'grid';
+let currentView = 'table';
 let currentSort = 'default';
 let activePurchaseId = null;
 

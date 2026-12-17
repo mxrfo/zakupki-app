@@ -64,8 +64,24 @@ function handleUrlParams() {
       else if (action === 'approve_invoice') openActionModal(id, 'approve_invoice');
       else if (action === 'reject_invoice') openActionModal(id, 'reject_invoice');
       else if (action === 'confirm_payment') openActionModal(id, 'confirm_payment');
-      else if (action === 'confirm_receipt') openActionModal(id, 'confirm_receipt');
-      else openViewModal(id);
+      else if (action === 'manage_delivery' || action === 'mark_delivery_arrived') {
+        if (typeof window.openDeliveryModal === 'function') window.openDeliveryModal(id);
+        else openViewModal(id);
+      } else if (action === 'confirm_receipt') {
+        var targetItem = items.find(function (i) {
+          return parseInt(i.id, 10) === id;
+        });
+        if (
+          targetItem &&
+          typeof window.isDeliveryArrivedItem === 'function' &&
+          !window.isDeliveryArrivedItem(targetItem)
+        ) {
+          showToast('Подтверждение получения станет доступно после прибытия доставки', 'info');
+          openViewModal(id);
+        } else {
+          openActionModal(id, 'confirm_receipt');
+        }
+      } else openViewModal(id);
       try {
         window.history.replaceState(
           {},

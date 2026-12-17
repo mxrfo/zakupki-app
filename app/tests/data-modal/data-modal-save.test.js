@@ -350,18 +350,22 @@ test('autoGrowDataName: высота под scrollHeight', () => {
   assert.equal(input.style.height, '56px');
 });
 
-test('ТЗ-1/ТЗ-2 разметка: нет подписи под таблицей, счётчики в шапке и футере на месте', () => {
+test('ТЗ-1/ТЗ-2 разметка: счётчик позиций только один, без дублей «Закупка» и переноса номера позиции', () => {
   assert.ok(!/id="data-details-count"/.test(indexHtml));
   assert.ok(indexHtml.includes('id="data-details-count-inline"'));
-  assert.ok(indexHtml.includes('id="data-footer-count"'));
+  assert.ok(!indexHtml.includes('id="data-modal-sub"'));
+  assert.ok(!indexHtml.includes('id="data-footer-count"'));
+  assert.ok(!indexHtml.includes('data-purchase-strip__eyebrow'));
   assert.ok(indexHtml.includes('id="data-footer-total"'));
   assert.ok(!positionsSource.includes("setText('data-details-count',"));
+  assert.match(modalsCss, /\.pos-num\s*\{[^}]*white-space:\s*nowrap/s);
 });
 
 test('ТЗ-3 футер: Отмена → Сохранить (draft) → Отправить на согласование', () => {
-  const cancelIdx = indexHtml.indexOf('>Отмена<');
-  const draftIdx = indexHtml.indexOf('id="data-btn-save-draft"');
-  const submitIdx = indexHtml.indexOf('>Отправить на согласование<');
+  const modalDataHtml = indexHtml.slice(indexHtml.indexOf('id="modal-data"'));
+  const cancelIdx = modalDataHtml.search(/>\s*Отмена\s*</);
+  const draftIdx = modalDataHtml.indexOf('id="data-btn-save-draft"');
+  const submitIdx = modalDataHtml.search(/>\s*Отправить на согласование\s*</);
   assert.ok(cancelIdx !== -1 && draftIdx !== -1 && submitIdx !== -1);
   assert.ok(cancelIdx < draftIdx && draftIdx < submitIdx);
   assert.ok(indexHtml.includes('onclick="saveDataDraft(event)"'));
@@ -375,17 +379,86 @@ test('ТЗ-3 футер: Отмена → Сохранить (draft) → Отп�
   );
 });
 
-test('ТЗ-1/ТЗ-2 CSS: ширина модалки, колонки, заголовки, «₽/шт.» и кнопка черновика', () => {
-  assert.ok(modalsCss.includes('--data-modal-width: min(1120px, 94vw)'));
+test('Детализация в #modal-data использует карточки .pos-card, кнопку расширения, радужные кнопки и адаптацию', () => {
+  assert.ok(modalsCss.includes('--data-modal-width: min(740px,'));
   assert.match(modalsCss, /\.data-modal \.modal \{[^}]*width: var\(--data-modal-width\)/s);
-  assert.match(modalsCss, /\.detail-table \{[^}]*min-width: 900px/s);
-  assert.match(modalsCss, /\.detail-table \.col-name \{\s*width: 28%;/);
-  assert.match(modalsCss, /\.detail-table \.col-purpose \{\s*width: 16%;/);
-  assert.match(modalsCss, /\.detail-table \.col-link \{\s*width: 132px;/);
-  assert.match(modalsCss, /\.detail-table \.col-actions \{\s*width: 36px;/);
-  assert.match(modalsCss, /\.detail-table th \{[^}]*white-space: normal/s);
-  assert.match(modalsCss, /\.detail-table \.col-total \.cell-unit \{\s*justify-content: flex-end;/);
-  assert.match(modalsCss, /\.detail-table \.col-qty \.cell-unit input \{\s*padding-right: 32px;/);
-  assert.match(modalsCss, /\.data-modal__btn-draft \{[^}]*border: 1px solid var\(--ink\)/s);
-  assert.match(modalsCss, /\.data-details__actions \{[^}]*justify-content: flex-end/s);
+  assert.match(modalsCss, /\.data-position-list \{[^}]*gap:\s*16px/s);
+  assert.match(modalsCss, /\.data-pos-card\.is-active/);
+  assert.doesNotMatch(modalsCss, /\.nova-rainbow-hover\[data-ready="true"\]/);
+  assert.match(modalsCss, /\.data-pos-main \{/);
+  assert.match(modalsCss, /@media \(max-width: 860px\)/);
+  assert.match(modalsCss, /@media \(max-width: 600px\)/);
+  assert.match(modalsCss, /@media \(max-height: 760px\)/);
+  assert.match(modalsCss, /\.data-details__actions \{[^}]*justify-content: space-between/s);
+
+  assert.ok(indexHtml.includes('id="data-ext-install-btn"'));
+  assert.ok(indexHtml.includes("openPastItemsModal('data')"));
+  assert.ok(indexHtml.includes('id="data-btn-toggle-all"'));
+  assert.match(indexHtml, /id="data-btn-save-draft"\s+class="btn data-modal__btn-draft"/);
+  assert.doesNotMatch(indexHtml, /id="data-btn-save-draft"[^>]*nova-rainbow-hover/);
+  assert.match(
+    indexHtml,
+    /id="modal-upload"[\s\S]*?<button type="submit" class="btn nova-rainbow-hover">Передать экономисту<\/button>/,
+  );
+  assert.match(dataSource, /submitBtn\.className = 'btn nova-rainbow-hover'/);
+
+  const cardsCss = fs.readFileSync(path.join(root, 'src', 'css', 'cards.css'), 'utf8');
+  const renderJs = fs.readFileSync(path.join(root, 'src', 'js', 'ui', 'render.js'), 'utf8');
+  assert.match(renderJs, /class="nova-card__stage-block"/);
+  assert.match(
+    cardsCss,
+    /\.nova-card__stage-block\s*\{[^}]*border-top:\s*1px solid var\(--line\)/s,
+  );
+});
+
+test('Шаг 2 создания по размеру, #modal-data с пагинацией, поиск позиций и модалка полной таблицы', () => {
+  assert.match(modalsCss, /\.create-modal\[data-step="2"\]\s*\{[^}]*height:\s*auto/s);
+  assert.doesNotMatch(modalsCss, /\.create-modal\[data-step="2"\]\s*\{[^}]*900px/s);
+  assert.match(modalsCss, /\.data-position-list \.data-pos-card\.is-current\s*\{/);
+  assert.match(modalsCss, /\.positions-table-modal\s*\{/);
+
+  assert.ok(indexHtml.includes('id="create-pos-search"'));
+  assert.ok(indexHtml.includes('id="data-pos-search"'));
+  assert.ok(indexHtml.includes('id="data-position-nav"'));
+  assert.ok(indexHtml.includes('id="btn-create-all-positions"'));
+  assert.ok(indexHtml.includes('id="btn-data-all-positions"'));
+  assert.ok(indexHtml.includes('id="modal-positions-table"'));
+
+  const sandbox = {
+    window: {},
+    parseAmount: (v) => Number(v),
+    formatMoney: (n) => `${n} ₽`,
+    document: { getElementById: () => null },
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(positionsSource, sandbox);
+
+  const card1 = {
+    querySelector: (sel) =>
+      ({
+        '.det-name': { value: 'Принтер HP' },
+        '.det-purpose': { value: 'Для бухгалтерии' },
+        '.det-supplier': { value: 'DNS' },
+      })[sel] || { value: '' },
+  };
+  assert.equal(sandbox.window.posMatchesQuery(card1, 'create', 'dns', 0), true);
+  assert.equal(sandbox.window.posMatchesQuery(card1, 'create', 'бухгалтер', 0), true);
+  assert.equal(sandbox.window.posMatchesQuery(card1, 'create', 'позиция 1', 0), true);
+  assert.equal(sandbox.window.posMatchesQuery(card1, 'create', 'болты', 0), false);
+
+  const dataHtml = sandbox.window.dataDetailRowHtml({
+    index: 1,
+    name: 'Монитор',
+    purpose: 'Офис',
+    price: '12000',
+    qty: '1',
+    supplier: '',
+    article: 'MON-27',
+    note: '',
+    link: '',
+  });
+  assert.ok(dataHtml.includes('<details class="pos-extra" open>'));
+  assert.ok(dataHtml.includes('data-det-supplier'));
+  assert.ok(dataHtml.includes('data-det-article'));
+  assert.ok(dataHtml.includes('data-det-note'));
 });

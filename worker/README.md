@@ -11,6 +11,7 @@ Cloudflare Worker, который обслуживает приложение и
 | `GET /ping`                                                                                                                  | Проверка доступности (`pong`)                                                                                                                                                                              |
 | `POST /parse`                                                                                                                | Разбор карточки: `{url}` или `{url, html}`. Wildberries через `card.wb.ru`, Ozon через composer-API (нужен `OZON_COOKIE`) с HTML-фолбэком, остальные сайты — meta, JSON-LD и встроенное состояние страницы |
 | `POST /ai`                                                                                                                   | Анализ изображения через Gemini (форма: `url`, `imageBase64`)                                                                                                                                              |
+| `POST /invoice-file`                                                                                                         | Просмотр входящего счёта: `{url}` — REST-ссылка `urlMachine` Битрикс24 (только https, хосты `*.bitrix24.*` и `PORTAL_HOSTS`, путь `/rest/` или `/bitrix/`). Отдаёт байты с CORS, до 15 МБ, без хранения   |
 | `GET /models`                                                                                                                | Доступные модели Gemini                                                                                                                                                                                    |
 | `GET /collector`, `/bookmarklet`                                                                                             | Страница захвата с букмарклетом                                                                                                                                                                            |
 | `GET /bridge`                                                                                                                | Старый мост через popup (заменён relay, оставлен для совместимости)                                                                                                                                        |
@@ -30,7 +31,8 @@ Cloudflare Worker, который обслуживает приложение и
 worker/
 ├── src/
 │   ├── worker.js          # Все маршруты
-│   └── capture-queue.mjs  # Нормализация и лимиты очереди захватов
+│   ├── capture-queue.mjs  # Нормализация и лимиты очереди захватов
+│   └── invoice-file.mjs   # Прокси файла счёта для просмотра в приложении
 ├── tests/                 # node:test, KV замокан
 ├── wrangler.jsonc         # Имя, KV-биндинг CAPTURES, observability
 └── package.json
@@ -54,6 +56,7 @@ npm run deploy    # деплой с сохранением переменных
 | KV-биндинг              | `CAPTURES` (namespace `05aa6a85a39c4ac5878a13d0df17f5af`) |
 | Секрет `GEMINI_API_KEY` | Обязателен для `/ai` и `/models`                          |
 | Секрет `OZON_COOKIE`    | Необязателен; без него Ozon разбирается только по HTML    |
+| Переменная `PORTAL_HOSTS` | Необязательна; через запятую хосты порталов с собственным доменом (не `*.bitrix24.*`) для `/invoice-file` |
 
 Секреты задаются через `npx wrangler secret put <ИМЯ>`.
 

@@ -285,13 +285,10 @@
 
   function fitCardActionRows() {
     var container = document.getElementById('app-container');
-    if (!container || !container.classList.contains('purchase-carousel')) return;
-    if (!document.body.classList.contains('nova-2d-view')) return;
-    container.querySelectorAll('.purchase-card__actions').forEach(function (row) {
+    if (!container) return;
+    // Панель действий 2D-карточки переносится через flex-wrap без обрезки и скроллбара.
+    container.querySelectorAll('.purchase-card__actions.is-compact-icons').forEach(function (row) {
       row.classList.remove('is-compact-icons');
-      if (row.clientWidth > 0 && row.scrollWidth > row.clientWidth + 1) {
-        row.classList.add('is-compact-icons');
-      }
     });
   }
 
@@ -473,7 +470,10 @@
     if (mode === 'link') {
       var link = document.getElementById('create-ai-link');
       var target = card.querySelector('.det-link');
-      if (link && target && link.value.trim()) target.value = link.value.trim();
+      if (link && target && link.value.trim()) {
+        target.value = link.value.trim();
+        if (typeof window.updateLinkBtnState === 'function') window.updateLinkBtnState(card);
+      }
     }
     if (typeof window.openAiParseModal !== 'function') return;
     window.openAiParseModal(card);
@@ -490,6 +490,10 @@
   }
 
   function updatePositionNav() {
+    if (typeof window.syncPositionScopeView === 'function') {
+      window.syncPositionScopeView('create');
+      return;
+    }
     var container = document.getElementById('purchase-items-container');
     var nav = document.getElementById('position-nav');
     var label = document.getElementById('position-nav-label');
@@ -507,6 +511,10 @@
   }
 
   function stepPosition(direction) {
+    if (typeof window.stepPositionScope === 'function') {
+      window.stepPositionScope('create', direction);
+      return;
+    }
     var container = document.getElementById('purchase-items-container');
     if (!container) return;
     var cards = Array.prototype.slice.call(container.querySelectorAll('.pos-card'));
@@ -726,33 +734,26 @@
           // поэтому размер вьюпорта берём из геометрии корня.
           var vpW = document.documentElement.getBoundingClientRect().width;
           var vpH = document.documentElement.clientHeight;
-          // Док 3D-сцены стоит у нижней границы окна: измеряем меню и
-          // открываем его вверх, если там есть место.
+          // Измеряем меню и открываем вверх в доке (у нижней границы окна)
+          // или в таблице, если снизу не хватает места.
           var inDock = !!trigger.closest('.action-dock');
-          if (inDock) list.hidden = false;
+          list.hidden = false;
           list.style.position = 'fixed';
           list.style.left = 'auto';
           // Ширину меряем при неограниченной ширине (right: 0), иначе
           // shrink-to-fit упирается в узкий .row-menu.
-          if (inDock) list.style.right = '0px';
-          var menuH = inDock ? list.offsetHeight : 0;
-          var openUp = false;
-          if (inDock) {
-            var fitsAbove = rect.top - 4 >= menuH + 8;
-            var fitsBelow = vpH - rect.bottom >= menuH + 8;
-            openUp = fitsAbove || !fitsBelow;
-          }
+          list.style.right = '0px';
+          var menuH = list.offsetHeight;
+          var fitsAbove = rect.top - 4 >= menuH + 8;
+          var fitsBelow = vpH - rect.bottom >= menuH + 8;
+          var openUp = inDock ? fitsAbove || !fitsBelow : !fitsBelow && fitsAbove;
           list.style.top = openUp
             ? Math.round(rect.top - menuH - 4) + 'px'
             : Math.round(rect.bottom + 4) + 'px';
           list.style.bottom = 'auto';
           var rightPx = Math.round(vpW - rect.right);
-          if (inDock) {
-            // При переносе дока в 2 ряда триггер уезжает влево —
-            // поджимаем меню внутрь вьюпорта.
-            var maxRight = vpW - list.offsetWidth - 8;
-            rightPx = Math.max(8, Math.min(rightPx, maxRight));
-          }
+          var maxRight = vpW - list.offsetWidth - 8;
+          rightPx = Math.max(8, Math.min(rightPx, maxRight));
           list.style.right = rightPx + 'px';
         } else {
           list.style.position = '';
@@ -800,10 +801,12 @@
     ensureButtonLabels(document);
     document.querySelectorAll('[data-tab]').forEach(function (btn) {
       if (btn.classList.contains('tab-btn') || btn.classList.contains('mobile-nav-btn')) return;
-      if (btn.classList.contains('tab-chip')) return;
+      if (btn.classList.contains('tab-chip') || btn.classList.contains('admin-tab')) return;
+      if (btn.closest('.admin-tabs')) return;
+      var tab = btn.getAttribute('data-tab');
+      if (tab !== 'my_requests' && tab !== 'inbox' && tab !== 'all') return;
       btn.addEventListener('click', function () {
-        var tab = btn.getAttribute('data-tab');
-        if (tab && typeof switchTab === 'function') switchTab(tab);
+        if (typeof switchTab === 'function') switchTab(tab);
       });
     });
     afterRender();

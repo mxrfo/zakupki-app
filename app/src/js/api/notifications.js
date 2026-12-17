@@ -168,41 +168,102 @@ function notifyInvoiceUploaded(econId, item) {
   notifyUserViaBot(econId, title, message, links, null, 'inv_upload_' + item.id);
 }
 
+function getDeliveryManagerIds(item) {
+  if (!item) return [];
+  const raw = actualFields.manager ? item[actualFields.manager] : null;
+  const arr = Array.isArray(raw) ? raw : raw ? [raw] : [];
+  const ids = arr.map((id) => parseInt(id, 10)).filter((id) => Number.isFinite(id) && id > 0);
+  if (ids.length) return [...new Set(ids)];
+  const headId = resolveDeptHeadId(item, true);
+  return headId ? [parseInt(headId, 10)] : [];
+}
+
+function getDeliveryCreatorId(item) {
+  if (!item) return null;
+  if (typeof getCreatorInfo === 'function') {
+    const info = getCreatorInfo(item);
+    const cid = info && parseInt(info.id, 10);
+    if (Number.isFinite(cid) && cid > 0) return cid;
+  }
+  const fallback = parseInt(item.createdBy, 10);
+  return Number.isFinite(fallback) && fallback > 0 ? fallback : null;
+}
+
+function formatDeliveryDateForNotify(value) {
+  const raw = String(value || '').trim();
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw);
+  if (m) return `${m[3]}.${m[2]}.${m[1]}`;
+  if (typeof formatDeadline === 'function') return formatDeadline(raw);
+  return raw || '—';
+}
+
+function cleanDeliveryPlaceForNotify(value) {
+  return String(value || '')
+    .replace(/\s*\[Доставлено\]\s*/gi, ' ')
+    .trim();
+}
+
 function notifyInvoiceEvent(item, kind) {
   if (!item) return;
-  const mgrArr = Array.isArray(item[actualFields.manager])
-    ? item[actualFields.manager]
-    : item[actualFields.manager]
-      ? [item[actualFields.manager]]
-      : [];
-  const mgrId = mgrArr.length ? parseInt(mgrArr[0]) : null;
-  // Используем resolveDeptHeadId для получения руководителя отдела (fallback на createdBy)
-  const headId = resolveDeptHeadId(item, true) || parseInt(item.createdBy) || null;
+  const mgrIds = getDeliveryManagerIds(item);
+  const creatorId = getDeliveryCreatorId(item);
+
+  if (kind === 'paid') {
+    const mgrTitle = buildTitle('Счёт оплачен — назначьте доставку', item);
+    const mgrBody =
+      buildBody(item, { sum: true, sumSplit: true, file: true }) +
+      '\nУкажите срок и место доставки для закупки.';
+    const mgrLinks = [
+      { text: '🚚 Назначить доставку', url: buildAppLink('manage_delivery', item.id, 'inbox') },
+      { text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') },
+    ].filter((l) => l.url);
+    mgrIds.forEach(function (uid) {
+      notifyUserViaBot(
+        uid,
+        mgrTitle,
+        greetUser(uid) + '\n' + mgrBody,
+        mgrLinks,
+        null,
+        'invoice_paid_mgr_' + item.id,
+      );
+    });
+
+    if (creatorId && !mgrIds.includes(creatorId)) {
+      const creatorTitle = buildTitle('Счёт на оплату оплачен', item);
+      const creatorBody =
+        buildBody(item, { sum: true, sumSplit: true }) +
+        '\nМенеджер организует и назначит доставку.';
+      const creatorLinks = [
+        {
+          text: '📋 Открыть закупку №' + item.id,
+          url: buildAppLink('view', item.id, 'my_requests'),
+        },
+      ].filter((l) => l.url);
+      notifyUserViaBot(
+        creatorId,
+        creatorTitle,
+        greetUser(creatorId) + '\n' + creatorBody,
+        creatorLinks,
+        null,
+        'invoice_paid_creator_' + item.id,
+      );
+    }
+    return;
+  }
+
   const map = {
     approved: {
       kind: 'Счёт на оплату утверждён',
-      to: [mgrId],
+      to: mgrIds,
       links: [
         { text: '💳 Подтвердить оплату', url: buildAppLink('confirm_payment', item.id, 'inbox') },
         { text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') },
       ],
       body: { sum: true, sumSplit: true, file: true },
     },
-    paid: {
-      kind: 'Счёт на оплату оплачен',
-      to: [mgrId, headId],
-      links: [
-        {
-          text: '📦 Подтвердить получение',
-          url: buildAppLink('confirm_receipt', item.id, 'inbox'),
-        },
-        { text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') },
-      ],
-      body: { sum: true, sumSplit: true, file: true },
-    },
     rejected: {
       kind: 'Счёт на оплату отклонён',
-      to: [mgrId],
+      to: mgrIds,
       links: [
         { text: '🔧 Исправить данные', url: buildAppLink('fill', item.id, 'inbox') },
         { text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') },
@@ -227,6 +288,207 @@ function notifyInvoiceEvent(item, kind) {
   });
 }
 
+function notifyDeliveryScheduled(item, details) {
+  if (!item) return;
+  const creatorId = getDeliveryCreatorId(item);
+  if (!creatorId) return;
+  const info = details || {};
+  const termText = formatDeliveryDateForNotify(info.term);
+  const placeText = cleanDeliveryPlaceForNotify(info.place);
+  const title = buildTitle(
+    info.isUpdate ? 'Изменены параметры доставки' : 'Доставка назначена',
+    item,
+  );
+  const message =
+    greetUser(creatorId) +
+    '\n' +
+    buildBody(item, {}) +
+    '\n[B]Срок доставки:[/B] ' +
+    termText +
+    (placeText ? '\n[B]Место доставки:[/B] ' + placeText : '') +
+    '\nКогда заказ поступит, менеджер отметит прибытие доставки и станет доступно подтверждение получения.';
+  const links = [
+    { text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'my_requests') },
+  ].filter((l) => l.url);
+  notifyUserViaBot(
+    creatorId,
+    title,
+    message,
+    links,
+    null,
+    'delivery_sched_' + item.id + '_' + String(info.term || ''),
+  );
+}
+
+function notifyDeliveryDelayed(item, details) {
+  if (!item) return;
+  const info = details || {};
+  const prevText = formatDeliveryDateForNotify(info.prevTerm);
+  const newText = formatDeliveryDateForNotify(info.newTerm);
+  const placeText = cleanDeliveryPlaceForNotify(info.place);
+  const mgrIds = getDeliveryManagerIds(item);
+  const creatorId = getDeliveryCreatorId(item);
+
+  const mgrTitle = buildTitle('Задержка доставки — срок перенесён на 2 дня', item);
+  const mgrBody =
+    buildBody(item, {}) +
+    '\n[B]Прежний срок:[/B] ' +
+    prevText +
+    '\n[B]Новый срок доставки:[/B] ' +
+    newText +
+    (placeText ? '\n[B]Место доставки:[/B] ' + placeText : '') +
+    '\nЕсли заказ уже поступил, отметьте прибытие доставки в приложении.';
+  const mgrLinks = [
+    { text: '📦 Доставка пришла', url: buildAppLink('mark_delivery_arrived', item.id, 'inbox') },
+    { text: '🚚 Изменить доставку', url: buildAppLink('manage_delivery', item.id, 'inbox') },
+    { text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') },
+  ].filter((l) => l.url);
+  mgrIds.forEach(function (uid) {
+    notifyUserViaBot(
+      uid,
+      mgrTitle,
+      greetUser(uid) + '\n' + mgrBody,
+      mgrLinks,
+      null,
+      'delivery_delay_mgr_' + item.id + '_' + String(info.newTerm || ''),
+    );
+  });
+
+  if (creatorId && !mgrIds.includes(creatorId)) {
+    const creatorTitle = buildTitle('Задержка доставки — срок перенесён на 2 дня', item);
+    const creatorBody =
+      buildBody(item, {}) +
+      '\n[B]Прежний срок:[/B] ' +
+      prevText +
+      '\n[B]Новый срок доставки:[/B] ' +
+      newText +
+      (placeText ? '\n[B]Место доставки:[/B] ' + placeText : '');
+    const creatorLinks = [
+      { text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'my_requests') },
+    ].filter((l) => l.url);
+    notifyUserViaBot(
+      creatorId,
+      creatorTitle,
+      greetUser(creatorId) + '\n' + creatorBody,
+      creatorLinks,
+      null,
+      'delivery_delay_creator_' + item.id + '_' + String(info.newTerm || ''),
+    );
+  }
+}
+
+function notifyDeliveryCancelled(item, details) {
+  if (!item) return;
+  const info = details || {};
+  const reason = cleanText(info.reason || '');
+  const mgrIds = getDeliveryManagerIds(item);
+  const creatorId = getDeliveryCreatorId(item);
+  const stamp = Math.floor(Date.now() / 60000);
+
+  if (creatorId) {
+    const title = buildTitle('Доставка отменена', item);
+    const body =
+      buildBody(item, {}) +
+      (reason ? '\n[B]Причина:[/B] ' + reason : '') +
+      '\nМенеджер согласует и назначит новую доставку.';
+    const links = [
+      { text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'my_requests') },
+    ].filter((l) => l.url);
+    notifyUserViaBot(
+      creatorId,
+      title,
+      greetUser(creatorId) + '\n' + body,
+      links,
+      null,
+      'delivery_cancel_creator_' + item.id + '_' + stamp,
+    );
+  }
+
+  mgrIds.forEach(function (uid) {
+    const title = buildTitle('Доставка отменена — назначьте новую', item);
+    const body =
+      buildBody(item, {}) +
+      (reason ? '\n[B]Причина:[/B] ' + reason : '') +
+      '\nУкажите новый срок и место доставки после решения вопроса с логистикой.';
+    const links = [
+      { text: '🚚 Назначить доставку', url: buildAppLink('manage_delivery', item.id, 'inbox') },
+      { text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'inbox') },
+    ].filter((l) => l.url);
+    notifyUserViaBot(
+      uid,
+      title,
+      greetUser(uid) + '\n' + body,
+      links,
+      null,
+      'delivery_cancel_mgr_' + item.id + '_' + stamp,
+    );
+  });
+}
+
+function notifyDeliveryArrived(item, details) {
+  if (!item) return;
+  const creatorId = getDeliveryCreatorId(item);
+  if (!creatorId) return;
+  const info = details || {};
+  const placeText = cleanDeliveryPlaceForNotify(info.place);
+  const title = buildTitle('Доставка прибыла — подтвердите получение', item);
+  const message =
+    greetUser(creatorId) +
+    '\n' +
+    buildBody(item, {}) +
+    (placeText ? '\n[B]Место получения:[/B] ' + placeText : '') +
+    '\nЗаказ поступил. Проверьте его и подтвердите получение в приложении.';
+  const links = [
+    {
+      text: '📦 Подтвердить получение',
+      url: buildAppLink('confirm_receipt', item.id, 'my_requests'),
+    },
+    { text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, 'my_requests') },
+  ].filter((l) => l.url);
+  notifyUserViaBot(
+    creatorId,
+    title,
+    message,
+    links,
+    null,
+    'delivery_arrived_' + item.id + '_' + String(info.term || ''),
+  );
+}
+
+function notifyPurchaseCompleted(item, details) {
+  if (!item) return;
+  const info = details || {};
+  const comment = cleanText(info.comment || '');
+  const creatorId = getDeliveryCreatorId(item);
+  const mgrIds = getDeliveryManagerIds(item);
+  const headId = resolveDeptHeadId(item, true);
+  const recipients = [
+    ...new Set(
+      [creatorId, ...mgrIds, headId ? parseInt(headId, 10) : null].filter(
+        (uid) => Number.isFinite(uid) && uid > 0,
+      ),
+    ),
+  ];
+  const title = buildTitle('Закупка завершена (исполнена)', item);
+  const body =
+    buildBody(item, { creator: true, manager: true, sum: true }) +
+    (comment ? '\n[B]Комментарий при получении:[/B] ' + comment : '');
+  recipients.forEach(function (uid) {
+    const targetTab = uid === creatorId ? 'my_requests' : 'all';
+    const links = [
+      { text: '📋 Открыть закупку №' + item.id, url: buildAppLink('view', item.id, targetTab) },
+    ].filter((l) => l.url);
+    notifyUserViaBot(
+      uid,
+      title,
+      greetUser(uid) + '\n' + body,
+      links,
+      null,
+      'purchase_completed_' + item.id + '_' + uid,
+    );
+  });
+}
+
 window.notifySelectExecutor = notifySelectExecutor;
 window.notifyCollectData = notifyCollectData;
 window.notifyApprovalNeeded = notifyApprovalNeeded;
@@ -236,3 +498,8 @@ window.notifyAfterDecision = notifyAfterDecision;
 window.notifyDataChangedOnApproval = notifyDataChangedOnApproval;
 window.notifyInvoiceUploaded = notifyInvoiceUploaded;
 window.notifyInvoiceEvent = notifyInvoiceEvent;
+window.notifyDeliveryScheduled = notifyDeliveryScheduled;
+window.notifyDeliveryDelayed = notifyDeliveryDelayed;
+window.notifyDeliveryCancelled = notifyDeliveryCancelled;
+window.notifyDeliveryArrived = notifyDeliveryArrived;
+window.notifyPurchaseCompleted = notifyPurchaseCompleted;

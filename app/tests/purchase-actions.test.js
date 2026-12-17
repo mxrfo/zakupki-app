@@ -103,17 +103,33 @@ test('счёт: process_invoice главное, reject и invoice — инлай
   assert.equal(split.inline[2].label, 'Счёт');
 });
 
-test('disabled: receiptPending даёт disabled confirm_receipt в обоих потребителях', () => {
+test('receiptPending не рендерит кнопку confirm_receipt до прибытия доставки', () => {
   const nova = loadNovaData();
   const actions = nova.buildPurchaseActions(
     { id: 3 },
-    { flags: { receiptPending: true }, role: 'employee' },
+    { flags: { receiptPending: true, confirmReceipt: false }, role: 'employee' },
   );
-  const confirm = actions.find((a) => a.key === 'confirm_receipt');
-  assert.ok(confirm, 'confirm_receipt must exist');
-  assert.equal(confirm.disabled, true);
+  assert.equal(
+    actions.some((a) => a.key === 'confirm_receipt'),
+    false,
+    'confirm_receipt must be hidden until delivery arrives',
+  );
+});
+
+test('менеджер на ST-07 с назначенной доставкой получает Доставка пришла и Изменить доставку', () => {
+  const nova = loadNovaData();
+  const actions = nova.buildPurchaseActions(
+    { id: 8 },
+    {
+      flags: { manageDelivery: true, deliveryAssigned: true, markDeliveryArrived: true },
+      role: 'manager',
+    },
+  );
   const split = nova.splitPurchaseActions(actions);
-  assert.ok(split.inline.some((a) => a.key === 'confirm_receipt' && a.disabled === true));
+  assert.equal(split.primaryKey, 'mark_delivery_arrived');
+  assert.deepEqual(keys(split.inline), ['mark_delivery_arrived', 'manage_delivery']);
+  assert.equal(split.inline[0].label, 'Доставка пришла');
+  assert.equal(split.inline[1].label, 'Изменить доставку');
 });
 
 test('compare_select у экономиста становится главным действием', () => {
@@ -278,4 +294,34 @@ test('оба потребителя подключены к единой мод�
   assert.doesNotMatch(sceneSource, /function pickInvoiceAction/);
   assert.doesNotMatch(viewSource, /function viewActionRank/);
   assert.doesNotMatch(viewSource, /function orderViewActions/);
+});
+
+test('ST-04 админ с отправленным сравнением: «Исправить данные» остаётся в основном ряду, а не в меню «…»', () => {
+  const nova = loadNovaData();
+  const actions = nova.buildPurchaseActions(
+    { id: 2065 },
+    {
+      flags: { correctData: true, compareSuppliers: true },
+      role: 'admin',
+      dataSent: false,
+      comparisonRequested: true,
+      comparisonSaved: true,
+      comparisonStatus: 'sent',
+    },
+  );
+  const split = nova.splitPurchaseActions(actions);
+  assert.deepEqual(keys(split.inline), ['compare_select', 'compare_edit', 'correct']);
+  assert.deepEqual(keys(split.overflow), []);
+});
+
+test('админ-меню во всех видах используют единый .pm-menu__item и единые иконки NovaIcons', () => {
+  assert.match(renderSource, /function renderAdminMenuItem\(/);
+  assert.match(renderSource, /renderAdminMenuItem\(\s*'edit',\s*'Редактировать'/);
+  assert.match(renderSource, /renderAdminMenuItem\(\s*'undo-2',\s*'Откатить стадию'/);
+  assert.match(renderSource, /renderAdminMenuItem\(\s*'send',\s*'Делегировать'/);
+  assert.match(renderSource, /renderAdminMenuItem\(\s*'clock',\s*'Снять отложку'/);
+  assert.match(renderSource, /renderAdminMenuItem\(\s*'trash',\s*'Удалить'/);
+  assert.match(renderSource, /renderAdminMenuItem\(\s*'panel-right',\s*'Открыть детали'/);
+  assert.match(sceneSource, /class="pm-menu__item/);
+  assert.doesNotMatch(sceneSource, /action-dock__btn--icon[^"]*data-admin/);
 });

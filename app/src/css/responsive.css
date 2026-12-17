@@ -21,16 +21,20 @@
   .main-nav {
     display: flex;
   }
-  .filters {
-    gap: 8px;
-  }
   .stage-viewport {
     min-height: 240px;
   }
 }
 
-/* xl ≥ 1280 */
+/* xl ≥ 1280 (ноутбуки: 24px, широкие мониторы ≥ 1440: 40px) */
 @media (min-width: 1280px) {
+  .workspace {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+@media (min-width: 1440px) {
   .workspace {
     padding-left: 40px;
     padding-right: 40px;

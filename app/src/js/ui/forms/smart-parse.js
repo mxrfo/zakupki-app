@@ -10,16 +10,20 @@ function smartParseItemLine(input) {
   const card = input.closest('.pos-card');
   if (!card) return;
 
+  const isDataCard = card.classList && card.classList.contains('data-pos-card');
+  const qtySel = isDataCard ? '.data-det-qty' : '.det-qty';
+  const priceSel = isDataCard ? '.data-det-price' : '.det-price';
+
   let name = raw;
   const qtyMatch = raw.match(/(\d+)\s*(шт\.?|ед\.?|упак\.?|коробк|компл\.?)/i);
   const priceMatch = raw.match(/(?:по\s*)?(\d[\d\s]*[.,]?\d*)\s*(?:р\.?|руб\.?|₽)/i);
   if (qtyMatch) {
-    const cur = card.querySelector('.det-qty');
+    const cur = card.querySelector(qtySel);
     if (cur && !cur.value) cur.value = qtyMatch[1];
     name = name.replace(qtyMatch[0], '').trim();
   }
   if (priceMatch) {
-    const cur = card.querySelector('.det-price');
+    const cur = card.querySelector(priceSel);
     if (cur && !cur.value) cur.value = priceMatch[1].replace(/\s/g, '').replace(',', '.');
     name = name.replace(priceMatch[0], '').trim();
   }
@@ -28,8 +32,13 @@ function smartParseItemLine(input) {
     .replace(/[,\s]+$/g, '')
     .trim();
   if (name) input.value = name;
-  calculateRowTotal(input);
-  maybeAutoFillShortDesc();
+  if (isDataCard && typeof window.calculateDataRowTotal === 'function') {
+    if (typeof window.autoGrowDataName === 'function') window.autoGrowDataName(input);
+    window.calculateDataRowTotal(input);
+  } else {
+    calculateRowTotal(input);
+    maybeAutoFillShortDesc();
+  }
 }
 
 function maybeAutoFillShortDesc() {
@@ -59,8 +68,9 @@ function updateFilledState(card) {
 }
 
 function handleItemsPaste(e) {
-  const input = e.target.closest('.det-name');
+  const input = e.target.closest('.det-name, .data-det-name');
   if (!input) return;
+  const isDataMode = input.classList.contains('data-det-name');
   const text = (e.clipboardData || window.clipboardData).getData('text');
   if (!text) return;
   const lines = text
@@ -73,8 +83,19 @@ function handleItemsPaste(e) {
   const multiLine = lines.length > 1;
   if (!hasTabs && !multiLine) return;
   e.preventDefault();
-  const container = document.getElementById('purchase-items-container');
-  const emptyCard = container.querySelector('.pos-card:not(.filled)');
+  const container = document.getElementById(
+    isDataMode ? 'data-detail-tbody' : 'purchase-items-container',
+  );
+  if (!container) return;
+  const currentCard = input.closest('.pos-card');
+  const nameSel = isDataMode ? '.data-det-name' : '.det-name';
+  const priceSel = isDataMode ? '.data-det-price' : '.det-price';
+  const qtySel = isDataMode ? '.data-det-qty' : '.det-qty';
+  const currentNameEl = currentCard ? currentCard.querySelector(nameSel) : null;
+  const emptyCard =
+    currentCard && currentNameEl && !currentNameEl.value.trim()
+      ? currentCard
+      : container.querySelector('.pos-card:not(.filled)');
 
   // ✅ FIX: флаг массовой вставки — отключает showSuggestions
   _batchPaste = true;
@@ -86,29 +107,43 @@ function handleItemsPaste(e) {
       let target;
       if (idx === 0 && emptyCard) {
         target = emptyCard;
+      } else if (isDataMode && typeof window.addDataDetailRow === 'function') {
+        window.addDataDetailRow();
+        target = container.querySelector('.data-pos-card:last-child');
       } else {
         addDetailRow();
         target = container.querySelector('.pos-card:last-child');
       }
+      if (!target) return;
       // ✅ FIX: корректно ставим .filled
       updateFilledState(target);
       if (cols.length >= 3) {
-        const nameEl = target.querySelector('.det-name');
-        const priceEl = target.querySelector('.det-price');
-        const qtyEl = target.querySelector('.det-qty');
+        const nameEl = target.querySelector(nameSel);
+        const priceEl = target.querySelector(priceSel);
+        const qtyEl = target.querySelector(qtySel);
         if (nameEl) nameEl.value = cols[0];
         if (priceEl) priceEl.value = (cols[1] || '').replace(/[^\d.,]/g, '').replace(',', '.');
         if (qtyEl) qtyEl.value = (cols[2] || '').replace(/[^\d]/g, '');
       } else if (cols.length === 2) {
-        const nameEl = target.querySelector('.det-name');
-        const qtyEl = target.querySelector('.det-qty');
+        const nameEl = target.querySelector(nameSel);
+        const qtyEl = target.querySelector(qtySel);
         if (nameEl) nameEl.value = cols[0];
         if (qtyEl) qtyEl.value = (cols[1] || '').replace(/[^\d]/g, '');
       } else {
-        const nameEl = target.querySelector('.det-name');
+        const nameEl = target.querySelector(nameSel);
         if (nameEl) nameEl.value = cols[0];
       }
-      onDetNameInput(target.querySelector('.det-name'));
+      const targetNameEl = target.querySelector(nameSel);
+      if (isDataMode) {
+        if (targetNameEl && typeof window.autoGrowDataName === 'function') {
+          window.autoGrowDataName(targetNameEl);
+        }
+        if (targetNameEl && typeof window.calculateDataRowTotal === 'function') {
+          window.calculateDataRowTotal(targetNameEl);
+        }
+      } else {
+        onDetNameInput(targetNameEl);
+      }
     });
   } finally {
     _batchPaste = false;

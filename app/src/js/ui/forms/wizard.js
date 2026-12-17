@@ -10,6 +10,12 @@ function getTodayISO() {
   return `${y}-${m}-${d}`;
 }
 
+function isPastDateISO(value) {
+  const raw = String(value || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return false;
+  return raw < getTodayISO();
+}
+
 // 🆕 Календарь открывается кликом в любом месте поля даты.
 // В Chromium это делает CSS: индикатор ::-webkit-calendar-picker-indicator
 // растянут на всё поле и прозрачен (nova.css) — открытие делает браузер,
@@ -280,7 +286,13 @@ function openCreateModal() {
   if (eyebrow) eyebrow.textContent = 'Заявка · ST-01 Создание запроса';
   document.getElementById('form-create').reset();
   document.getElementById('edit-item-id').value = '';
-  document.getElementById('purchase-items-container').innerHTML = '';
+  const createContainer = document.getElementById('purchase-items-container');
+  if (createContainer) {
+    createContainer.innerHTML = '';
+    if (createContainer.dataset) createContainer.dataset.currentPos = '0';
+  }
+  const createSearchEl = document.getElementById('create-pos-search');
+  if (createSearchEl) createSearchEl.value = '';
 
   document.getElementById('create-amount-product').value = '';
   updateHeaderSum();
@@ -304,6 +316,7 @@ function openCreateModal() {
   if (typeof window.applyCaptureQueueToCreateModal === 'function')
     window.applyCaptureQueueToCreateModal();
   renderEmptyState();
+  if (typeof window.syncPositionScopeView === 'function') window.syncPositionScopeView('create');
   goCreateStep(1, 'forward');
   document.getElementById('modal-create').style.display = 'flex';
 }
@@ -357,6 +370,8 @@ function openEditModal(id) {
 
   const container = document.getElementById('purchase-items-container');
   container.innerHTML = '';
+  const editSearchEl = document.getElementById('create-pos-search');
+  if (editSearchEl) editSearchEl.value = '';
 
   const names = item[actualFields.detailName] || [];
   const purposes = item[actualFields.detailPurpose] || [];
@@ -392,8 +407,10 @@ function openEditModal(id) {
     });
   }
 
+  if (container.dataset) container.dataset.currentPos = '0';
   renderEmptyState();
   calculateAllTotals();
+  if (typeof window.syncPositionScopeView === 'function') window.syncPositionScopeView('create');
 
   const stage = spStages[item.stageId];
   document.getElementById('create-modal-content').style.borderTop =
@@ -413,3 +430,5 @@ window.renderCreateSummary = renderCreateSummary;
 window.openCreateModal = openCreateModal;
 window.openEditModal = openEditModal;
 window.getTodayISO = getTodayISO;
+window.isPastDateISO = isPastDateISO;
+window.attachDatePicker = attachDatePicker;

@@ -643,7 +643,7 @@ body:not(.nova-table-view):not(.nova-2d-view) .stage-guides {
 @media (min-width: 1280px) {
   .site-header {
     display: grid;
-    grid-template-columns: minmax(210px, 17%) 1fr minmax(210px, 17%);
+    grid-template-columns: minmax(200px, 17%) minmax(0, 1fr) minmax(max-content, 17%);
     padding: 0;
     gap: 0;
   }
@@ -659,10 +659,22 @@ body:not(.nova-table-view):not(.nova-2d-view) .stage-guides {
     border-left: 1px solid var(--line);
   }
   .workspace {
-    padding: 14px 40px;
+    padding: 12px 24px;
   }
   .user-display {
     display: inline;
+  }
+}
+
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .user-display {
+    max-width: 96px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .workspace {
+    padding: 14px 40px;
   }
 }
 
@@ -703,5 +715,19 @@ body:not(.nova-table-view):not(.nova-2d-view) .stage-guides {
 @media (max-width: 479px) {
   .user-menu-chevron {
     display: none;
+  }
+}
+
+/* Ноутбуки и компактные по высоте окна (например, Bitrix24 iframe 1366×768 / 1280×720) */
+@media (max-height: 780px) {
+  :root {
+    --header-h: 46px;
+  }
+  .workspace {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .site-footer {
+    padding: 6px 0 0;
   }
 }

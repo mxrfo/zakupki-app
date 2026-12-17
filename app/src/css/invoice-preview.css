@@ -1,0 +1,137 @@
+/* ============================================================
+   invoice-preview.css — просмотр входящего счёта (PDF / изображения)
+   ============================================================ */
+
+.modal-overlay.invoice-preview {
+  z-index: var(--z-past);
+  padding: clamp(6px, 1.5vw, 16px);
+}
+
+.invoice-preview__dialog {
+  width: min(1100px, 100%);
+  max-width: 1100px;
+  height: min(94dvh, 960px);
+  max-height: none;
+}
+
+.invoice-preview__header {
+  align-items: center;
+}
+
+.invoice-preview__heading {
+  min-width: 0;
+}
+
+.invoice-preview__name {
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--ink-dim);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.invoice-preview__tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.invoice-preview__tool {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.invoice-preview__tool[hidden] {
+  display: none;
+}
+
+.invoice-preview__body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: var(--surface);
+}
+
+.invoice-preview__frame {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--surface-elevated);
+}
+
+.invoice-preview__image-wrap {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: auto;
+  padding: 12px;
+}
+
+.invoice-preview__image {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-xl);
+  cursor: zoom-in;
+}
+
+.invoice-preview__image-wrap.is-actual .invoice-preview__image {
+  max-width: none;
+  max-height: none;
+  cursor: zoom-out;
+}
+
+.invoice-preview__image:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.invoice-preview__state {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+}
+
+.invoice-preview__message {
+  max-width: 46ch;
+  color: var(--ink-dim);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+.invoice-preview__state.is-error .invoice-preview__message {
+  color: var(--ink);
+}
+
+.invoice-preview__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.invoice-preview__actions .btn {
+  text-decoration: none;
+}
+
+@media (width <= 640px) {
+  .invoice-preview__dialog {
+    height: 100dvh;
+  }
+
+  .invoice-preview__header {
+    flex-wrap: wrap;
+  }
+}

@@ -24,10 +24,14 @@ function openUploadModal(id) {
 
   const modal = document.querySelector('#modal-upload .modal');
   if (modal) modal.style.borderTop = `6px solid ${stage ? stage.color : '#64748b'}`;
-  if (item[actualFields.deadlinePay])
-    document.getElementById('upload-deadline').value = String(item[actualFields.deadlinePay]).split(
-      'T',
-    )[0];
+  const uploadDeadline = document.getElementById('upload-deadline');
+  if (uploadDeadline) {
+    if (typeof window.attachDatePicker === 'function') window.attachDatePicker(uploadDeadline);
+    uploadDeadline.classList.remove('field-error');
+    if (item[actualFields.deadlinePay]) {
+      uploadDeadline.value = String(item[actualFields.deadlinePay]).split('T')[0];
+    }
+  }
   document.getElementById('modal-upload').style.display = 'flex';
 }
 
@@ -35,12 +39,27 @@ function submitUpload(e) {
   e.preventDefault();
   const id = document.getElementById('upload-id').value;
   const fileInput = document.getElementById('upload-file');
-  const deadline = document.getElementById('upload-deadline').value;
+  const deadlineEl = document.getElementById('upload-deadline');
+  const deadline = deadlineEl ? deadlineEl.value : '';
   const item = items.find((i) => i.id == id);
   const existingFile = item ? getFileInfo(item, actualFields.fileInvoice) : null;
   const hasNewFile = fileInput.files.length > 0;
 
   if (!hasNewFile && !existingFile) return showToast('Выберите файл счёта', 'error');
+  if (!deadline) {
+    if (deadlineEl) {
+      deadlineEl.classList.add('field-error');
+      deadlineEl.focus();
+    }
+    return showToast('Укажите крайний срок оплаты', 'error');
+  }
+  if (typeof window.isPastDateISO === 'function' && window.isPastDateISO(deadline)) {
+    if (deadlineEl) {
+      deadlineEl.classList.add('field-error');
+      deadlineEl.focus();
+    }
+    return showToast('Нельзя указать дату в прошлом', 'error');
+  }
 
   const doUpdate = (filePayload) => {
     const targetStageId = getStageIdByName('обработка');

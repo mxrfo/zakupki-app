@@ -88,13 +88,13 @@
       logoTexSize: 512,
     },
     low: {
-      pixelRatio: 1.15,
-      shadows: false,
-      shadowMapSize: 0,
+      pixelRatio: 1.25,
+      shadows: true,
+      shadowMapSize: 512,
       antialias: true,
       screenW: 1024,
       aniso: 4,
-      screws: true,
+      screws: false,
       lowDetailGeo: true,
       parallax: false,
       procTexSize: 256,
@@ -240,7 +240,7 @@
   }
 
   function computePixelRatio(w, h, software, shadows, maxRatio) {
-    var budget = software ? 850000 : shadows ? 2600000 : 1200000;
+    var budget = software ? 1050000 : shadows ? 2600000 : 1950000;
     var ratio = Math.min(maxRatio, Math.sqrt(budget / Math.max(1, w * h)));
     return Math.max(0.25, Math.min(ratio, maxRatio));
   }
@@ -753,6 +753,47 @@
     ctx.fillStyle = overdue ? '#ff8787' : '#e2e8f0';
     ctx.font = '700 36px ' + mono;
     ctx.fillText(truncateToWidth(ctx, deadlineText, 240), w - 52, 506);
+
+    // Статус и дата доставки (если назначена)
+    var rawDelDate = actualFields.deliveryDate ? item[actualFields.deliveryDate] : '';
+    var rawDelPlace = actualFields.deliveryPlace ? item[actualFields.deliveryPlace] : '';
+    var delPlaceStr = Array.isArray(rawDelPlace)
+      ? rawDelPlace.filter(Boolean).join(', ')
+      : String(rawDelPlace || '');
+    var delPlaceClean = delPlaceStr.replace(/\s*\[Доставлено\]\s*/gi, ' ').trim();
+    var delDateStr = String(Array.isArray(rawDelDate) ? rawDelDate[0] : rawDelDate || '').trim();
+    var delDateMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(delDateStr);
+    var delDateLabel = delDateMatch
+      ? delDateMatch[3] + '.' + delDateMatch[2] + '.' + delDateMatch[1]
+      : delDateStr
+        ? typeof getDeadlineDisplay === 'function'
+          ? getDeadlineDisplay(delDateStr, false)
+          : delDateStr
+        : '';
+    var delArrivedRaw = actualFields.deliveryArrived ? item[actualFields.deliveryArrived] : null;
+    var delArrived =
+      Boolean(delDateLabel && delPlaceClean) &&
+      (delArrivedRaw === true ||
+        delArrivedRaw === 'Y' ||
+        delArrivedRaw === '1' ||
+        delArrivedRaw === 1 ||
+        /\[Доставлено\]/i.test(delPlaceStr));
+    if (delDateLabel && delPlaceClean) {
+      var delAccent = delArrived ? '#4ade80' : '#c7dc00';
+      var delStatusLabel = delArrived ? 'ДОСТАВКА ПРИБЫЛА' : 'ДОСТАВКА НАЗНАЧЕНА';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = delAccent;
+      ctx.beginPath();
+      ctx.arc(60, 586, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = '700 22px ' + mono;
+      ctx.fillText(delStatusLabel, 78, 587);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '700 26px ' + mono;
+      ctx.fillText(delDateLabel, w - 52, 587);
+    }
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
 
@@ -1029,6 +1070,19 @@
     return new THREE.RoundedBoxGeometry(w, h, d, useSegs, radius);
   }
 
+  // Для микродеталей (фаска <= 5 мм, незаметная с дистанции камеры) используем
+  // чистый BoxGeometry: 12 треугольников вместо 108 — резкие индустриальные грани без лишних вершин.
+  function makeCrispBox(w, h, d) {
+    return new THREE.BoxGeometry(w, h, d);
+  }
+
+  function freezeStaticMatrix(obj) {
+    if (!obj) return obj;
+    obj.updateMatrix();
+    obj.matrixAutoUpdate = false;
+    return obj;
+  }
+
   function buildIndustrialPalletGeometries(lowDetail) {
     var chassisParts = [];
     var deckParts = [];
@@ -1112,12 +1166,12 @@
     var railH = 0.018;
     var railThick = 0.012;
     [-1, 1].forEach(function (sz) {
-      var fbRail = makePartBox(PALLET_W - 0.44, railH, railThick, 1, 0.004, lowDetail);
+      var fbRail = makeCrispBox(PALLET_W - 0.44, railH, railThick);
       fbRail.translate(0, frameY, sz * (PALLET_D / 2 + 0.022));
       brandParts.push(toCompatiblePart(fbRail, false));
     });
     [-1, 1].forEach(function (sx) {
-      var lrRail = makePartBox(railThick, railH, PALLET_D - 0.44, 1, 0.004, lowDetail);
+      var lrRail = makeCrispBox(railThick, railH, PALLET_D - 0.44);
       lrRail.translate(sx * (PALLET_W / 2 + 0.022), frameY, 0);
       brandParts.push(toCompatiblePart(lrRail, false));
     });
@@ -1196,19 +1250,12 @@
     var nicheDepth = 0.016;
     var nicheZ = CRATE_D / 2 + nicheDepth / 2 - 0.004;
     [-1, 1].forEach(function (sy) {
-      var nicheTopBottom = makePartBox(nicheOuterW, nicheBar, nicheDepth, 1, 0.005, lowDetail);
+      var nicheTopBottom = makeCrispBox(nicheOuterW, nicheBar, nicheDepth);
       nicheTopBottom.translate(0, SCREEN_CENTER_Y + sy * (nicheOuterH / 2 - nicheBar / 2), nicheZ);
       tubParts.push(toCompatiblePart(nicheTopBottom, true));
     });
     [-1, 1].forEach(function (sx) {
-      var nicheSide = makePartBox(
-        nicheBar,
-        nicheOuterH - nicheBar * 2,
-        nicheDepth,
-        1,
-        0.005,
-        lowDetail,
-      );
+      var nicheSide = makeCrispBox(nicheBar, nicheOuterH - nicheBar * 2, nicheDepth);
       nicheSide.translate(sx * (nicheOuterW / 2 - nicheBar / 2), SCREEN_CENTER_Y, nicheZ);
       tubParts.push(toCompatiblePart(nicheSide, true));
     });
@@ -1310,7 +1357,7 @@
 
           if (sy > 0) {
             var capY = topOuterY + thick * 0.45;
-            var capX = makePartBox(armLen, thick, cornerW, 1, 0.004, lowDetail);
+            var capX = makeCrispBox(armLen, thick, cornerW);
             capX.translate(
               sx * (rimHalfW + thick * 0.45 - armLen / 2),
               capY + yShift,
@@ -1319,7 +1366,7 @@
             targetHw.push(toCompatiblePart(capX, false));
 
             // capZ укорочен на угол: верхний квадрат угла целиком у capX, без дубля граней.
-            var capZ = makePartBox(cornerW, thick, armLen - cornerW, 1, 0.004, lowDetail);
+            var capZ = makeCrispBox(cornerW, thick, armLen - cornerW);
             capZ.translate(
               sx * (rimHalfW + thick * 0.45 - cornerW / 2),
               capY + yShift,
@@ -1328,7 +1375,7 @@
             targetHw.push(toCompatiblePart(capZ, false));
           }
 
-          var frontRim = makePartBox(armLen, flangeH, thick, 1, 0.004, lowDetail);
+          var frontRim = makeCrispBox(armLen, flangeH, thick);
           frontRim.translate(
             sx * (rimHalfW + thick * 0.45 - armLen / 2),
             rimBandY + yShift,
@@ -1336,7 +1383,7 @@
           );
           targetHw.push(toCompatiblePart(frontRim, false));
 
-          var frontPillar = makePartBox(cornerW, pillarH, thick, 1, 0.004, lowDetail);
+          var frontPillar = makeCrispBox(cornerW, pillarH, thick);
           frontPillar.translate(
             sx * (rimHalfW + thick * 0.45 - cornerW / 2),
             pillarY + yShift,
@@ -1344,7 +1391,7 @@
           );
           targetHw.push(toCompatiblePart(frontPillar, false));
 
-          var sideRim = makePartBox(thick, flangeH, armLen, 1, 0.004, lowDetail);
+          var sideRim = makeCrispBox(thick, flangeH, armLen);
           sideRim.translate(
             faceX,
             rimBandY + yShift,
@@ -1352,7 +1399,7 @@
           );
           targetHw.push(toCompatiblePart(sideRim, false));
 
-          var sidePillar = makePartBox(thick, pillarH, cornerW, 1, 0.004, lowDetail);
+          var sidePillar = makeCrispBox(thick, pillarH, cornerW);
           sidePillar.translate(
             faceX,
             pillarY + yShift,
@@ -1390,14 +1437,14 @@
 
       // Пластина шире стропы (0.08 против 0.055), как верхняя скоба: иначе она
       // тонет в чёрной стропе и двухсоставность защёлки не читается.
-      var latchPlate = makePartBox(0.08, 0.034, 0.01, 1, 0.004, lowDetail);
+      var latchPlate = makeCrispBox(0.08, 0.034, 0.01);
       latchPlate.translate(x, CRATE_TUB_TOP_Y - 0.028, CRATE_D / 2 + 0.037);
       tubHwParts.push(toCompatiblePart(latchPlate, false));
     });
 
     // Металлическое утопленное гнездо под 8-сегментный LED-индикатор на верхней кромке безеля
     // (слито в tubHardwareGeo = 0 лишних draw calls).
-    var ledHousing = makePartBox(0.58, 0.025, 0.008, 1, 0.003, lowDetail);
+    var ledHousing = makeCrispBox(0.58, 0.025, 0.008);
     ledHousing.translate(0, SCREEN_CENTER_Y + 0.468, CRATE_D / 2 + 0.068);
     tubHwParts.push(toCompatiblePart(ledHousing, false));
 
@@ -1413,7 +1460,7 @@
       casesHwParts.push(toCompatiblePart(handle, false));
 
       [-0.22, 0.22].forEach(function (cx) {
-        var clip = makePartBox(0.055, 0.024, 0.02, 1, 0.004, lowDetail);
+        var clip = makeCrispBox(0.055, 0.024, 0.02);
         clip.translate(
           entry[0] + cx,
           entry[2] - 0.022,
@@ -1462,18 +1509,49 @@
       lidStrapParts.push(toCompatiblePart(strapTop, false));
     });
 
+    var tubGeo = mergeGeometries(tubParts, true);
+    var lidGeo = mergeGeometries(lidParts, true);
+    var tubHardwareGeo = mergeGeometries(tubHwParts, false);
+    var lidHardwareGeo = mergeGeometries(lidHwParts, false);
+    var lidLatchesGeo = mergeGeometries(lidLatchParts, false);
+    var tubStrapsGeo = mergeGeometries(tubStrapParts, false);
+    var lidStrapsGeo = mergeGeometries(lidStrapParts, false);
+
+    // Слитые закрытые геометрии (ванна + закрытая крышка + скобы):
+    // боковые боксы и закрытый центральный бокс рисуются за 3 draw call вместо 7
+    // (-20..28 draw calls по карусели) с идентичной геометрией.
+    var closedLidBody = lidGeo.clone();
+    closedLidBody.translate(0, CRATE_TUB_TOP_Y, LID_HINGE_Z);
+    var closedBodyGeo = mergeGeometries([tubGeo.clone(), closedLidBody], true);
+
+    var closedLidStraps = lidStrapsGeo.clone();
+    closedLidStraps.translate(0, CRATE_TUB_TOP_Y, LID_HINGE_Z);
+    var closedStrapsGeo = mergeGeometries([tubStrapsGeo.clone(), closedLidStraps], false);
+
+    var closedLidHw = lidHardwareGeo.clone();
+    closedLidHw.translate(0, CRATE_TUB_TOP_Y, LID_HINGE_Z);
+    var closedLatches = lidLatchesGeo.clone();
+    closedLatches.translate(0, CRATE_TUB_TOP_Y + 0.068, -LID_HINGE_Z + 0.012);
+    var closedHardwareGeo = mergeGeometries(
+      [tubHardwareGeo.clone(), closedLidHw, closedLatches],
+      false,
+    );
+
     return {
-      tubGeo: mergeGeometries(tubParts, true),
-      lidGeo: mergeGeometries(lidParts, true),
+      tubGeo: tubGeo,
+      lidGeo: lidGeo,
+      closedBodyGeo: closedBodyGeo,
+      closedStrapsGeo: closedStrapsGeo,
+      closedHardwareGeo: closedHardwareGeo,
       interiorFoamGeo: mergeGeometries(foamParts, true),
       interiorLidFoamGeo: mergeGeometries(lidFoamParts, true),
       interiorCasesGeo: mergeGeometries(casesParts, false),
       interiorCasesHwGeo: mergeGeometries(casesHwParts, false),
-      tubHardwareGeo: mergeGeometries(tubHwParts, false),
-      lidHardwareGeo: mergeGeometries(lidHwParts, false),
-      lidLatchesGeo: mergeGeometries(lidLatchParts, false),
-      tubStrapsGeo: mergeGeometries(tubStrapParts, false),
-      lidStrapsGeo: mergeGeometries(lidStrapParts, false),
+      tubHardwareGeo: tubHardwareGeo,
+      lidHardwareGeo: lidHardwareGeo,
+      lidLatchesGeo: lidLatchesGeo,
+      tubStrapsGeo: tubStrapsGeo,
+      lidStrapsGeo: lidStrapsGeo,
     };
   }
 
@@ -1797,9 +1875,12 @@
       palletSteelGeo: pallet.steelTrimGeo,
       palletBrandGeo: pallet.brandRailGeo,
       palletHitProxyGeo: palletHitProxyGeo,
-      // Геометрии открывающегося карго-бокса
+      // Геометрии открывающегося карго-бокса (и слитые закрытые для минимума draw calls)
       tubGeo: crate.tubGeo,
       lidGeo: crate.lidGeo,
+      closedBodyGeo: crate.closedBodyGeo,
+      closedStrapsGeo: crate.closedStrapsGeo,
+      closedHardwareGeo: crate.closedHardwareGeo,
       interiorFoamGeo: crate.interiorFoamGeo,
       interiorLidFoamGeo: crate.interiorLidFoamGeo,
       interiorCasesGeo: crate.interiorCasesGeo,
@@ -1846,23 +1927,23 @@
         metalness: 0.78,
         envMapIntensity: 0.72,
       }),
-      palletBrandMat: new THREE.MeshStandardMaterial({
+      palletBrandMat: new THREE.MeshLambertMaterial({
         color: new THREE.Color(BRAND_BLUE),
-        roughness: 0.44,
-        metalness: 0.25,
-        envMapIntensity: 0.45,
       }),
-      hardwareMat: new THREE.MeshStandardMaterial({
-        color: 0x8c96a6,
-        roughness: 0.34,
-        metalness: 0.78,
-        envMapIntensity: 0.78,
-      }),
-      strapMat: new THREE.MeshStandardMaterial({
+      hardwareMat: lowDetail
+        ? new THREE.MeshPhongMaterial({
+            color: 0x8c96a6,
+            specular: 0xd0d9e6,
+            shininess: 64,
+          })
+        : new THREE.MeshStandardMaterial({
+            color: 0x8c96a6,
+            roughness: 0.34,
+            metalness: 0.78,
+            envMapIntensity: 0.78,
+          }),
+      strapMat: new THREE.MeshLambertMaterial({
         color: 0x22262f,
-        roughness: 0.85,
-        metalness: 0.05,
-        envMapIntensity: 0.28,
       }),
       // EVA-ложемент под открытой крышкой: глубокий графит вместо почти чёрного,
       // та же микротекстура полимера как bump — грани и объём читаются в тени.
@@ -1874,32 +1955,26 @@
         metalness: 0.04,
         envMapIntensity: 0.3,
       }),
-      casesMat: new THREE.MeshStandardMaterial({
+      casesMat: new THREE.MeshPhongMaterial({
         color: 0x2f3a4d,
-        roughness: 0.44,
-        metalness: 0.26,
-        envMapIntensity: 0.42,
+        specular: 0x4b5a72,
+        shininess: 32,
       }),
-      logoMat: new THREE.MeshStandardMaterial({
+      logoMat: new THREE.MeshLambertMaterial({
         map: logoResult.tex,
-        roughness: 0.44,
-        metalness: 0.18,
-        envMapIntensity: 0.38,
         polygonOffset: true,
         polygonOffsetFactor: -1,
         polygonOffsetUnits: -1,
       }),
-      bezelMat: new THREE.MeshStandardMaterial({
+      bezelMat: new THREE.MeshPhongMaterial({
         color: 0x141519,
-        roughness: 0.44,
-        metalness: 0.34,
-        envMapIntensity: 0.5,
+        specular: 0x353b46,
+        shininess: 28,
       }),
-      screwMat: new THREE.MeshStandardMaterial({
+      screwMat: new THREE.MeshPhongMaterial({
         color: 0x2a2c31,
-        roughness: 0.3,
-        metalness: 0.8,
-        envMapIntensity: 0.5,
+        specular: 0x9aa4b2,
+        shininess: 72,
       }),
       shadowMat: new THREE.MeshBasicMaterial({
         map: shadowTex,
@@ -1909,6 +1984,10 @@
         fog: false,
       }),
     };
+    if (lowDetail) {
+      state.shared.foamMat.bumpMap = null;
+      state.shared.palletDeckMat.bumpMap = null;
+    }
   }
 
   function requestSignature(item) {
@@ -1931,6 +2010,9 @@
       typeof displayValue === 'function' ? displayValue(item, fields.section, 'enum') : '',
       typeof displayValue === 'function' ? displayValue(item, fields.direction, 'enum') : '',
       item[fields.deadlineZakup],
+      item[fields.deliveryDate],
+      item[fields.deliveryPlace],
+      fields.deliveryArrived ? item[fields.deliveryArrived] : '',
       item[fields.shortDesc],
       item[fields.amountProduct],
       item[fields.amountDelivery],
@@ -2055,8 +2137,12 @@
       // (slotFadeOpacity), а не исчезает скачком; на 1 рендер не отличается.
       transparent: true,
     });
-    // На программном WebGL убираем derivative bumpMap ради скорости кадра.
-    if (state.software) bodyMat.bumpMap = null;
+    // На low/software убираем derivative bumpMap и roughnessMap ради высокой частоты кадров.
+    if (q.lowDetailGeo) {
+      bodyMat.bumpMap = null;
+      bodyMat.roughnessMap = null;
+      bodyMat.roughness = 0.46;
+    }
 
     // Клоны общих материалов на кассету: общие экземпляры нельзя гаснуть по
     // одному (затухнет всё сразу). Клоны делят геометрии/текстуры и программу,
@@ -2073,9 +2159,9 @@
     });
 
     var shadowMeshes = [];
-    var addMesh = function (geo, mat, parent, cast) {
+    var addMesh = function (geo, mat, parent, cast, isDynamic) {
       var mesh = new THREE.Mesh(geo, mat);
-      var canCast = cast !== false && q.shadows;
+      var canCast = cast === true && q.shadows;
       mesh.castShadow = false;
       // receiveShadow у кассет выключен: тени принимает пол и палуба паллета,
       // что экономит ~40% фрагментной нагрузки без потери приземлённости.
@@ -2083,6 +2169,7 @@
       mesh.userData.requestId = id;
       if (canCast) shadowMeshes.push(mesh);
       (parent || group).add(mesh);
+      if (!isDynamic) freezeStaticMatrix(mesh);
       return mesh;
     };
 
@@ -2091,45 +2178,62 @@
     var hitProxy = new THREE.Mesh(s.hitProxyGeo, s.hitProxyMat);
     hitProxy.userData.requestId = id;
     group.add(hitProxy);
+    freezeStaticMatrix(hitProxy);
 
-    // 1. Полый нижний карго-бокс, EVA-ложемент, 3 модульных кейса, стяжки и фурнитура
-    addMesh(s.tubGeo, bodyMat, group);
-    var interiorFoam = addMesh(s.interiorFoamGeo, foamMat, group, false);
-    var interiorCases = addMesh(s.interiorCasesGeo, casesMat, group, false);
-    var interiorCasesHw = addMesh(s.interiorCasesHwGeo, hardwareMat, group, false);
+    // 1. Закрытый объединённый корпус (3 draw call вместо 7; тень отбрасывает только силуэт корпуса).
+    var closedGroup = new THREE.Group();
+    closedGroup.userData.requestId = id;
+    addMesh(s.closedBodyGeo, bodyMat, closedGroup, true);
+    addMesh(s.closedStrapsGeo, strapMat, closedGroup, false);
+    addMesh(s.closedHardwareGeo, hardwareMat, closedGroup, false);
+    group.add(closedGroup);
+    freezeStaticMatrix(closedGroup);
+
+    // 2. Раздельный корпус с откидной крышкой и интерьером (включается только при открытии в #modal-view).
+    var openGroup = new THREE.Group();
+    openGroup.userData.requestId = id;
+    openGroup.visible = false;
+    addMesh(s.tubGeo, bodyMat, openGroup, true);
+    var interiorFoam = addMesh(s.interiorFoamGeo, foamMat, openGroup, false);
+    var interiorCases = addMesh(s.interiorCasesGeo, casesMat, openGroup, false, true);
+    var interiorCasesHw = addMesh(s.interiorCasesHwGeo, hardwareMat, openGroup, false, true);
     interiorFoam.visible = false;
     interiorCases.visible = false;
     interiorCasesHw.visible = false;
-    addMesh(s.tubStrapsGeo, strapMat, group);
-    addMesh(s.tubHardwareGeo, hardwareMat, group);
+    addMesh(s.tubStrapsGeo, strapMat, openGroup, false);
+    addMesh(s.tubHardwareGeo, hardwareMat, openGroup, false);
 
-    // 2. Откидная верхняя крышка на задней петлевой оси + отдельные скобы защёлок
+    // Откидная верхняя крышка на задней петлевой оси + отдельные скобы защёлок
     var lidPivot = new THREE.Group();
     lidPivot.position.set(0, CRATE_TUB_TOP_Y, LID_HINGE_Z);
     lidPivot.userData.requestId = id;
-    addMesh(s.lidGeo, bodyMat, lidPivot);
+    addMesh(s.lidGeo, bodyMat, lidPivot, true);
     var interiorLidFoam = addMesh(s.interiorLidFoamGeo, foamMat, lidPivot, false);
     interiorLidFoam.visible = false;
-    addMesh(s.lidStrapsGeo, strapMat, lidPivot);
-    addMesh(s.lidHardwareGeo, hardwareMat, lidPivot);
+    addMesh(s.lidStrapsGeo, strapMat, lidPivot, false);
+    addMesh(s.lidHardwareGeo, hardwareMat, lidPivot, false);
 
     var latchPivot = new THREE.Group();
     latchPivot.position.set(0, 0.068, -LID_HINGE_Z * 2 + 0.012);
     latchPivot.userData.requestId = id;
-    addMesh(s.lidLatchesGeo, hardwareMat, latchPivot);
+    addMesh(s.lidLatchesGeo, hardwareMat, latchPivot, false);
     lidPivot.add(latchPivot);
-    group.add(lidPivot);
+    openGroup.add(lidPivot);
+    group.add(openGroup);
+    freezeStaticMatrix(openGroup);
 
     // 3. Объединённый меш 3 индустриальных шильдов «Альтернатива» (правая, левая, задняя стенки)
     var logos = new THREE.Mesh(s.logoGeo, logoMat);
     logos.userData.requestId = id;
     group.add(logos);
+    freezeStaticMatrix(logos);
 
     // 4. Фронтальная OLED-рамка, аппаратный LED-индикатор стадии и цифровой экран
     var bezel = new THREE.Mesh(s.bezelGeo, bezelMat);
     bezel.position.set(0, SCREEN_CENTER_Y, front + 0.038);
     bezel.userData.requestId = id;
     group.add(bezel);
+    freezeStaticMatrix(bezel);
 
     var stageMeta =
       window.NovaData && window.NovaData.getNovaStageMeta
@@ -2156,7 +2260,9 @@
     led.position.set(0, SCREEN_CENTER_Y + 0.468, front + 0.073);
     led.userData.requestId = id;
     group.add(led);
+    freezeStaticMatrix(led);
 
+    var screwStartIdx = group.children.length;
     if (q.screws) {
       [-1, 1].forEach(function (sx) {
         [-1, 1].forEach(function (sy) {
@@ -2170,12 +2276,24 @@
         });
       });
     }
+    var screwMeshes = group.children.slice(screwStartIdx);
+    for (var sw = 0; sw < screwMeshes.length; sw += 1) {
+      freezeStaticMatrix(screwMeshes[sw]);
+      screwMeshes[sw].visible = false;
+    }
 
-    var screenCanvas = document.createElement('canvas');
-    screenCanvas.width = q.screenW;
-    screenCanvas.height = Math.round((q.screenW * SCREEN_H) / SCREEN_W);
     var isInitiallyActive = String(id) === activeId();
-    if (isInitiallyActive) drawScreenCanvas(screenCanvas, item, '');
+    var screenCanvas = document.createElement('canvas');
+    // Для скрытых за пределами карусели закупок держим заглушку 1×1 (4 байта вместо 2.6 МБ)
+    // и выделяем полный буфер в updateScreen только при первом появлении в кадре.
+    if (isInitiallyActive) {
+      screenCanvas.width = q.screenW;
+      screenCanvas.height = Math.round((q.screenW * SCREEN_H) / SCREEN_W);
+      drawScreenCanvas(screenCanvas, item, '');
+    } else {
+      screenCanvas.width = 1;
+      screenCanvas.height = 1;
+    }
     var screenTex = new THREE.CanvasTexture(screenCanvas);
     screenTex.colorSpace = THREE.SRGBColorSpace;
     screenTex.anisotropy = s.maxAnisotropy;
@@ -2194,6 +2312,7 @@
     screen.position.set(0, SCREEN_CENTER_Y, front + 0.072);
     screen.userData.requestId = id;
     group.add(screen);
+    freezeStaticMatrix(screen);
 
     // Клон тени: пятно под кассетой гаснет вместе с ней, а не появляется скачком.
     var shadowMat = s.shadowMat.clone();
@@ -2204,6 +2323,10 @@
     return {
       id: id,
       group: group,
+      closedGroup: closedGroup,
+      openGroup: openGroup,
+      screwMeshes: screwMeshes,
+      screwsVisible: false,
       hitProxy: hitProxy,
       shadow: shadow,
       lidPivot: lidPivot,
@@ -2384,6 +2507,17 @@
       return;
     }
     cassette.screenCacheKey = cacheKey;
+    if (
+      typeof state !== 'undefined' &&
+      state &&
+      state.config &&
+      cassette.screenCanvas &&
+      typeof cassette.screenCanvas.width === 'number' &&
+      cassette.screenCanvas.width < state.config.screenW
+    ) {
+      cassette.screenCanvas.width = state.config.screenW;
+      cassette.screenCanvas.height = Math.round((state.config.screenW * SCREEN_H) / SCREEN_W);
+    }
     drawScreenCanvas(cassette.screenCanvas, item, intentKey);
     cassette.screenTex.needsUpdate = true;
     if (cassette.id === activeId()) queueScreenMirror(screenMirrorTextFor(item));
@@ -2583,6 +2717,7 @@
       key === 'fill' ||
       key === 'upload_invoice' ||
       key === 'confirm_receipt' ||
+      key === 'mark_delivery_arrived' ||
       key === 'manage_delivery'
     )
       return 'stage';
@@ -2653,7 +2788,7 @@
     var card = active.querySelector('.purchase-card') || active;
     var adminActions = Array.prototype.slice.call(
       card.querySelectorAll(
-        '.purchase-card__actions-admin .action-icon-btn:not(.row-menu__trigger)',
+        '.purchase-card__actions-admin .action-icon-btn:not(.row-menu__trigger), .purchase-card__actions-admin .pm-menu__item',
       ),
     );
     // Единая модель действий (NovaData): тот же набор, порядок и тона,
@@ -2719,6 +2854,7 @@
         : { primaryKey: '', inline: actions, overflow: [] };
     var dockButton = function (action, slot, inMenu) {
       var iconTone = DOCK_ICON_TONE[action.tone] || 'info';
+      var titleAttr = action.title ? ' title="' + escapeHtml(action.title) + '"' : '';
       return (
         '<button class="action-dock__btn' +
         (DOCK_TONE_CLASS[action.tone] || ' action-dock__btn--info') +
@@ -2727,6 +2863,7 @@
         '" data-action-key="' +
         escapeHtml(action.key) +
         '"' +
+        titleAttr +
         (inMenu ? ' role="menuitem"' : '') +
         (action.disabled
           ? ' disabled'
@@ -2735,6 +2872,27 @@
         window.NovaIcons.icon(action.icon, 14, 'action-dock__icon action-dock__icon--' + iconTone) +
         escapeHtml(action.label) +
         '</button>'
+      );
+    };
+    var dockMenuButton = function (action) {
+      var toneClass =
+        action.tone === 'reject' ? ' is-danger' : action.tone === 'info' ? ' is-info' : '';
+      var titleAttr = action.title ? ' title="' + escapeHtml(action.title) + '"' : '';
+      return (
+        '<button class="pm-menu__item' +
+        toneClass +
+        '" type="button" role="menuitem" data-dock="other" data-action-key="' +
+        escapeHtml(action.key) +
+        '"' +
+        titleAttr +
+        (action.disabled
+          ? ' disabled'
+          : ' onclick="event.stopPropagation();' + action.onclick + '"') +
+        '>' +
+        window.NovaIcons.icon(action.icon, 14) +
+        '<span>' +
+        escapeHtml(action.label) +
+        '</span></button>'
       );
     };
     var slotFor = function (action) {
@@ -2746,17 +2904,22 @@
       return dockButton(action, slotFor(action), false);
     });
     var overflowButtons = split.overflow.map(function (action) {
-      return dockButton(action, 'other', true);
+      return dockMenuButton(action);
     });
 
     var adminButtons = [];
     adminActions.forEach(function (b, i) {
-      var adminLabel = b.getAttribute('aria-label') || b.title || 'Действие';
-      var isDelete = b.classList && b.classList.contains('delete');
+      var adminLabel =
+        b.getAttribute('aria-label') || b.title || (b.textContent || '').trim() || 'Действие';
+      var isDelete =
+        b.classList && (b.classList.contains('delete') || b.classList.contains('is-danger'));
+      var isInfo = b.classList && (b.classList.contains('info') || b.classList.contains('is-info'));
+      var svgEl = b.querySelector('svg');
+      var iconHtml = svgEl ? svgEl.outerHTML : '';
       adminButtons.push(
-        '<button class="action-dock__btn action-dock__btn--icon' +
-          (isDelete ? ' action-dock__btn--danger' : '') +
-          '" type="button" data-admin="' +
+        '<button class="pm-menu__item' +
+          (isDelete ? ' is-danger' : isInfo ? ' is-info' : '') +
+          '" type="button" role="menuitem" data-admin="' +
           i +
           '" title="' +
           escapeHtml(adminLabel) +
@@ -2765,8 +2928,10 @@
           '"' +
           (b.disabled ? ' disabled aria-disabled="true"' : '') +
           '>' +
-          b.innerHTML +
-          '</button>',
+          iconHtml +
+          '<span>' +
+          escapeHtml(adminLabel) +
+          '</span></button>',
       );
     });
     var adminMenuHtml =
@@ -2878,7 +3043,9 @@
 
   function computeCameraZ(w, h) {
     var aspect = Math.max(0.55, w / Math.max(1, h));
-    var baseZ = 6.76;
+    // На невысоких экранах ноутбуков чуть отодвигаем камеру, чтобы контейнер не упирался в пейджер и док.
+    var shortBoost = h > 0 && h < 380 ? Math.min(0.45, ((380 - h) / 160) * 0.45) : 0;
+    var baseZ = 6.76 + shortBoost;
     if (aspect < 1.35) return baseZ * Math.min(1.65, 1.35 / aspect);
     return baseZ;
   }
@@ -3003,7 +3170,7 @@
     state.dragMoved = false;
   }
 
-  function onKeyDown(event) {
+  function onModalKeyDown(event) {
     if (event.defaultPrevented) return;
     var tag = String((event.target && event.target.tagName) || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
@@ -3011,8 +3178,15 @@
     if (viewOpen && viewOpen.style.display === 'flex') {
       if (event.key === 'ArrowLeft' && window.viewShiftPurchase) window.viewShiftPurchase(-1);
       if (event.key === 'ArrowRight' && window.viewShiftPurchase) window.viewShiftPurchase(1);
-      return;
     }
+  }
+
+  function onKeyDown(event) {
+    if (event.defaultPrevented) return;
+    var tag = String((event.target && event.target.tagName) || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    var viewOpen = document.getElementById('modal-view');
+    if (viewOpen && viewOpen.style.display === 'flex') return;
     if (document.body.classList.contains('nova-table-view')) return;
     var target = event.target;
     if (target && target.closest && target.closest('#nova-dock')) return;
@@ -3074,7 +3248,7 @@
   function afterDraw(cb) {
     var gl = state.renderer.getContext();
     if (!gl || !gl.fenceSync) {
-      state.timeoutId = window.setTimeout(cb, 80);
+      state.timeoutId = window.setTimeout(cb, 24);
       return;
     }
     var sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
@@ -3088,14 +3262,14 @@
       }
       var status = sync ? gl.getSyncParameter(sync, gl.SYNC_STATUS) : gl.SIGNALED;
       if (status === gl.UNSIGNALED) {
-        state.timeoutId = window.setTimeout(poll, 5);
+        state.timeoutId = window.setTimeout(poll, 4);
       } else {
         if (sync) gl.deleteSync(sync);
         state.fenceSync = null;
-        state.timeoutId = window.setTimeout(cb, 80);
+        state.timeoutId = window.setTimeout(cb, 24);
       }
     };
-    state.timeoutId = window.setTimeout(poll, 5);
+    state.timeoutId = window.setTimeout(poll, 4);
   }
 
   function requestFrame() {
@@ -3190,8 +3364,7 @@
 
   // Применяет затухание ко всем материалам кассеты; значение без изменений
   // не трогает, на границах снапится точно в 0/1 — в покое цикл доходит до idle.
-  // На opacity=1 переводим материалы в opaque pass (transparent=false, depthWrite=true):
-  // это включает аппаратный early-Z culling и убирает 3-4× overdraw без перекомпиляции шейдера.
+  // depthWrite всегда true: составной карго-бокс не просвечивает задними углами при фейде.
   function applySlotFade(cassette, fade) {
     var snapped = fade <= 0 ? 0 : fade >= 1 ? 1 : fade;
     if (cassette.lastFadeOpacity === snapped) return false;
@@ -3200,7 +3373,7 @@
     for (var i = 0; i < cassette.fadeMats.length; i += 1) {
       cassette.fadeMats[i].opacity = snapped;
       cassette.fadeMats[i].transparent = !solid;
-      cassette.fadeMats[i].depthWrite = solid;
+      cassette.fadeMats[i].depthWrite = true;
     }
     if (cassette.shadowMat) cassette.shadowMat.opacity = snapped * 0.78;
     return true;
@@ -3511,6 +3684,24 @@
       cassette.group.visible =
         cassette.slotVisible && detailAllowsVisible(detailOpen, heroWeight, absOffset);
 
+      // Быстрый пропуск далёких скрытых кассет: при десятках/сотнях закупок
+      // не гоняем позу, цвет и материалы для боксов вне видимой дуги.
+      if (
+        !cassette.group.visible &&
+        fadeOpacity === 0 &&
+        cassette.lastFadeOpacity === 0 &&
+        cassette.placed &&
+        !cassette.shadowCaster
+      ) {
+        if (cassette.shadow) cassette.shadow.visible = false;
+        cassette.currentX = targetX;
+        cassette.currentY = targetY;
+        cassette.currentZ = targetZ;
+        cassette.currentScale = targetScale;
+        cassette.currentRotY = targetRotY;
+        continue;
+      }
+
       // Ленивая отрисовка OLED: скрытые за пределами диапазона кассеты не рисуют
       // 1024×640 canvas и не грузят текстуру в GPU, пока не войдут в кадр.
       if (cassette.group.visible && cassette.screenDirty) {
@@ -3558,6 +3749,18 @@
         }
       }
 
+      // Винты безеля (1.3 см) рисуем только у центрального бокса: на боковых слотах
+      // в дуге они неразличимы, минус 16 draw calls по карусели.
+      if (cassette.screwMeshes && cassette.screwMeshes.length) {
+        var wantScrews = heroWeight > 0.15;
+        if (cassette.screwsVisible !== wantScrews) {
+          cassette.screwsVisible = wantScrews;
+          for (var si = 0; si < cassette.screwMeshes.length; si += 1) {
+            cassette.screwMeshes[si].visible = wantScrews;
+          }
+        }
+      }
+
       // Hover бокового бокса — надстройка поверх позы (позу не трогаем, поэтому
       // возврат в idle точен): +0.16 к z, ×1.05 к масштабу и лёгкий доворот к камере (-14%).
       var prevHoverT = cassette.hoverT || 0;
@@ -3596,15 +3799,24 @@
         }
       }
 
-      if (cassette.lidPivot) {
-        cassette.lidPivot.rotation.x = -state.lidAngle * heroWeight;
-      }
-      if (cassette.latchPivot) {
-        cassette.latchPivot.rotation.x = -latchAngle * heroWeight;
-      }
-
-      // Интерьер виден только при реально открытой крышке этого бокса.
+      // Интерьер и раздельный корпус крышки включаются только при реальном открытии:
+      // все закрытые боксы рисуются слитым closedGroup (минус 4 draw call на бокс).
       var interiorVisible = heroWeight > 0 && (state.lidAngle > 0.001 || detailOpen);
+      if (cassette.closedGroup && cassette.openGroup) {
+        if (cassette.closedGroup.visible === interiorVisible) {
+          cassette.closedGroup.visible = !interiorVisible;
+          cassette.openGroup.visible = interiorVisible;
+          if (cassette.shadowCaster) state.shadowDirty = true;
+        }
+      }
+      if (interiorVisible) {
+        if (cassette.lidPivot) {
+          cassette.lidPivot.rotation.x = -state.lidAngle * heroWeight;
+        }
+        if (cassette.latchPivot) {
+          cassette.latchPivot.rotation.x = -latchAngle * heroWeight;
+        }
+      }
       var caseLiftY = casesLift * heroWeight;
       if (cassette.interiorFoam) cassette.interiorFoam.visible = interiorVisible;
       if (cassette.interiorCases) {
@@ -3640,17 +3852,10 @@
         cassette.lastGlow = glowWeight;
       }
 
-      // Аппаратный 8-сегментный LED-световод (64×8 px): обновляем только при прогоне,
-      // смене срочности/стадии или заметной смене яркости слота (строго idle-safe).
+      // Аппаратный 8-сегментный LED-световод (64×8 px): текстуру перерисовываем только
+      // при прогоне или смене срочности/стадии; яркость по слоту — через ledMat.color без upload.
       var ledWaving = cassette.ledWaveT !== undefined && cassette.ledWaveT < 1;
-      if (
-        cassette.group.visible &&
-        cassette.ledCanvas &&
-        (ledWaving ||
-          cassette.ledDirty ||
-          cassette.lastLedGlow === undefined ||
-          Math.abs(cassette.lastLedGlow - glowWeight) > 0.05)
-      ) {
+      if (cassette.group.visible && cassette.ledCanvas && (ledWaving || cassette.ledDirty)) {
         if (ledWaving) {
           cassette.ledWaveT = stepLedWave(cassette.ledWaveT, delta, cassette.ledWaveDur, reduced);
         }
@@ -3659,13 +3864,22 @@
           cassette.ledColor,
           cassette.ledUrgency,
           cassette.ledWaveT,
-          glowWeight,
+          1,
           cassette.ledWaveColor,
         );
         if (cassette.ledTex) cassette.ledTex.needsUpdate = true;
         cassette.ledDirty = false;
-        cassette.lastLedGlow = glowWeight;
         if (cassette.ledWaveT < 1) moving = true;
+      }
+      if (
+        cassette.group.visible &&
+        cassette.ledMat &&
+        (cassette.lastLedGlow === undefined ||
+          cassette.lastLedGlow < 0 ||
+          Math.abs(cassette.lastLedGlow - glowWeight) > 0.01)
+      ) {
+        cassette.ledMat.color.setScalar(0.72 + 0.28 * glowWeight);
+        cassette.lastLedGlow = glowWeight;
       }
 
       // Затухание у границы диапазона — поверх приглушения по глубине выше:
@@ -3993,62 +4207,73 @@
           fogColor = computedBg;
         }
       } catch (fogErr) {}
-      scene.fog = new THREE.Fog(fogColor, 7.9, 12.1);
+      scene.fog = new THREE.Fog(fogColor, 9.4, 14.2);
       state.scene = scene;
 
-      var pmrem = new THREE.PMREMGenerator(renderer);
-      state.envTex = pmrem.fromScene(new THREE.RoomEnvironment(renderer), 0.04).texture;
-      scene.environment = state.envTex;
-      pmrem.dispose();
+      // PMREM CubeUV IBL дорог на каждом фрагменте без теней: включаем только на high.
+      var hasEnv = state.quality === 'high';
+      if (hasEnv) {
+        var pmrem = new THREE.PMREMGenerator(renderer);
+        state.envTex = pmrem.fromScene(new THREE.RoomEnvironment(renderer), 0.04).texture;
+        scene.environment = state.envTex;
+        pmrem.dispose();
+      } else {
+        state.envTex = null;
+        scene.environment = null;
+      }
 
       var camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
       camera.position.set(0, 1.32, 6.45);
       camera.lookAt(0, -0.16, 0);
       state.camera = camera;
 
-      // Студийное освещение из целевого репозитория (высокий контраст и мягкие тени)
-      scene.add(new THREE.HemisphereLight(0xfffaf5, 0xd8d0c2, 0.62));
-      var keyLight = new THREE.DirectionalLight(0xfff5ea, 1.4);
+      // Студийное освещение: на low/software без PMREM компенсируем мягкой заполняющей подсветкой.
+      scene.add(new THREE.HemisphereLight(0xfffaf5, 0xd8d0c2, hasEnv ? 0.62 : 0.92));
+      var keyLight = new THREE.DirectionalLight(0xfff5ea, hasEnv ? 1.4 : 1.55);
       keyLight.position.set(-3.4, 6.2, 5.4);
       if (q.shadows) {
         var shadowSize = q.shadowMapSize || 1024;
         keyLight.castShadow = true;
         keyLight.shadow.mapSize.set(shadowSize, shadowSize);
-        // Узкий фрустум вокруг центрального паллета: почти в 3 раза выше плотность
-        // текселей тени (даже 512×512 на low выглядит чётче прежнего 1024×1024 на ±9).
-        keyLight.shadow.camera.near = 1.5;
-        keyLight.shadow.camera.far = 16;
-        keyLight.shadow.camera.left = -3.2;
-        keyLight.shadow.camera.right = 3.2;
-        keyLight.shadow.camera.top = 3.0;
-        keyLight.shadow.camera.bottom = -3.0;
-        keyLight.shadow.bias = -0.0005;
+        // Плотный фрустум строго по габариту центрального паллета и бокса:
+        // высокая плотность текселей даже на 512×512 (low) и бритвенная чёткость на 1024×1024 (high).
+        keyLight.shadow.camera.near = 2.0;
+        keyLight.shadow.camera.far = 14;
+        keyLight.shadow.camera.left = -2.35;
+        keyLight.shadow.camera.right = 2.35;
+        keyLight.shadow.camera.top = 2.2;
+        keyLight.shadow.camera.bottom = -2.2;
+        keyLight.shadow.bias = -0.0004;
+        keyLight.shadow.normalBias = 0.018;
       }
       scene.add(keyLight);
       state.keyLight = keyLight;
-      var fillLight = new THREE.DirectionalLight(0xfff0e2, 0.25);
+      var fillLight = new THREE.DirectionalLight(0xfff0e2, hasEnv ? 0.25 : 0.45);
       fillLight.position.set(3.5, 3.2, 3.8);
       scene.add(fillLight);
-      var rimLight = new THREE.DirectionalLight(0xedf4ff, 0.8);
+      var rimLight = new THREE.DirectionalLight(0xedf4ff, hasEnv ? 0.8 : 0.95);
       rimLight.position.set(4.8, 3.0, -4.0);
       scene.add(rimLight);
 
       buildShared(renderer);
 
-      // Единственный стальной смарт-паллет с рифлёной палубой под активным карго-боксом
+      // Единственный стальной смарт-паллет с рифлёной палубой под активным карго-боксом.
+      // В shadow pass участвуют только шасси и палуба (2 меша вместо 4 — чище тень и меньше draw calls).
       var activePallet = new THREE.Group();
-      var addPalletPart = function (geo, mat) {
+      var addPalletPart = function (geo, mat, cast, receive) {
         var mesh = new THREE.Mesh(geo, mat);
-        mesh.castShadow = q.shadows;
-        mesh.receiveShadow = q.shadows;
+        mesh.castShadow = !!(cast && q.shadows);
+        mesh.receiveShadow = !!(receive && q.shadows);
         activePallet.add(mesh);
+        freezeStaticMatrix(mesh);
       };
-      addPalletPart(state.shared.palletChassisGeo, state.shared.palletChassisMat);
-      addPalletPart(state.shared.palletDeckGeo, state.shared.palletDeckMat);
-      addPalletPart(state.shared.palletSteelGeo, state.shared.hardwareMat);
-      addPalletPart(state.shared.palletBrandGeo, state.shared.palletBrandMat);
+      addPalletPart(state.shared.palletChassisGeo, state.shared.palletChassisMat, true, true);
+      addPalletPart(state.shared.palletDeckGeo, state.shared.palletDeckMat, true, true);
+      addPalletPart(state.shared.palletSteelGeo, state.shared.hardwareMat, false, true);
+      addPalletPart(state.shared.palletBrandGeo, state.shared.palletBrandMat, false, false);
       var palletHitProxy = new THREE.Mesh(state.shared.palletHitProxyGeo, state.shared.hitProxyMat);
       activePallet.add(palletHitProxy);
+      freezeStaticMatrix(palletHitProxy);
       activePallet.position.set(0, 0, 0.72);
       activePallet.scale.setScalar(HERO_SCALE);
       scene.add(activePallet);
@@ -4057,12 +4282,13 @@
 
       var ground = new THREE.Mesh(
         new THREE.PlaneGeometry(24, 12),
-        new THREE.ShadowMaterial({ opacity: 0.14 }),
+        new THREE.ShadowMaterial({ opacity: 0.16 }),
       );
       ground.rotation.x = -Math.PI / 2;
       ground.position.y = -1.01;
       ground.receiveShadow = q.shadows;
       scene.add(ground);
+      freezeStaticMatrix(ground);
       state.ground = ground;
 
       state.cassetteMap = new Map();
@@ -4187,6 +4413,9 @@
         'palletHitProxyGeo',
         'tubGeo',
         'lidGeo',
+        'closedBodyGeo',
+        'closedStrapsGeo',
+        'closedHardwareGeo',
         'interiorFoamGeo',
         'interiorLidFoamGeo',
         'interiorCasesGeo',
@@ -4300,14 +4529,61 @@
     if (window.NovaApp && window.NovaApp.toggleStageLegend) window.NovaApp.toggleStageLegend();
   }
 
+  function is3DViewVisible() {
+    if (!document.body) return false;
+    return (
+      !document.body.classList.contains('nova-table-view') &&
+      !document.body.classList.contains('nova-2d-view')
+    );
+  }
+
+  function ensureInitializedFor3D() {
+    if (state.ready && !state.disposed) return true;
+    if (!is3DViewVisible()) return false;
+    init();
+    return state.ready;
+  }
+
+  function getStats() {
+    var info = state.renderer && state.renderer.info ? state.renderer.info : null;
+    var visibleBoxes = 0;
+    if (state.cassetteMap) {
+      state.cassetteMap.forEach(function (c) {
+        if (c.group && c.group.visible) visibleBoxes += 1;
+      });
+    }
+    return {
+      ready: !!state.ready,
+      quality: state.quality,
+      shadowsEnabled: !!(
+        state.renderer &&
+        state.renderer.shadowMap &&
+        state.renderer.shadowMap.enabled
+      ),
+      shadowMapSize: state.config ? state.config.shadowMapSize : 0,
+      pixelRatio: state.adaptiveRatio || state.baseRatio || 0,
+      drawCalls: info && info.render ? info.render.calls : 0,
+      triangles: info && info.render ? info.render.triangles : 0,
+      geometries: info && info.memory ? info.memory.geometries : 0,
+      textures: info && info.memory ? info.memory.textures : 0,
+      visibleBoxes: visibleBoxes,
+      totalBoxes: state.cassetteMap ? state.cassetteMap.size : 0,
+    };
+  }
+
   window.NovaScene3D = {
     init: init,
     dispose: dispose,
-    resize: resize,
+    resize: function () {
+      if (!ensureInitializedFor3D()) return;
+      resize();
+    },
     sync: function () {
+      if (!ensureInitializedFor3D()) return;
       state.dataVersion += 1;
       requestFrame();
     },
+    getStats: getStats,
     filterByStage: filterByStage,
     step: step,
     spin: spinActive,
@@ -4320,9 +4596,20 @@
   window.filterByStage = filterByStage;
   window.novaStep = step;
 
+  function boot() {
+    // Навигация стрелками в #modal-view работает и в списочном/2D-режиме без подъёма WebGL.
+    if (!document.documentElement.dataset.novaModalKeysBound) {
+      document.documentElement.dataset.novaModalKeysBound = 'true';
+      document.addEventListener('keydown', onModalKeyDown);
+    }
+    // Ленивая инициализация WebGL: если приложение открылось в списке или 2D,
+    // GPU-контекст и геометрии не создаются до первого переключения в 3D.
+    if (is3DViewVisible()) init();
+  }
+
   if (document.readyState === 'complete') {
-    init();
+    boot();
   } else {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', boot);
   }
 })();

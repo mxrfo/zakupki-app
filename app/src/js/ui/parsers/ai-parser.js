@@ -425,6 +425,9 @@
       openBtn.disabled = !url;
     }
     if (typeof window.updateLinkBtnState === 'function') window.updateLinkBtnState(target.root);
+    if (typeof window.refreshPositionsTableIfOpen === 'function') {
+      window.refreshPositionsTableIfOpen();
+    }
     window.closeModal('modal-ai-parse');
     if (typeof window.showToast === 'function')
       window.showToast(url ? 'Ссылка сохранена' : 'Ссылка очищена', 'success');
@@ -469,12 +472,15 @@
   }
 
   function applyParsed(root, data) {
-    var isTable = root.tagName === 'TR';
+    var isDataRoot =
+      root.tagName === 'TR' ||
+      (root.classList && root.classList.contains('data-pos-card')) ||
+      !!root.querySelector('.data-det-name');
     var sel = {
-      name: isTable ? '.data-det-name' : '.det-name',
-      price: isTable ? '.data-det-price' : '.det-price',
-      supplier: isTable ? '.data-det-supplier' : '.det-supplier',
-      note: isTable ? null : '.det-note',
+      name: isDataRoot ? '.data-det-name' : '.det-name',
+      price: isDataRoot ? '.data-det-price' : '.det-price',
+      supplier: isDataRoot ? '.data-det-supplier' : '.det-supplier',
+      note: isDataRoot ? '.data-det-note' : '.det-note',
     };
     function setIf(s, val) {
       if (!s) return;
@@ -516,12 +522,17 @@
         }
       }
     }
-    if (isTable && typeof window.calculateDataRowTotal === 'function') {
+    if (isDataRoot && typeof window.calculateDataRowTotal === 'function') {
       var p1 = root.querySelector('.data-det-price');
       if (p1) window.calculateDataRowTotal(p1);
-    } else if (!isTable && typeof window.calculateRowTotal === 'function') {
+      var n1 = root.querySelector('.data-det-name');
+      if (n1 && typeof window.autoGrowDataName === 'function') window.autoGrowDataName(n1);
+    } else if (!isDataRoot && typeof window.calculateRowTotal === 'function') {
       var p2 = root.querySelector('.det-price');
       if (p2) window.calculateRowTotal(p2);
+    }
+    if (typeof window.refreshPositionsTableIfOpen === 'function') {
+      window.refreshPositionsTableIfOpen();
     }
   }
 
@@ -550,7 +561,11 @@
 
     applyParsed(target.root, data || {});
 
-    var noteEl = target.root.tagName === 'TR' ? null : target.root.querySelector('.det-note');
+    var isDataRoot =
+      target.root.tagName === 'TR' ||
+      (target.root.classList && target.root.classList.contains('data-pos-card')) ||
+      !!target.root.querySelector('.data-det-name');
+    var noteEl = isDataRoot ? null : target.root.querySelector('.det-note');
     if (noteEl) {
       var parts = [];
       if (data.characteristics && typeof data.characteristics === 'object') {

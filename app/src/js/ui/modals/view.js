@@ -291,7 +291,7 @@ function renderViewFiles(item, opts) {
     </span>
     ${
       safeUrl
-        ? `<a class="pm-file__link" href="${url}" target="_blank" rel="noopener noreferrer">Открыть ↗</a>
+        ? `<a class="pm-file__link" href="${url}" data-invoice-preview="${escapeHtml(String(item.id))}" target="_blank" rel="noopener noreferrer">Просмотр</a>
     <a class="pm-file__download" href="${url}" download="${name}" target="_blank" rel="noopener noreferrer">${viewIcon('download', 12)}<span>Скачать</span></a>`
         : ''
     }
@@ -383,7 +383,6 @@ function renderViewActions(item) {
   const stageColor = /^#[0-9a-f]{3,8}$/i.test(String(meta.color || ''))
     ? meta.color
     : 'var(--st-01)';
-  const canSeeInvoice = !(activeTab === 'all' && currentRole !== 'admin' && currentRole !== 'econ');
   const comparison =
     typeof readSupplierComparisonForRender === 'function'
       ? readSupplierComparisonForRender(item)
@@ -403,10 +402,8 @@ function renderViewActions(item) {
           comparisonSaved:
             typeof hasSavedSupplierComparison === 'function' && hasSavedSupplierComparison(item),
           comparisonStatus: comparison ? comparison.status : '',
-          invoiceUrl:
-            typeof nova.purchaseInvoiceUrl === 'function'
-              ? nova.purchaseInvoiceUrl(item, stName, canSeeInvoice)
-              : '',
+          // В drawer счёт уже выведен отдельным блоком #view-files с «Открыть» и «Скачать».
+          invoiceUrl: '',
         })
       : [];
   const split =
@@ -418,6 +415,8 @@ function renderViewActions(item) {
     `<button class="drawer-action drawer-action--${action.tone}${
       action.key === split.primaryKey ? ' drawer-action--primary' : ''
     }" type="button" data-action-key="${escapeHtml(action.key)}"${
+      action.title ? ` title="${escapeHtml(action.title)}"` : ''
+    }${
       action.tone === 'stage' || action.tone === 'stage-quiet'
         ? ` style="--stage-color:${escapeHtml(stageColor)}"`
         : ''
@@ -462,13 +461,18 @@ function renderStageRoute(item, stageInfo) {
         window.NovaData && window.NovaData.metaForStage
           ? window.NovaData.metaForStage(stage.id)
           : { code: 'ST-0' + Math.min(9, index + 1), color: '#B0B2B5', label: stage.name || '' };
+      const name = cleanText(stage.name || meta.label || '');
+      const isCancelBranch = /отмен|провал/i.test(name) || meta.code === 'ST-09';
+      const isSuccessBranch = /исполн|выполн|заверш|успех/i.test(name) || meta.code === 'ST-08';
       const isCurrent = String(stage.id) === String(item.stageId);
+      // Взаимоисключающие ветки завершения: при штатном пути не показываем «Отменён»,
+      // при отмене — не показываем «Исполнен».
+      if (!routeCancelled && isCancelBranch && !isCurrent) return '';
+      if (routeCancelled && isSuccessBranch && !isCurrent) return '';
       const isPassed = !routeCancelled && currentIdx >= 0 && index < currentIdx;
       const color = /^#[0-9a-f]{3,8}$/i.test(String(meta.color || ''))
         ? meta.color
         : 'var(--st-01)';
-      const name = cleanText(stage.name || meta.label || '');
-      const isCancelBranch = /отмен|провал/i.test(name) || meta.code === 'ST-09';
       const rowClass = [
         'pm-route__item',
         isPassed ? 'is-passed' : '',
@@ -485,6 +489,7 @@ function renderStageRoute(item, stageInfo) {
         ${statusText ? `<span class="pm-route__status" aria-hidden="true">${statusText}</span>` : ''}
       </li>`;
     })
+    .filter(Boolean)
     .join('');
 
   return `<details class="pm-route">
@@ -511,10 +516,32 @@ function openViewModal(id) {
     return;
   }
 
-  ensureViewHeaderNav();
   bindViewMenu();
   closeViewMenu();
   activePurchaseId = Number(item.id);
+  document.querySelectorAll('#app-container tr[data-id]').forEach((row) => {
+    row.classList.toggle('is-selected', String(row.dataset.id) === String(item.id));
+  });
+  const viewContainer = document.getElementById('app-container');
+  const viewSlides = viewContainer
+    ? Array.from(viewContainer.querySelectorAll('.carousel__item'))
+    : [];
+  if (viewSlides.length && typeof viewContainer._novaGoTo === 'function') {
+    const targetSlideIdx = viewSlides.findIndex(
+      (slide) => String(slide.dataset.id) === String(item.id),
+    );
+    if (targetSlideIdx >= 0 && !viewSlides[targetSlideIdx].classList.contains('is-active')) {
+      viewContainer._novaGoTo(targetSlideIdx, 'auto');
+      if (
+        typeof currentView !== 'undefined' &&
+        currentView === 'grid' &&
+        window.NovaScene3D &&
+        typeof window.NovaScene3D.sync === 'function'
+      ) {
+        window.NovaScene3D.sync();
+      }
+    }
+  }
   if (String(viewPosItemId) !== String(item.id)) {
     viewPosPage = 0;
     viewPosItemId = String(item.id);
@@ -668,12 +695,22 @@ function openViewModal(id) {
   const deliveryDateRaw = actualFields.deliveryDate ? item[actualFields.deliveryDate] : '';
   const deliveryPlaceRaw = actualFields.deliveryPlace ? item[actualFields.deliveryPlace] : '';
   const deliveryDateText = cleanText(deliveryDateRaw);
-  const deliveryPlaceText = cleanText(deliveryPlaceRaw);
+  const deliveryPlaceFull = cleanText(deliveryPlaceRaw);
+  const deliveryPlaceText = deliveryPlaceFull.replace(/\s*\[Доставлено\]\s*/gi, ' ').trim();
   const deliveryAssigned = Boolean(deliveryDateText) && Boolean(deliveryPlaceText);
+  const deliveryArrivedField = actualFields.deliveryArrived
+    ? item[actualFields.deliveryArrived]
+    : null;
+  const deliveryArrived =
+    deliveryAssigned &&
+    (deliveryArrivedField === true ||
+      deliveryArrivedField === 'Y' ||
+      deliveryArrivedField === '1' ||
+      deliveryArrivedField === 1 ||
+      /\[Доставлено\]/i.test(deliveryPlaceFull));
   const hasDeliveryInfo = Boolean(deliveryDateText || deliveryPlaceText);
   const deliveryDateParsed = deliveryDateText ? formatViewDate(deliveryDateText) : '';
   const deliveryDateDisplay = deliveryDateParsed === '—' ? deliveryDateText : deliveryDateParsed;
-  const deliveryMeta = [deliveryDateDisplay, deliveryPlaceText].filter(Boolean).join(' · ');
 
   const historyRaw = actualFields.delegateHistory ? item[actualFields.delegateHistory] : '';
   const historyText = historyRaw ? String(historyRaw) : '';
@@ -765,7 +802,17 @@ function openViewModal(id) {
     .slice(viewPosPage * VIEW_POS_PER_PAGE, (viewPosPage + 1) * VIEW_POS_PER_PAGE)
     .join('');
 
-  const canEditCalc = /сбор данных|согласование|корректировк/.test(stageNameLower);
+  const isAdminView = currentRole === 'admin';
+  const isMgrView = currentRole === 'manager';
+  const isHeadView = currentRole === 'head';
+  const isApprovalCalcStage =
+    stageNameLower.includes('согласование') && !stageNameLower.includes('обработка');
+  const canEditCalc = isApprovalCalcStage
+    ? isAdminView || (isMgrView && activeTab === 'inbox')
+    : /сбор данных|корректировк/.test(stageNameLower) &&
+      (isAdminView ||
+        (isMgrView && activeTab === 'inbox') ||
+        (isHeadView && activeTab !== 'my_requests'));
   const hasPositions = positionCount > 0;
 
   const kpiHtml = `<section class="pm-kpi-wrap" aria-label="Срок и сумма закупки">
@@ -784,6 +831,18 @@ function openViewModal(id) {
         </span>
       </div>
     </div>
+    ${
+      hasDeliveryInfo
+        ? `<div class="pm-delivery-bar${deliveryArrived ? ' is-arrived' : ''}">
+            <div class="pm-delivery-bar__head">
+              ${viewIcon(deliveryArrived ? 'package-check' : 'truck')}
+              <span class="pm-delivery-bar__status">${deliveryArrived ? 'Доставка прибыла' : deliveryAssigned ? 'Доставка назначена' : 'Доставка'}</span>
+              ${deliveryDateDisplay ? `<span class="pm-delivery-bar__date">${escapeHtml(deliveryDateDisplay)}</span>` : ''}
+            </div>
+            ${deliveryPlaceText ? `<div class="pm-delivery-bar__place">${escapeHtml(deliveryPlaceText)}</div>` : ''}
+          </div>`
+        : ''
+    }
     ${
       isAmountChanged
         ? `<p class="pm-hero__warning">${viewIcon('alert-triangle')}<span>Сумма изменена: ${escapeHtml(formatMoney(savedAmount))} → ${escapeHtml(formatMoney(totalAmount))}</span></p>`
@@ -866,14 +925,6 @@ function openViewModal(id) {
     }
   </section>`;
 
-  const deliveryCell = hasDeliveryInfo
-    ? `<div class="pm-audit__cell pm-audit__cell--wide">
-        <dt class="pm-audit__label">Доставка</dt>
-        <dd class="pm-audit__value">${deliveryAssigned ? 'Назначена' : 'Не назначена'}</dd>
-        ${deliveryMeta ? `<dd class="pm-audit__sub">${escapeHtml(deliveryMeta)}</dd>` : ''}
-      </div>`
-    : '';
-
   const auditPreviewParts = [creatorDisplay];
   if (!isManagerEmpty) auditPreviewParts.push(managerDisplay);
   const auditPreview = auditPreviewParts.filter((part) => part && part !== '—').join(' → ');
@@ -903,7 +954,6 @@ function openViewModal(id) {
         <dt class="pm-audit__label">Дата создания</dt>
         <dd class="pm-audit__value">${escapeHtml(createdDate)}</dd>
       </div>
-      ${deliveryCell}
     </dl>
     </details>
     ${
@@ -1070,28 +1120,11 @@ function viewNavEntries() {
     .filter((n) => !Number.isNaN(n));
 }
 
-// Стрелки ‹ › остаются в футере по бокам от кнопок действий; в шапку помещаем только
-// компактный счётчик «01 / 05». Повторные вызовы идемпотентны.
-function ensureViewHeaderNav() {
-  const tools = document.querySelector('#modal-view .purchase-modal__tools');
-  if (!tools) return null;
-
-  let counter =
+function updateViewNav(item) {
+  const staleCounter =
     document.getElementById('view-nav-counter') ||
     document.querySelector('.purchase-modal__nav-counter');
-  if (!counter) {
-    counter = document.createElement('span');
-    counter.id = 'view-nav-counter';
-    counter.className = 'purchase-modal__nav-counter';
-    counter.setAttribute('aria-live', 'polite');
-    counter.textContent = '00 / 00';
-  }
-  if (!tools.contains(counter)) tools.insertBefore(counter, tools.firstChild);
-  return counter;
-}
-
-function updateViewNav(item) {
-  ensureViewHeaderNav();
+  if (staleCounter) staleCounter.remove();
   const entries = viewNavEntries();
   const canStep =
     entries.length > 1 && entries.some((entryId) => String(entryId) === String(item.id));
@@ -1099,13 +1132,6 @@ function updateViewNav(item) {
   const next = document.getElementById('view-nav-next');
   if (prev) prev.disabled = !canStep;
   if (next) next.disabled = !canStep;
-  const counter = document.getElementById('view-nav-counter');
-  if (counter) {
-    const idx = entries.findIndex((entryId) => String(entryId) === String(item.id));
-    const pad = (n) => String(n).padStart(2, '0');
-    counter.hidden = entries.length <= 1;
-    counter.textContent = `${pad(idx >= 0 ? idx + 1 : 0)} / ${pad(entries.length)}`;
-  }
 }
 
 function viewShiftPurchase(dir) {

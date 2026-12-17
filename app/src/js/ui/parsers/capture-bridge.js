@@ -834,6 +834,45 @@
     }
   }
 
+  function applyPendingCaptureToDataModal() {
+    try {
+      var tbody = document.getElementById('data-detail-tbody');
+      if (!tbody || typeof window.addDataDetailRow !== 'function') return 0;
+      var queue = getAppCaptureQueue();
+      var appliedCount = 0;
+      for (var i = 0; i < queue.length; i++) {
+        var capture = queue[i];
+        if (!capture || !capture.id) continue;
+        if (_isReservedByOther(capture.id)) continue;
+        if (tbody.querySelector('[data-capture-id="' + String(capture.id) + '"]')) continue;
+        var mapped = captureToPositionData(capture);
+        if (!mapped) continue;
+        // Если есть единственная полностью пустая стартовая карточка — заполняем её вместо дубля.
+        var existingCards = tbody.querySelectorAll('.data-pos-card');
+        if (existingCards.length === 1 && typeof window.isDataDetailRowFilled === 'function') {
+          if (!window.isDataDetailRowFilled(existingCards[0])) {
+            existingCards[0].remove();
+          }
+        }
+        window.addDataDetailRow(mapped);
+        var card = tbody.querySelector('.data-pos-card:last-child');
+        if (card && card.dataset) card.dataset.captureId = capture.id;
+        appliedCount++;
+      }
+      if (appliedCount > 0) {
+        if (typeof window.syncDataDetailTotals === 'function') window.syncDataDetailTotals();
+        if (typeof showToast === 'function') {
+          showToast('Добавлено позиций из захвата: ' + appliedCount, 'success');
+        }
+      }
+      updateCaptureBridgeStatus();
+      return appliedCount;
+    } catch (e) {
+      console.debug('[capture-bridge] data modal apply failed', e);
+      return 0;
+    }
+  }
+
   function applyPendingCaptureOnButton() {
     try {
       if (_captureApplyMode === 'edit') {
@@ -1388,14 +1427,16 @@
       }
 
       var openCollectorEl = document.getElementById('capture-bridge-open-collector');
+      var dataInstallEl = document.getElementById('data-ext-install-btn');
       var collectorHref = '';
-      if (openCollectorEl) {
+      if (openCollectorEl || dataInstallEl) {
         var collectorOrigin = _activeWorkerOrigin();
         collectorHref =
           code && _isValidRelayCode(code)
             ? collectorOrigin + '/extension?code=' + encodeURIComponent(code)
             : collectorOrigin + '/extension';
-        openCollectorEl.href = collectorHref;
+        if (openCollectorEl) openCollectorEl.href = collectorHref;
+        if (dataInstallEl) dataInstallEl.href = collectorHref;
       }
 
       var installCodeEl = document.getElementById('ext-install-code');
@@ -1450,6 +1491,22 @@
         applyBtn.hidden = !showApply;
         applyBtn.disabled = _captureApplyMode === 'edit';
         applyBtn.textContent = 'Применить захват (' + unapplied + ')';
+      }
+
+      var dataApplyBtn = document.getElementById('data-capture-apply');
+      if (dataApplyBtn) {
+        var dataTbody = document.getElementById('data-detail-tbody');
+        var dataUnapplied = 0;
+        for (var j = 0; j < queue.length; j++) {
+          var dcid = queue[j] && queue[j].id;
+          if (!dcid || _isReservedByOther(dcid)) continue;
+          if (dataTbody && dataTbody.querySelector('[data-capture-id="' + String(dcid) + '"]')) {
+            continue;
+          }
+          dataUnapplied++;
+        }
+        dataApplyBtn.hidden = dataUnapplied === 0;
+        dataApplyBtn.textContent = 'Применить захват (' + dataUnapplied + ')';
       }
     } catch (e) {
       console.debug('[capture-bridge] status update failed', e);
@@ -2084,6 +2141,20 @@
       var openCollectorBtn = document.getElementById('capture-bridge-open-collector');
       if (openCollectorBtn && typeof openCollectorBtn.addEventListener === 'function') {
         openCollectorBtn.addEventListener('click', _handleCollectorLinkClick);
+      }
+      var dataInstallBtn = document.getElementById('data-ext-install-btn');
+      if (dataInstallBtn && typeof dataInstallBtn.addEventListener === 'function') {
+        dataInstallBtn.addEventListener('click', _handleCollectorLinkClick);
+      }
+      var dataApplyBtn = document.getElementById('data-capture-apply');
+      if (dataApplyBtn && typeof dataApplyBtn.addEventListener === 'function') {
+        dataApplyBtn.addEventListener('click', applyPendingCaptureToDataModal);
+      }
+      var dataRefreshBtn = document.getElementById('data-capture-refresh');
+      if (dataRefreshBtn && typeof dataRefreshBtn.addEventListener === 'function') {
+        dataRefreshBtn.addEventListener('click', function () {
+          handleRefreshClick();
+        });
       }
       var installFolderBtn = document.getElementById('ext-install-download-folder');
       if (installFolderBtn && typeof installFolderBtn.addEventListener === 'function') {

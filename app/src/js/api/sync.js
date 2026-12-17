@@ -182,6 +182,9 @@ function loadAllData(start) {
         syncManagersFromTasks(function () {
           render();
           handleUrlParams();
+          if (typeof window.autoPostponeDelayedDeliveries === 'function') {
+            window.autoPostponeDelayedDeliveries(items);
+          }
         });
       }
     },

@@ -111,7 +111,21 @@ async function submitAction(e) {
   const id = parseInt(form.querySelector('[data-action-id]').value, 10);
   const type = form.querySelector('[data-action-type]').value;
   const comment = form.querySelector('[data-action-comment]').value;
-  const postponeDate = form.querySelector('[data-postpone-date]').value;
+  const postponeInput = form.querySelector('[data-postpone-date]');
+  const postponeDate = postponeInput ? postponeInput.value : '';
+
+  if (
+    postponeDate &&
+    typeof window.isPastDateISO === 'function' &&
+    window.isPastDateISO(postponeDate)
+  ) {
+    if (postponeInput) {
+      postponeInput.classList.add('field-error');
+      postponeInput.focus();
+    }
+    showToast('Нельзя указать дату в прошлом', 'error');
+    return;
+  }
 
   if (!id) {
     showToast('Некорректный ID закупки', 'error');
@@ -154,6 +168,15 @@ async function submitAction(e) {
         }
       },
     );
+    return;
+  }
+
+  // ── Подтверждение прибытия доставки (менеджер) ──
+  if (type === 'mark_delivery_arrived') {
+    closeModal(actionModalId);
+    if (typeof window.executeMarkDeliveryArrived === 'function') {
+      window.executeMarkDeliveryArrived(id, comment);
+    }
     return;
   }
 
@@ -567,6 +590,16 @@ ${shortDescText}`,
         if (type === 'reject_invoice') {
           try {
             notifyInvoiceEvent(item, 'rejected');
+          } catch (err) {}
+        }
+        if (type === 'confirm_receipt') {
+          try {
+            if (typeof window.notifyPurchaseCompleted === 'function') {
+              window.notifyPurchaseCompleted(item, { comment });
+            }
+          } catch (err) {}
+          try {
+            groupStatusNotify(item, 'completed', 'group_completed_' + item.id);
           } catch (err) {}
         }
 

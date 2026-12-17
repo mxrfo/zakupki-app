@@ -1,9 +1,44 @@
 // js/api/group-status.js — Групповые статусные уведомления
 
-function buildGroupBody(item, opts) {
+function formatGroupDeliveryDate(value) {
+  const raw = Array.isArray(value) ? value[0] : value;
+  const text = String(raw || '').trim();
+  if (!text) return '';
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(text);
+  if (m) return `${m[3]}.${m[2]}.${m[1]}`;
+  return typeof formatDeadline === 'function' ? formatDeadline(text) : text;
+}
+
+function cleanGroupDeliveryPlace(value) {
+  const raw = Array.isArray(value) ? value.filter(Boolean).join(', ') : String(value || '');
+  return raw.replace(/\s*\[Доставлено\]\s*/gi, ' ').trim();
+}
+
+function buildGroupBody(item, opts, extra) {
   opts = opts || {};
+  extra = extra || {};
   const lines = [];
   if (opts.deadline) lines.push('[B]Срок:[/B] ' + formatDeadline(item[actualFields.deadlineZakup]));
+  if (opts.prevDeliveryDate && extra.prevTerm) {
+    lines.push('[B]Прежний срок доставки:[/B] ' + formatGroupDeliveryDate(extra.prevTerm));
+  }
+  if (opts.deliveryDate) {
+    const rawDelDate =
+      extra.term || (actualFields.deliveryDate ? item[actualFields.deliveryDate] : '');
+    const fmtDelDate = formatGroupDeliveryDate(rawDelDate);
+    if (fmtDelDate) lines.push('[B]Срок доставки:[/B] ' + fmtDelDate);
+  }
+  if (opts.deliveryPlace) {
+    const rawDelPlace =
+      extra.place || (actualFields.deliveryPlace ? item[actualFields.deliveryPlace] : '');
+    const cleanPlace = cleanGroupDeliveryPlace(rawDelPlace);
+    if (cleanPlace) lines.push('[B]Место доставки:[/B] ' + cleanPlace);
+  }
+  if (opts.reason && extra.reason) {
+    const cleanReason =
+      typeof cleanText === 'function' ? cleanText(extra.reason) : String(extra.reason).trim();
+    if (cleanReason) lines.push('[B]Причина:[/B] ' + cleanReason);
+  }
   if (opts.dir) {
     const dir = resolveCombinedDir(item);
     if (dir) lines.push('[B]Раздел/Направление:[/B] ' + dir);
@@ -65,9 +100,58 @@ const GROUP_STATUS_KINDS = {
     title: 'Счёт оплачен',
     body: { deadline: true, dir: true, shortDesc: true, sumTotal: true },
   },
+  delivery_scheduled: {
+    title: 'Доставка назначена',
+    body: {
+      deliveryDate: true,
+      deliveryPlace: true,
+      shortDesc: true,
+      manager: true,
+      creator: true,
+    },
+  },
+  delivery_updated: {
+    title: 'Изменены параметры доставки',
+    body: {
+      deliveryDate: true,
+      deliveryPlace: true,
+      shortDesc: true,
+      manager: true,
+      creator: true,
+    },
+  },
+  delivery_delayed: {
+    title: 'Задержка доставки — срок перенесён на 2 дня',
+    body: {
+      prevDeliveryDate: true,
+      deliveryDate: true,
+      deliveryPlace: true,
+      shortDesc: true,
+      manager: true,
+      creator: true,
+    },
+  },
+  delivery_cancelled: {
+    title: 'Доставка отменена',
+    body: { reason: true, shortDesc: true, manager: true, creator: true },
+  },
+  delivery_arrived: {
+    title: 'Доставка прибыла',
+    body: {
+      deliveryDate: true,
+      deliveryPlace: true,
+      shortDesc: true,
+      manager: true,
+      creator: true,
+    },
+  },
+  completed: {
+    title: 'Закупка завершена',
+    body: { shortDesc: true, sumTotal: true, manager: true, creator: true },
+  },
 };
 
-function groupStatusNotify(item, kind, dedupeBase, cb) {
+function groupStatusNotify(item, kind, dedupeBase, cb, extra) {
   if (!item || !kind) {
     if (typeof cb === 'function') cb(false);
     return;
@@ -80,7 +164,7 @@ function groupStatusNotify(item, kind, dedupeBase, cb) {
   try {
     const title = buildTitle(conf.title, item);
     const c = getCreatorInfo(item);
-    const message = (c.id ? greetUser(c.id) + '\n\n' : '') + buildGroupBody(item, conf.body);
+    const message = (c.id ? greetUser(c.id) + '\n\n' : '') + buildGroupBody(item, conf.body, extra);
     const userIds = [];
     if (c.id) userIds.push(parseInt(c.id));
     const m = getMgrInfo(item);

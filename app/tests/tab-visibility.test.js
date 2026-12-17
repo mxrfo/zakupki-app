@@ -153,6 +153,85 @@ test('econ inbox shows only approval and invoice processing', () => {
   );
 });
 
+test('econ inbox shows correction stage when supplier comparison is sent for selection', () => {
+  const rules = loadRules();
+  const ctx = makeCtx('econ', 'Корректировка данных', {
+    actualFields: {
+      dept: 'DEPT',
+      manager: 'MANAGER',
+      needOtherSuppliers: 'NEED_OTHER',
+      supplierComparison: 'SUPPLIER_CMP',
+    },
+  });
+
+  // Отправленное сравнение (строка и Bitrix24-массив) и статус selected — видны экономисту.
+  assert.equal(
+    rules.itemVisibleInTab(
+      'inbox',
+      makeItem({
+        NEED_OTHER: 'Y',
+        SUPPLIER_CMP: JSON.stringify({ version: 1, status: 'sent', items: [] }),
+      }),
+      ctx,
+    ),
+    true,
+  );
+  assert.equal(
+    rules.itemVisibleInTab(
+      'inbox',
+      makeItem({
+        NEED_OTHER: ['Y'],
+        SUPPLIER_CMP: [JSON.stringify({ version: 1, status: 'sent', items: [] })],
+      }),
+      ctx,
+    ),
+    true,
+  );
+  assert.equal(
+    rules.itemVisibleInTab(
+      'inbox',
+      makeItem({
+        NEED_OTHER: 'Y',
+        SUPPLIER_CMP: JSON.stringify({ version: 1, status: 'selected', items: [] }),
+      }),
+      ctx,
+    ),
+    true,
+  );
+
+  // Черновики менеджера, битый JSON и обычная доработка без флага — скрыты.
+  for (const status of ['requested', 'saved']) {
+    assert.equal(
+      rules.itemVisibleInTab(
+        'inbox',
+        makeItem({
+          NEED_OTHER: 'Y',
+          SUPPLIER_CMP: JSON.stringify({ version: 1, status, items: [] }),
+        }),
+        ctx,
+      ),
+      false,
+      `econ must not see correction while comparison is ${status}`,
+    );
+  }
+  assert.equal(
+    rules.itemVisibleInTab(
+      'inbox',
+      makeItem({
+        NEED_OTHER: 'N',
+        SUPPLIER_CMP: JSON.stringify({ version: 1, status: 'selected', items: [] }),
+      }),
+      ctx,
+    ),
+    false,
+    'stale comparison must not surface plain rework in econ inbox',
+  );
+  assert.equal(
+    rules.itemVisibleInTab('inbox', makeItem({ NEED_OTHER: 'Y', SUPPLIER_CMP: '{broken' }), ctx),
+    false,
+  );
+});
+
 test('all requests shows another user item from my department only', () => {
   const rules = loadRules();
   const ctx = makeCtx('manager', 'Сбор данных');
@@ -186,11 +265,11 @@ test('my requests: creation item offers send-to-work to its creator', () => {
   assert.equal(rules.purchaseActionFlags(makeItem(), ctx).sendToWork, true);
 });
 
-test('my requests: delivery item offers confirm receipt to its creator and admin', () => {
+test('my requests: delivery item offers confirm receipt to its creator and admin once arrived', () => {
   const rules = loadRules();
-  const assigned = {
+  const arrived = {
     DELIVERY_DATE: '2026-12-20',
-    DELIVERY_PLACE: 'Склад Москва',
+    DELIVERY_PLACE: 'Склад Москва [Доставлено]',
   };
   const ctx = makeCtx('manager', 'Доставка', {
     actualFields: {
@@ -200,19 +279,19 @@ test('my requests: delivery item offers confirm receipt to its creator and admin
       deliveryPlace: 'DELIVERY_PLACE',
     },
   });
-  assert.equal(rules.purchaseActionFlags(makeItem(assigned), ctx).confirmReceipt, true);
+  assert.equal(rules.purchaseActionFlags(makeItem(arrived), ctx).confirmReceipt, true);
   assert.equal(
-    rules.purchaseActionFlags(makeItem({ ...assigned, createdBy: '2' }), ctx).confirmReceipt,
+    rules.purchaseActionFlags(makeItem({ ...arrived, createdBy: '2' }), ctx).confirmReceipt,
     false,
   );
   const adminCtx = makeCtx('admin', 'Доставка', { actualFields: ctx.actualFields });
   assert.equal(
-    rules.purchaseActionFlags(makeItem({ ...assigned, createdBy: '2' }), adminCtx).confirmReceipt,
+    rules.purchaseActionFlags(makeItem({ ...arrived, createdBy: '2' }), adminCtx).confirmReceipt,
     true,
   );
 });
 
-test('confirm receipt is enabled only when delivery term and place are filled', () => {
+test('confirm receipt is enabled only when delivery term, place and arrival are set', () => {
   const rules = loadRules();
   const ctx = makeCtx('manager', 'Доставка', {
     actualFields: {
@@ -230,6 +309,13 @@ test('confirm receipt is enabled only when delivery term and place are filled', 
   assert.equal(
     rules.purchaseActionFlags(
       makeItem({ DELIVERY_DATE: '2026-12-20', DELIVERY_PLACE: 'Склад Москва' }),
+      ctx,
+    ).confirmReceipt,
+    false,
+  );
+  assert.equal(
+    rules.purchaseActionFlags(
+      makeItem({ DELIVERY_DATE: '2026-12-20', DELIVERY_PLACE: 'Склад Москва [Доставлено]' }),
       ctx,
     ).confirmReceipt,
     true,
@@ -370,20 +456,64 @@ test('receipt stage: head and admin also get delivery action without a payment d
   }
 });
 
-test('receipt stage: creator gets confirm receipt once delivery is assigned', () => {
+test('receipt stage: creator gets confirm receipt only after delivery arrives', () => {
   const rules = loadRules();
   const ctx = {
     ...makeCtx('manager', 'Получение заказа'),
     tab: 'my_requests',
     actualFields: receiptFields,
   };
-  const assigned = makeItem({ DELIVERY_DATE: '2026-12-20', DELIVERY_PLACE: 'Склад Москва' });
-  const flags = rules.purchaseActionFlags(assigned, ctx);
-  assert.equal(flags.confirmReceipt, true);
-  assert.equal(flags.receiptPending, false);
   const pendingFlags = rules.purchaseActionFlags(makeItem(), ctx);
   assert.equal(pendingFlags.confirmReceipt, false);
+  assert.equal(pendingFlags.deliveryAssigned, false);
+  assert.equal(pendingFlags.deliveryArrived, false);
   assert.equal(pendingFlags.receiptPending, true);
+
+  const assigned = makeItem({ DELIVERY_DATE: '2026-12-20', DELIVERY_PLACE: 'Склад Москва' });
+  const assignedFlags = rules.purchaseActionFlags(assigned, ctx);
+  assert.equal(assignedFlags.deliveryAssigned, true);
+  assert.equal(assignedFlags.deliveryArrived, false);
+  assert.equal(assignedFlags.confirmReceipt, false);
+  assert.equal(assignedFlags.receiptPending, true);
+
+  const arrived = makeItem({
+    DELIVERY_DATE: '2026-12-20',
+    DELIVERY_PLACE: 'Склад Москва [Доставлено]',
+  });
+  const arrivedFlags = rules.purchaseActionFlags(arrived, ctx);
+  assert.equal(arrivedFlags.deliveryAssigned, true);
+  assert.equal(arrivedFlags.deliveryArrived, true);
+  assert.equal(arrivedFlags.confirmReceipt, true);
+  assert.equal(arrivedFlags.receiptPending, false);
+});
+
+test('receipt stage: manager gets markDeliveryArrived once delivery is assigned and before arrival', () => {
+  const rules = loadRules();
+  const ctx = {
+    ...makeCtx('manager', 'Получение заказа'),
+    tab: 'inbox',
+    actualFields: receiptFields,
+  };
+  const notAssigned = rules.purchaseActionFlags(makeItem(), ctx);
+  assert.equal(notAssigned.manageDelivery, true);
+  assert.equal(notAssigned.markDeliveryArrived, false);
+  assert.equal(notAssigned.cancelDelivery, false);
+
+  const inTransit = rules.purchaseActionFlags(
+    makeItem({ DELIVERY_DATE: '2026-12-20', DELIVERY_PLACE: 'Склад Москва' }),
+    ctx,
+  );
+  assert.equal(inTransit.manageDelivery, true);
+  assert.equal(inTransit.markDeliveryArrived, true);
+  assert.equal(inTransit.cancelDelivery, true);
+
+  const arrived = rules.purchaseActionFlags(
+    makeItem({ DELIVERY_DATE: '2026-12-20', DELIVERY_PLACE: 'Склад Москва [Доставлено]' }),
+    ctx,
+  );
+  assert.equal(arrived.manageDelivery, false);
+  assert.equal(arrived.markDeliveryArrived, false);
+  assert.equal(arrived.cancelDelivery, false);
 });
 
 test('creator is resolved from the mapped creator field when createdBy is technical', () => {
@@ -397,7 +527,7 @@ test('creator is resolved from the mapped creator field when createdBy is techni
     createdBy: '175',
     CREATOR: ['1'],
     DELIVERY_DATE: '2026-12-20',
-    DELIVERY_PLACE: 'Склад Москва',
+    DELIVERY_PLACE: 'Склад Москва [Доставлено]',
   });
   assert.equal(rules.purchaseActionFlags(item, ctx).confirmReceipt, true);
   assert.equal(rules.itemVisibleInTab('my_requests', item, ctx), true);

@@ -231,7 +231,9 @@ function submitData(e) {
     return;
   }
   // Валидация строк: обязательное наименование, числовые price/qty.
-  const rows = document.querySelectorAll('#data-detail-tbody tr');
+  const rows = document.querySelectorAll(
+    '#data-detail-tbody .data-pos-card, #data-detail-tbody tr',
+  );
   for (let i = 0; i < rows.length; i++) {
     const tr = rows[i];
     const nameInput = tr.querySelector('.data-det-name');
@@ -272,7 +274,9 @@ function submitData(e) {
     arrPrices = [],
     arrQtys = [],
     arrLinks = [],
-    arrSuppliers = [];
+    arrSuppliers = [],
+    arrArticles = [],
+    arrNotes = [];
   let hasDetails = false;
   rows.forEach((tr) => {
     const n = tr.querySelector('.data-det-name').value.trim();
@@ -281,7 +285,11 @@ function submitData(e) {
     const q = tr.querySelector('.data-det-qty').value.trim();
     const l = tr.querySelector('.data-det-link').value.trim();
     const s = tr.querySelector('.data-det-supplier').value.trim();
-    if (n || p || q || l || pr || s) {
+    const artEl = tr.querySelector('.data-det-article');
+    const noteEl = tr.querySelector('.data-det-note');
+    const art = artEl ? artEl.value.trim() : '';
+    const note = noteEl ? noteEl.value.trim() : '';
+    if (n || p || q || l || pr || s || art || note) {
       arrNames.push(n);
       arrPurposes.push(p);
       // ✅ FIX: нормализация цены через parseAmount + isFinite
@@ -291,6 +299,8 @@ function submitData(e) {
       arrQtys.push(q);
       arrLinks.push(l);
       arrSuppliers.push(s);
+      if (actualFields.detailArticle) arrArticles.push(art);
+      if (actualFields.detailNote) arrNotes.push(note);
       hasDetails = true;
     }
   });
@@ -316,6 +326,10 @@ function submitData(e) {
     fields[actualFields.detailLink] = arrLinks;
     if (actualFields.detailSupplier && fieldDefs[actualFields.detailSupplier])
       fields[actualFields.detailSupplier] = arrSuppliers;
+    if (actualFields.detailArticle && fieldDefs[actualFields.detailArticle] && arrArticles.length)
+      fields[actualFields.detailArticle] = arrArticles;
+    if (actualFields.detailNote && fieldDefs[actualFields.detailNote] && arrNotes.length)
+      fields[actualFields.detailNote] = arrNotes;
   } else {
     fields[actualFields.detailName] = [];
     fields[actualFields.detailPurpose] = [];
@@ -324,6 +338,10 @@ function submitData(e) {
     fields[actualFields.detailLink] = [];
     if (actualFields.detailSupplier && fieldDefs[actualFields.detailSupplier])
       fields[actualFields.detailSupplier] = [];
+    if (actualFields.detailArticle && fieldDefs[actualFields.detailArticle])
+      fields[actualFields.detailArticle] = [];
+    if (actualFields.detailNote && fieldDefs[actualFields.detailNote])
+      fields[actualFields.detailNote] = [];
   }
 
   const curItem = items.find((i) => i.id == id);
@@ -386,6 +404,18 @@ function submitData(e) {
           logAction('Ошибка уведомления: ' + e.message, 'error');
         }
         showToast('Данные сохранены');
+        try {
+          const capIds = Array.prototype.map
+            .call(rows || [], function (node) {
+              return node && node.dataset && node.dataset.captureId
+                ? String(node.dataset.captureId).trim()
+                : '';
+            })
+            .filter(Boolean);
+          if (capIds.length && typeof window.clearCaptureIds === 'function') {
+            window.clearCaptureIds(capIds);
+          }
+        } catch (eCap) {}
         closeModal('modal-data');
         invalidateSuggestions();
         loadAllData();

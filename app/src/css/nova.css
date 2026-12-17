@@ -380,7 +380,7 @@ textarea {
 
 input::placeholder,
 textarea::placeholder {
-  color: var(--ink-dim);
+  color: rgba(20, 20, 20, 0.28);
 }
 
 input:hover,
@@ -684,15 +684,15 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
   vertical-align: middle;
 }
 
 .deadline-badge__icon {
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
   flex: none;
-  color: var(--warning-title);
+  color: var(--warning-strong);
 }
 
 .deadline-badge__date {
@@ -702,25 +702,25 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .deadline-badge__tag {
   display: inline-flex;
   align-items: center;
-  padding: 1px 5px;
+  padding: 2px 6px;
   border-radius: var(--radius-btn);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
-  font-weight: 500;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  line-height: 1.35;
+  line-height: 1.25;
   white-space: nowrap;
 }
 
 .deadline-badge--soon .deadline-badge__date {
-  color: var(--warning-title);
-  font-weight: 500;
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .deadline-badge--soon .deadline-badge__tag {
-  background: rgba(255, 109, 0, 0.12);
-  border: 1px solid rgba(217, 91, 0, 0.32);
+  background: var(--surface-elevated);
+  border: 1px solid color-mix(in srgb, var(--st-04) 48%, var(--line-strong));
   color: var(--warning-title);
 }
 
@@ -730,7 +730,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 .deadline-badge--overdue .deadline-badge__tag {
-  background: rgba(214, 40, 40, 0.1);
-  border: 1px solid rgba(214, 40, 40, 0.28);
+  background: var(--surface-elevated);
+  border: 1px solid color-mix(in srgb, var(--danger) 42%, var(--line-strong));
   color: var(--danger);
 }

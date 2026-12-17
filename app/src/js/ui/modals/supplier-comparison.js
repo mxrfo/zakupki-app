@@ -3,15 +3,30 @@
 
   const MODAL_ID = 'modal-supplier-comparison';
   const FIELD_LABELS = {
+    supplier: 'Поставщик',
     name: 'Наименование',
     purpose: 'Цель',
-    price: 'Цена с НДС за единицу',
-    qty: 'Количество',
+    price: 'Цена с НДС',
+    qty: 'Кол-во',
     link: 'Ссылка',
-    supplier: 'Поставщик',
-    contractConcluded: 'Договор заключён',
+    contractConcluded: 'Договор',
   };
   const TEXT_FIELDS = ['name', 'purpose', 'price', 'qty', 'link', 'supplier', 'contractConcluded'];
+  const EDITOR_FIELDS = ['supplier', 'name', 'price', 'qty', 'link', 'contractConcluded'];
+  const MODAL_TABS = [
+    { key: 'positions', label: 'По позициям' },
+    { key: 'suppliers', label: 'По поставщикам' },
+  ];
+  const SUPPLIER_PALETTE = [
+    '#003594',
+    '#0891b2',
+    '#ea580c',
+    '#7c3aed',
+    '#475569',
+    '#db2777',
+    '#2563eb',
+    '#0f766e',
+  ];
   const FOOTER_LABELS = {
     cancel: 'Отмена',
     save: 'Сохранить',
@@ -35,12 +50,14 @@
   let activeSectionFilter = DEFAULT_SECTION_FILTER;
   let activeSearchQuery = '';
   let activeViewLayout = 'cards';
-  let allGroupsExpanded = true;
+  let activeModalTab = 'positions';
+  let activePositionIndex = 0;
   let denseMode = false;
   let selectionViewLayout = 'matrix';
+  let selectionModalTab = 'positions';
+  let selectionPositionIndex = 0;
   let selectionFilter = DEFAULT_SECTION_FILTER;
   let selectionSearchQuery = '';
-  let selectionExpanded = false;
   let comparisonReturnFocus = null;
 
   const state = {
@@ -614,16 +631,12 @@
   function renderGroupHeading(sectionModel) {
     const heading = makeElement('div', 'sc-group__heading');
     const titleWrap = makeElement('h3', 'sc-group__title');
-    const toggle = makeElement('button', 'sc-group__toggle');
-    toggle.type = 'button';
-    toggle.dataset.scToggle = '';
-    toggle.dataset.sourceIndex = String(sectionModel.sourceIndex);
-    toggle.setAttribute('aria-expanded', 'true');
-    toggle.setAttribute('aria-controls', `sc-group-body-${sectionModel.sourceIndex}`);
-    toggle.appendChild(makeElement('span', 'sc-group__index', sectionModel.heading));
-    toggle.appendChild(makeElement('strong', 'sc-group__name', sectionModel.title));
+    const headerBar = makeElement('div', 'sc-group__header-bar');
+    headerBar.dataset.sourceIndex = String(sectionModel.sourceIndex);
+    headerBar.appendChild(makeElement('span', 'sc-group__index', sectionModel.heading));
+    headerBar.appendChild(makeElement('strong', 'sc-group__name', sectionModel.title));
     if (sectionModel.qty !== '' && sectionModel.qty != null) {
-      toggle.appendChild(makeElement('span', 'sc-group__qty', `× ${sectionModel.qty}`));
+      headerBar.appendChild(makeElement('span', 'sc-group__qty', `× ${sectionModel.qty}`));
     }
     const validRows = (sectionModel.rows || []).filter((entry) => entry.valid);
     const chosen = validRows.find((entry) => entry.selected);
@@ -635,18 +648,14 @@
       summaryHint = `Мин: ${minRow.label} · ${formatComparisonTotal(minRow.total)}`;
     }
     if (summaryHint) {
-      toggle.appendChild(makeElement('span', 'sc-group__summary', summaryHint));
+      headerBar.appendChild(makeElement('span', 'sc-group__summary', summaryHint));
     }
 
     const meta = makeElement('span', 'sc-group__meta');
     meta.dataset.scGroupMeta = '';
     fillGroupMeta(meta, sectionModel);
-    toggle.appendChild(meta);
-
-    const toggleMark = makeElement('span', 'sc-group__toggle-mark', '▾');
-    toggleMark.setAttribute('aria-hidden', 'true');
-    toggle.appendChild(toggleMark);
-    titleWrap.appendChild(toggle);
+    headerBar.appendChild(meta);
+    titleWrap.appendChild(headerBar);
     heading.appendChild(titleWrap);
     return heading;
   }
@@ -706,13 +715,14 @@
     card.appendChild(head);
 
     const fields = makeElement('div', 'sc-offer__fields');
-    TEXT_FIELDS.forEach((field) => {
-      const fieldWrap = makeElement('div', 'sc-offer__field');
+    EDITOR_FIELDS.forEach((field) => {
+      const fieldWrap = makeElement('div', `sc-offer__field sc-offer__field--${field}`);
       fieldWrap.dataset.label = FIELD_LABELS[field];
       const inputId = `sc-field-${sourceIndex}-${safeOfferId}-${field}`;
       const label = makeElement('label', 'sc-offer__field-label', FIELD_LABELS[field]);
       label.htmlFor = inputId;
       const type = field === 'contractConcluded' ? 'checkbox' : field === 'link' ? 'url' : 'text';
+      const ariaTitle = field === 'contractConcluded' ? 'Договор заключён' : FIELD_LABELS[field];
       const input = makeInput(
         field,
         type,
@@ -720,16 +730,29 @@
         readOnly,
         group.sourceIndex,
         offerId,
-        inputAriaLabel(FIELD_LABELS[field], offer),
+        inputAriaLabel(ariaTitle, offer),
       );
       input.id = inputId;
       if (field === 'price' || field === 'qty') {
+        input.classList.add('sc-input--num');
+        input.inputMode = 'decimal';
         input.setAttribute('aria-describedby', noteId);
         if (fieldInvalidReason(offer, field)) input.setAttribute('aria-invalid', 'true');
       }
-      if (field === 'contractConcluded') fieldWrap.classList.add('sc-offer__field--check');
-      fieldWrap.appendChild(label);
-      fieldWrap.appendChild(input);
+      if (field === 'contractConcluded') {
+        fieldWrap.classList.add('sc-offer__field--check');
+        fieldWrap.appendChild(input);
+        fieldWrap.appendChild(label);
+      } else if (field === 'price' || field === 'qty') {
+        fieldWrap.appendChild(label);
+        const unitWrap = makeElement('div', 'unit-input');
+        unitWrap.appendChild(input);
+        unitWrap.appendChild(makeElement('span', 'unit', field === 'price' ? '₽' : 'шт.'));
+        fieldWrap.appendChild(unitWrap);
+      } else {
+        fieldWrap.appendChild(label);
+        fieldWrap.appendChild(input);
+      }
       fields.appendChild(fieldWrap);
     });
     card.appendChild(fields);
@@ -919,7 +942,6 @@
     );
     const searchValue = opts.search !== undefined ? String(opts.search) : activeSearchQuery;
     const layoutValue = opts.layout || activeViewLayout;
-    const expandedValue = opts.expanded !== undefined ? opts.expanded : allGroupsExpanded;
 
     const toolbar = makeElement('div', 'sc-toolbar');
     const left = makeElement('div', 'sc-toolbar__left');
@@ -975,15 +997,32 @@
     actions.appendChild(viewSwitch);
 
     if (layoutValue !== 'matrix') {
-      const expand = makeElement(
-        'button',
-        'sc-expand',
-        expandedValue ? 'Свернуть всё' : 'Развернуть всё',
+      const nav = makeElement('div', 'position-nav sc-pos-nav');
+      nav.dataset.scPosNav = '';
+      nav.setAttribute('aria-label', 'Навигация по позициям');
+      nav.hidden = list.length < 2;
+
+      const prevBtn = makeElement('button', 'position-nav__btn', '‹');
+      prevBtn.type = 'button';
+      prevBtn.dataset.scPosStep = '-1';
+      prevBtn.setAttribute('aria-label', 'Предыдущая позиция');
+      nav.appendChild(prevBtn);
+
+      const labelEl = makeElement(
+        'span',
+        'position-nav__label',
+        list.length ? `1 / ${list.length}` : '0 / 0',
       );
-      expand.type = 'button';
-      expand.dataset.scExpandAll = '';
-      expand.setAttribute('aria-pressed', String(expandedValue));
-      actions.appendChild(expand);
+      labelEl.dataset.scPosLabel = '';
+      nav.appendChild(labelEl);
+
+      const nextBtn = makeElement('button', 'position-nav__btn', '›');
+      nextBtn.type = 'button';
+      nextBtn.dataset.scPosStep = '1';
+      nextBtn.setAttribute('aria-label', 'Следующая позиция');
+      nav.appendChild(nextBtn);
+
+      actions.appendChild(nav);
     }
 
     toolbar.appendChild(actions);
@@ -991,13 +1030,14 @@
   }
 
   function applySectionFilter(root, options) {
-    if (!root) return;
+    if (!root) return { index: 0, total: 0 };
     const opts = options || {};
     const key = normalizeSectionFilter(
       opts.filter !== undefined ? opts.filter : activeSectionFilter,
     );
     const query = clean(opts.search !== undefined ? opts.search : activeSearchQuery).toLowerCase();
     const groups = Array.from(root.querySelectorAll('.sc-group'));
+    const matching = [];
     groups.forEach((group) => {
       let match = true;
       if (key === 'attention') match = group.dataset.scNeedsAttention === '1';
@@ -1007,11 +1047,37 @@
         const text = String(group.textContent || '').toLowerCase();
         match = text.includes(query);
       }
-      group.hidden = !match;
+      if (match) matching.push(group);
     });
+
+    const requested = Number.isInteger(opts.positionIndex) ? opts.positionIndex : 0;
+    const clampedIndex = matching.length
+      ? Math.max(0, Math.min(requested, matching.length - 1))
+      : 0;
+    const activeGroup = matching[clampedIndex] || null;
+
+    groups.forEach((group) => {
+      group.hidden = group !== activeGroup;
+      const bodyEl = group.querySelector('.sc-group__body');
+      if (bodyEl) bodyEl.hidden = false;
+    });
+
+    const navHost = opts.navHost || root.parentElement;
+    if (navHost) {
+      const nav = navHost.querySelector('[data-sc-pos-nav]');
+      if (nav) {
+        nav.hidden = matching.length < 2;
+        const labelEl = nav.querySelector('[data-sc-pos-label]');
+        if (labelEl) {
+          labelEl.textContent = matching.length
+            ? `${clampedIndex + 1} / ${matching.length}`
+            : '0 / 0';
+        }
+      }
+    }
+
     let empty = root.querySelector('.sc-filter-empty');
-    const visible = groups.filter((group) => !group.hidden).length;
-    if (groups.length && !visible) {
+    if (groups.length && !matching.length) {
       if (!empty) {
         empty = makeElement('p', 'sc-empty sc-filter-empty', 'Нет позиций по выбранному фильтру');
         root.appendChild(empty);
@@ -1019,18 +1085,7 @@
     } else if (empty) {
       empty.remove();
     }
-  }
-
-  function applyGroupsExpanded(root, expandedValue) {
-    if (!root) return;
-    const isExpanded = expandedValue !== undefined ? expandedValue : allGroupsExpanded;
-    root.querySelectorAll('[data-sc-toggle]').forEach((toggle) => {
-      toggle.setAttribute('aria-expanded', String(isExpanded));
-      const controlled = document.getElementById(toggle.getAttribute('aria-controls'));
-      if (controlled) controlled.hidden = !isExpanded;
-      const mark = toggle.querySelector('.sc-group__toggle-mark');
-      if (mark) mark.textContent = isExpanded ? '▾' : '▸';
-    });
+    return { index: clampedIndex, total: matching.length };
   }
 
   function offerBadges(row) {
@@ -1226,6 +1281,888 @@
       list.appendChild(row);
     });
     wrap.appendChild(list);
+    return wrap;
+  }
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function createSvgEl(tag, attrs, text) {
+    const el = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      Object.keys(attrs).forEach((key) => {
+        if (attrs[key] !== undefined && attrs[key] !== null) {
+          el.setAttribute(key, String(attrs[key]));
+        }
+      });
+    }
+    if (text !== undefined && text !== null) el.textContent = String(text);
+    return el;
+  }
+
+  function formatCompactMoney(value) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return '0';
+    const abs = Math.abs(num);
+    if (abs >= 1000000) {
+      const m = Math.round((num / 1000000) * 10) / 10;
+      return `${String(m).replace('.', ',')} млн`;
+    }
+    if (abs >= 10000) {
+      const k = Math.round(num / 1000);
+      return `${k} тыс.`;
+    }
+    return Math.round(num).toLocaleString('ru-RU');
+  }
+
+  function truncateLabel(text, maxLen) {
+    const chars = Array.from(String(text || ''));
+    if (chars.length <= maxLen) return chars.join('');
+    return `${chars.slice(0, Math.max(1, maxLen - 1)).join('')}…`;
+  }
+
+  function normalizeModalTab(tab) {
+    return tab === 'suppliers' ? 'suppliers' : 'positions';
+  }
+
+  function renderModalTabs(activeTabKey, positionsCount, suppliersCount) {
+    const current = normalizeModalTab(activeTabKey);
+    const bar = makeElement('div', 'sc-tabs');
+    bar.setAttribute('role', 'tablist');
+    bar.setAttribute('aria-label', 'Режим сравнения');
+    const counts = { positions: positionsCount, suppliers: suppliersCount };
+    MODAL_TABS.forEach(({ key, label }) => {
+      const isActive = current === key;
+      const btn = makeElement('button', 'sc-tab');
+      btn.type = 'button';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(isActive));
+      btn.dataset.scTab = key;
+      if (isActive) btn.classList.add('is-active');
+      btn.appendChild(makeElement('span', 'sc-tab__label', label));
+      btn.appendChild(makeElement('span', 'sc-tab__count', String(counts[key] || 0)));
+      bar.appendChild(btn);
+    });
+    return bar;
+  }
+
+  function buildSupplierAnalytics(sections) {
+    const list = Array.isArray(sections) ? sections : [];
+    const baseRows = buildSupplierSummaryRows(list);
+    const fullCov = baseRows.filter(
+      (entry) => entry.totalPositions > 0 && entry.covered === entry.totalPositions,
+    );
+    const bestOverallTotal = fullCov.length
+      ? Math.min(...fullCov.map((entry) => Number(entry.total) || 0))
+      : baseRows.length
+        ? Math.min(...baseRows.map((entry) => Number(entry.total) || 0))
+        : null;
+    const minBasket = baseRows.length
+      ? Math.min(...baseRows.map((entry) => Number(entry.total) || 0))
+      : 0;
+    const maxBasket = baseRows.length
+      ? Math.max(...baseRows.map((entry) => Number(entry.total) || 0))
+      : 0;
+    const totalWins = baseRows.reduce((acc, entry) => acc + (Number(entry.minCount) || 0), 0);
+
+    // Карта «поставщик -> средняя наценка к минимуму по покрытым позициям»
+    const markupAcc = new Map();
+    list.forEach((sec) => {
+      if (!sec || !Number.isFinite(sec.minimum) || sec.minimum <= 0) return;
+      const rows = Array.isArray(sec.rows) ? sec.rows : [];
+      const bestBySup = new Map();
+      rows.forEach((row) => {
+        if (!row || !row.valid) return;
+        const offer = Array.isArray(sec.offers)
+          ? sec.offers.find((entry) => String((entry && entry.id) || '') === String(row.offerId))
+          : null;
+        const supplier = clean((offer && offer.supplier) || row.label) || 'Без поставщика';
+        const prev = bestBySup.get(supplier);
+        if (prev === undefined || Number(row.total) < prev) {
+          bestBySup.set(supplier, Number(row.total));
+        }
+      });
+      bestBySup.forEach((total, supplier) => {
+        const pct = ((total - sec.minimum) / sec.minimum) * 100;
+        const item = markupAcc.get(supplier) || { sum: 0, count: 0 };
+        item.sum += pct;
+        item.count += 1;
+        markupAcc.set(supplier, item);
+      });
+    });
+
+    const colorBySupplier = new Map();
+    let paletteCursor = 1;
+    const suppliers = baseRows.map((entry) => {
+      const isBestOverall =
+        bestOverallTotal !== null &&
+        Number(entry.total) === bestOverallTotal &&
+        (fullCov.length ? entry.covered === entry.totalPositions : true);
+      let color = SUPPLIER_PALETTE[0];
+      if (!isBestOverall) {
+        color = SUPPLIER_PALETTE[paletteCursor % SUPPLIER_PALETTE.length];
+        paletteCursor += 1;
+      }
+      colorBySupplier.set(entry.supplier, color);
+      const delta = computeDelta(entry.total, minBasket);
+      const markup = markupAcc.get(entry.supplier);
+      return Object.assign({}, entry, {
+        color,
+        isBestOverall,
+        coveragePct: entry.totalPositions
+          ? Math.round((entry.covered / entry.totalPositions) * 100)
+          : 0,
+        winSharePct: totalWins > 0 ? Math.round((entry.minCount / totalWins) * 100) : 0,
+        deltaFromMin: delta ? delta.amount : 0,
+        deltaPctFromMin: delta ? delta.percent : null,
+        avgMarkupPct:
+          markup && markup.count ? Math.round((markup.sum / markup.count) * 10) / 10 : 0,
+      });
+    });
+
+    const positionSpreads = list
+      .filter((sec) => sec && sec.hasValid && Number.isFinite(sec.minimum))
+      .map((sec) => {
+        const rows = (Array.isArray(sec.rows) ? sec.rows : []).filter((r) => r && r.valid);
+        const points = rows.map((row) => {
+          const offer = Array.isArray(sec.offers)
+            ? sec.offers.find((entry) => String((entry && entry.id) || '') === String(row.offerId))
+            : null;
+          const supplier = clean((offer && offer.supplier) || row.label) || 'Без поставщика';
+          return {
+            supplier,
+            color: colorBySupplier.get(supplier) || '#475569',
+            total: Number(row.total) || 0,
+            minimum: row.minimum === true,
+            selected: row.selected === true,
+            deltaText: deltaText(row.total, sec.minimum),
+          };
+        });
+        const min = Number(sec.minimum) || 0;
+        const max = Number(sec.maximum) || min;
+        const spread = Math.max(0, max - min);
+        const spreadPct = min > 0 ? Math.round((spread / min) * 1000) / 10 : null;
+        return {
+          sourceIndex: sec.sourceIndex,
+          heading: sec.heading,
+          sourceName: sec.sourceName || sec.heading,
+          qty: sec.qty || '',
+          min,
+          max,
+          spread,
+          spreadPct,
+          points,
+        };
+      });
+
+    const bestSupplier = suppliers.find((s) => s.isBestOverall) || suppliers[0] || null;
+    const basketSpread = Math.max(0, maxBasket - minBasket);
+    const basketSpreadPct =
+      minBasket > 0 ? Math.round((basketSpread / minBasket) * 1000) / 10 : null;
+
+    return {
+      suppliers,
+      totalPositions: list.length,
+      fullCoverageCount: fullCov.length,
+      contractSuppliersCount: suppliers.filter((s) => s.contractCount > 0).length,
+      bestSupplier,
+      minBasket,
+      maxBasket,
+      basketSpread,
+      basketSpreadPct,
+      totalWins,
+      positionSpreads,
+    };
+  }
+
+  function renderBasketSvgChart(analytics) {
+    const card = makeElement('article', 'sc-chart-card');
+    const head = makeElement('div', 'sc-chart-card__head');
+    head.appendChild(makeElement('h4', 'sc-chart-card__title', 'Стоимость корзины по поставщикам'));
+    head.appendChild(
+      makeElement(
+        'span',
+        'sc-chart-card__sub',
+        analytics.suppliers.length > 1
+          ? `Пунктир — минимум ${formatComparisonTotal(analytics.minBasket)}`
+          : 'Итоговая сумма предложений',
+      ),
+    );
+    card.appendChild(head);
+
+    const list = analytics.suppliers;
+    const maxVal = Math.max(analytics.maxBasket, 1);
+
+    if (list.length <= 6) {
+      const width = 520;
+      const height = 228;
+      const padLeft = 58;
+      const padRight = 18;
+      const padTop = 32;
+      const padBottom = 50;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      const svg = createSvgEl('svg', {
+        class: 'sc-svg-chart sc-svg-chart--bars',
+        viewBox: `0 0 ${width} ${height}`,
+        role: 'img',
+        'aria-label': 'График стоимости корзин по поставщикам',
+      });
+
+      // Горизонтальные линии сетки (0%, 25%, 50%, 75%, 100%)
+      [0, 0.25, 0.5, 0.75, 1].forEach((ratio) => {
+        const y = padTop + plotH * (1 - ratio);
+        svg.appendChild(
+          createSvgEl('line', {
+            x1: padLeft,
+            y1: y.toFixed(1),
+            x2: width - padRight,
+            y2: y.toFixed(1),
+            class: ratio === 0 ? 'sc-svg-axis' : 'sc-svg-grid',
+          }),
+        );
+        svg.appendChild(
+          createSvgEl(
+            'text',
+            {
+              x: padLeft - 8,
+              y: (y + 3.5).toFixed(1),
+              class: 'sc-svg-tick',
+              'text-anchor': 'end',
+            },
+            formatCompactMoney(maxVal * ratio),
+          ),
+        );
+      });
+
+      // Столбцы поставщиков
+      const slotW = plotW / Math.max(1, list.length);
+      const barW = Math.min(68, Math.max(28, slotW * 0.54));
+
+      list.forEach((sup, idx) => {
+        const ratio = scaleForTotal(sup.total, maxVal);
+        const barH = Math.max(sup.total > 0 ? 4 : 2, plotH * ratio);
+        const cx = padLeft + slotW * idx + slotW / 2;
+        const x = cx - barW / 2;
+        const y = padTop + plotH - barH;
+
+        const g = createSvgEl('g', { class: 'sc-svg-bar-group' });
+        g.appendChild(
+          createSvgEl(
+            'title',
+            {},
+            `${sup.supplier}: ${formatComparisonTotal(sup.total)} (${sup.covered}/${sup.totalPositions} поз., мин. цен: ${sup.minCount})`,
+          ),
+        );
+
+        // Фоновая направляющая колонка
+        g.appendChild(
+          createSvgEl('rect', {
+            x: x.toFixed(1),
+            y: padTop,
+            width: barW.toFixed(1),
+            height: plotH,
+            class: 'sc-svg-bar-track',
+          }),
+        );
+
+        // Основной столбец с цветом поставщика
+        g.appendChild(
+          createSvgEl('rect', {
+            x: x.toFixed(1),
+            y: y.toFixed(1),
+            width: barW.toFixed(1),
+            height: barH.toFixed(1),
+            fill: sup.color,
+            'fill-opacity': sup.isBestOverall ? '0.92' : '0.78',
+            class: 'sc-svg-bar-rect',
+          }),
+        );
+
+        // Подпись суммы над столбцом
+        g.appendChild(
+          createSvgEl(
+            'text',
+            {
+              x: cx.toFixed(1),
+              y: Math.max(13, y - 12).toFixed(1),
+              class: sup.isBestOverall ? 'sc-svg-val sc-svg-val--best' : 'sc-svg-val',
+              'text-anchor': 'middle',
+            },
+            formatComparisonTotal(sup.total),
+          ),
+        );
+
+        // Дельта к минимуму под суммой (если места достаточно)
+        const deltaLabel = sup.isBestOverall
+          ? 'минимум'
+          : sup.deltaPctFromMin !== null
+            ? `+${formatComparisonPercent(sup.deltaPctFromMin)}`
+            : `+${formatCompactMoney(sup.deltaFromMin)} ₽`;
+        g.appendChild(
+          createSvgEl(
+            'text',
+            {
+              x: cx.toFixed(1),
+              y: Math.max(24, y - 2).toFixed(1),
+              class: sup.isBestOverall ? 'sc-svg-delta sc-svg-delta--best' : 'sc-svg-delta',
+              'text-anchor': 'middle',
+            },
+            deltaLabel,
+          ),
+        );
+
+        // Название поставщика под осью
+        const maxChars = list.length <= 3 ? 18 : list.length <= 4 ? 14 : 11;
+        g.appendChild(
+          createSvgEl(
+            'text',
+            {
+              x: cx.toFixed(1),
+              y: (padTop + plotH + 17).toFixed(1),
+              class: 'sc-svg-xlabel',
+              'text-anchor': 'middle',
+            },
+            truncateLabel(sup.supplier, maxChars),
+          ),
+        );
+
+        // Покрытие позиций + договор
+        const subLine = `${sup.covered}/${sup.totalPositions} поз.${sup.contractCount > 0 ? ' · ✓' : ''}`;
+        g.appendChild(
+          createSvgEl(
+            'text',
+            {
+              x: cx.toFixed(1),
+              y: (padTop + plotH + 31).toFixed(1),
+              class: 'sc-svg-xsub',
+              'text-anchor': 'middle',
+            },
+            subLine,
+          ),
+        );
+
+        svg.appendChild(g);
+      });
+
+      // Зелёная пунктирная линия минимума поверх столбцов
+      if (list.length > 1 && analytics.minBasket > 0) {
+        const minY = padTop + plotH * (1 - scaleForTotal(analytics.minBasket, maxVal));
+        svg.appendChild(
+          createSvgEl('line', {
+            x1: padLeft,
+            y1: minY.toFixed(1),
+            x2: width - padRight,
+            y2: minY.toFixed(1),
+            class: 'sc-svg-ref-min',
+          }),
+        );
+      }
+
+      card.appendChild(svg);
+    } else {
+      // Для > 6 поставщиков — компактные горизонтальные SVG-полосы с вертикальной линией минимума
+      const width = 520;
+      const rowH = 30;
+      const padLeft = 148;
+      const padRight = 104;
+      const padTop = 10;
+      const padBottom = 16;
+      const plotW = width - padLeft - padRight;
+      const height = padTop + list.length * rowH + padBottom;
+
+      const svg = createSvgEl('svg', {
+        class: 'sc-svg-chart sc-svg-chart--hbars',
+        viewBox: `0 0 ${width} ${height}`,
+        role: 'img',
+        'aria-label': 'Горизонтальный график стоимости корзин по поставщикам',
+      });
+
+      list.forEach((sup, idx) => {
+        const y = padTop + idx * rowH;
+        const barW = Math.max(4, plotW * scaleForTotal(sup.total, maxVal));
+        const g = createSvgEl('g', { class: 'sc-svg-bar-group' });
+        g.appendChild(
+          createSvgEl(
+            'title',
+            {},
+            `${sup.supplier}: ${formatComparisonTotal(sup.total)} (${sup.covered}/${sup.totalPositions} поз.)`,
+          ),
+        );
+        g.appendChild(
+          createSvgEl(
+            'text',
+            {
+              x: padLeft - 8,
+              y: (y + 16).toFixed(1),
+              class: 'sc-svg-xlabel',
+              'text-anchor': 'end',
+            },
+            truncateLabel(sup.supplier, 20),
+          ),
+        );
+        g.appendChild(
+          createSvgEl('rect', {
+            x: padLeft,
+            y: y + 6,
+            width: plotW,
+            height: 14,
+            class: 'sc-svg-bar-track',
+          }),
+        );
+        g.appendChild(
+          createSvgEl('rect', {
+            x: padLeft,
+            y: y + 6,
+            width: barW.toFixed(1),
+            height: 14,
+            fill: sup.color,
+            'fill-opacity': sup.isBestOverall ? '0.92' : '0.78',
+          }),
+        );
+        g.appendChild(
+          createSvgEl(
+            'text',
+            {
+              x: padLeft + plotW + 8,
+              y: (y + 16).toFixed(1),
+              class: sup.isBestOverall ? 'sc-svg-val sc-svg-val--best' : 'sc-svg-val',
+              'text-anchor': 'start',
+            },
+            formatComparisonTotal(sup.total),
+          ),
+        );
+        svg.appendChild(g);
+      });
+
+      if (analytics.minBasket > 0) {
+        const minX = padLeft + plotW * scaleForTotal(analytics.minBasket, maxVal);
+        svg.appendChild(
+          createSvgEl('line', {
+            x1: minX.toFixed(1),
+            y1: padTop,
+            x2: minX.toFixed(1),
+            y2: height - padBottom,
+            class: 'sc-svg-ref-min',
+          }),
+        );
+      }
+      card.appendChild(svg);
+    }
+
+    return card;
+  }
+
+  function renderWinsDonutChart(analytics) {
+    const card = makeElement('article', 'sc-chart-card');
+    const head = makeElement('div', 'sc-chart-card__head');
+    head.appendChild(makeElement('h4', 'sc-chart-card__title', 'Лидерство по минимальным ценам'));
+    head.appendChild(
+      makeElement('span', 'sc-chart-card__sub', 'Доля позиций с лучшей ценой и покрытие'),
+    );
+    card.appendChild(head);
+
+    const wrap = makeElement('div', 'sc-donut-wrap');
+    const size = 152;
+    const cx = size / 2;
+    const cy = size / 2;
+    const radius = 54;
+    const circumference = 2 * Math.PI * radius;
+
+    const svg = createSvgEl('svg', {
+      class: 'sc-svg-donut',
+      viewBox: `0 0 ${size} ${size}`,
+      role: 'img',
+      'aria-label': 'Кольцевая диаграмма минимальных цен по поставщикам',
+    });
+
+    svg.appendChild(
+      createSvgEl('circle', {
+        cx,
+        cy,
+        r: radius,
+        class: 'sc-donut-track',
+      }),
+    );
+
+    const totalBase =
+      analytics.totalWins > 0
+        ? analytics.totalWins
+        : analytics.suppliers.reduce((sum, s) => sum + s.covered, 0);
+    let offset = 0;
+
+    analytics.suppliers.forEach((sup) => {
+      const weight = analytics.totalWins > 0 ? sup.minCount : sup.covered;
+      if (weight <= 0 || totalBase <= 0) return;
+      const frac = weight / totalBase;
+      const segLen = Math.max(2, frac * circumference);
+      const seg = createSvgEl('circle', {
+        cx,
+        cy,
+        r: radius,
+        class: 'sc-donut-seg',
+        stroke: sup.color,
+        'stroke-dasharray': `${segLen.toFixed(2)} ${(circumference - segLen).toFixed(2)}`,
+        'stroke-dashoffset': (-offset).toFixed(2),
+      });
+      seg.appendChild(
+        createSvgEl('title', {}, `${sup.supplier}: ${sup.minCount} мин. (${sup.winSharePct}%)`),
+      );
+      svg.appendChild(seg);
+      offset += segLen;
+    });
+
+    const topSup = analytics.suppliers[0];
+    const centerPct =
+      topSup && analytics.totalWins > 0
+        ? `${topSup.winSharePct}%`
+        : topSup
+          ? `${topSup.coveragePct}%`
+          : '0%';
+    svg.appendChild(
+      createSvgEl(
+        'text',
+        { x: cx, y: cy - 2, class: 'sc-donut-center-val', 'text-anchor': 'middle' },
+        centerPct,
+      ),
+    );
+    svg.appendChild(
+      createSvgEl(
+        'text',
+        { x: cx, y: cy + 14, class: 'sc-donut-center-sub', 'text-anchor': 'middle' },
+        topSup ? truncateLabel(topSup.supplier, 13) : 'нет данных',
+      ),
+    );
+    wrap.appendChild(svg);
+
+    const legend = makeElement('div', 'sc-donut-legend');
+    analytics.suppliers.forEach((sup) => {
+      const row = makeElement('div', 'sc-donut-legend__row');
+      const top = makeElement('div', 'sc-donut-legend__top');
+      const nameWrap = makeElement('div', 'sc-donut-legend__name-wrap');
+      const dot = makeElement('span', 'sc-color-dot');
+      dot.style.backgroundColor = sup.color;
+      nameWrap.appendChild(dot);
+      const name = makeElement('span', 'sc-donut-legend__name', sup.supplier);
+      name.title = sup.supplier;
+      nameWrap.appendChild(name);
+      top.appendChild(nameWrap);
+      top.appendChild(
+        makeElement(
+          'span',
+          'sc-donut-legend__meta',
+          sup.minCount > 0 ? `★ ${sup.minCount} (${sup.winSharePct}%)` : '0 мин.',
+        ),
+      );
+      row.appendChild(top);
+
+      const covRow = makeElement('div', 'sc-donut-legend__cov');
+      const track = makeElement('div', 'sc-donut-legend__track');
+      const fill = makeElement('div', 'sc-donut-legend__fill');
+      fill.style.width = `${sup.coveragePct}%`;
+      fill.style.backgroundColor = sup.color;
+      track.appendChild(fill);
+      covRow.appendChild(track);
+      covRow.appendChild(
+        makeElement(
+          'span',
+          'sc-donut-legend__cov-text',
+          `${sup.covered}/${sup.totalPositions} поз.`,
+        ),
+      );
+      row.appendChild(covRow);
+      legend.appendChild(row);
+    });
+    wrap.appendChild(legend);
+    card.appendChild(wrap);
+    return card;
+  }
+
+  function renderPositionDumbbellChart(analytics) {
+    if (!analytics.positionSpreads.length) return null;
+    const card = makeElement('article', 'sc-chart-card sc-chart-card--full');
+    const head = makeElement('div', 'sc-chart-card__head');
+    head.appendChild(makeElement('h4', 'sc-chart-card__title', 'Разброс цен по позициям'));
+
+    const legend = makeElement('div', 'sc-inline-legend');
+    analytics.suppliers.slice(0, 6).forEach((sup) => {
+      const item = makeElement('span', 'sc-inline-legend__item');
+      const dot = makeElement('span', 'sc-color-dot');
+      dot.style.backgroundColor = sup.color;
+      item.appendChild(dot);
+      item.appendChild(makeElement('span', '', truncateLabel(sup.supplier, 16)));
+      legend.appendChild(item);
+    });
+    head.appendChild(legend);
+    card.appendChild(head);
+
+    const rowsWrap = makeElement('div', 'sc-dumbbell-list');
+    analytics.positionSpreads.forEach((pos) => {
+      const row = makeElement('div', 'sc-dumbbell-row');
+
+      const labelBtn = makeElement('button', 'sc-dumbbell-row__label');
+      labelBtn.type = 'button';
+      labelBtn.dataset.scJumpSource = String(pos.sourceIndex);
+      labelBtn.title = `Открыть «${pos.sourceName}» на вкладке «По позициям»`;
+      labelBtn.appendChild(makeElement('span', 'sc-dumbbell-row__idx', `№${pos.sourceIndex + 1}`));
+      labelBtn.appendChild(
+        makeElement(
+          'span',
+          'sc-dumbbell-row__name',
+          pos.qty ? `${pos.sourceName} × ${pos.qty}` : pos.sourceName,
+        ),
+      );
+      row.appendChild(labelBtn);
+
+      const svgW = 360;
+      const svgH = 26;
+      const padX = 12;
+      const usableW = svgW - padX * 2;
+      const axisMax = Math.max(pos.max, 1);
+
+      const svg = createSvgEl('svg', {
+        class: 'sc-dumbbell-svg',
+        viewBox: `0 0 ${svgW} ${svgH}`,
+        role: 'img',
+        'aria-label': `${pos.sourceName}: от ${formatComparisonTotal(pos.min)} до ${formatComparisonTotal(pos.max)}`,
+      });
+
+      // Базовая ось
+      svg.appendChild(
+        createSvgEl('line', {
+          x1: padX,
+          y1: 13,
+          x2: svgW - padX,
+          y2: 13,
+          class: 'sc-dumbbell-rail',
+        }),
+      );
+
+      // Диапазон от минимума к максимуму
+      const xMin = padX + usableW * scaleForTotal(pos.min, axisMax);
+      const xMax = padX + usableW * scaleForTotal(pos.max, axisMax);
+      if (xMax > xMin + 1) {
+        svg.appendChild(
+          createSvgEl('line', {
+            x1: xMin.toFixed(1),
+            y1: 13,
+            x2: xMax.toFixed(1),
+            y2: 13,
+            class: 'sc-dumbbell-span',
+          }),
+        );
+      }
+
+      // Точки каждого поставщика
+      pos.points.forEach((pt) => {
+        const px = padX + usableW * scaleForTotal(pt.total, axisMax);
+        const dotGroup = createSvgEl('g', {});
+        dotGroup.appendChild(
+          createSvgEl(
+            'title',
+            {},
+            `${pt.supplier}: ${formatComparisonTotal(pt.total)} (${pt.deltaText})`,
+          ),
+        );
+        if (pt.minimum) {
+          dotGroup.appendChild(
+            createSvgEl('circle', {
+              cx: px.toFixed(1),
+              cy: 13,
+              r: 8.5,
+              class: 'sc-dumbbell-halo',
+            }),
+          );
+        }
+        dotGroup.appendChild(
+          createSvgEl('circle', {
+            cx: px.toFixed(1),
+            cy: 13,
+            r: pt.minimum || pt.selected ? 5.5 : 4.5,
+            fill: pt.color,
+            class: pt.selected ? 'sc-dumbbell-dot sc-dumbbell-dot--selected' : 'sc-dumbbell-dot',
+          }),
+        );
+        svg.appendChild(dotGroup);
+      });
+      row.appendChild(svg);
+
+      const rangeEl = makeElement('div', 'sc-dumbbell-row__range');
+      const rangeText =
+        pos.spread > 0
+          ? `${formatComparisonTotal(pos.min)} — ${formatComparisonTotal(pos.max)}`
+          : formatComparisonTotal(pos.min);
+      rangeEl.appendChild(makeElement('span', 'sc-dumbbell-row__vals', rangeText));
+      const spreadBadge = makeElement(
+        'span',
+        pos.spread > 0 ? 'sc-dumbbell-row__spread' : 'sc-dumbbell-row__spread is-even',
+        pos.spread > 0
+          ? pos.spreadPct !== null
+            ? `+${formatComparisonPercent(pos.spreadPct)}`
+            : `+${formatComparisonTotal(pos.spread)}`
+          : 'равны',
+      );
+      rangeEl.appendChild(spreadBadge);
+      row.appendChild(rangeEl);
+
+      rowsWrap.appendChild(row);
+    });
+    card.appendChild(rowsWrap);
+    return card;
+  }
+
+  function renderSupplierAnalyticsCards(analytics, options) {
+    const opts = options || {};
+    const wrap = makeElement('section', 'sc-sup-cards-wrap');
+    const head = makeElement('div', 'sc-chart-card__head');
+    head.appendChild(makeElement('h4', 'sc-chart-card__title', 'Детализация по поставщикам'));
+    head.appendChild(
+      makeElement(
+        'span',
+        'sc-chart-card__sub',
+        'Отсортировано по числу минимальных цен, покрытию и сумме',
+      ),
+    );
+    wrap.appendChild(head);
+
+    const grid = makeElement('div', 'sc-sup-cards');
+    analytics.suppliers.forEach((sup, idx) => {
+      const card = makeElement('article', 'sc-sup-card');
+      if (sup.isBestOverall) card.classList.add('sc-sup-card--best');
+      card.style.setProperty('--sc-sup-color', sup.color);
+
+      const top = makeElement('div', 'sc-sup-card__head');
+      const titleGroup = makeElement('div', 'sc-sup-card__title-group');
+      titleGroup.appendChild(makeElement('span', 'sc-sup-card__rank', `#${idx + 1}`));
+      const name = makeElement('h5', 'sc-sup-card__name', sup.supplier);
+      name.title = sup.supplier;
+      titleGroup.appendChild(name);
+      top.appendChild(titleGroup);
+
+      const badges = makeElement('div', 'sc-sup-card__badges');
+      if (sup.isBestOverall) {
+        badges.appendChild(makeElement('span', 'sc-badge sc-badge--best', 'Лидер'));
+      }
+      if (sup.contractCount > 0) {
+        badges.appendChild(makeElement('span', 'sc-contract sc-contract--yes', '✓ Договор'));
+      }
+      top.appendChild(badges);
+      card.appendChild(top);
+
+      const metrics = makeElement('div', 'sc-sup-card__metrics');
+      const addMetric = (label, value, mod) => {
+        const cell = makeElement('div', 'sc-sup-card__metric');
+        cell.appendChild(makeElement('span', 'sc-sup-card__metric-label', label));
+        cell.appendChild(
+          makeElement(
+            'strong',
+            mod ? `sc-sup-card__metric-val ${mod}` : 'sc-sup-card__metric-val',
+            value,
+          ),
+        );
+        metrics.appendChild(cell);
+      };
+      addMetric('Сумма корзины', formatComparisonTotal(sup.total));
+      addMetric('Покрытие', `${sup.covered}/${sup.totalPositions} (${sup.coveragePct}%)`);
+      addMetric(
+        'Мин. цен',
+        sup.minCount > 0 ? `★ ${sup.minCount} (${sup.winSharePct}%)` : '0',
+        sup.minCount > 0 ? 'is-good' : '',
+      );
+      addMetric(
+        'К минимуму',
+        sup.isBestOverall
+          ? 'минимум'
+          : sup.deltaPctFromMin !== null
+            ? `+${formatComparisonPercent(sup.deltaPctFromMin)}`
+            : `+${formatComparisonTotal(sup.deltaFromMin)}`,
+        sup.isBestOverall ? 'is-good' : '',
+      );
+      card.appendChild(metrics);
+
+      const footer = makeElement('div', 'sc-sup-card__actions');
+      const filterBtn = makeElement('button', 'sc-sup-action', 'Показать в позициях');
+      filterBtn.type = 'button';
+      filterBtn.dataset.scFilterSupplier = sup.supplier;
+      footer.appendChild(filterBtn);
+
+      if (opts.selectable === true && sup.covered > 0) {
+        const pickBtn = makeElement('button', 'sc-sup-pick', `Выбрать все (${sup.covered})`);
+        pickBtn.type = 'button';
+        pickBtn.dataset.scPickSupplier = sup.supplier;
+        footer.appendChild(pickBtn);
+      }
+      card.appendChild(footer);
+
+      grid.appendChild(card);
+    });
+    wrap.appendChild(grid);
+    return wrap;
+  }
+
+  function renderSuppliersAnalyticsPanel(sections, panelId, options) {
+    const opts = options || {};
+    const analytics = buildSupplierAnalytics(sections);
+    const wrap = makeElement('section', 'sc-sup-analytics');
+    if (panelId) wrap.id = panelId;
+
+    if (!analytics.suppliers.length) {
+      wrap.appendChild(
+        makeElement(
+          'p',
+          'sc-empty',
+          'Заполните цены на вкладке «По позициям», чтобы увидеть графики по поставщикам',
+        ),
+      );
+      return wrap;
+    }
+
+    // 4 компактные карточки-инсайты
+    const kpiStrip = makeElement('div', 'sc-analytics-kpis');
+    const addTile = (label, value, sub, best) => {
+      const tile = makeElement('div', best ? 'sc-analytics-kpi is-best' : 'sc-analytics-kpi');
+      tile.appendChild(makeElement('span', 'sc-analytics-kpi__label', label));
+      tile.appendChild(makeElement('strong', 'sc-analytics-kpi__value', value));
+      if (sub) tile.appendChild(makeElement('span', 'sc-analytics-kpi__sub', sub));
+      kpiStrip.appendChild(tile);
+    };
+    addTile(
+      'Поставщиков',
+      String(analytics.suppliers.length),
+      `полное покрытие: ${analytics.fullCoverageCount}`,
+    );
+    addTile(
+      'Лучшая корзина',
+      analytics.bestSupplier ? formatComparisonTotal(analytics.bestSupplier.total) : '—',
+      analytics.bestSupplier ? analytics.bestSupplier.supplier : '',
+      true,
+    );
+    addTile(
+      'Разброс корзин',
+      analytics.suppliers.length > 1 ? formatComparisonTotal(analytics.basketSpread) : '—',
+      analytics.suppliers.length > 1 && analytics.basketSpreadPct !== null
+        ? `+${formatComparisonPercent(analytics.basketSpreadPct)} от минимума`
+        : 'нужно ≥ 2 поставщиков',
+    );
+    addTile(
+      'С договором',
+      `${analytics.contractSuppliersCount} из ${analytics.suppliers.length}`,
+      analytics.contractSuppliersCount > 0 ? 'договор заключён' : 'нет заключённых',
+    );
+    wrap.appendChild(kpiStrip);
+
+    // Сетка 2 графиков: столбчатый по корзинам + кольцевой по минимумам
+    const chartsGrid = makeElement('div', 'sc-analytics-grid');
+    chartsGrid.appendChild(renderBasketSvgChart(analytics));
+    chartsGrid.appendChild(renderWinsDonutChart(analytics));
+    wrap.appendChild(chartsGrid);
+
+    // График разброса цен по позициям (Dumbbell)
+    const dumbbell = renderPositionDumbbellChart(analytics);
+    if (dumbbell) wrap.appendChild(dumbbell);
+
+    // Карточки поставщиков
+    wrap.appendChild(renderSupplierAnalyticsCards(analytics, opts));
     return wrap;
   }
 
@@ -1572,15 +2509,6 @@
     );
     purchaseInfo.appendChild(purchaseHead);
     if (shortDesc) purchaseInfo.appendChild(makeElement('p', 'sc-purchase-desc', clean(shortDesc)));
-    purchaseInfo.appendChild(
-      makeElement(
-        'p',
-        'sc-instructions',
-        readOnly
-          ? 'Сохранённое сравнение поставщиков (только просмотр).'
-          : 'Цена с НДС за единицу · итого = цена × количество.',
-      ),
-    );
     body.appendChild(purchaseInfo);
 
     const validation = makeElement('div', 'sc-validation', '');
@@ -1595,44 +2523,58 @@
     body.appendChild(validation);
 
     const sectionModels = buildComparisonSections(activeComparison, selections);
-    const overview = renderSupplierSummaryChart(sectionModels, 'supplier-comparison-overview');
-    if (overview) body.appendChild(overview);
-    body.appendChild(
-      renderSectionToolbar(sectionModels, {
-        filter: activeSectionFilter,
-        search: activeSearchQuery,
-        layout: activeViewLayout,
-        expanded: allGroupsExpanded,
-      }),
-    );
+    const supplierCount = buildSupplierSummaryRows(sectionModels).length;
+    const currentTab = normalizeModalTab(activeModalTab);
+    body.appendChild(renderModalTabs(currentTab, sectionModels.length, supplierCount));
 
-    if (activeViewLayout === 'matrix') {
+    if (currentTab === 'suppliers') {
       body.appendChild(
-        renderComparisonMatrix(sectionModels, {
-          id: 'supplier-comparison-matrix',
-          filter: activeSectionFilter,
-          search: activeSearchQuery,
+        renderSuppliersAnalyticsPanel(sectionModels, 'supplier-comparison-overview', {
           selectable: false,
         }),
       );
-    }
+    } else {
+      body.appendChild(
+        renderSectionToolbar(sectionModels, {
+          filter: activeSectionFilter,
+          search: activeSearchQuery,
+          layout: activeViewLayout,
+        }),
+      );
 
-    const sections = makeElement('div', 'sc-sections');
-    sections.id = 'supplier-comparison-charts';
-    sections.classList.toggle('is-dense', denseMode);
-    sections.hidden = activeViewLayout === 'matrix';
-    sections.appendChild(
-      renderComparisonSections(activeComparison, {
-        mode: activeMode,
-        readOnly,
-        selections,
-        charts: true,
-        editor: true,
-      }),
-    );
-    body.appendChild(sections);
-    applySectionFilter(sections, { filter: activeSectionFilter, search: activeSearchQuery });
-    applyGroupsExpanded(sections, allGroupsExpanded);
+      if (activeViewLayout === 'matrix') {
+        body.appendChild(
+          renderComparisonMatrix(sectionModels, {
+            id: 'supplier-comparison-matrix',
+            filter: activeSectionFilter,
+            search: activeSearchQuery,
+            selectable: false,
+          }),
+        );
+      }
+
+      const sections = makeElement('div', 'sc-sections');
+      sections.id = 'supplier-comparison-charts';
+      sections.classList.toggle('is-dense', denseMode);
+      sections.hidden = activeViewLayout === 'matrix';
+      sections.appendChild(
+        renderComparisonSections(activeComparison, {
+          mode: activeMode,
+          readOnly,
+          selections,
+          charts: true,
+          editor: true,
+        }),
+      );
+      body.appendChild(sections);
+      const paged = applySectionFilter(sections, {
+        filter: activeSectionFilter,
+        search: activeSearchQuery,
+        positionIndex: activePositionIndex,
+        navHost: body,
+      });
+      activePositionIndex = paged.index;
+    }
 
     const reasonId = 'supplier-comparison-action-reason';
     const reason = makeElement('span', 'sc-action-reason', action.reason || '');
@@ -1644,7 +2586,7 @@
       const closeButton = appendFooterButton(
         footer,
         'Закрыть',
-        'btn-primary',
+        'nova-rainbow-hover',
         cancelSupplierComparison,
       );
       closeButton.dataset.scPrimary = '';
@@ -1656,7 +2598,7 @@
       saveSupplierComparison(activeId),
     );
     saveButton.dataset.scSave = '';
-    const primary = appendFooterButton(footer, action.label, 'btn-primary', () => {
+    const primary = appendFooterButton(footer, action.label, 'nova-rainbow-hover', () => {
       if (primary.disabled) return;
       if (typeof global.sendSupplierComparison === 'function') {
         return global.sendSupplierComparison(activeId);
@@ -1695,14 +2637,19 @@
     const chartRegion = document.getElementById('supplier-comparison-charts');
     const selections = Array.isArray(current.selectedOffers) ? current.selectedOffers : [];
     const nextModels = buildComparisonSections(current, selections);
+    const supplierTabCount = document.querySelector(
+      `#${MODAL_ID} [data-sc-tab="suppliers"] .sc-tab__count`,
+    );
+    if (supplierTabCount) {
+      supplierTabCount.textContent = String(buildSupplierSummaryRows(nextModels).length);
+    }
     const existingOverview = document.getElementById('supplier-comparison-overview');
-    const nextOverview = renderSupplierSummaryChart(nextModels, 'supplier-comparison-overview');
-    if (existingOverview && nextOverview) existingOverview.replaceWith(nextOverview);
-    else if (existingOverview && !nextOverview) existingOverview.remove();
-    else if (!existingOverview && nextOverview) {
-      const toolbar = document.querySelector(`#${MODAL_ID} .sc-toolbar`);
-      if (toolbar && toolbar.parentElement)
-        toolbar.parentElement.insertBefore(nextOverview, toolbar);
+    if (existingOverview && activeModalTab === 'suppliers') {
+      existingOverview.replaceWith(
+        renderSuppliersAnalyticsPanel(nextModels, 'supplier-comparison-overview', {
+          selectable: false,
+        }),
+      );
     }
     const existingMatrix = document.getElementById('supplier-comparison-matrix');
     if (existingMatrix && activeViewLayout === 'matrix') {
@@ -1934,10 +2881,14 @@
       if (!target || !target.dataset) return;
       if (target.dataset.scSearch !== undefined) {
         activeSearchQuery = target.value || '';
-        applySectionFilter(document.getElementById('supplier-comparison-charts'), {
+        activePositionIndex = 0;
+        const paged = applySectionFilter(document.getElementById('supplier-comparison-charts'), {
           filter: activeSectionFilter,
           search: activeSearchQuery,
+          positionIndex: activePositionIndex,
+          navHost: overlay,
         });
+        activePositionIndex = paged.index;
         const existingMatrix = document.getElementById('supplier-comparison-matrix');
         if (existingMatrix && activeComparison) {
           const selections = Array.isArray(activeComparison.selectedOffers)
@@ -1967,6 +2918,53 @@
     overlay.addEventListener('click', (event) => {
       const target = event.target;
       if (!target || !target.closest) return;
+      const tabBtn = target.closest('[data-sc-tab]');
+      if (tabBtn) {
+        event.preventDefault();
+        const nextTab = normalizeModalTab(tabBtn.dataset.scTab);
+        if (nextTab === activeModalTab) return;
+        if (activeComparison) {
+          activeComparison = collectSupplierComparisonFromEditor(activeComparison);
+        }
+        activeModalTab = nextTab;
+        renderComparisonModal();
+        return;
+      }
+      const filterSupBtn = target.closest('[data-sc-filter-supplier]');
+      if (filterSupBtn) {
+        event.preventDefault();
+        if (activeComparison) {
+          activeComparison = collectSupplierComparisonFromEditor(activeComparison);
+        }
+        activeModalTab = 'positions';
+        activeSectionFilter = DEFAULT_SECTION_FILTER;
+        activeSearchQuery = filterSupBtn.dataset.scFilterSupplier || '';
+        activePositionIndex = 0;
+        renderComparisonModal();
+        return;
+      }
+      const stepBtn = target.closest('[data-sc-pos-step]');
+      if (stepBtn) {
+        event.preventDefault();
+        const dir = Number(stepBtn.dataset.scPosStep) || 0;
+        const chartsEl = document.getElementById('supplier-comparison-charts');
+        const current = applySectionFilter(chartsEl, {
+          filter: activeSectionFilter,
+          search: activeSearchQuery,
+          positionIndex: activePositionIndex,
+          navHost: overlay,
+        });
+        if (current.total > 1) {
+          activePositionIndex = (current.index + dir + current.total) % current.total;
+          applySectionFilter(chartsEl, {
+            filter: activeSectionFilter,
+            search: activeSearchQuery,
+            positionIndex: activePositionIndex,
+            navHost: overlay,
+          });
+        }
+        return;
+      }
       const layoutBtn = target.closest('[data-sc-layout]');
       if (layoutBtn) {
         event.preventDefault();
@@ -1980,61 +2978,39 @@
       const jumpBtn = target.closest('[data-sc-jump-source]');
       if (jumpBtn) {
         event.preventDefault();
-        const srcIdx = jumpBtn.dataset.scJumpSource;
+        const srcIdx = Number(jumpBtn.dataset.scJumpSource);
         if (activeComparison) {
           activeComparison = collectSupplierComparisonFromEditor(activeComparison);
         }
+        activeModalTab = 'positions';
         activeViewLayout = 'cards';
-        allGroupsExpanded = false;
+        activeSectionFilter = DEFAULT_SECTION_FILTER;
+        activeSearchQuery = '';
+        const list = Array.isArray(activeComparison && activeComparison.items)
+          ? activeComparison.items
+          : [];
+        const foundIdx = list.findIndex((g) => Number(g.sourceIndex) === srcIdx);
+        activePositionIndex = foundIdx >= 0 ? foundIdx : 0;
         renderComparisonModal();
-        const chartsEl = document.getElementById('supplier-comparison-charts');
-        const toggle = chartsEl
-          ? chartsEl.querySelector(`.sc-group__toggle[data-source-index="${srcIdx}"]`)
-          : null;
-        if (toggle) {
-          toggle.setAttribute('aria-expanded', 'true');
-          const controlled = document.getElementById(toggle.getAttribute('aria-controls'));
-          if (controlled) controlled.hidden = false;
-          const mark = toggle.querySelector('.sc-group__toggle-mark');
-          if (mark) mark.textContent = '▾';
-          if (typeof toggle.scrollIntoView === 'function') {
-            toggle.scrollIntoView({ block: 'start', behavior: 'smooth' });
-          }
-        }
-        return;
-      }
-      const toggleButton = target.closest('[data-sc-toggle]');
-      if (toggleButton) {
-        event.preventDefault();
-        const controlled = document.getElementById(toggleButton.getAttribute('aria-controls'));
-        const expanded = toggleButton.getAttribute('aria-expanded') === 'true';
-        toggleButton.setAttribute('aria-expanded', String(!expanded));
-        if (controlled) controlled.hidden = expanded;
-        const mark = toggleButton.querySelector('.sc-group__toggle-mark');
-        if (mark) mark.textContent = expanded ? '▸' : '▾';
-        allGroupsExpanded = Array.from(overlay.querySelectorAll('[data-sc-toggle]')).every(
-          (entry) => entry.getAttribute('aria-expanded') === 'true',
-        );
-        const expandAllButton = overlay.querySelector('[data-sc-expand-all]');
-        if (expandAllButton) {
-          expandAllButton.textContent = allGroupsExpanded ? 'Свернуть всё' : 'Развернуть всё';
-          expandAllButton.setAttribute('aria-pressed', String(allGroupsExpanded));
-        }
         return;
       }
       const filterButton = target.closest('[data-sc-filter]');
       if (filterButton) {
         event.preventDefault();
         activeSectionFilter = normalizeSectionFilter(filterButton.dataset.scFilter);
+        activePositionIndex = 0;
         overlay.querySelectorAll('[data-sc-filter]').forEach((entry) => {
           const isActive = entry.dataset.scFilter === activeSectionFilter;
           entry.setAttribute('aria-pressed', String(isActive));
           entry.classList.toggle('is-active', isActive);
         });
-        applySectionFilter(document.getElementById('supplier-comparison-charts'), {
+        const paged = applySectionFilter(document.getElementById('supplier-comparison-charts'), {
           filter: activeSectionFilter,
           search: activeSearchQuery,
+          positionIndex: activePositionIndex,
+          navHost: overlay,
         });
+        activePositionIndex = paged.index;
         const existingMatrix = document.getElementById('supplier-comparison-matrix');
         if (existingMatrix && activeComparison) {
           const selections = Array.isArray(activeComparison.selectedOffers)
@@ -2049,18 +3025,6 @@
             }),
           );
         }
-        return;
-      }
-      const expandButton = target.closest('[data-sc-expand-all]');
-      if (expandButton) {
-        event.preventDefault();
-        allGroupsExpanded = !allGroupsExpanded;
-        expandButton.textContent = allGroupsExpanded ? 'Свернуть всё' : 'Развернуть всё';
-        expandButton.setAttribute('aria-pressed', String(allGroupsExpanded));
-        applyGroupsExpanded(
-          document.getElementById('supplier-comparison-charts'),
-          allGroupsExpanded,
-        );
         return;
       }
       const denseButton = target.closest('[data-sc-dense]');
@@ -2215,7 +3179,8 @@
       operationInProgress = false;
       activeSectionFilter = DEFAULT_SECTION_FILTER;
       activeSearchQuery = '';
-      allGroupsExpanded = (Array.isArray(comparison.items) ? comparison.items.length : 0) < 6;
+      activeModalTab = 'positions';
+      activePositionIndex = 0;
       activeViewLayout =
         selectedMode === 'view' &&
         (Array.isArray(comparison.items) ? comparison.items.length : 0) >= 2
@@ -2711,10 +3676,17 @@
       const target = event.target;
       if (!target || !target.dataset || target.dataset.scSearch === undefined) return;
       selectionSearchQuery = target.value || '';
-      applySectionFilter(document.getElementById('supplier-comparison-selection-sections'), {
-        filter: selectionFilter,
-        search: selectionSearchQuery,
-      });
+      selectionPositionIndex = 0;
+      const paged = applySectionFilter(
+        document.getElementById('supplier-comparison-selection-sections'),
+        {
+          filter: selectionFilter,
+          search: selectionSearchQuery,
+          positionIndex: selectionPositionIndex,
+          navHost: overlay,
+        },
+      );
+      selectionPositionIndex = paged.index;
       const existingMatrix = document.getElementById('supplier-comparison-selection-matrix');
       if (existingMatrix && selectionComparison) {
         existingMatrix.replaceWith(
@@ -2743,6 +3715,47 @@
     overlay.addEventListener('click', (event) => {
       const target = event.target;
       if (!target || !target.closest) return;
+      const tabBtn = target.closest('[data-sc-tab]');
+      if (tabBtn) {
+        event.preventDefault();
+        const nextTab = normalizeModalTab(tabBtn.dataset.scTab);
+        if (nextTab === selectionModalTab) return;
+        selectionModalTab = nextTab;
+        renderSupplierComparisonSelection();
+        return;
+      }
+      const filterSupBtn = target.closest('[data-sc-filter-supplier]');
+      if (filterSupBtn) {
+        event.preventDefault();
+        selectionModalTab = 'positions';
+        selectionFilter = DEFAULT_SECTION_FILTER;
+        selectionSearchQuery = filterSupBtn.dataset.scFilterSupplier || '';
+        selectionPositionIndex = 0;
+        renderSupplierComparisonSelection();
+        return;
+      }
+      const stepBtn = target.closest('[data-sc-pos-step]');
+      if (stepBtn) {
+        event.preventDefault();
+        const dir = Number(stepBtn.dataset.scPosStep) || 0;
+        const sectionsEl = document.getElementById('supplier-comparison-selection-sections');
+        const current = applySectionFilter(sectionsEl, {
+          filter: selectionFilter,
+          search: selectionSearchQuery,
+          positionIndex: selectionPositionIndex,
+          navHost: overlay,
+        });
+        if (current.total > 1) {
+          selectionPositionIndex = (current.index + dir + current.total) % current.total;
+          applySectionFilter(sectionsEl, {
+            filter: selectionFilter,
+            search: selectionSearchQuery,
+            positionIndex: selectionPositionIndex,
+            navHost: overlay,
+          });
+        }
+        return;
+      }
       const layoutBtn = target.closest('[data-sc-layout]');
       if (layoutBtn) {
         event.preventDefault();
@@ -2809,43 +3822,25 @@
       const jumpBtn = target.closest('[data-sc-jump-source]');
       if (jumpBtn) {
         event.preventDefault();
-        const srcIdx = jumpBtn.dataset.scJumpSource;
+        const srcIdx = Number(jumpBtn.dataset.scJumpSource);
+        selectionModalTab = 'positions';
         selectionViewLayout = 'cards';
-        selectionExpanded = false;
+        selectionFilter = DEFAULT_SECTION_FILTER;
+        selectionSearchQuery = '';
+        const list = Array.isArray(selectionComparison && selectionComparison.items)
+          ? selectionComparison.items
+          : [];
+        const foundIdx = list.findIndex((g) => Number(g.sourceIndex) === srcIdx);
+        selectionPositionIndex = foundIdx >= 0 ? foundIdx : 0;
         renderSupplierComparisonSelection();
-        const container = document.getElementById('supplier-comparison-selection-sections');
-        const toggle = container
-          ? container.querySelector(`.sc-group__toggle[data-source-index="${srcIdx}"]`)
-          : null;
-        if (toggle) {
-          toggle.setAttribute('aria-expanded', 'true');
-          const controlled = document.getElementById(toggle.getAttribute('aria-controls'));
-          if (controlled) controlled.hidden = false;
-          const mark = toggle.querySelector('.sc-group__toggle-mark');
-          if (mark) mark.textContent = '▾';
-          if (typeof toggle.scrollIntoView === 'function') {
-            toggle.scrollIntoView({ block: 'start', behavior: 'smooth' });
-          }
-        }
         return;
       }
       const filterBtn = target.closest('[data-sc-filter]');
       if (filterBtn) {
         event.preventDefault();
         selectionFilter = normalizeSectionFilter(filterBtn.dataset.scFilter);
+        selectionPositionIndex = 0;
         renderSupplierComparisonSelection();
-        return;
-      }
-      const expandBtn = target.closest('[data-sc-expand-all]');
-      if (expandBtn) {
-        event.preventDefault();
-        selectionExpanded = !selectionExpanded;
-        expandBtn.textContent = selectionExpanded ? 'Свернуть всё' : 'Развернуть всё';
-        expandBtn.setAttribute('aria-pressed', String(selectionExpanded));
-        applyGroupsExpanded(
-          document.getElementById('supplier-comparison-selection-sections'),
-          selectionExpanded,
-        );
         return;
       }
       const selectableRow = target.closest('[data-sc-chart-selectable="1"][data-offer-id]');
@@ -2861,16 +3856,6 @@
           renderSupplierComparisonSelection();
         }
         return;
-      }
-      const toggleButton = target.closest('[data-sc-toggle]');
-      if (toggleButton) {
-        event.preventDefault();
-        const controlled = document.getElementById(toggleButton.getAttribute('aria-controls'));
-        const expanded = toggleButton.getAttribute('aria-expanded') === 'true';
-        toggleButton.setAttribute('aria-expanded', String(!expanded));
-        if (controlled) controlled.hidden = expanded;
-        const mark = toggleButton.querySelector('.sc-group__toggle-mark');
-        if (mark) mark.textContent = expanded ? '▸' : '▾';
       }
     });
     overlay.addEventListener('keydown', (event) => {
@@ -2930,48 +3915,58 @@
     body.appendChild(validation);
 
     const sectionModels = buildComparisonSections(selectionComparison, selectionSelectedOffers);
-    const overview = renderSupplierSummaryChart(
-      sectionModels,
-      'supplier-comparison-selection-overview',
-      { selectable: true },
-    );
-    if (overview) body.appendChild(overview);
-    body.appendChild(
-      renderSectionToolbar(sectionModels, {
-        filter: selectionFilter,
-        search: selectionSearchQuery,
-        layout: selectionViewLayout,
-        expanded: selectionExpanded,
-        batchMin: true,
-      }),
-    );
+    const supplierCount = buildSupplierSummaryRows(sectionModels).length;
+    const currentTab = normalizeModalTab(selectionModalTab);
+    body.appendChild(renderModalTabs(currentTab, sectionModels.length, supplierCount));
 
-    if (selectionViewLayout === 'matrix') {
+    if (currentTab === 'suppliers') {
       body.appendChild(
-        renderComparisonMatrix(sectionModels, {
-          id: 'supplier-comparison-selection-matrix',
-          filter: selectionFilter,
-          search: selectionSearchQuery,
+        renderSuppliersAnalyticsPanel(sectionModels, 'supplier-comparison-selection-overview', {
           selectable: true,
         }),
       );
-    }
+    } else {
+      body.appendChild(
+        renderSectionToolbar(sectionModels, {
+          filter: selectionFilter,
+          search: selectionSearchQuery,
+          layout: selectionViewLayout,
+          batchMin: true,
+        }),
+      );
 
-    const sections = makeElement('div', 'sc-sections');
-    sections.id = 'supplier-comparison-selection-sections';
-    sections.hidden = selectionViewLayout === 'matrix';
-    sections.appendChild(
-      renderComparisonSections(selectionComparison, {
-        mode: 'select',
-        selections: selectionSelectedOffers,
-        charts: true,
-        editor: false,
-        selectControl: true,
-      }),
-    );
-    body.appendChild(sections);
-    applySectionFilter(sections, { filter: selectionFilter, search: selectionSearchQuery });
-    applyGroupsExpanded(sections, selectionExpanded);
+      if (selectionViewLayout === 'matrix') {
+        body.appendChild(
+          renderComparisonMatrix(sectionModels, {
+            id: 'supplier-comparison-selection-matrix',
+            filter: selectionFilter,
+            search: selectionSearchQuery,
+            selectable: true,
+          }),
+        );
+      }
+
+      const sections = makeElement('div', 'sc-sections');
+      sections.id = 'supplier-comparison-selection-sections';
+      sections.hidden = selectionViewLayout === 'matrix';
+      sections.appendChild(
+        renderComparisonSections(selectionComparison, {
+          mode: 'select',
+          selections: selectionSelectedOffers,
+          charts: true,
+          editor: false,
+          selectControl: true,
+        }),
+      );
+      body.appendChild(sections);
+      const paged = applySectionFilter(sections, {
+        filter: selectionFilter,
+        search: selectionSearchQuery,
+        positionIndex: selectionPositionIndex,
+        navHost: body,
+      });
+      selectionPositionIndex = paged.index;
+    }
 
     const reason = makeElement('span', 'sc-action-reason', action.reason || '');
     reason.id = 'supplier-comparison-selection-action-reason';
@@ -2981,7 +3976,7 @@
     cancelButton.type = 'button';
     cancelButton.addEventListener('click', closeSupplierComparisonSelection);
     footer.appendChild(cancelButton);
-    const confirmButton = makeElement('button', 'btn btn-primary', action.label);
+    const confirmButton = makeElement('button', 'btn nova-rainbow-hover', action.label);
     confirmButton.type = 'button';
     confirmButton.dataset.scPrimary = '';
     confirmButton.disabled = action.disabled;
@@ -3047,7 +4042,8 @@
       selectionValidation = [];
       selectionFilter = DEFAULT_SECTION_FILTER;
       selectionSearchQuery = '';
-      selectionExpanded = (Array.isArray(comparison.items) ? comparison.items.length : 0) < 6;
+      selectionModalTab = 'positions';
+      selectionPositionIndex = 0;
       selectionViewLayout =
         (Array.isArray(comparison.items) ? comparison.items.length : 0) >= 2 ? 'matrix' : 'cards';
 
@@ -3395,6 +4391,10 @@
     kpiText,
     buildComparisonSections,
     buildSupplierSummaryRows,
+    buildSupplierAnalytics,
+    normalizeModalTab,
+    EDITOR_FIELDS,
+    MODAL_TABS,
     matchesSectionSearch,
     materializeSelections,
     countInvalidOffers,

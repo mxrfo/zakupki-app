@@ -31,6 +31,7 @@ function removeDetailRow(btn) {
   calculateAllTotals();
   renderEmptyState();
   maybeAutoFillShortDesc();
+  syncPositionScopeView('create');
 }
 
 function updateToggleAllBtnState() {
@@ -38,13 +39,8 @@ function updateToggleAllBtnState() {
   const container = document.getElementById('purchase-items-container');
   if (!btn || !container) return;
 
-  const cards = Array.from(container.querySelectorAll('.pos-card'));
-  const collapsed = container.classList.contains('is-collapsed');
-  btn.hidden = cards.length < 2;
-  const label = collapsed ? 'Развернуть все' : 'Свернуть все';
-  btn.setAttribute('aria-label', label);
-  btn.title = label;
-  btn.classList.toggle('is-collapsed', collapsed);
+  // В режиме одной активной карточки кнопка массового сворачивания не нужна.
+  btn.hidden = true;
 }
 
 function toggleAllPositions() {
@@ -158,6 +154,10 @@ function addDetailRow(data) {
   const totalTxt = totalVal > 0 ? totalVal.toFixed(2) + ' ₽' : '0.00 ₽';
 
   const hasExtra = !!(supplierVal || articleVal || noteVal);
+  const trimmedLink = String(linkVal || '').trim();
+  const hasLink = !!trimmedLink;
+  const linkDomain = dataLinkDomain(trimmedLink);
+  const editLinkLabel = hasLink ? 'Изменить ссылку' : '+ Ссылка';
 
   const chipRow = function (label, values) {
     if (!values.length) return '';
@@ -211,14 +211,11 @@ function addDetailRow(data) {
         </div>
         <div class="form-group pg-link">
           <label>Ссылка</label>
-          <input type="url" class="det-link" value="${escapeHtml(linkVal)}" placeholder="https://..." oninput="updateLinkBtnState(this.closest('.pos-card'))">
-        </div>
-        <div class="pg-link-open">
-          <button type="button" class="btn-icon-link ${linkVal ? 'has-link' : ''}" title="${linkVal ? 'Открыть ссылку' : 'Ссылка не добавлена'}" aria-label="${linkVal ? 'Открыть ссылку' : 'Ссылка не добавлена'}" data-url="${escapeHtml(linkVal)}"
-            onclick="openLink(this)" ${linkVal ? '' : 'disabled'}
-            >
-            ${ICON_OPEN_LINK}
-          </button>
+          <input type="url" class="det-link link-hidden" aria-label="Ссылка на позицию" value="${escapeHtml(trimmedLink)}" oninput="updateLinkBtnState(this.closest('.pos-card'))">
+          <div class="link-cell${hasLink ? ' has-link' : ''}">
+            <button type="button" class="link-cell__domain" title="${escapeHtml(trimmedLink)}" aria-label="${hasLink ? 'Открыть ссылку: ' + escapeHtml(linkDomain) : 'Ссылка не добавлена'}" data-url="${escapeHtml(trimmedLink)}" onclick="openLink(this)"${hasLink ? '' : ' disabled'}><span class="link-cell__domain-text">${escapeHtml(linkDomain)}</span><span class="link-cell__arrow" aria-hidden="true">↗</span></button>
+            <button type="button" class="btn-link-action link-cell__edit" title="${escapeHtml(editLinkLabel)}" aria-label="${escapeHtml(editLinkLabel)}" onclick="openAiParseModal(this)"><span class="link-cell__edit-icon" aria-hidden="true">${ICON_PENCIL}</span><span class="bl-txt">${hasLink ? '' : '+ Ссылка'}</span></button>
+          </div>
         </div>
       </div>
       <details class="pos-extra"${hasExtra ? ' open' : ''}>
@@ -241,12 +238,16 @@ function addDetailRow(data) {
       </details>
     </div>`;
 
+  details.dataset.aiDecorated = '1';
   container.appendChild(details);
   container.classList.remove('is-collapsed');
+  const searchEl = document.getElementById('create-pos-search');
+  if (searchEl && searchEl.value) searchEl.value = '';
   container.dataset.currentPos = String(container.querySelectorAll('.pos-card').length - 1);
   updatePositionNumbers();
   updateToggleAllBtnState();
   renderEmptyState();
+  syncPositionScopeView('create');
 }
 
 // Чипы-подсказки показываем только у активного поля с введённым значением.
@@ -313,7 +314,7 @@ function formatDataRowTotal(amount) {
   return formatDataMoneyValue(n);
 }
 
-// dataDetailRowHtml — единая разметка строки детализации (ST-02 / ST-04).
+// dataDetailRowHtml — единая разметка карточки позиции в #modal-data (ST-02 / ST-04).
 function dataDetailRowHtml(values) {
   const v = values || {};
   const esc =
@@ -324,44 +325,203 @@ function dataDetailRowHtml(values) {
         };
   const total = formatDataRowTotal(v.total);
   const index = v.index === undefined || v.index === null ? '' : String(v.index);
+  const name = v.name === undefined || v.name === null ? '' : String(v.name);
+  const supplier = v.supplier === undefined || v.supplier === null ? '' : String(v.supplier);
+  const article = v.article === undefined || v.article === null ? '' : String(v.article);
+  const note = v.note === undefined || v.note === null ? '' : String(v.note);
+  const hasExtra = !!(supplier.trim() || article.trim() || note.trim());
   const link = v.link === undefined || v.link === null ? '' : String(v.link).trim();
   const hasLink = link !== '';
   const domain = dataLinkDomain(link);
   const editLabel = hasLink ? 'Изменить ссылку' : '+ Ссылка';
   return (
-    `<td class="col-index"><span class="data-row-index">${esc(index)}</span></td>` +
-    `<td class="col-name"><textarea rows="1" class="data-det-name" placeholder="Наименование" oninput="autoGrowDataName(this)">${esc(v.name || '')}</textarea></td>` +
-    `<td class="col-purpose"><input type="text" class="data-det-purpose" placeholder="Для чего закупается" value="${esc(v.purpose || '')}"></td>` +
-    `<td class="col-price"><span class="cell-unit"><input type="number" class="data-det-price" step="0.01" min="0" placeholder="0" value="${esc(v.price || '')}" oninput="calculateDataRowTotal(this)"><i>₽</i></span></td>` +
-    `<td class="col-qty"><span class="cell-unit"><input type="number" class="data-det-qty" step="1" min="0" placeholder="0" value="${esc(v.qty || '')}" oninput="calculateDataRowTotal(this)"><i>шт.</i></span></td>` +
-    `<td class="col-total"><span class="cell-unit"><output class="data-det-total" aria-label="Сумма по позиции">${esc(total)}</output><i>₽</i></span></td>` +
-    `<td class="col-supplier"><input type="text" class="data-det-supplier" placeholder="Поставщик / сайт" value="${esc(v.supplier || '')}"></td>` +
-    `<td class="col-link">` +
+    `<summary class="pos-head">` +
+    `<span class="pos-chev"></span>` +
+    `<span class="pos-num">Позиция <span class="data-row-index">${esc(index)}</span></span>` +
+    `<span class="pos-preview ${name.trim() ? '' : 'empty'}">${esc(name.trim() || 'Без названия')}</span>` +
+    `<span class="pos-total-unit"><output class="pos-total data-det-total" aria-label="Сумма по позиции">${esc(total)}</output><i aria-hidden="true">₽</i></span>` +
+    `<button type="button" class="pos-del btn-remove-row" title="Удалить строку" aria-label="Удалить строку" onclick="event.preventDefault(); event.stopPropagation(); removeDataRow(this);">&times;</button>` +
+    `</summary>` +
+    `<div class="pos-body">` +
+    `<div class="pos-main data-pos-main">` +
+    `<div class="form-group pg-name">` +
+    `<label>Наименование <span class="data-kpi__req">*</span></label>` +
+    `<textarea rows="1" class="data-det-name" placeholder="Что закупаем" oninput="autoGrowDataName(this)" onblur="if(typeof smartParseItemLine==='function')smartParseItemLine(this)" onpaste="if(typeof handleItemsPaste==='function')handleItemsPaste(event)">${esc(name)}</textarea>` +
+    `</div>` +
+    `<div class="form-group pg-purpose">` +
+    `<label>Цель</label>` +
+    `<input type="text" class="data-det-purpose" placeholder="Для чего закупается" value="${esc(v.purpose || '')}">` +
+    `</div>` +
+    `<div class="form-group pg-price">` +
+    `<label>Цена с НДС</label>` +
+    `<div class="unit-input">` +
+    `<input type="number" class="data-det-price" step="0.01" min="0" placeholder="0" value="${esc(v.price || '')}" oninput="calculateDataRowTotal(this)">` +
+    `<span class="unit">₽</span>` +
+    `</div>` +
+    `</div>` +
+    `<div class="form-group pg-qty">` +
+    `<label>Кол-во</label>` +
+    `<div class="unit-input">` +
+    `<input type="number" class="data-det-qty" step="1" min="0" placeholder="0" value="${esc(v.qty || '')}" oninput="calculateDataRowTotal(this)">` +
+    `<span class="unit">шт.</span>` +
+    `</div>` +
+    `</div>` +
+    `<div class="form-group pg-link">` +
+    `<label>Ссылка</label>` +
     `<input type="url" class="data-det-link link-hidden" aria-label="Ссылка на позицию" value="${esc(link)}">` +
     `<div class="link-cell${hasLink ? ' has-link' : ''}">` +
     `<button type="button" class="link-cell__domain" title="${esc(link)}" aria-label="${hasLink ? 'Открыть ссылку: ' + esc(domain) : 'Ссылка не добавлена'}" data-url="${esc(link)}" onclick="openLink(this)"${hasLink ? '' : ' disabled'}><span class="link-cell__domain-text">${esc(domain)}</span><span class="link-cell__arrow" aria-hidden="true">↗</span></button>` +
     `<button type="button" class="btn-link-action link-cell__edit" title="${esc(editLabel)}" aria-label="${esc(editLabel)}" onclick="openAiParseModal(this)"><span class="link-cell__edit-icon" aria-hidden="true">${ICON_PENCIL}</span><span class="bl-txt">${hasLink ? '' : '+ Ссылка'}</span></button>` +
     `</div>` +
-    `</td>` +
-    `<td class="col-actions"><button type="button" class="btn-remove-row" title="Удалить строку" aria-label="Удалить строку" onclick="removeDataRow(this);">&times;</button></td>`
+    `</div>` +
+    `</div>` +
+    `<details class="pos-extra"${hasExtra ? ' open' : ''}>` +
+    `<summary>Поставщик, артикул, примечание</summary>` +
+    `<div class="pos-grid">` +
+    `<div class="form-group pg-supplier">` +
+    `<label>Поставщик</label>` +
+    `<input type="text" class="data-det-supplier" placeholder="Например: Ozon" value="${esc(supplier)}">` +
+    `</div>` +
+    `<div class="form-group pg-article">` +
+    `<label>Артикул</label>` +
+    `<input type="text" class="data-det-article" placeholder="" value="${esc(article)}">` +
+    `</div>` +
+    `<div class="form-group pg-note">` +
+    `<label>Примечание</label>` +
+    `<input type="text" class="data-det-note" placeholder="" value="${esc(note)}">` +
+    `</div>` +
+    `</div>` +
+    `</details>` +
+    `</div>`
   );
 }
 
-// autoGrowDataName — наименование в 2+ строки вместо горизонтальной прокрутки input.
+// autoGrowDataName — наименование в 2+ строки + синхронизация превью карточки позиции.
 function autoGrowDataName(input) {
   if (!input || !input.style) return;
   input.style.height = 'auto';
   if (typeof input.scrollHeight === 'number') input.style.height = input.scrollHeight + 'px';
+  const card = input.closest ? input.closest('.data-pos-card') : null;
+  if (card) {
+    const pv = card.querySelector('.pos-preview');
+    if (pv) {
+      const text = String(input.value || '').trim();
+      pv.textContent = text || 'Без названия';
+      pv.classList.toggle('empty', !text);
+    }
+  }
 }
 
-function addDataDetailRow() {
-  const tr = document.createElement('tr');
-  tr.innerHTML = dataDetailRowHtml({ index: getDataDetailRows().length + 1 });
-  // Ссылку в строке рисует собственный link-cell; декоратор ai-parser не нужен.
-  tr.dataset.aiDecorated = '1';
+function updateDataToggleAllBtnState() {
+  const btn = document.getElementById('data-btn-toggle-all');
+  if (!btn) return;
+  // В режиме одной активной карточки кнопка массового сворачивания скрыта.
+  btn.hidden = true;
+}
+
+function toggleAllDataPositions() {
   const tbody = document.getElementById('data-detail-tbody');
-  if (tbody) tbody.appendChild(tr);
+  if (!tbody || !tbody.querySelectorAll) return;
+  const cards = Array.from(tbody.querySelectorAll('.data-pos-card'));
+  if (!cards.length) {
+    updateDataToggleAllBtnState();
+    return;
+  }
+  const allClosed = cards.every((c) => !c.open);
+  cards.forEach(function (c) {
+    c.open = allClosed;
+  });
+  updateDataToggleAllBtnState();
+}
+
+function setActiveDataPosCard(card) {
+  const tbody = document.getElementById('data-detail-tbody');
+  if (!tbody || !tbody.querySelectorAll) return;
+  const cards = Array.from(tbody.querySelectorAll('.data-pos-card'));
+  if (cards.length < 2) {
+    if (tbody.classList) tbody.classList.remove('has-active');
+    cards.forEach(function (c) {
+      if (c.classList) c.classList.toggle('is-active', c === card);
+    });
+    return;
+  }
+  let hasActive = false;
+  cards.forEach(function (c) {
+    const active = c === card;
+    if (c.classList) c.classList.toggle('is-active', active);
+    if (active) hasActive = true;
+  });
+  if (tbody.classList) tbody.classList.toggle('has-active', hasActive);
+}
+
+function bindDataPosActiveObserver() {
+  const tbody = document.getElementById('data-detail-tbody');
+  if (!tbody || !tbody.dataset || tbody.dataset.activeBound === '1') return;
+  tbody.dataset.activeBound = '1';
+  const activateFromEvent = function (ev) {
+    const card = ev && ev.target && ev.target.closest ? ev.target.closest('.data-pos-card') : null;
+    if (card) setActiveDataPosCard(card);
+  };
+  if (typeof tbody.addEventListener === 'function') {
+    tbody.addEventListener('focusin', activateFromEvent);
+    tbody.addEventListener('click', activateFromEvent);
+  }
+}
+
+function addDataDetailRow(data) {
+  const d = data || {};
+  const tbody = document.getElementById('data-detail-tbody');
+  const isLegacyTable = !!(tbody && tbody.tagName === 'TBODY');
+  const card = document.createElement(isLegacyTable ? 'tr' : 'details');
+  if (!isLegacyTable) {
+    card.className = 'pos-card data-pos-card';
+    card.open = true;
+    card.addEventListener('toggle', updateDataToggleAllBtnState);
+  }
+  const pres = parseDataAmountInput(d.price);
+  const qres = parseDataAmountInput(d.qty);
+  const totalVal =
+    pres.ok && qres.ok && pres.value !== null && qres.value !== null
+      ? pres.value * qres.value
+      : null;
+  card.innerHTML = dataDetailRowHtml({
+    index: getDataDetailRows().length + 1,
+    name: d.name || '',
+    purpose: d.purpose || '',
+    price: d.price !== undefined && d.price !== null ? String(d.price) : '',
+    qty: d.qty !== undefined && d.qty !== null ? String(d.qty) : '',
+    total: totalVal !== null && totalVal > 0 ? totalVal : '',
+    supplier: d.supplier || '',
+    article: d.article || '',
+    note: d.note || '',
+    link: d.link || '',
+  });
+  // Ссылку в строке рисует собственный link-cell; декоратор ai-parser не нужен.
+  card.dataset.aiDecorated = '1';
+  if (tbody) tbody.appendChild(card);
+  bindDataPosActiveObserver();
+  const dataSearchEl =
+    typeof document !== 'undefined' && document.getElementById
+      ? document.getElementById('data-pos-search')
+      : null;
+  if (dataSearchEl && dataSearchEl.value) dataSearchEl.value = '';
+  if (tbody && tbody.dataset && tbody.querySelectorAll) {
+    tbody.dataset.currentPos = String(
+      Math.max(0, tbody.querySelectorAll('.data-pos-card').length - 1),
+    );
+  }
+  const nameEl = card.querySelector ? card.querySelector('.data-det-name') : null;
+  if (nameEl) autoGrowDataName(nameEl);
   syncDataDetailTotals();
+  updateDataToggleAllBtnState();
+  if (!isLegacyTable) {
+    syncPositionScopeView('data');
+    setActiveDataPosCard(card);
+    if (nameEl) autoGrowDataName(nameEl);
+    if (!d.name && nameEl && typeof nameEl.focus === 'function') {
+      nameEl.focus();
+    }
+  }
 }
 
 function renumberDataDetailRows() {
@@ -394,6 +554,8 @@ const DATA_DETAIL_VALUE_SELECTORS = [
   '.data-det-price',
   '.data-det-qty',
   '.data-det-supplier',
+  '.data-det-article',
+  '.data-det-note',
   '.data-det-link',
 ];
 
@@ -443,7 +605,8 @@ function computeDataRowTotal(priceRaw, qtyRaw) {
 function getDataDetailRows() {
   const tbody = document.getElementById('data-detail-tbody');
   if (!tbody || !tbody.querySelectorAll) return [];
-  return Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+  const cards = tbody.querySelectorAll('.data-pos-card, tr');
+  return Array.prototype.slice.call(cards);
 }
 
 // syncDataDetailTotals — Σ строк -> data-amount-product, сводка в #data-sum-summary.
@@ -545,7 +708,7 @@ function refreshDataSumSummary() {
 }
 
 function calculateDataRowTotal(input) {
-  const tr = input && input.closest ? input.closest('tr') : null;
+  const tr = input && input.closest ? input.closest('.data-pos-card, tr') : null;
   if (!tr) return;
   const priceEl = tr.querySelector('.data-det-price');
   const qtyEl = tr.querySelector('.data-det-qty');
@@ -562,14 +725,27 @@ function calculateDataRowTotal(input) {
 }
 
 function removeDataRow(btn) {
-  const tr = btn && btn.closest ? btn.closest('tr') : null;
+  const tr = btn && btn.closest ? btn.closest('.data-pos-card, tr') : null;
   if (!tr) return;
-  if (typeof confirm === 'function' && !confirm('Удалить строку?')) return;
+  if (typeof confirm === 'function' && !confirm('Удалить позицию?')) return;
   if (typeof tr.remove === 'function') tr.remove();
   renumberDataDetailRows();
-  // Пустая детализация всегда оставляет одну стартовую строку.
+  // Пустая детализация всегда оставляет одну стартовую позицию.
   if (!getDataDetailRows().length) addDataDetailRow();
-  else syncDataDetailTotals();
+  else {
+    syncDataDetailTotals();
+    syncPositionScopeView('data');
+    const tbody =
+      typeof document !== 'undefined' && document.getElementById
+        ? document.getElementById('data-detail-tbody')
+        : null;
+    const activeCard =
+      tbody && tbody.querySelector
+        ? tbody.querySelector('.data-pos-card.is-current') || tbody.querySelector('.data-pos-card')
+        : null;
+    if (activeCard) setActiveDataPosCard(activeCard);
+  }
+  updateDataToggleAllBtnState();
 }
 
 function updateFileName(input) {
@@ -622,6 +798,536 @@ function initResizableTable(tableId) {
   });
 }
 
+// ── Единый поиск, пагинация 1-карточки и большая таблица позиций ──
+
+const POS_SCOPES = {
+  create: {
+    containerId: 'purchase-items-container',
+    cardSelector: '.pos-card',
+    navId: 'position-nav',
+    labelId: 'position-nav-label',
+    searchId: 'create-pos-search',
+    clearId: 'create-pos-search-clear',
+    countId: 'create-pos-search-count',
+    allBtnId: 'btn-create-all-positions',
+    searchKeys: ['name', 'purpose', 'supplier', 'article', 'note', 'link'],
+    fields: {
+      name: '.det-name',
+      purpose: '.det-purpose',
+      price: '.det-price',
+      qty: '.det-qty',
+      supplier: '.det-supplier',
+      article: '.det-article',
+      note: '.det-note',
+      link: '.det-link',
+    },
+  },
+  data: {
+    containerId: 'data-detail-tbody',
+    cardSelector: '.data-pos-card',
+    navId: 'data-position-nav',
+    labelId: 'data-position-nav-label',
+    searchId: 'data-pos-search',
+    clearId: 'data-pos-search-clear',
+    countId: 'data-pos-search-count',
+    allBtnId: 'btn-data-all-positions',
+    searchKeys: ['name', 'purpose', 'supplier', 'article', 'note', 'link'],
+    fields: {
+      name: '.data-det-name',
+      purpose: '.data-det-purpose',
+      price: '.data-det-price',
+      qty: '.data-det-qty',
+      supplier: '.data-det-supplier',
+      article: '.data-det-article',
+      note: '.data-det-note',
+      link: '.data-det-link',
+    },
+  },
+};
+
+function getPosScopeConfig(scopeKey) {
+  return POS_SCOPES[scopeKey === 'data' ? 'data' : 'create'];
+}
+
+function readCardField(card, selector) {
+  const el = card && card.querySelector ? card.querySelector(selector) : null;
+  return el ? String(el.value || '') : '';
+}
+
+function posMatchesQuery(card, scopeKey, query, index) {
+  const q = String(query || '')
+    .trim()
+    .toLowerCase();
+  if (!q) return true;
+  const scope = getPosScopeConfig(scopeKey);
+  if (('позиция ' + (index + 1)).indexOf(q) !== -1) return true;
+  return scope.searchKeys.some(function (key) {
+    const val = readCardField(card, scope.fields[key]);
+    return val.toLowerCase().indexOf(q) !== -1;
+  });
+}
+
+function updateSearchEmptyNotice(container, scopeKey, query, hasCards, hasMatches) {
+  if (!container || !container.querySelector) return;
+  let emptyEl = container.querySelector('.pos-search-empty');
+  if (!query || !hasCards || hasMatches) {
+    if (emptyEl && typeof emptyEl.remove === 'function') emptyEl.remove();
+    return;
+  }
+  if (!emptyEl && typeof document.createElement === 'function') {
+    emptyEl = document.createElement('div');
+    emptyEl.className = 'pos-search-empty';
+    container.appendChild(emptyEl);
+  }
+  if (!emptyEl) return;
+  const esc =
+    typeof escapeHtml === 'function'
+      ? escapeHtml
+      : function (s) {
+          return String(s || '');
+        };
+  emptyEl.innerHTML =
+    '<span>Позиции по запросу «' +
+    esc(query) +
+    '» не найдены</span>' +
+    '<button type="button" class="btn btn-sm" onclick="clearPosSearch(\'' +
+    (scopeKey === 'data' ? 'data' : 'create') +
+    '\')">Сбросить поиск</button>';
+}
+
+function syncPositionScopeView(scopeKey) {
+  if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+  const key = scopeKey === 'data' ? 'data' : 'create';
+  const scope = getPosScopeConfig(key);
+  const container = document.getElementById(scope.containerId);
+  if (!container || !container.querySelectorAll) return;
+
+  const cards = Array.prototype.slice.call(container.querySelectorAll(scope.cardSelector));
+  const searchEl = document.getElementById(scope.searchId);
+  const clearEl = document.getElementById(scope.clearId);
+  const countEl = document.getElementById(scope.countId);
+  const query = searchEl ? String(searchEl.value || '').trim() : '';
+
+  if (clearEl) clearEl.hidden = !query;
+
+  const matched = [];
+  cards.forEach(function (card, idx) {
+    if (posMatchesQuery(card, key, query, idx)) matched.push(idx);
+  });
+
+  if (countEl) {
+    countEl.hidden = !query;
+    countEl.textContent = query ? matched.length + '/' + cards.length : '';
+  }
+  if (searchEl && searchEl.style) {
+    searchEl.style.paddingRight = query ? '56px' : '';
+  }
+
+  let currentIdx = Number((container.dataset && container.dataset.currentPos) || 0);
+  if (!Number.isFinite(currentIdx) || currentIdx < 0) currentIdx = 0;
+  if (currentIdx >= cards.length) currentIdx = Math.max(0, cards.length - 1);
+  if (matched.length && matched.indexOf(currentIdx) === -1) {
+    currentIdx = matched[0];
+  }
+  if (container.dataset) container.dataset.currentPos = String(currentIdx);
+
+  const hasMatch = matched.length > 0;
+  cards.forEach(function (card, idx) {
+    const active = hasMatch && idx === currentIdx;
+    if (card.classList) card.classList.toggle('is-current', active);
+    if (key === 'data' && card.classList) card.classList.toggle('is-active', active);
+    if (active && key === 'data') {
+      const nameEl = card.querySelector ? card.querySelector('.data-det-name') : null;
+      if (nameEl) autoGrowDataName(nameEl);
+    }
+  });
+
+  updateSearchEmptyNotice(container, key, query, cards.length > 0, hasMatch);
+
+  const nav = document.getElementById(scope.navId);
+  const label = document.getElementById(scope.labelId);
+  if (nav) nav.hidden = matched.length < 2;
+  if (label) {
+    const matchPos = matched.indexOf(currentIdx);
+    label.textContent = hasMatch ? matchPos + 1 + ' / ' + matched.length : '0 / 0';
+  }
+}
+
+function stepPositionScope(scopeKey, direction) {
+  if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+  const key = scopeKey === 'data' ? 'data' : 'create';
+  const scope = getPosScopeConfig(key);
+  const container = document.getElementById(scope.containerId);
+  if (!container || !container.querySelectorAll) return;
+
+  const cards = Array.prototype.slice.call(container.querySelectorAll(scope.cardSelector));
+  if (!cards.length) return;
+  const searchEl = document.getElementById(scope.searchId);
+  const query = searchEl ? String(searchEl.value || '').trim() : '';
+  const matched = [];
+  cards.forEach(function (card, idx) {
+    if (posMatchesQuery(card, key, query, idx)) matched.push(idx);
+  });
+  if (!matched.length) return;
+
+  const currentIdx = Number((container.dataset && container.dataset.currentPos) || 0);
+  const curPos = matched.indexOf(currentIdx);
+  const basePos = curPos === -1 ? 0 : curPos;
+  const nextPos = (basePos + direction + matched.length) % matched.length;
+  const nextIdx = matched[nextPos];
+
+  if (container.dataset) container.dataset.currentPos = String(nextIdx);
+  const card = cards[nextIdx];
+  if (card && card.tagName === 'DETAILS') card.open = true;
+  syncPositionScopeView(key);
+}
+
+function onPosSearchInput(scopeKey) {
+  syncPositionScopeView(scopeKey);
+}
+
+function clearPosSearch(scopeKey) {
+  if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+  const key = scopeKey === 'data' ? 'data' : 'create';
+  const scope = getPosScopeConfig(key);
+  const searchEl = document.getElementById(scope.searchId);
+  if (searchEl) {
+    searchEl.value = '';
+    if (typeof searchEl.focus === 'function') searchEl.focus();
+  }
+  syncPositionScopeView(key);
+}
+
+function focusPositionCard(scopeKey, index) {
+  if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+  const key = scopeKey === 'data' ? 'data' : 'create';
+  const scope = getPosScopeConfig(key);
+  const container = document.getElementById(scope.containerId);
+  if (!container || !container.querySelectorAll) return;
+  const cards = Array.prototype.slice.call(container.querySelectorAll(scope.cardSelector));
+  if (!cards.length) return;
+  const searchEl = document.getElementById(scope.searchId);
+  if (searchEl) searchEl.value = '';
+  const clamped = Math.max(0, Math.min(index, cards.length - 1));
+  if (container.dataset) container.dataset.currentPos = String(clamped);
+  const card = cards[clamped];
+  if (card && card.tagName === 'DETAILS') card.open = true;
+  syncPositionScopeView(key);
+}
+
+let _positionsTableScope = 'create';
+
+function computeTableCardSum(card, scope) {
+  const p = parseDataAmountInput(readCardField(card, scope.fields.price));
+  const q = parseDataAmountInput(readCardField(card, scope.fields.qty));
+  if (!p.ok || !q.ok) return null;
+  return (p.value || 0) * (q.value || 0);
+}
+
+function formatTableMoney(amount) {
+  const n = Number(amount);
+  if (!Number.isFinite(n) || n <= 0) return '—';
+  return n.toLocaleString('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' ₽';
+}
+
+function updatePositionsTableHeaderTotals(cards, scopeKey) {
+  const scope = getPosScopeConfig(scopeKey);
+  let total = 0;
+  let filled = 0;
+  cards.forEach(function (card) {
+    const s = computeTableCardSum(card, scope);
+    if (s !== null && s > 0) total += s;
+    const hasVal = scope.searchKeys.some(function (k) {
+      return readCardField(card, scope.fields[k]).trim() !== '';
+    });
+    if (
+      hasVal ||
+      readCardField(card, scope.fields.price).trim() !== '' ||
+      readCardField(card, scope.fields.qty).trim() !== ''
+    ) {
+      filled += 1;
+    }
+  });
+  const sumEl = document.getElementById('positions-table-sum');
+  if (sumEl) {
+    sumEl.textContent =
+      total > 0 ? total.toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽' : '0 ₽';
+  }
+  const subEl = document.getElementById('positions-table-sub');
+  if (subEl) {
+    subEl.textContent =
+      (scopeKey === 'data' ? 'Заполнение и корректировка' : 'Создание и редактирование') +
+      ' · заполнено ' +
+      filled +
+      ' из ' +
+      cards.length;
+  }
+}
+
+function syncTableInputToCard(card, scopeKey, fieldKey, val, sumCell, allCards) {
+  const scope = getPosScopeConfig(scopeKey);
+  const target = card && card.querySelector ? card.querySelector(scope.fields[fieldKey]) : null;
+  if (target) target.value = val;
+
+  if (fieldKey === 'name') {
+    const pv = card && card.querySelector ? card.querySelector('.pos-preview') : null;
+    const trimmed = String(val || '').trim();
+    if (pv) {
+      pv.textContent = trimmed || 'Без названия';
+      if (pv.classList) pv.classList.toggle('empty', !trimmed);
+    }
+    if (scopeKey === 'create' && typeof window.maybeAutoFillShortDesc === 'function') {
+      window.maybeAutoFillShortDesc();
+    } else if (scopeKey === 'data' && target) {
+      autoGrowDataName(target);
+      syncDataDetailTotals();
+    }
+  } else if (fieldKey === 'price' || fieldKey === 'qty') {
+    if (scopeKey === 'create' && target) calculateRowTotal(target);
+    else if (scopeKey === 'data' && target) calculateDataRowTotal(target);
+    if (sumCell) {
+      sumCell.textContent = formatTableMoney(computeTableCardSum(card, scope));
+    }
+  } else if (fieldKey === 'link') {
+    updateLinkBtnState(card);
+    if (scopeKey === 'data') syncDataDetailTotals();
+  } else if (scopeKey === 'data') {
+    syncDataDetailTotals();
+  }
+
+  updatePositionsTableHeaderTotals(allCards, scopeKey);
+}
+
+function openPositionsTableModal(scopeKey) {
+  if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+  _positionsTableScope = scopeKey === 'data' ? 'data' : 'create';
+  const search = document.getElementById('positions-table-search');
+  if (search) search.value = '';
+  renderPositionsTableModal();
+  const modal = document.getElementById('modal-positions-table');
+  if (modal) modal.style.display = 'flex';
+}
+
+function clearPositionsTableSearch() {
+  const search = document.getElementById('positions-table-search');
+  if (!search) return;
+  search.value = '';
+  renderPositionsTableModal();
+  if (typeof search.focus === 'function') search.focus();
+}
+
+function refreshPositionsTableIfOpen() {
+  if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+  const modal = document.getElementById('modal-positions-table');
+  if (modal && modal.style && modal.style.display === 'flex') {
+    renderPositionsTableModal();
+  }
+}
+
+function addPositionFromTableModal() {
+  const search = document.getElementById('positions-table-search');
+  if (search) search.value = '';
+  if (_positionsTableScope === 'data') addDataDetailRow();
+  else addDetailRow();
+  renderPositionsTableModal();
+  const tbody = document.getElementById('positions-big-tbody');
+  if (!tbody || !tbody.querySelectorAll) return;
+  const rows = tbody.querySelectorAll('tr');
+  const lastRow = rows[rows.length - 1];
+  const nameInput = lastRow && lastRow.querySelector ? lastRow.querySelector('.pt-name') : null;
+  if (nameInput && typeof nameInput.focus === 'function') nameInput.focus();
+}
+
+function renderPositionsTableModal() {
+  if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+  const key = _positionsTableScope === 'data' ? 'data' : 'create';
+  const scope = getPosScopeConfig(key);
+  const container = document.getElementById(scope.containerId);
+  const thead = document.getElementById('positions-big-thead');
+  const tbody = document.getElementById('positions-big-tbody');
+  if (!container || !thead || !tbody) return;
+
+  const isCreate = key === 'create';
+  const cards = Array.prototype.slice.call(container.querySelectorAll(scope.cardSelector));
+  const searchEl = document.getElementById('positions-table-search');
+  const clearEl = document.getElementById('positions-table-search-clear');
+  const countEl = document.getElementById('positions-table-filter-count');
+  const query = searchEl ? String(searchEl.value || '').trim() : '';
+  if (clearEl) clearEl.hidden = !query;
+
+  const esc =
+    typeof escapeHtml === 'function'
+      ? escapeHtml
+      : function (v) {
+          return v === undefined || v === null ? '' : String(v);
+        };
+
+  thead.innerHTML =
+    '<tr>' +
+    '<th style="width:48px">№</th>' +
+    '<th style="min-width:220px">Наименование' +
+    (isCreate ? '' : ' *') +
+    '</th>' +
+    '<th style="min-width:150px">Цель</th>' +
+    '<th style="width:120px">Цена с НДС</th>' +
+    '<th style="width:92px">Кол-во</th>' +
+    '<th style="width:110px; text-align:right">Сумма</th>' +
+    '<th style="min-width:140px">Поставщик</th>' +
+    '<th style="width:120px">Артикул</th>' +
+    '<th style="min-width:140px">Примечание</th>' +
+    '<th style="min-width:210px">Ссылка</th>' +
+    '<th style="width:68px; text-align:right">Действ.</th>' +
+    '</tr>';
+
+  tbody.innerHTML = '';
+  const visible = [];
+  cards.forEach(function (card, idx) {
+    if (posMatchesQuery(card, key, query, idx)) visible.push({ card: card, idx: idx });
+  });
+
+  if (countEl) {
+    countEl.textContent = query
+      ? visible.length + ' из ' + cards.length + ' поз.'
+      : formatPositionCount(cards.length);
+  }
+  updatePositionsTableHeaderTotals(cards, key);
+
+  if (!visible.length) {
+    const emptyTr = document.createElement('tr');
+    emptyTr.innerHTML =
+      '<td colspan="11" class="positions-big-table__empty">' +
+      (cards.length
+        ? 'Ничего не найдено по запросу «' + esc(query) + '».'
+        : 'Пока нет добавленных позиций. Нажмите «Добавить позицию» выше.') +
+      '</td>';
+    tbody.appendChild(emptyTr);
+    return;
+  }
+
+  visible.forEach(function (entry) {
+    const card = entry.card;
+    const idx = entry.idx;
+    const tr = document.createElement('tr');
+    const sumVal = computeTableCardSum(card, scope);
+    const linkVal = readCardField(card, scope.fields.link).trim();
+
+    tr.innerHTML =
+      '<td class="positions-big-table__num"><button type="button" class="positions-big-table__jump" title="Открыть в карточке">' +
+      (idx + 1) +
+      '</button></td>' +
+      '<td><input type="text" class="pt-name" value="' +
+      esc(readCardField(card, scope.fields.name)) +
+      '" placeholder="Что закупаем"></td>' +
+      '<td><input type="text" class="pt-purpose" value="' +
+      esc(readCardField(card, scope.fields.purpose)) +
+      '" placeholder="Для чего закупается"></td>' +
+      '<td><input type="number" class="pt-price" step="0.01" min="0" value="' +
+      esc(readCardField(card, scope.fields.price)) +
+      '" placeholder="0"></td>' +
+      '<td><input type="number" class="pt-qty" step="1" min="0" value="' +
+      esc(readCardField(card, scope.fields.qty)) +
+      '" placeholder="0"></td>' +
+      '<td class="positions-big-table__sum pt-sum">' +
+      esc(formatTableMoney(sumVal)) +
+      '</td>' +
+      '<td><input type="text" class="pt-supplier" value="' +
+      esc(readCardField(card, scope.fields.supplier)) +
+      '" placeholder="Поставщик"></td>' +
+      '<td><input type="text" class="pt-article" value="' +
+      esc(readCardField(card, scope.fields.article)) +
+      '" placeholder="Артикул"></td>' +
+      '<td><input type="text" class="pt-note" value="' +
+      esc(readCardField(card, scope.fields.note)) +
+      '" placeholder="Примечание"></td>' +
+      '<td><div class="positions-big-table__link-wrap">' +
+      '<input type="url" class="pt-link" value="' +
+      esc(linkVal) +
+      '" placeholder="https://...">' +
+      '<button type="button" class="btn-icon-link pt-open-link ' +
+      (linkVal ? 'has-link' : '') +
+      '" title="' +
+      (linkVal ? 'Открыть ссылку' : 'Ссылка не добавлена') +
+      '" data-url="' +
+      esc(linkVal) +
+      '" ' +
+      (linkVal ? '' : 'disabled') +
+      '>' +
+      ICON_OPEN_LINK +
+      '</button>' +
+      '<button type="button" class="capture-icon-btn pt-ai-link" title="Ссылка / ИИ-разбор">' +
+      ICON_PENCIL +
+      '</button>' +
+      '</div></td>' +
+      '<td class="positions-big-table__actions"><button type="button" class="btn-remove-row pt-del" title="Удалить позицию">&times;</button></td>';
+
+    const sumCell = tr.querySelector('.pt-sum');
+    const bindField = function (cls, fieldKey) {
+      const inp = tr.querySelector(cls);
+      if (!inp) return;
+      inp.addEventListener('input', function () {
+        syncTableInputToCard(card, key, fieldKey, inp.value, sumCell, cards);
+        if (fieldKey === 'link') {
+          const ob = tr.querySelector('.pt-open-link');
+          const trimmed = String(inp.value || '').trim();
+          if (ob) {
+            ob.disabled = !trimmed;
+            ob.dataset.url = trimmed;
+            ob.classList.toggle('has-link', !!trimmed);
+            ob.title = trimmed ? 'Открыть ссылку' : 'Ссылка не добавлена';
+          }
+        }
+      });
+    };
+
+    bindField('.pt-name', 'name');
+    bindField('.pt-purpose', 'purpose');
+    bindField('.pt-price', 'price');
+    bindField('.pt-qty', 'qty');
+    bindField('.pt-supplier', 'supplier');
+    bindField('.pt-article', 'article');
+    bindField('.pt-note', 'note');
+    bindField('.pt-link', 'link');
+
+    const jumpBtn = tr.querySelector('.positions-big-table__jump');
+    if (jumpBtn) {
+      jumpBtn.addEventListener('click', function () {
+        focusPositionCard(key, idx);
+        if (typeof window.closeModal === 'function') window.closeModal('modal-positions-table');
+      });
+    }
+
+    const openLinkBtn = tr.querySelector('.pt-open-link');
+    if (openLinkBtn) {
+      openLinkBtn.addEventListener('click', function () {
+        openLink(openLinkBtn);
+      });
+    }
+
+    const aiBtn = tr.querySelector('.pt-ai-link');
+    if (aiBtn) {
+      aiBtn.addEventListener('click', function () {
+        if (typeof window.openAiParseModal === 'function') window.openAiParseModal(card);
+      });
+    }
+
+    const delBtn = tr.querySelector('.pt-del');
+    if (delBtn) {
+      delBtn.addEventListener('click', function () {
+        if (key === 'data') {
+          const origDel = card.querySelector('.pos-del');
+          if (origDel) removeDataRow(origDel);
+        } else {
+          const origDel = card.querySelector('.pos-del');
+          if (origDel) removeDetailRow(origDel);
+        }
+        renderPositionsTableModal();
+      });
+    }
+
+    tbody.appendChild(tr);
+  });
+}
+
 window.renderEmptyState = renderEmptyState;
 window.removeDetailRow = removeDetailRow;
 window.updatePositionNumbers = updatePositionNumbers;
@@ -632,6 +1338,10 @@ window.addDetailRow = addDetailRow;
 window.calculateRowTotal = calculateRowTotal;
 window.calculateAllTotals = calculateAllTotals;
 window.updateHeaderSum = updateHeaderSum;
+window.updateDataToggleAllBtnState = updateDataToggleAllBtnState;
+window.toggleAllDataPositions = toggleAllDataPositions;
+window.setActiveDataPosCard = setActiveDataPosCard;
+window.bindDataPosActiveObserver = bindDataPosActiveObserver;
 window.addDataDetailRow = addDataDetailRow;
 window.dataDetailRowHtml = dataDetailRowHtml;
 window.autoGrowDataName = autoGrowDataName;
@@ -653,3 +1363,14 @@ window.computeDataRowTotal = computeDataRowTotal;
 window.updateFileName = updateFileName;
 window.openLink = openLink;
 window.initResizableTable = initResizableTable;
+window.posMatchesQuery = posMatchesQuery;
+window.syncPositionScopeView = syncPositionScopeView;
+window.stepPositionScope = stepPositionScope;
+window.onPosSearchInput = onPosSearchInput;
+window.clearPosSearch = clearPosSearch;
+window.focusPositionCard = focusPositionCard;
+window.openPositionsTableModal = openPositionsTableModal;
+window.renderPositionsTableModal = renderPositionsTableModal;
+window.clearPositionsTableSearch = clearPositionsTableSearch;
+window.addPositionFromTableModal = addPositionFromTableModal;
+window.refreshPositionsTableIfOpen = refreshPositionsTableIfOpen;

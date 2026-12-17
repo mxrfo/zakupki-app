@@ -278,6 +278,7 @@
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  white-space: nowrap;
   color: var(--ink);
   transition:
     background-color var(--dur-base) ease,
@@ -293,6 +294,18 @@
 
 .pm-menu__item:hover {
   background: rgba(20, 20, 20, 0.05);
+}
+
+.pm-menu__item.is-info {
+  color: #1e3a8a;
+}
+
+.pm-menu__item.is-info svg {
+  color: #2563eb;
+}
+
+.pm-menu__item.is-info:hover {
+  background: rgba(37, 99, 235, 0.1);
 }
 
 .pm-menu__item.is-danger {
@@ -460,6 +473,59 @@
   white-space: nowrap;
 }
 
+.pm-delivery-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid color-mix(in srgb, var(--st-delivery) 88%, var(--ink));
+  background: color-mix(in srgb, var(--st-delivery) 7%, var(--surface));
+}
+
+.pm-delivery-bar.is-arrived {
+  border-left-color: var(--st-done);
+  background: color-mix(in srgb, var(--st-done) 7%, var(--surface));
+}
+
+.pm-delivery-bar__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink);
+}
+
+.pm-delivery-bar__head svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: color-mix(in srgb, var(--st-delivery) 88%, var(--ink));
+}
+
+.pm-delivery-bar.is-arrived .pm-delivery-bar__head svg {
+  color: var(--st-done);
+}
+
+.pm-delivery-bar__status {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.pm-delivery-bar__date {
+  margin-left: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pm-delivery-bar__place {
+  font-size: var(--text-xs);
+  color: var(--ink-dim);
+  line-height: 1.4;
+}
+
 .pm-hero__warning {
   display: flex;
   align-items: flex-start;
@@ -498,12 +564,14 @@
 
 .pm-badge--danger {
   color: var(--danger);
-  background: rgba(214, 40, 40, 0.06);
+  border-color: color-mix(in srgb, var(--danger) 42%, var(--line-strong));
+  background: var(--surface-elevated);
 }
 
 .pm-badge--soon {
   color: var(--warning-title);
-  background: rgba(255, 109, 0, 0.08);
+  border-color: color-mix(in srgb, var(--st-04) 48%, var(--line-strong));
+  background: var(--surface-elevated);
 }
 
 .pm-badge--muted {
@@ -1320,6 +1388,12 @@
   cursor: not-allowed;
 }
 
+.drawer-action:disabled:hover {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+}
+
 .drawer-action:disabled:active {
   transform: none;
 }
@@ -1365,13 +1439,13 @@
 }
 
 .drawer-action--stage {
-  border-color: color-mix(in srgb, var(--stage-color, var(--ink)) 62%, var(--line-strong));
-  background: color-mix(in srgb, var(--stage-color, var(--ink)) 14%, var(--surface));
+  border-color: var(--line-strong);
+  background: transparent;
   color: var(--ink);
 }
 
 .drawer-action--stage svg {
-  color: color-mix(in srgb, var(--stage-color, var(--ink)) 78%, var(--ink));
+  color: color-mix(in srgb, var(--stage-color, var(--ink)) 88%, var(--ink));
 }
 
 .drawer-action--stage:hover {
@@ -1384,10 +1458,10 @@
   color: color-mix(in srgb, var(--stage-color, var(--ink)) 95%, var(--ink));
 }
 
-/* Аналог .purchase-card__btn--stage-soft: нейтральная рамка, иконка цвета стадии. */
+/* Единый фон покоя (transparent), как у approve/reject/rework/info; цвет — на иконке и hover. */
 .drawer-action--stage-quiet {
   border-color: var(--line-strong);
-  background: var(--surface-elevated);
+  background: transparent;
   color: var(--ink);
 }
 
@@ -1503,6 +1577,44 @@
 }
 
 /* ── Адаптив ──────────────────────────────────────────── */
+
+@media (max-width: 1024px) {
+  .purchase-modal[id="modal-view"] .purchase-modal__dialog {
+    max-width: min(510px, 88vw);
+  }
+}
+
+@media (max-height: 780px) {
+  .purchase-modal[id="modal-view"] .purchase-modal__header {
+    padding: 10px 14px 9px;
+  }
+
+  .purchase-modal[id="modal-view"] .purchase-modal__body {
+    padding: 12px 14px;
+  }
+
+  .purchase-modal__content {
+    gap: 12px;
+  }
+
+  .pm-kpi__cell {
+    padding: 9px 10px;
+    gap: 3px;
+  }
+
+  .pm-hero {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+
+  .pm-hero__title {
+    font-size: 16px;
+  }
+
+  .purchase-modal[id="modal-view"] .purchase-modal__footer {
+    padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+}
 
 @media (max-width: 639px) {
   .purchase-modal[id="modal-view"] {

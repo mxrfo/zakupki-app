@@ -779,7 +779,7 @@ test('stepSpawnT settles to 1 idle-safely and stepAdaptiveRatio recovers upward'
   const recovered = stepAdaptiveRatio(lowered, 1.5, 0.014);
   assert.ok(recovered > lowered && recovered <= 1.5, 'smooth frames recover pixelRatio');
 
-  // applySlotFade переводит полностью видимый бокс в opaque pass (early-Z) и обратно при fade < 1.
+  // applySlotFade переводит полностью видимый бокс в opaque pass и сохраняет depthWrite=true при fade < 1 (без X-ray просвечивания).
   const mat = { opacity: 1, transparent: true, depthWrite: false };
   const cassette = { fadeMats: [mat], lastFadeOpacity: 0.5 };
   applySlotFade(cassette, 1);
@@ -787,7 +787,7 @@ test('stepSpawnT settles to 1 idle-safely and stepAdaptiveRatio recovers upward'
   assert.equal(mat.depthWrite, true);
   applySlotFade(cassette, 0.4);
   assert.equal(mat.transparent, true);
-  assert.equal(mat.depthWrite, false);
+  assert.equal(mat.depthWrite, true);
 });
 
 test('LOD makePartBox simplifies tiny bevels on lowDetail and syncCassettes defers hidden OLED redraws', () => {

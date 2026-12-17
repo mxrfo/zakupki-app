@@ -132,9 +132,10 @@ window.openModal = openModal;
  */
 document.addEventListener('keydown', function (e) {
   if (e.key !== 'Tab') return;
+  // Фокус держим в верхней открытой модалке (последняя в DOM), как и для Escape ниже.
   var openOverlay = null;
   var overlays = document.querySelectorAll('.modal-overlay');
-  for (var i = 0; i < overlays.length; i++) {
+  for (var i = overlays.length - 1; i >= 0; i--) {
     if (overlays[i].style.display === 'flex') {
       openOverlay = overlays[i];
       break;

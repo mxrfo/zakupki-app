@@ -255,3 +255,23 @@ test('детализация обёрнута в отдельный блок с 
   assert.equal(decl.padding, '12px');
   assert.match(viewSource, /<section class="pm-section pm-details"/);
 });
+
+test('2D-карточка переносит кнопки действий без горизонтального скролла и обрезки', () => {
+  const row = firstDeclarations(cardsSource, '.purchase-card__actions');
+  const main = firstDeclarations(cardsSource, '.purchase-card__actions-main');
+  assert.equal(row['flex-wrap'], 'wrap');
+  assert.equal(main['flex-wrap'], 'wrap');
+  assert.equal(main['overflow-x'], undefined);
+});
+
+test('drawer: единый фон семантических кнопок, без дубля счёта и без счётчика 03/04', () => {
+  assert.equal(firstDeclarations(cssSource, '.drawer-action').background, 'transparent');
+  assert.equal(firstDeclarations(cssSource, '.drawer-action--stage').background, 'transparent');
+  assert.equal(
+    firstDeclarations(cssSource, '.drawer-action--stage-quiet').background,
+    'transparent',
+  );
+  const actionsBody = extractFunction(viewSource, 'renderViewActions', 'renderStageRoute');
+  assert.match(actionsBody, /invoiceUrl:\s*''/);
+  assert.doesNotMatch(viewSource, /function ensureViewHeaderNav/);
+});

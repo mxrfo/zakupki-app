@@ -42,18 +42,27 @@ function openDataModal(id) {
     parseAmount(item[actualFields.amountDelivery]) || '';
   const tbody = document.getElementById('data-detail-tbody');
   tbody.innerHTML = '';
+  if (tbody.dataset) tbody.dataset.currentPos = '0';
+  const dataSearchEl = document.getElementById('data-pos-search');
+  if (dataSearchEl) dataSearchEl.value = '';
+  const dataDetailsEl = document.getElementById('data-details');
+  if (dataDetailsEl) dataDetailsEl.open = true;
   const names = item[actualFields.detailName] || [];
   const purposes = item[actualFields.detailPurpose] || [];
   const prices = item[actualFields.detailPrice] || [];
   const qtys = item[actualFields.detailQty] || [];
   const links = item[actualFields.detailLink] || [];
   const suppliers = item[actualFields.detailSupplier] || [];
+  const articles = actualFields.detailArticle ? item[actualFields.detailArticle] || [] : [];
+  const notes = actualFields.detailNote ? item[actualFields.detailNote] || [] : [];
   const arrN = Array.isArray(names) ? names : names ? [names] : [];
   const arrP = Array.isArray(purposes) ? purposes : purposes ? [purposes] : [];
   const arrPr = Array.isArray(prices) ? prices : prices ? [prices] : [];
   const arrQ = Array.isArray(qtys) ? qtys : qtys ? [qtys] : [];
   const arrL = Array.isArray(links) ? links : links ? [links] : [];
   const arrS = Array.isArray(suppliers) ? suppliers : suppliers ? [suppliers] : [];
+  const arrArt = Array.isArray(articles) ? articles : articles ? [articles] : [];
+  const arrNote = Array.isArray(notes) ? notes : notes ? [notes] : [];
   // ✅ FIX: maxLen должен учитывать все массивы, чтобы не потерять данные (например, цену без имени)
   const maxLen = Math.max(
     arrN.length,
@@ -62,9 +71,11 @@ function openDataModal(id) {
     arrQ.length,
     arrL.length,
     arrS.length,
+    arrArt.length,
+    arrNote.length,
     1,
   );
-  const hasDetailData = [arrN, arrP, arrPr, arrQ, arrL, arrS].some(function (arr) {
+  const hasDetailData = [arrN, arrP, arrPr, arrQ, arrL, arrS, arrArt, arrNote].some(function (arr) {
     return arr.some(function (v) {
       return v !== undefined && v !== null && String(v).trim() !== '';
     });
@@ -79,6 +90,10 @@ function openDataModal(id) {
     const qtyRaw = arrQ[i] === undefined || arrQ[i] === null ? '' : String(arrQ[i]).trim();
     const linkRaw = arrL[i] === undefined || arrL[i] === null ? '' : String(arrL[i]).trim();
     const supplierRaw = arrS[i] === undefined || arrS[i] === null ? '' : String(arrS[i]).trim();
+    const articleRaw =
+      arrArt[i] === undefined || arrArt[i] === null ? '' : String(arrArt[i]).trim();
+    const noteRaw =
+      arrNote[i] === undefined || arrNote[i] === null ? '' : String(arrNote[i]).trim();
     if (
       hasDetailData &&
       !nameRaw &&
@@ -86,12 +101,22 @@ function openDataModal(id) {
       !priceRaw &&
       !qtyRaw &&
       !linkRaw &&
-      !supplierRaw
+      !supplierRaw &&
+      !articleRaw &&
+      !noteRaw
     ) {
       continue;
     }
     rowNo++;
-    const tr = document.createElement('tr');
+    const isLegacyTable = tbody.tagName === 'TBODY';
+    const card = document.createElement(isLegacyTable ? 'tr' : 'details');
+    if (!isLegacyTable) {
+      card.className = 'pos-card data-pos-card';
+      card.open = true;
+      if (typeof window.updateDataToggleAllBtnState === 'function') {
+        card.addEventListener('toggle', window.updateDataToggleAllBtnState);
+      }
+    }
     const pres = window.parseDataAmountInput(priceRaw);
     const qres = window.parseDataAmountInput(qtyRaw);
     const totalOk = pres.ok && qres.ok;
@@ -99,7 +124,7 @@ function openDataModal(id) {
     const priceVal = !pres.ok ? priceRaw : pres.ok && pres.value !== null ? String(pres.value) : '';
     const qtyVal = !qres.ok ? qtyRaw : qres.ok && qres.value !== null ? String(qres.value) : '';
     // ✅ FIX: XSS — экранирование всех полей перед вставкой в innerHTML
-    tr.innerHTML = window.dataDetailRowHtml({
+    card.innerHTML = window.dataDetailRowHtml({
       index: rowNo,
       name: arrN[i] || '',
       purpose: arrP[i] || '',
@@ -107,11 +132,25 @@ function openDataModal(id) {
       qty: qtyVal,
       total: totalVal !== null && totalVal > 0 ? totalVal : '',
       supplier: arrS[i] || '',
+      article: arrArt[i] || '',
+      note: arrNote[i] || '',
       link: arrL[i] || '',
     });
     // Ссылку в строке рисует собственный link-cell; декоратор ai-parser не нужен.
-    tr.dataset.aiDecorated = '1';
-    tbody.appendChild(tr);
+    card.dataset.aiDecorated = '1';
+    tbody.appendChild(card);
+  }
+  if (typeof window.updateDataToggleAllBtnState === 'function') {
+    window.updateDataToggleAllBtnState();
+  }
+  if (typeof window.bindDataPosActiveObserver === 'function') {
+    window.bindDataPosActiveObserver();
+  }
+  if (typeof window.syncPositionScopeView === 'function') {
+    window.syncPositionScopeView('data');
+  } else if (typeof window.setActiveDataPosCard === 'function') {
+    const firstCard = tbody.querySelector('.data-pos-card');
+    window.setActiveDataPosCard(firstCard || null);
   }
   // Σ строк синхронизируется с data-amount-product; сводка обновляется.
   // Если детализации нет (только пустая строка) — сохраняем уже подставленную сумму.
@@ -128,29 +167,30 @@ function openDataModal(id) {
     if (modalTitle) modalTitle.innerText = 'Редактирование данных (согласование)';
     if (submitBtn) {
       submitBtn.innerText = 'Сохранить изменения';
-      submitBtn.className = 'btn btn-primary';
+      submitBtn.className = 'btn nova-rainbow-hover';
     }
     if (draftBtn) draftBtn.innerText = 'Сохранить черновик';
   } else if (stName.includes('корректировк')) {
     if (modalTitle) modalTitle.innerText = 'Корректировка данных';
     if (submitBtn) {
       submitBtn.innerText = 'Отправить на согласование';
-      submitBtn.className = 'btn btn-primary';
+      submitBtn.className = 'btn nova-rainbow-hover';
     }
     if (draftBtn) draftBtn.innerText = 'Сохранить';
   } else {
     if (modalTitle) modalTitle.innerText = 'Сбор данных и расчёт';
     if (submitBtn) {
       submitBtn.innerText = 'Отправить на согласование';
-      submitBtn.className = 'btn btn-primary';
+      submitBtn.className = 'btn nova-rainbow-hover';
     }
     if (draftBtn) draftBtn.innerText = 'Сохранить';
   }
   const modal = document.querySelector('#modal-data .modal');
   if (modal) modal.style.setProperty('--data-stage-color', stage ? stage.color : '#64748b');
+  if (typeof window.updateCaptureBridgeStatus === 'function') window.updateCaptureBridgeStatus();
   document.getElementById('modal-data').style.display = 'flex';
   setTimeout(function () {
-    initResizableTable('data-detail-table');
+    if (document.getElementById('data-detail-table')) initResizableTable('data-detail-table');
     if (typeof window.autoGrowDataName === 'function') {
       const nameEls = document.querySelectorAll('#data-detail-tbody .data-det-name');
       if (nameEls && typeof nameEls.forEach === 'function') {
@@ -184,7 +224,9 @@ function buildDataDraftFields(payload) {
     arrPrices = [],
     arrQtys = [],
     arrLinks = [],
-    arrSuppliers = [];
+    arrSuppliers = [],
+    arrArticles = [],
+    arrNotes = [];
   let hasDetails = false;
   rows.forEach(function (row) {
     const r = row || {};
@@ -194,7 +236,9 @@ function buildDataDraftFields(payload) {
     const q = String(r.qty || '').trim();
     const l = String(r.link || '').trim();
     const s = String(r.supplier || '').trim();
-    if (n || purpose || pr || q || l || s) {
+    const art = String(r.article || '').trim();
+    const note = String(r.note || '').trim();
+    if (n || purpose || pr || q || l || s || art || note) {
       const parsedPrice = parseDataDraftAmount(pr);
       const safePrice = parsedPrice.ok && parsedPrice.value !== null ? parsedPrice.value : 0;
       arrNames.push(n);
@@ -203,6 +247,8 @@ function buildDataDraftFields(payload) {
       arrQtys.push(q);
       arrLinks.push(l);
       arrSuppliers.push(s);
+      if (actualFields.detailArticle) arrArticles.push(art);
+      if (actualFields.detailNote) arrNotes.push(note);
       hasDetails = true;
     }
   });
@@ -215,6 +261,14 @@ function buildDataDraftFields(payload) {
     typeof fieldDefs !== 'undefined' &&
     fieldDefs[supplierField]
   );
+  const articleField = actualFields.detailArticle;
+  const canSaveArticle = !!(
+    articleField &&
+    typeof fieldDefs !== 'undefined' &&
+    fieldDefs[articleField]
+  );
+  const noteField = actualFields.detailNote;
+  const canSaveNote = !!(noteField && typeof fieldDefs !== 'undefined' && fieldDefs[noteField]);
   if (hasDetails) {
     fields[actualFields.detailName] = arrNames;
     fields[actualFields.detailPurpose] = arrPurposes;
@@ -222,6 +276,8 @@ function buildDataDraftFields(payload) {
     fields[actualFields.detailQty] = arrQtys;
     fields[actualFields.detailLink] = arrLinks;
     if (canSaveSupplier) fields[supplierField] = arrSuppliers;
+    if (canSaveArticle && arrArticles.length) fields[articleField] = arrArticles;
+    if (canSaveNote && arrNotes.length) fields[noteField] = arrNotes;
   } else {
     fields[actualFields.detailName] = [];
     fields[actualFields.detailPurpose] = [];
@@ -229,6 +285,8 @@ function buildDataDraftFields(payload) {
     fields[actualFields.detailQty] = [];
     fields[actualFields.detailLink] = [];
     if (canSaveSupplier) fields[supplierField] = [];
+    if (canSaveArticle) fields[articleField] = [];
+    if (canSaveNote) fields[noteField] = [];
   }
   return fields;
 }
@@ -237,7 +295,9 @@ function collectDataModalRows() {
   if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') {
     return [];
   }
-  const nodes = document.querySelectorAll('#data-detail-tbody tr');
+  const nodes = document.querySelectorAll(
+    '#data-detail-tbody .data-pos-card, #data-detail-tbody tr',
+  );
   const read = function (tr, sel) {
     const el = tr && tr.querySelector ? tr.querySelector(sel) : null;
     return el ? String(el.value || '').trim() : '';
@@ -250,6 +310,8 @@ function collectDataModalRows() {
       qty: read(tr, '.data-det-qty'),
       link: read(tr, '.data-det-link'),
       supplier: read(tr, '.data-det-supplier'),
+      article: read(tr, '.data-det-article'),
+      note: read(tr, '.data-det-note'),
     };
   });
 }
@@ -294,7 +356,17 @@ function saveDataDraft(e) {
   let filledIndex = 0;
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
-    if (!r.name && !r.purpose && !r.price && !r.qty && !r.link && !r.supplier) continue;
+    if (
+      !r.name &&
+      !r.purpose &&
+      !r.price &&
+      !r.qty &&
+      !r.link &&
+      !r.supplier &&
+      !r.article &&
+      !r.note
+    )
+      continue;
     filledIndex++;
     const priceCheck = parseDataDraftAmount(r.price);
     if (!priceCheck.ok) {
@@ -366,6 +438,21 @@ function saveDataDraft(e) {
         }
       }
       if (typeof logAction === 'function') logAction('Прогресс расчёта сохранён', 'success');
+      try {
+        if (typeof document.querySelectorAll === 'function') {
+          const capNodes = document.querySelectorAll('#data-detail-tbody [data-capture-id]');
+          const capIds = Array.prototype.map
+            .call(capNodes || [], function (node) {
+              return node && node.dataset && node.dataset.captureId
+                ? String(node.dataset.captureId).trim()
+                : '';
+            })
+            .filter(Boolean);
+          if (capIds.length && typeof window.clearCaptureIds === 'function') {
+            window.clearCaptureIds(capIds);
+          }
+        }
+      } catch (eCap) {}
       if (typeof showToast === 'function')
         showToast('Прогресс сохранён без отправки на согласование');
       if (typeof closeModal === 'function') closeModal('modal-data');

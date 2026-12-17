@@ -224,7 +224,8 @@ function getFileInfo(item, fileFieldCode) {
   if (!file) return null;
   const url = file.url || file.downloadUrl || '';
   const name = file.name || file.originalName || 'Файл';
-  return { url, name };
+  // urlMachine — REST-ссылка с токеном приложения: её можно читать из JS (просмотр счёта).
+  return { url, name, urlMachine: file.urlMachine || '', id: file.id || '' };
 }
 
 // Парсинг числовых значений (поддержка форматов 12.345,67 и 12,345.67)

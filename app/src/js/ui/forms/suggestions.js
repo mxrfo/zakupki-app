@@ -299,7 +299,10 @@ function fillCardFromSuggestion(card, rec) {
   if (rec.qty > 0) set('.det-qty', rec.qty);
   if (rec.supplier) set('.det-supplier', rec.supplier);
   if (rec.purpose) set('.det-purpose', rec.purpose);
-  if (rec.link) set('.det-link', rec.link);
+  if (rec.link) {
+    set('.det-link', rec.link);
+    if (typeof window.updateLinkBtnState === 'function') window.updateLinkBtnState(card);
+  }
   // ✅ После заполнения из подсказки — обновляем .filled
   if (typeof updateFilledState === 'function') updateFilledState(card);
 }
