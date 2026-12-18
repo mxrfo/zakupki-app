@@ -113,6 +113,7 @@ function simulateRole(role) {
     simulatedHeadDeptId = '';
   }
   checkUserRoles();
+  if (typeof window.syncCreateCatalogButtons === 'function') window.syncCreateCatalogButtons();
   render();
 }
 

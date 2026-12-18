@@ -34,10 +34,14 @@ const EXTENSION_BUNDLE_FILES = [
   'manifest.json',
   'background.js',
   'lib.js',
+  'parser.js',
   'popup.html',
   'popup.js',
-  'collector-code.js',
   'README.md',
+  'icons/icon16.png',
+  'icons/icon32.png',
+  'icons/icon48.png',
+  'icons/icon128.png',
 ];
 
 const BUILD_ID_FILE = 'src/js/core/config.js';
@@ -182,29 +186,7 @@ function injectApplicationJs(html, js) {
   throw new Error('В src/index.html не найден закрывающий тег </body>');
 }
 
-function buildExtensionZipBase64() {
-  if (!fs.existsSync(EXTENSION_DIR)) return Promise.resolve(null);
-  const manifestPath = path.join(EXTENSION_DIR, 'manifest.json');
-  if (!fs.existsSync(manifestPath)) return Promise.resolve(null);
-
-  let version = '';
-  try {
-    version = String(JSON.parse(fs.readFileSync(manifestPath, 'utf8')).version || '');
-  } catch (e) {
-    version = '';
-  }
-
-  const files = [];
-  for (const file of EXTENSION_BUNDLE_FILES) {
-    const fullPath = path.join(EXTENSION_DIR, file);
-    if (fs.existsSync(fullPath)) {
-      files.push({
-        path: file,
-        content: fs.readFileSync(fullPath, 'utf8'),
-      });
-    }
-  }
-
+function zipExtensionEntries(entries) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     const archive = archiver('zip', { zlib: { level: 9 } });
@@ -214,20 +196,70 @@ function buildExtensionZipBase64() {
     });
     archive.on('error', reject);
     archive.on('end', () => {
-      resolve({
-        version,
-        zipBase64: Buffer.concat(chunks).toString('base64'),
-        files,
-      });
+      resolve(Buffer.concat(chunks).toString('base64'));
     });
-    for (const file of EXTENSION_BUNDLE_FILES) {
-      const fullPath = path.join(EXTENSION_DIR, file);
-      if (fs.existsSync(fullPath)) {
-        archive.file(fullPath, { name: file, date: FIXED_ENTRY_DATE });
-      }
+    for (const entry of entries) {
+      archive.append(entry.content, { name: entry.name, date: FIXED_ENTRY_DATE });
     }
     archive.finalize().catch(reject);
   });
+}
+
+async function buildExtensionZipBase64() {
+  if (!fs.existsSync(EXTENSION_DIR)) return null;
+  const manifestPath = path.join(EXTENSION_DIR, 'manifest.json');
+  if (!fs.existsSync(manifestPath)) return null;
+
+  let version = '';
+  try {
+    version = String(JSON.parse(fs.readFileSync(manifestPath, 'utf8')).version || '');
+  } catch (e) {
+    version = '';
+  }
+
+  const files = [];
+  const rawZipEntries = [];
+  for (const file of EXTENSION_BUNDLE_FILES) {
+    const fullPath = path.join(EXTENSION_DIR, file);
+    if (!fs.existsSync(fullPath)) continue;
+    const isBinary = /\.png$/i.test(file);
+    if (isBinary) {
+      const buf = fs.readFileSync(fullPath);
+      files.push({
+        path: file,
+        content: buf.toString('base64'),
+        encoding: 'base64',
+      });
+      rawZipEntries.push({ name: file, content: buf });
+    } else {
+      const text = fs.readFileSync(fullPath, 'utf8');
+      files.push({
+        path: file,
+        content: text,
+      });
+      rawZipEntries.push({ name: file, content: text });
+    }
+  }
+
+  const zipBase64 = await zipExtensionEntries(rawZipEntries);
+
+  let firefoxZipBase64 = '';
+  const firefoxManifestPath = path.join(EXTENSION_DIR, 'manifest.firefox.json');
+  if (fs.existsSync(firefoxManifestPath)) {
+    const firefoxManifest = fs.readFileSync(firefoxManifestPath, 'utf8');
+    const firefoxEntries = rawZipEntries.map((entry) => ({
+      name: entry.name,
+      content: entry.name === 'manifest.json' ? firefoxManifest : entry.content,
+    }));
+    firefoxZipBase64 = await zipExtensionEntries(firefoxEntries);
+  }
+
+  return {
+    version,
+    zipBase64,
+    firefoxZipBase64,
+    files,
+  };
 }
 
 function createZip() {

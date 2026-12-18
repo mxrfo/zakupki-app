@@ -365,6 +365,16 @@ var novaStageFilter = '';
         'info',
         'openActionModal(' + safeId + ", 'send_to_work')",
       );
+    } else if (flags.isDraft) {
+      add(
+        'finish_draft',
+        'Черновик · шаг 3',
+        'edit',
+        'stage-quiet',
+        'openEditModal(' + safeId + ')',
+        false,
+        'Черновик: завершите 3-й этап оформления, чтобы разрешить отправку в работу',
+      );
     }
     if (flags.confirmReceipt) {
       add(

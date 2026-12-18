@@ -122,14 +122,15 @@
 }
 
 /* Подложка счётчика — сплошной светлый фон кнопок пейджера: на тёмно-синей
-   открытой крышке полупрозрачная подложка позволяла цифрам тонуть. */
+   открытой крышке полупрозрачная подложка позволяла цифрам тонуть.
+   Клик по счётчику открывает календарь всех закупок. */
 .stage-pager__status {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 52px;
+  min-width: 60px;
   height: 32px;
-  padding: 0 8px;
+  padding: 0 10px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-btn);
   background: var(--surface);
@@ -138,6 +139,13 @@
   color: var(--ink);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  cursor: pointer;
+}
+
+.stage-pager__status[aria-expanded="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
 }
 
 .stage-canvas-wrap {
@@ -599,6 +607,27 @@ body.nova-table-view .stage-viewport {
   }
   .action-dock__btn {
     padding: 0 8px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 479px) {
+  .stage-viewport__top {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .stage-pager {
+    margin-left: auto;
+  }
+  .stage-pager__btn {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 4px;
+  }
+  .stage-pager__status {
+    min-width: 44px;
+    height: 34px;
+    padding: 0 6px;
     font-size: 10px;
   }
 }

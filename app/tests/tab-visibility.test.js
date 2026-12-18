@@ -263,6 +263,19 @@ test('my requests: creation item offers send-to-work to its creator', () => {
   const rules = loadRules();
   const ctx = makeCtx('manager', 'Создание запроса');
   assert.equal(rules.purchaseActionFlags(makeItem(), ctx).sendToWork, true);
+  assert.equal(rules.purchaseActionFlags(makeItem(), ctx).isDraft, false);
+});
+
+test('my requests: draft item saved before step 3 blocks sendToWork until step 3 completes', () => {
+  const rules = loadRules();
+  const ctx = makeCtx('manager', 'Создание запроса', { tab: 'my_requests' });
+  const draftFlags = rules.purchaseActionFlags(makeItem({ xmlId: 'APP_PURCHASE_123_DRAFT' }), ctx);
+  assert.equal(draftFlags.isDraft, true);
+  assert.equal(draftFlags.sendToWork, false);
+
+  const completedFlags = rules.purchaseActionFlags(makeItem({ xmlId: 'APP_PURCHASE_123' }), ctx);
+  assert.equal(completedFlags.isDraft, false);
+  assert.equal(completedFlags.sendToWork, true);
 });
 
 test('my requests: delivery item offers confirm receipt to its creator and admin once arrived', () => {

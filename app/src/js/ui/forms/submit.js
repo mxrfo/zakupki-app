@@ -2,24 +2,31 @@
 
 function submitCreateRequest(e) {
   e.preventDefault();
+  const activeStep =
+    typeof window.getCreateStep === 'function'
+      ? Number(window.getCreateStep())
+      : typeof createStep !== 'undefined'
+        ? Number(createStep)
+        : 3;
+  const isDraftSave = activeStep < 3;
   if (!validateCreateStep(1)) {
     goCreateStep(1, 'back');
     return;
   }
-  if (!validateCreateStep(2)) {
+  if (!isDraftSave && typeof validateCreateStep === 'function' && !validateCreateStep(2)) {
     goCreateStep(2, 'back');
     return;
   }
   const btn = document.getElementById('btn-save-create');
   if (btn.disabled) return;
   btn.disabled = true;
-  btn.innerText = 'Создание...';
-  logAction('Начало создания запроса...', 'info');
+  btn.innerText = isDraftSave ? 'Сохранение черновика...' : 'Создание...';
+  logAction(isDraftSave ? 'Сохранение черновика закупки...' : 'Начало создания запроса...', 'info');
 
   const editId = document.getElementById('edit-item-id').value;
   const deadline = document.getElementById('create-deadline').value;
   const deptId = document.getElementById('create-dept').value;
-  const shortDesc = document.getElementById('create-short-desc').value;
+  const rawShortDesc = (document.getElementById('create-short-desc').value || '').trim();
   const amountProduct = document.getElementById('create-amount-product').value;
   const section = document.getElementById('create-section').value;
   const direction = document.getElementById('create-direction').value;
@@ -77,6 +84,8 @@ function submitCreateRequest(e) {
   const shortDept =
     settings.deptShortNames[deptId] || departments.find((d) => d.ID == deptId)?.NAME || 'Отдел';
   const dateStr = new Date().toLocaleDateString('ru-RU');
+  const firstItemName = arrNames.find((n) => Boolean(n && n.trim())) || '';
+  const shortDesc = rawShortDesc || firstItemName || combinedText || `Закупка от ${dateStr}`;
   const fields = {
     categoryId: currentCategoryId,
     [actualFields.shortDesc]: shortDesc,
@@ -116,7 +125,44 @@ function submitCreateRequest(e) {
 
   const restoreBtn = () => {
     btn.disabled = false;
-    btn.innerText = 'Сохранить';
+    btn.innerText = isDraftSave ? 'Сохранить черновик' : 'Сохранить';
+  };
+
+  const buildXmlId = (existingXml) => {
+    const cleanXml = String(existingXml || '')
+      .replace(/(?:^|_)DRAFT(?=_|$)/gi, '')
+      .replace(/^_+|_+$/g, '');
+    const fallbackBase =
+      (isTestMode ? 'TEST_APP_' : 'APP_PURCHASE_') +
+      Date.now() +
+      '_' +
+      Math.random().toString(36).slice(2, 8);
+    const base = cleanXml || fallbackBase;
+    return isDraftSave ? `${base}_DRAFT` : base;
+  };
+
+  const callB24 = (method, params, onDone) => {
+    if (typeof BX24 === 'undefined' || !BX24 || typeof BX24.callMethod !== 'function') {
+      restoreBtn();
+      logAction('Ошибка: BX24 не инициализирован', 'error');
+      showToast('Нет связи с Битрикс24. Обновите страницу.', 'error');
+      return;
+    }
+    try {
+      if (typeof bx24CallWithTimeout === 'function') {
+        bx24CallWithTimeout(method, params, (res, timeoutErr) => {
+          if (timeoutErr || !res) {
+            onDone(null, timeoutErr || 'empty');
+            return;
+          }
+          onDone(res, null);
+        });
+      } else {
+        BX24.callMethod(method, params, (res) => onDone(res, null));
+      }
+    } catch (err) {
+      onDone(null, err && err.message ? err.message : 'exception');
+    }
   };
 
   if (editId) {
@@ -125,17 +171,24 @@ function submitCreateRequest(e) {
       ? new Date(oldItem.createdTime).toLocaleDateString('ru-RU')
       : dateStr;
     fields.title = `Закупка №${editId} отделом ${shortDept} от ${createdDate}`;
-    BX24.callMethod(
+    fields.xmlId = buildXmlId(oldItem && oldItem.xmlId);
+    callB24(
       'crm.item.update',
       { entityTypeId: ENTITY_TYPE_ID, id: editId, fields: fields },
-      (res) => {
-        if (res.error()) {
-          logAction('Ошибка редактирования: ' + getApiErrorMessage(res), 'error');
-          showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
+      (res, err) => {
+        if (err || !res || (typeof res.error === 'function' && res.error())) {
+          const msg = err ? 'таймаут или ошибка связи с Битрикс24' : getApiErrorMessage(res);
+          logAction('Ошибка редактирования: ' + msg, 'error');
+          showToast('Ошибка: ' + msg, 'error');
           restoreBtn();
         } else {
-          logAction('Закупка обновлена', 'success');
-          showToast('Закупка обновлена');
+          logAction(isDraftSave ? 'Черновик закупки сохранён' : 'Закупка обновлена', 'success');
+          showToast(
+            isDraftSave
+              ? 'Черновик сохранён (чтобы отправить в работу, пройдите 3-й этап)'
+              : 'Закупка обновлена',
+            'success',
+          );
           closeModal('modal-create');
           invalidateSuggestions();
           restoreBtn();
@@ -145,10 +198,8 @@ function submitCreateRequest(e) {
     );
   } else {
     fields.title = `Закупка отделом ${shortDept} от ${dateStr}`;
-    // ✅ FIX: xmlId с рандомом для защиты от коллизий при параллельном создании
-    fields.xmlId = isTestMode
-      ? 'TEST_APP_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8)
-      : 'APP_PURCHASE_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    // ✅ FIX: xmlId с рандомом для защиты от коллизий при параллельном создании и флагом черновика
+    fields.xmlId = buildXmlId('');
 
     const captureIdsToClear = [];
     try {
@@ -167,13 +218,21 @@ function submitCreateRequest(e) {
     }
     window.__captureIdsToClear = captureIdsToClear.slice();
 
-    BX24.callMethod('crm.item.add', { entityTypeId: ENTITY_TYPE_ID, fields: fields }, (res) => {
-      if (res.error()) {
-        logAction('Ошибка создания: ' + getApiErrorMessage(res), 'error');
-        showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
+    callB24('crm.item.add', { entityTypeId: ENTITY_TYPE_ID, fields: fields }, (res, err) => {
+      if (err || !res || (typeof res.error === 'function' && res.error())) {
+        const msg = err ? 'таймаут или ошибка связи с Битрикс24' : getApiErrorMessage(res);
+        logAction('Ошибка создания: ' + msg, 'error');
+        showToast('Ошибка: ' + msg, 'error');
         restoreBtn();
       } else {
-        const newId = res.data().item.id;
+        const data = typeof res.data === 'function' ? res.data() : null;
+        const newId = data && data.item ? data.item.id : data && data.id;
+        if (!newId) {
+          logAction('Ошибка создания: сервер не вернул ID заявки', 'error');
+          showToast('Ошибка: не удалось получить номер созданной заявки', 'error');
+          restoreBtn();
+          return;
+        }
         const finalTitle = `Закупка №${newId} отделом ${shortDept} от ${dateStr}`;
         try {
           if (typeof window.finalizeSubmittedCaptures === 'function') {
@@ -186,13 +245,21 @@ function submitCreateRequest(e) {
         } catch (eClear) {
           // ignore clear failure; do not block create flow
         }
-        BX24.callMethod(
+        callB24(
           'crm.item.update',
           { entityTypeId: ENTITY_TYPE_ID, id: newId, fields: { title: finalTitle } },
           () => {
             restoreBtn();
-            logAction('Запрос создан ID: ' + newId, 'success');
-            showToast('Запрос создан');
+            logAction(
+              (isDraftSave ? 'Черновик создан ID: ' : 'Запрос создан ID: ') + newId,
+              'success',
+            );
+            showToast(
+              isDraftSave
+                ? 'Черновик сохранён (чтобы отправить в работу, пройдите 3-й этап)'
+                : 'Запрос создан',
+              'success',
+            );
             closeModal('modal-create');
             invalidateSuggestions();
             loadAllData();

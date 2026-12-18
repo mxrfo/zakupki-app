@@ -152,7 +152,7 @@ function saveSettingsInner() {
     });
   }
 
-  // Связи списков — только если контейнер отрендерен
+  // Связи списков и права каталога — только если вкладка отрендерена
   const dirDepChecks = document.querySelectorAll('.dir-dep-check');
   if (dirDepChecks.length > 0) {
     settings.listDependencies = {};
@@ -165,6 +165,11 @@ function saveSettingsInner() {
       }
     });
   }
+  const allowMgrCatalog = document.getElementById('set-allow-mgr-catalog');
+  if (allowMgrCatalog) {
+    settings.allowManagersCatalogCreate = Boolean(allowMgrCatalog.checked);
+  }
+  settings.catalogUpdatedAt = Date.now();
 
   // Маппинг полей CRM — только если отрендерен
   const mapSelects = document.querySelectorAll('.map-select');
@@ -187,6 +192,12 @@ function saveSettingsInner() {
   logAction('Сохранение настроек...', 'info');
   // saveSettingsToBoth определена в core/init.js (hoisted в глобальный scope)
   saveSettingsToBoth();
+  if (typeof window.pushCatalogSharedSettingsToWorker === 'function') {
+    window.pushCatalogSharedSettingsToWorker();
+  }
+  if (typeof window.syncCreateCatalogButtons === 'function') {
+    window.syncCreateCatalogButtons();
+  }
   if (typeof window.applyActualFieldsFromMapping === 'function')
     window.applyActualFieldsFromMapping();
   if (typeof render === 'function') render();

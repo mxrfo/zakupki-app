@@ -122,6 +122,16 @@ function openActionModal(id, type) {
     showToast('Неизвестный тип действия', 'error');
     return;
   }
+  if (type === 'send_to_work' && typeof items !== 'undefined' && Array.isArray(items)) {
+    const targetItem = items.find((i) => i.id == id);
+    if (targetItem && typeof isDraftPurchase === 'function' && isDraftPurchase(targetItem)) {
+      showToast(
+        'Нельзя отправить черновик в работу — сначала завершите 3-й этап сохранения',
+        'error',
+      );
+      return;
+    }
+  }
 
   const modalId = `modal-action-${type.replace(/_/g, '-')}`;
   const modal = document.getElementById(modalId);

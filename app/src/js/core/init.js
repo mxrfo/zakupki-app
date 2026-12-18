@@ -676,6 +676,9 @@ function init() {
           checkUserRoles();
           ensureCurrentUserInAllUsers();
           refreshUsersListInBackground();
+          if (typeof window.syncCatalogFromCrm === 'function') {
+            window.syncCatalogFromCrm({ notify: false }).catch(function () {});
+          }
           loadDataAfterAbsenceCheck();
           return;
         }
@@ -740,6 +743,9 @@ function init() {
               if (usersLoadWatchdog) clearInterval(usersLoadWatchdog);
               saveToCacheWithTimestamp();
               checkUserRoles();
+              if (typeof window.syncCatalogFromCrm === 'function') {
+                window.syncCatalogFromCrm({ notify: false }).catch(function () {});
+              }
               if (typeof window.renderUnavailableUsers === 'function')
                 window.renderUnavailableUsers();
               loadDataAfterAbsenceCheck();

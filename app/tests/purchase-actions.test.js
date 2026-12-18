@@ -318,10 +318,93 @@ test('админ-меню во всех видах используют един
   assert.match(renderSource, /function renderAdminMenuItem\(/);
   assert.match(renderSource, /renderAdminMenuItem\(\s*'edit',\s*'Редактировать'/);
   assert.match(renderSource, /renderAdminMenuItem\(\s*'undo-2',\s*'Откатить стадию'/);
+  assert.match(renderSource, /renderAdminMenuItem\(\s*'arrow-right',\s*'Сменить стадию'/);
   assert.match(renderSource, /renderAdminMenuItem\(\s*'send',\s*'Делегировать'/);
   assert.match(renderSource, /renderAdminMenuItem\(\s*'clock',\s*'Снять отложку'/);
   assert.match(renderSource, /renderAdminMenuItem\(\s*'trash',\s*'Удалить'/);
   assert.match(renderSource, /renderAdminMenuItem\(\s*'panel-right',\s*'Открыть детали'/);
+  assert.match(viewSource, /if \(isAdmin\)\s+entries\.push\(\{\s*action: 'change_stage'/);
   assert.match(sceneSource, /class="pm-menu__item/);
   assert.doesNotMatch(sceneSource, /action-dock__btn--icon[^"]*data-admin/);
+});
+
+test('changePurchaseStageSilent переводит закупку в любую стадию без уведомлений только для admin', () => {
+  const actionsSource = fs.readFileSync(
+    path.join(root, 'src', 'js', 'logic', 'actions.js'),
+    'utf8',
+  );
+  const start = actionsSource.indexOf('function changePurchaseStageSilent(');
+  assert.notEqual(start, -1, 'changePurchaseStageSilent should exist');
+  const bodyStart = actionsSource.indexOf('{', start);
+  let depth = 0;
+  let fnSrc = '';
+  for (let i = bodyStart; i < actionsSource.length; i += 1) {
+    if (actionsSource[i] === '{') depth += 1;
+    else if (actionsSource[i] === '}') {
+      depth -= 1;
+      if (depth === 0) {
+        fnSrc = actionsSource.slice(start, i + 1);
+        break;
+      }
+    }
+  }
+
+  const crmCalls = [];
+  const notifyCalls = [];
+  let loadAllCalls = 0;
+  const ctx = {
+    ENTITY_TYPE_ID: 1072,
+    currentRole: 'manager',
+    items: [{ id: 2071, stageId: 'DT1072_65:NEW' }],
+    spStages: {
+      'DT1072_65:NEW': { name: 'Создание запроса' },
+      'DT1072_65:SUCCESS': { name: 'Исполнен' },
+      'DT1072_65:PREPARATION': { name: 'Сбор данных и расчет' },
+    },
+    BX24: {
+      callMethod(method, params, cb) {
+        crmCalls.push({ method, params });
+        cb({ error: () => false });
+      },
+    },
+    reconcileStageCachesWithItems() {},
+    showToast() {},
+    logAction() {},
+    loadAllData() {
+      loadAllCalls += 1;
+    },
+    notifyAfterDecision() {
+      notifyCalls.push('notifyAfterDecision');
+    },
+    groupStatusNotify() {
+      notifyCalls.push('groupStatusNotify');
+    },
+    sendBotNotification() {
+      notifyCalls.push('sendBotNotification');
+    },
+  };
+
+  vm.runInNewContext(fnSrc, ctx);
+
+  let nonAdminOk = null;
+  ctx.changePurchaseStageSilent(2071, 'DT1072_65:SUCCESS', (ok) => {
+    nonAdminOk = ok;
+  });
+  assert.equal(nonAdminOk, false);
+  assert.equal(crmCalls.length, 0);
+
+  ctx.currentRole = 'admin';
+  let adminOk = null;
+  ctx.changePurchaseStageSilent(2071, 'DT1072_65:SUCCESS', (ok) => {
+    adminOk = ok;
+  });
+  assert.equal(adminOk, true);
+  assert.equal(crmCalls.length, 1);
+  assert.equal(crmCalls[0].method, 'crm.item.update');
+  assert.equal(crmCalls[0].params.entityTypeId, 1072);
+  assert.equal(crmCalls[0].params.id, 2071);
+  assert.equal(crmCalls[0].params.fields.stageId, 'DT1072_65:SUCCESS');
+  assert.equal(ctx.items[0].stageId, 'DT1072_65:SUCCESS');
+  assert.equal(notifyCalls.length, 0);
+  assert.equal(loadAllCalls, 1);
 });

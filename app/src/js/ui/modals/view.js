@@ -187,6 +187,8 @@ function renderViewMenu(item) {
     });
   else if (isAdmin && !stName.includes('создание'))
     entries.push({ action: 'rollback', label: 'Откатить стадию', icon: 'undo-2' });
+  if (isAdmin)
+    entries.push({ action: 'change_stage', label: 'Сменить стадию', icon: 'arrow-right' });
   if (canDelegate) entries.push({ action: 'delegate', label: 'Делегировать', icon: 'send' });
   if (isAdmin && isPostponed)
     entries.push({ action: 'unpostpone', label: 'Снять отложку', icon: 'clock' });
@@ -230,6 +232,7 @@ function runViewMenuAction(action, item) {
   if (action === 'edit') openEditModal(safeId);
   else if (action === 'rollback_send') rollbackSendToWork(safeId);
   else if (action === 'rollback') rollbackItem(safeId);
+  else if (action === 'change_stage') openStageModal(safeId);
   else if (action === 'delegate') openDelegateModal(safeId);
   else if (action === 'unpostpone') openActionModal(safeId, 'remove_postpone');
 }

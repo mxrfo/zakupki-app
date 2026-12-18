@@ -62,6 +62,8 @@ let settings = {
   visibleDepts: [],
   econDepts: [],
   listDependencies: {},
+  allowManagersCatalogCreate: false,
+  catalogUpdatedAt: 0,
   mapping: { ...DEFAULT_MAPPING },
   deadlineRedDays: 3,
   deadlineYellowDays: 7,

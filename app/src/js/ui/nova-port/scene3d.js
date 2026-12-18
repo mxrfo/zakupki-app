@@ -2581,6 +2581,17 @@
         step(1);
       });
     }
+    if (state.pagerCalEl) {
+      listen(state.pagerCalEl, 'click', function () {
+        if (
+          typeof window !== 'undefined' &&
+          window.NovaApp &&
+          typeof window.NovaApp.toggleCalendarPopover === 'function'
+        ) {
+          window.NovaApp.toggleCalendarPopover(state.pagerCalEl);
+        }
+      });
+    }
   }
 
   function ensureStagePager() {
@@ -2597,6 +2608,7 @@
         state.pagerEl = existing;
         state.pagerPrevEl = prevBtn;
         state.pagerNextEl = nextBtn;
+        state.pagerCalEl = existingStatus;
         state.pagerStatusEl = existingStatus;
         bindStagePager(existing);
         return existing;
@@ -2612,10 +2624,14 @@
     prev.className = 'stage-pager__btn stage-pager__btn--prev';
     prev.setAttribute('aria-label', 'Предыдущая закупка');
     prev.textContent = '‹';
-    var status = document.createElement('span');
-    status.className = 'stage-pager__status';
+    var status = document.createElement('button');
+    status.type = 'button';
+    status.className = 'stage-pager__btn stage-pager__status';
     status.id = 'nova-stage-pager-status';
     status.setAttribute('aria-live', 'polite');
+    status.setAttribute('aria-label', 'Календарь всех закупок');
+    status.setAttribute('aria-expanded', 'false');
+    status.title = 'Открыть календарь всех закупок';
     status.textContent = '00 / 00';
     var next = document.createElement('button');
     next.type = 'button';
@@ -2631,6 +2647,7 @@
     state.pagerEl = nav;
     state.pagerPrevEl = prev;
     state.pagerNextEl = next;
+    state.pagerCalEl = status;
     state.pagerStatusEl = status;
     bindStagePager(nav);
     return nav;
@@ -2645,6 +2662,7 @@
     pager.hidden = info.hidden;
     if (state.pagerPrevEl) state.pagerPrevEl.disabled = info.disabled;
     if (state.pagerNextEl) state.pagerNextEl.disabled = info.disabled;
+    if (state.pagerCalEl) state.pagerCalEl.disabled = info.total === 0;
     if (info.text !== state.pagerText) {
       state.pagerText = info.text;
       if (state.pagerStatusEl) state.pagerStatusEl.textContent = info.text;

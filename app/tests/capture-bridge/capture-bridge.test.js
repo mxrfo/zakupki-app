@@ -661,7 +661,7 @@ test('pull HTTP error/network → status error, no throw', async () => {
   assert.match(elements2['capture-bridge-status'].textContent, /Синхронизация: ошибка/);
 });
 
-test('polling starts only when visible; hidden clears; visible/focus triggers immediate pull', async () => {
+test('auto-polling and background relay requests are disabled on init, visibilitychange, and focus', async () => {
   const fetchCalls = [];
   const env = loadBridge({
     visibilityState: 'visible',
@@ -673,32 +673,18 @@ test('polling starts only when visible; hidden clears; visible/focus triggers im
   });
   await flush();
 
-  // started when visible: immediate pull + interval set
-  assert.ok(fetchCalls.filter((c) => String(c.url).endsWith('/relay/pull')).length >= 1);
-  const activeIntervals = env.timers.filter((t) => t.kind === 'interval' && !t.cleared);
-  assert.equal(activeIntervals.length, 1);
-  assert.equal(activeIntervals[0].ms, 5000);
+  assert.equal(fetchCalls.length, 0);
+  assert.equal(env.timers.filter((t) => t.kind === 'interval' && !t.cleared).length, 0);
 
-  // hidden clears
   env.document.visibilityState = 'hidden';
   env.dispatchDocument('visibilitychange');
-  assert.ok(env.timers.filter((t) => t.kind === 'interval' && !t.cleared).length === 0);
-
-  // visible triggers immediate pull and restarts interval
-  const before = fetchCalls.filter((c) => String(c.url).endsWith('/relay/pull')).length;
   env.document.visibilityState = 'visible';
   env.dispatchDocument('visibilitychange');
-  await flush();
-  const after = fetchCalls.filter((c) => String(c.url).endsWith('/relay/pull')).length;
-  assert.ok(after >= before + 1);
-  assert.ok(env.timers.filter((t) => t.kind === 'interval' && !t.cleared).length === 1);
-
-  // focus triggers immediate pull when visible
-  const beforeFocus = fetchCalls.filter((c) => String(c.url).endsWith('/relay/pull')).length;
   env.dispatchWindow('focus');
   await flush();
-  const afterFocus = fetchCalls.filter((c) => String(c.url).endsWith('/relay/pull')).length;
-  assert.ok(afterFocus >= beforeFocus + 1);
+
+  assert.equal(fetchCalls.length, 0);
+  assert.equal(env.timers.filter((t) => t.kind === 'interval' && !t.cleared).length, 0);
 });
 
 test('apply button count/hidden state', async () => {
@@ -906,20 +892,6 @@ test('duplicate-toast suppression: second pull of an already queued id does not 
     (t) => t.type === 'success' && /Получено новых захватов/i.test(t.msg),
   ).length;
   assert.equal(afterSecond, 1);
-});
-
-test('interval callback while hidden self-stops polling', async () => {
-  const env = loadBridge({
-    visibilityState: 'visible',
-    storage: { 'zakupki.relay.code.v1': 'ABCD2345' },
-    fetch: async () => ({ ok: true, json: async () => ({ captures: [] }) }),
-  });
-  await flush();
-  const interval = env.timers.find((t) => t.kind === 'interval' && !t.cleared);
-  assert.ok(interval);
-  env.document.visibilityState = 'hidden';
-  interval.fn();
-  assert.equal(env.timers.filter((t) => t.kind === 'interval' && !t.cleared).length, 0);
 });
 
 test('ack request has POST/json headers/body', async () => {

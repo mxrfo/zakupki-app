@@ -104,7 +104,7 @@ function populateCreateSection() {
   const secDef = fieldDefs[actualFields.section];
   if (secDef && secDef.items)
     secDef.items.forEach((i) => {
-      secSelect.innerHTML += `<option value="${i.ID}">${i.VALUE}</option>`;
+      secSelect.innerHTML += `<option value="${escapeHtml(String(i.ID))}">${escapeHtml(String(i.VALUE || ''))}</option>`;
     });
 }
 
@@ -119,15 +119,119 @@ function updateDirectionsCreate(selectedDirId = null) {
   }
   const dirDef = fieldDefs[actualFields.direction];
   if (!dirDef || !dirDef.items) return;
-  const allowedDirs = settings.listDependencies[secId] || [];
+  const allowedDirs = (settings.listDependencies && settings.listDependencies[secId]) || [];
   dirDef.items.forEach((item) => {
     const isSel = String(selectedDirId) === String(item.ID) ? 'selected' : '';
     if (allowedDirs.length > 0 && allowedDirs.includes(String(item.ID))) {
-      dirSelect.innerHTML += `<option value="${item.ID}" ${isSel}>${item.VALUE}</option>`;
+      dirSelect.innerHTML += `<option value="${escapeHtml(String(item.ID))}" ${isSel}>${escapeHtml(String(item.VALUE || ''))}</option>`;
     } else if (allowedDirs.length === 0) {
-      dirSelect.innerHTML += `<option value="${item.ID}" ${isSel}>${item.VALUE}</option>`;
+      dirSelect.innerHTML += `<option value="${escapeHtml(String(item.ID))}" ${isSel}>${escapeHtml(String(item.VALUE || ''))}</option>`;
     }
   });
+}
+
+function syncCreateCatalogButtons() {
+  const canAdd =
+    typeof window.canCreateCatalogEntry === 'function' && window.canCreateCatalogEntry();
+  ['section', 'direction'].forEach(function (kind) {
+    const btn = document.getElementById('btn-inline-add-' + kind);
+    const box = document.getElementById('inline-add-' + kind);
+    if (btn) btn.hidden = !canAdd;
+    if (box && !canAdd) box.hidden = true;
+  });
+}
+
+function toggleInlineCatalogForm(kind, forceOpen) {
+  const k = kind === 'section' ? 'section' : 'direction';
+  const box = document.getElementById('inline-add-' + k);
+  const input = document.getElementById('inline-input-' + k);
+  if (!box) return;
+  const nextOpen = typeof forceOpen === 'boolean' ? forceOpen : box.hidden;
+  box.hidden = !nextOpen;
+  if (nextOpen) {
+    if (k === 'direction') {
+      const secEl = document.getElementById('create-section');
+      const bindChk = document.getElementById('inline-bind-direction');
+      if (bindChk) {
+        bindChk.checked = Boolean(secEl && secEl.value);
+        bindChk.disabled = !(secEl && secEl.value);
+      }
+    }
+    if (input) {
+      input.value = '';
+      input.focus();
+    }
+  }
+}
+
+async function submitInlineCatalogForm(kind) {
+  const k = kind === 'section' ? 'section' : 'direction';
+  if (typeof window.addCatalogEntry !== 'function') {
+    showToast('Модуль каталога CRM недоступен', 'error');
+    return;
+  }
+  const input = document.getElementById('inline-input-' + k);
+  const btn = document.getElementById('btn-submit-inline-' + k);
+  const value = input ? input.value.trim() : '';
+  if (!value) {
+    showToast(
+      k === 'section' ? 'Введите название раздела' : 'Введите название направления',
+      'error',
+    );
+    if (input) input.focus();
+    return;
+  }
+  let bindToSectionId = '';
+  if (k === 'direction') {
+    const secEl = document.getElementById('create-section');
+    const bindChk = document.getElementById('inline-bind-direction');
+    if (secEl && secEl.value && (!bindChk || bindChk.checked)) {
+      bindToSectionId = String(secEl.value);
+    }
+  }
+  const prevText = btn ? btn.textContent : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '…';
+  }
+  try {
+    const res = await window.addCatalogEntry({
+      kind: k,
+      value: value,
+      bindToSectionId: bindToSectionId,
+      forceBind: false,
+    });
+    toggleInlineCatalogForm(k, false);
+    showToast(
+      res && res.alreadyExists
+        ? 'Выбран существующий пункт из CRM'
+        : (k === 'section' ? 'Раздел «' : 'Направление «') + value + '» создан и выбран',
+      'success',
+    );
+  } catch (err) {
+    showToast(err && err.message ? err.message : 'Ошибка добавления в CRM', 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = prevText;
+    }
+  }
+}
+
+function syncCreateSaveButton(step) {
+  const save = document.getElementById('btn-save-create');
+  if (!save) return;
+  const activeStep = Number(step || createStep || 1);
+  const isFinalStep = activeStep >= 3;
+  save.style.display = '';
+  if (save.classList) {
+    save.classList.toggle('nova-rainbow-hover', isFinalStep);
+    save.classList.toggle('create-btn-draft', !isFinalStep);
+  }
+  save.innerText = isFinalStep ? 'Сохранить' : 'Сохранить черновик';
+  save.title = isFinalStep
+    ? 'Сохранить заявку и разрешить отправку в работу'
+    : 'Сохранить как черновик (отправить в работу можно только после 3-го шага)';
 }
 
 function goCreateStep(n, dir) {
@@ -156,7 +260,8 @@ function goCreateStep(n, dir) {
   if (modalContent) modalContent.dataset.step = String(n);
   if (back) back.style.display = n > 1 ? '' : 'none';
   if (next) next.style.display = n < 3 ? '' : 'none';
-  if (save) save.style.display = n === 3 ? '' : 'none';
+  if (save) save.style.display = '';
+  syncCreateSaveButton(n);
   updateHeaderSum();
   if (n === 3) renderCreateSummary();
   const mb = document.querySelector('#modal-create .modal-body');
@@ -310,6 +415,9 @@ function openCreateModal() {
   attachDatePicker(document.getElementById('create-deadline'));
 
   populateCreateSection();
+  syncCreateCatalogButtons();
+  toggleInlineCatalogForm('section', false);
+  toggleInlineCatalogForm('direction', false);
   buildItemSuggestions();
   if (typeof window.setCaptureApplyMode === 'function') window.setCaptureApplyMode('create');
   if (typeof window.resetCaptureApplyState === 'function') window.resetCaptureApplyState();
@@ -367,6 +475,9 @@ function openEditModal(id) {
     document.getElementById('create-section').value = curSec;
     updateDirectionsCreate(curDir);
   }
+  syncCreateCatalogButtons();
+  toggleInlineCatalogForm('section', false);
+  toggleInlineCatalogForm('direction', false);
 
   const container = document.getElementById('purchase-items-container');
   container.innerHTML = '';
@@ -421,6 +532,13 @@ function openEditModal(id) {
 
 window.populateCreateSection = populateCreateSection;
 window.updateDirectionsCreate = updateDirectionsCreate;
+window.syncCreateCatalogButtons = syncCreateCatalogButtons;
+window.toggleInlineCatalogForm = toggleInlineCatalogForm;
+window.submitInlineCatalogForm = submitInlineCatalogForm;
+window.syncCreateSaveButton = syncCreateSaveButton;
+window.getCreateStep = function () {
+  return createStep;
+};
 window.goCreateStep = goCreateStep;
 window.validateCreateStep = validateCreateStep;
 window.nextCreateStep = nextCreateStep;

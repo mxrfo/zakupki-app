@@ -14,7 +14,27 @@ let currentUser = null;
 let activeTab = 'my_requests';
 let searchQuery = '';
 let currentView = 'table';
+const VALID_SORT_KEYS = new Set([
+  'default',
+  'urgent',
+  'deadline_asc',
+  'deadline_desc',
+  'stage_asc',
+  'stage_desc',
+  'date_desc',
+  'date_asc',
+  'amount_desc',
+  'amount_asc',
+]);
 let currentSort = 'default';
+try {
+  const savedSort = localStorage.getItem('purchase_sort_1088');
+  if (savedSort && VALID_SORT_KEYS.has(savedSort)) currentSort = savedSort;
+} catch (error) {}
+let hideClosedPurchases = true;
+try {
+  hideClosedPurchases = localStorage.getItem('purchase_show_closed_1088') !== '1';
+} catch (error) {}
 let activePurchaseId = null;
 
 // Текущий сценарий тестирования

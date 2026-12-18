@@ -7,6 +7,10 @@ const vm = require('node:vm');
 const RENDER_SRC = fs.readFileSync(path.join(__dirname, '../src/js/ui/render.js'), 'utf8');
 const APP_SRC = fs.readFileSync(path.join(__dirname, '../src/js/ui/nova-port/app.js'), 'utf8');
 const VIEW_SRC = fs.readFileSync(path.join(__dirname, '../src/js/ui/modals/view.js'), 'utf8');
+const SCENE_SRC = fs.readFileSync(
+  path.join(__dirname, '../src/js/ui/nova-port/scene3d.js'),
+  'utf8',
+);
 
 function extractFunction(src, name) {
   const signature = `function ${name}(`;
@@ -107,6 +111,8 @@ test('nova-port/app.js never binds switchTab to .admin-tab controls', () => {
 
 test('renderTable uses requested column order, inline details for manager, and dept short names in participants', () => {
   const snippet = [
+    'let _lastRenderedTablePageSize = 0;',
+    extractFunction(RENDER_SRC, 'getAdaptiveTablePageSize'),
     extractFunction(RENDER_SRC, 'novaBtnIcon'),
     extractFunction(RENDER_SRC, 'renderAdminMenuItem'),
     extractFunction(RENDER_SRC, 'getUserDeptShortName'),
@@ -258,6 +264,8 @@ test('selection sync: opening details in table selects row and preserves purchas
   // 3) Switching to table jumps tablePage to the page containing activePurchaseId
   const snippet = [
     'let syncTablePageToActive = true;',
+    'let _lastRenderedTablePageSize = 0;',
+    extractFunction(RENDER_SRC, 'getAdaptiveTablePageSize'),
     extractFunction(RENDER_SRC, 'novaBtnIcon'),
     extractFunction(RENDER_SRC, 'renderAdminMenuItem'),
     extractFunction(RENDER_SRC, 'getUserDeptShortName'),
@@ -314,4 +322,314 @@ test('selection sync: opening details in table selects row and preserves purchas
   ctx.renderTable(container, rows);
   assert.equal(ctx.tablePage, 1, 'tablePage should jump to page 2 (index 1) containing item 104');
   assert.match(container.innerHTML, /<tr data-id="104" class="is-selected"/);
+});
+
+test('isClosedPurchase and toggleHideClosed filter out Исполнен and Отменен items', () => {
+  const storage = new Map();
+  const btnClasses = new Set();
+  const btnAttrs = {};
+  const btn = {
+    classList: {
+      toggle(c, force) {
+        if (force) btnClasses.add(c);
+        else btnClasses.delete(c);
+      },
+    },
+    setAttribute(k, v) {
+      btnAttrs[k] = v;
+    },
+  };
+  let renderedIds = [];
+  const container = { innerHTML: '', className: '' };
+
+  const snippet = [
+    "const VALID_MAIN_TABS = new Set(['my_requests', 'inbox', 'all']);",
+    'var tablePage = 2;',
+    'var hideClosedPurchases = true;',
+    'let searchQuery = "";',
+    'let novaStageFilter = "";',
+    'let currentSort = "default";',
+    'let customOrder = [];',
+    'let activeTab = "all";',
+    'let currentView = "table";',
+    'let currentCategoryId = 65;',
+    'let isTestMode = false;',
+    'let currentRole = "admin";',
+    'let currentUser = { ID: 1 };',
+    'let actualFields = { shortDesc: "ufShort" };',
+    'let userNames = {};',
+    'let purchaseListHasMore = false;',
+    'const spStages = {',
+    '  "DT1072_65:NEW": { name: "Создание запроса" },',
+    '  "DT1072_65:UC_GDFBNS": { name: "Получение заказа" },',
+    '  "DT1072_65:SUCCESS": { name: "Исполнен" },',
+    '  "DT1072_65:FAIL": { name: "Отменен" },',
+    '};',
+    'const items = [',
+    '  { id: 1, categoryId: 65, stageId: "DT1072_65:NEW", createdBy: 1 },',
+    '  { id: 2, categoryId: 65, stageId: "DT1072_65:UC_GDFBNS", createdBy: 1 },',
+    '  { id: 3, categoryId: 65, stageId: "DT1072_65:SUCCESS", createdBy: 1 },',
+    '  { id: 4, categoryId: 65, stageId: "DT1072_65:FAIL", createdBy: 1 },',
+    '];',
+    extractFunction(RENDER_SRC, 'isTerminalStage'),
+    extractFunction(RENDER_SRC, 'isClosedPurchase'),
+    extractFunction(RENDER_SRC, 'syncHideClosedControl'),
+    extractFunction(RENDER_SRC, 'toggleHideClosed'),
+    extractFunction(RENDER_SRC, 'syncSortControl'),
+    extractFunction(RENDER_SRC, 'getItemDeadlineTime'),
+    extractFunction(RENDER_SRC, 'getItemCreatedTime'),
+    extractFunction(RENDER_SRC, 'getItemStageOrder'),
+    extractFunction(RENDER_SRC, 'sortPurchasesList'),
+    extractFunction(RENDER_SRC, 'render'),
+  ].join('\n');
+
+  const ctx = {
+    localStorage: {
+      setItem(k, v) {
+        storage.set(k, v);
+      },
+      getItem(k) {
+        return storage.get(k) || null;
+      },
+    },
+    document: {
+      body: { classList: { add() {}, remove() {} } },
+      getElementById(id) {
+        if (id === 'hide-closed-btn') return btn;
+        if (id === 'app-container') return container;
+        return null;
+      },
+    },
+    syncActiveTabUI() {},
+    buildRulesContext: () => ({}),
+    itemVisibleInTab: () => true,
+    getNovaStageCode: () => '',
+    calculateTotalAmount: () => 0,
+    novaBtnIcon: () => '',
+    renderTable(_c, list) {
+      renderedIds = list.map((i) => i.id);
+    },
+  };
+
+  vm.runInNewContext(snippet, ctx);
+
+  assert.equal(ctx.isClosedPurchase({ stageId: 'DT1072_65:NEW' }), false);
+  assert.equal(ctx.isClosedPurchase({ stageId: 'DT1072_65:UC_GDFBNS' }), false);
+  assert.equal(ctx.isClosedPurchase({ stageId: 'DT1072_65:SUCCESS' }), true);
+  assert.equal(ctx.isClosedPurchase({ stageId: 'DT1072_65:FAIL' }), true);
+  assert.equal(ctx.isClosedPurchase({ stageId: 'UNKNOWN:SUCCESS' }), true);
+
+  ctx.render();
+  assert.deepEqual([...renderedIds], [2, 1], 'closed items should be hidden by default');
+  assert.equal(btnAttrs['aria-pressed'], 'false');
+
+  ctx.toggleHideClosed();
+  assert.equal(storage.get('purchase_show_closed_1088'), '1');
+  assert.equal(ctx.tablePage, 0);
+  assert.equal(btnClasses.has('is-active'), true);
+  assert.equal(btnAttrs['aria-pressed'], 'true');
+  assert.deepEqual([...renderedIds], [4, 3, 2, 1]);
+
+  ctx.toggleHideClosed(true);
+  assert.equal(storage.get('purchase_show_closed_1088'), '0');
+  assert.equal(btnClasses.has('is-active'), false);
+  assert.equal(btnAttrs['aria-pressed'], 'false');
+  assert.deepEqual([...renderedIds], [2, 1]);
+});
+
+test('sortPurchasesList supports urgent, deadline, stage, date and amount modes', () => {
+  const snippet = [
+    'let customOrder = [];',
+    'let actualFields = { deadlineZakup: "ufDeadline" };',
+    'const spStages = {',
+    '  "DT1072_65:NEW": { name: "Создание запроса" },',
+    '  "DT1072_65:PAY": { name: "Оплата" },',
+    '  "DT1072_65:SUCCESS": { name: "Исполнен" },',
+    '};',
+    extractFunction(RENDER_SRC, 'isTerminalStage'),
+    extractFunction(RENDER_SRC, 'isClosedPurchase'),
+    extractFunction(RENDER_SRC, 'getItemDeadlineTime'),
+    extractFunction(RENDER_SRC, 'getItemCreatedTime'),
+    extractFunction(RENDER_SRC, 'getItemStageOrder'),
+    extractFunction(RENDER_SRC, 'sortPurchasesList'),
+  ].join('\n');
+
+  const stageOrders = {
+    'DT1072_65:NEW': 'ST-01',
+    'DT1072_65:PAY': 'ST-05',
+    'DT1072_65:SUCCESS': 'ST-08',
+  };
+  const sample = [
+    {
+      id: 10,
+      stageId: 'DT1072_65:SUCCESS',
+      ufDeadline: '2026-12-01',
+      createdTime: '2026-12-01T10:00:00Z',
+      total: 50000,
+    },
+    {
+      id: 20,
+      stageId: 'DT1072_65:NEW',
+      ufDeadline: '2026-12-25',
+      createdTime: '2026-12-10T10:00:00Z',
+      total: 10000,
+    },
+    {
+      id: 30,
+      stageId: 'DT1072_65:PAY',
+      ufDeadline: '2026-12-10',
+      createdTime: '2026-12-05T10:00:00Z',
+      total: 30000,
+    },
+    {
+      id: 40,
+      stageId: 'DT1072_65:NEW',
+      ufDeadline: '',
+      createdTime: '2026-12-15T10:00:00Z',
+      total: 90000,
+    },
+  ];
+
+  const ctx = {
+    window: {
+      NovaData: {
+        getNovaStageMeta: (it) => ({ code: stageOrders[it.stageId] || 'ST-99' }),
+      },
+    },
+    calculateTotalAmount: (it) => it.total || 0,
+  };
+  vm.runInNewContext(snippet, ctx);
+
+  assert.deepEqual(
+    ctx.sortPurchasesList([...sample], 'urgent').map((i) => i.id),
+    [30, 20, 40, 10],
+    'urgent should place earliest active deadline first and closed last',
+  );
+  assert.deepEqual(
+    ctx.sortPurchasesList([...sample], 'deadline_asc').map((i) => i.id),
+    [30, 20, 40, 10],
+  );
+  assert.deepEqual(
+    ctx.sortPurchasesList([...sample], 'stage_asc').map((i) => i.id),
+    [40, 20, 30, 10],
+  );
+  assert.deepEqual(
+    ctx.sortPurchasesList([...sample], 'stage_desc').map((i) => i.id),
+    [30, 40, 20, 10],
+    'stage_desc prioritizes active highest stage first and puts closed at the bottom',
+  );
+  assert.deepEqual(
+    ctx.sortPurchasesList([...sample], 'date_asc').map((i) => i.id),
+    [10, 30, 20, 40],
+  );
+  assert.deepEqual(
+    ctx.sortPurchasesList([...sample], 'amount_desc').map((i) => i.id),
+    [40, 10, 30, 20],
+  );
+});
+
+test('getAdaptiveTablePageSize uses 10 rows by default and preserves explicit overrides', () => {
+  const snippet = extractFunction(RENDER_SRC, 'getAdaptiveTablePageSize');
+
+  const desktopCtx = { TABLE_PAGE_SIZE: 8, window: { innerWidth: 1920, innerHeight: 1080 } };
+  vm.runInNewContext(snippet, desktopCtx);
+  assert.equal(desktopCtx.getAdaptiveTablePageSize(), 10);
+
+  const mobileCtx = { TABLE_PAGE_SIZE: 8, window: { innerWidth: 375, innerHeight: 812 } };
+  vm.runInNewContext(snippet, mobileCtx);
+  assert.equal(mobileCtx.getAdaptiveTablePageSize(), 10);
+
+  const overrideCtx = { TABLE_PAGE_SIZE: 25 };
+  vm.runInNewContext(snippet, overrideCtx);
+  assert.equal(overrideCtx.getAdaptiveTablePageSize(), 25);
+});
+
+test('calendar helper, 2D/3D triggers, and mobile CSS rules are wired properly', () => {
+  const calSnippet = [
+    extractFunction(APP_SRC, 'pad2'),
+    extractFunction(APP_SRC, 'toDayKeyFromDate'),
+    extractFunction(APP_SRC, 'parseCalendarDayKey'),
+    extractFunction(APP_SRC, 'getCalItemRawDate'),
+    extractFunction(APP_SRC, 'buildPurchaseCalendarData'),
+  ].join('\n');
+
+  const calCtx = {
+    actualFields: { deadlineZakup: 'ufDeadline', shortDesc: 'ufDesc' },
+    calculateTotalAmount: (it) => Number(it.sum) || 0,
+    getShortDesc: (it) => it.ufDesc,
+    window: {
+      NovaData: {
+        getNovaStageMeta: (it) => ({ code: it.code, label: 'Этап', color: '#22c55e' }),
+      },
+    },
+  };
+  vm.runInNewContext(calSnippet, calCtx);
+
+  const cal = calCtx.buildPurchaseCalendarData(
+    [
+      {
+        id: 101,
+        ufDeadline: '2026-12-18T00:00:00+03:00',
+        ufDesc: 'Болты',
+        sum: 1200,
+        code: 'ST-03',
+      },
+      { id: 102, ufDeadline: '18.12.2026', ufDesc: 'Гайки', sum: 800, code: 'ST-04' },
+      {
+        id: 103,
+        ufDeadline: '',
+        createdTime: '2026-12-09T12:00:00Z',
+        ufDesc: 'Рулетки',
+        sum: 2340,
+        code: 'ST-06',
+      },
+    ],
+    'deadline',
+  );
+  assert.equal(cal.totalCount, 3);
+  assert.equal((cal.byDay['2026-12-18'] || []).length, 2);
+  assert.equal(cal.unscheduled.length, 1);
+  assert.equal(cal.unscheduled[0].id, '103');
+  assert.deepEqual([...cal.months], ['2026-12']);
+
+  const createdCal = calCtx.buildPurchaseCalendarData(
+    [
+      {
+        id: 103,
+        ufDeadline: '',
+        createdTime: '2026-12-09T12:00:00Z',
+        ufDesc: 'Рулетки',
+        sum: 2340,
+        code: 'ST-06',
+      },
+    ],
+    'created',
+  );
+  assert.equal((createdCal.byDay['2026-12-09'] || []).length, 1);
+
+  assert.match(APP_SRC, /carousel__indicator-counter/);
+  assert.match(APP_SRC, /carousel__quick-viewport/);
+  assert.match(APP_SRC, /carousel__quick-track/);
+  assert.match(APP_SRC, /winSize = total <= 6 \? total : 5/);
+  assert.match(APP_SRC, /carousel__progress/);
+  assert.match(APP_SRC, /carousel__mobile-cal/);
+  assert.match(SCENE_SRC, /stage-pager__status/);
+
+  const filtersCss = fs.readFileSync(
+    path.join(__dirname, '..', 'src', 'css', 'filters.css'),
+    'utf8',
+  );
+  const tableCss = fs.readFileSync(path.join(__dirname, '..', 'src', 'css', 'table.css'), 'utf8');
+  const cardsCss = fs.readFileSync(path.join(__dirname, '..', 'src', 'css', 'cards.css'), 'utf8');
+  assert.doesNotMatch(
+    filtersCss,
+    /@media\s*\(max-width:\s*520px\)\s*\{[\s\S]*?\.sort-select\s*\{\s*display:\s*none/i,
+  );
+  assert.match(tableCss, /@media\s*\(max-width:\s*767px\)[\s\S]*?min-width:\s*0/);
+  assert.match(cardsCss, /\.cal-popover:is\(:popover-open,\s*\.is-open\)/);
+  assert.match(
+    cardsCss,
+    /\.carousel__quick-viewport\s*\{[\s\S]*?min-width:\s*0;[\s\S]*?overflow-x:\s*auto;/,
+  );
+  assert.doesNotMatch(cardsCss, /\.carousel__quick\s*\{[^}]*overflow-x:\s*auto/);
 });

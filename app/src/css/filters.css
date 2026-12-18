@@ -189,6 +189,7 @@
   height: var(--control-h);
   min-height: 0;
   width: auto;
+  max-width: 118px;
   padding: 0 22px 0 8px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-btn);
@@ -197,6 +198,9 @@
   font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
   appearance: none;
   background-image:
     linear-gradient(45deg, transparent 50%, var(--ink) 50%),
@@ -212,6 +216,54 @@
 
 .sort-select:hover {
   border-color: var(--ink);
+}
+
+/* ── Переключатель скрытия завершённых ─────────────────── */
+
+.filter-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--control-h);
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-btn);
+  background: var(--surface-elevated);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-base) ease,
+    background-color var(--dur-base) ease,
+    color var(--dur-base) ease;
+}
+
+.filter-toggle:hover {
+  border-color: var(--ink);
+}
+
+.filter-toggle.is-active,
+.filter-toggle[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: var(--shadow-sm);
+}
+
+.filter-toggle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.filter-toggle svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
 }
 
 /* ── Переключатель вида ────────────────────────────────── */
@@ -263,7 +315,16 @@
 
 @media (min-width: 640px) {
   .search {
-    width: 180px;
+    width: 156px;
+  }
+}
+
+@media (max-width: 1440px) {
+  .filters {
+    gap: 6px;
+  }
+  .filter-toggle {
+    padding: 0 9px;
   }
 }
 
@@ -320,6 +381,26 @@
 @media (max-width: 767px) {
   .filters {
     gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .stage-filter {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .stage-filter::-webkit-scrollbar {
+    display: none;
+  }
+  .search {
+    flex: 1 1 130px;
+    min-width: 0;
+  }
+  .sort-select {
+    flex: 1 1 130px;
+    width: 0;
+    min-width: 112px;
+    max-width: 100%;
   }
   .view-switch {
     margin-left: auto;
@@ -327,8 +408,29 @@
 }
 
 @media (max-width: 520px) {
+  .search {
+    flex: 1 1 120px;
+    min-width: 0;
+  }
   .sort-select {
-    display: none;
+    flex: 1 1 116px;
+    width: 0;
+    min-width: 104px;
+    font-size: 10px;
+    padding: 0 22px 0 8px;
+  }
+  .filter-toggle {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 0 8px;
+    font-size: 10px;
+  }
+  .filter-toggle span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .view-switch {
+    flex: none;
   }
   .view-switch__btn span {
     display: none;

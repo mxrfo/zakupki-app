@@ -252,17 +252,21 @@ test('ensureStagePager builds nav between index and hint and wires step()', () =
   const prevEl = nav.children[0];
   const statusEl = nav.children[1];
   const nextEl = nav.children[2];
+  assert.equal(nav.children.length, 3);
   assert.equal(prevEl.attrs['aria-label'], 'Предыдущая закупка');
   assert.equal(prevEl.textContent, '‹');
   assert.equal(statusEl.attrs['aria-live'], 'polite');
+  assert.equal(statusEl.attrs['aria-label'], 'Календарь всех закупок');
   assert.equal(statusEl.textContent, '00 / 00');
   assert.equal(nextEl.attrs['aria-label'], 'Следующая закупка');
   assert.equal(nextEl.textContent, '›');
 
   const clickPrev = handlers.find(([target]) => target === prevEl);
   const clickNext = handlers.find(([target]) => target === nextEl);
+  const clickCal = handlers.find(([target]) => target === statusEl);
   assert.ok(clickPrev && clickPrev[1] === 'click');
   assert.ok(clickNext && clickNext[1] === 'click');
+  assert.ok(clickCal && clickCal[1] === 'click');
   clickPrev[2]();
   clickNext[2]();
   assert.deepEqual(steps, [-1, 1]);
@@ -270,5 +274,5 @@ test('ensureStagePager builds nav between index and hint and wires step()', () =
   // Повторный вызов не дублирует DOM и обработчики.
   assert.equal(sandbox.ensureStagePager(), nav);
   assert.equal(topEl.children.length, 3);
-  assert.equal(handlers.length, 2);
+  assert.equal(handlers.length, 3);
 });

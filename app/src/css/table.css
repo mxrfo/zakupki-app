@@ -9,6 +9,27 @@
   background: var(--surface);
 }
 
+@media (min-width: 768px) {
+  .table-view {
+    display: flex;
+    flex-direction: column;
+  }
+  .table-scroll {
+    flex: 1 1 auto;
+    min-height: clamp(340px, calc(100dvh - 240px), 660px);
+  }
+  .data-table tbody tr:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+@media (min-width: 768px) and (min-height: 820px) {
+  .data-table tbody td {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+}
+
 .table-scroll {
   width: 100%;
   overflow-x: auto;
@@ -491,9 +512,80 @@
 
 /* ── Адаптив ─────────────────────────────────────────── */
 
+@media (min-width: 768px) {
+  .data-table {
+    table-layout: fixed;
+  }
+  .cell-buy {
+    max-width: none;
+  }
+  .cell-people__name,
+  .cell-people__mgr {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .data-table thead th:nth-child(1) {
+    width: 112px;
+  }
+  .data-table thead th:nth-child(2) {
+    width: auto;
+  }
+  .data-table thead th:nth-child(3) {
+    width: 128px;
+  }
+  .data-table thead th:nth-child(4) {
+    width: 184px;
+  }
+  .data-table thead th:nth-child(5) {
+    width: 188px;
+  }
+  .data-table thead th:nth-child(6) {
+    width: 164px;
+  }
+}
+
 @media (min-width: 960px) {
   .col-participants {
     display: table-cell;
+  }
+  .data-table thead th:nth-child(1) {
+    width: 116px;
+  }
+  .data-table thead th:nth-child(3) {
+    width: 132px;
+  }
+  .data-table thead th:nth-child(4) {
+    width: 196px;
+  }
+  .data-table thead th:nth-child(5) {
+    width: 204px;
+  }
+  .data-table thead th:nth-child(6) {
+    width: 168px;
+  }
+  .data-table thead th:nth-child(7) {
+    width: 210px;
+  }
+}
+
+@media (min-width: 960px) and (max-width: 1200px) {
+  .data-table thead th:nth-child(1) {
+    width: 104px;
+  }
+  .data-table thead th:nth-child(3) {
+    width: 120px;
+  }
+  .data-table thead th:nth-child(4) {
+    width: 176px;
+  }
+  .data-table thead th:nth-child(5) {
+    width: 168px;
+  }
+  .data-table thead th:nth-child(6) {
+    width: 152px;
+  }
+  .data-table thead th:nth-child(7) {
+    width: 180px;
   }
 }
 
@@ -617,4 +709,126 @@
   border: 0;
   min-width: 18px;
   color: var(--ink-dim);
+}
+
+/* ── Мобильные карточки вместо широкой таблицы ───────── */
+
+@media (max-width: 767px) {
+  .table-view {
+    margin-top: 8px;
+    border-radius: var(--radius-card);
+  }
+  .table-scroll {
+    overflow-x: visible;
+  }
+  .data-table {
+    display: block;
+    min-width: 0;
+  }
+  .data-table thead {
+    display: none;
+  }
+  .data-table tbody {
+    display: flex;
+    flex-direction: column;
+  }
+  .data-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 6px 10px;
+    padding: 12px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .data-table tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    max-width: none;
+    white-space: normal;
+  }
+  .data-table tbody td.cell-number {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .data-table tbody td.cell-amount {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+  }
+  .data-table tbody td.cell-buy {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+  .row-invoice span {
+    max-width: min(240px, 68vw);
+  }
+  .data-table tbody td.cell-deadline {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+  }
+  .data-table tbody td.cell-deadline::before {
+    content: attr(data-label) ":";
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-dim);
+  }
+  .data-table tbody td.cell-stage {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .cell-stage__name {
+    max-width: none;
+    white-space: normal;
+  }
+  .stage-pips {
+    width: 100%;
+    max-width: 180px;
+  }
+  .data-table tbody td.col-participants {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    grid-column: 1 / -1;
+  }
+  .cell-people__name,
+  .cell-people__mgr {
+    white-space: normal;
+    margin-top: 0;
+  }
+  .data-table tbody td.cell-actions {
+    grid-column: 1 / -1;
+    text-align: left;
+    padding-top: 6px;
+    border-top: 1px dashed var(--line);
+  }
+  .row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    width: 100%;
+    gap: 6px;
+  }
+  .row-menu__list {
+    left: 0;
+    right: auto;
+    max-width: calc(100vw - 48px);
+  }
+  .table-pagination {
+    gap: 8px;
+    padding: 10px;
+  }
+  .table-pagination__pages {
+    flex-wrap: wrap;
+  }
+  .table-page {
+    min-width: 32px;
+    height: 32px;
+  }
 }

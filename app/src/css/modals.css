@@ -87,6 +87,7 @@
   background: var(--bg);
 }
 
+.modal-header h1,
 .modal-header h2,
 .modal-header-title h2 {
   font-family: var(--font-display);
@@ -94,6 +95,33 @@
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.25;
+}
+
+dialog.admin-stage-dialog {
+  margin: auto;
+  padding: 0;
+  color: var(--ink);
+}
+
+dialog.admin-stage-dialog:not([open]) {
+  display: none;
+}
+
+dialog.admin-stage-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.admin-stage-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.stage-modal__hint {
+  margin: 0 0 12px;
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  color: var(--ink-dim);
 }
 
 .modal-header-title {
@@ -422,12 +450,106 @@
   margin-bottom: 14px;
 }
 
-.create-field > label {
+.create-field > label,
+.create-field__head > label {
   font-family: var(--font-mono);
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--ink-dim);
+}
+
+.create-field__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 24px;
+}
+
+.create-field__head > label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-inline-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-btn);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+.btn-inline-add svg {
+  width: 13px;
+  height: 13px;
+}
+
+.btn-inline-add:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.btn-inline-add[hidden] {
+  display: none;
+}
+
+.inline-catalog-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-btn);
+  background: var(--bg);
+}
+
+.inline-catalog-box[hidden] {
+  display: none;
+}
+
+.inline-catalog-box input[type="text"] {
+  width: 100%;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-btn);
+  background: var(--surface-elevated);
+  font-size: var(--text-xs);
+}
+
+.inline-catalog-box__bind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--ink-dim);
+  cursor: pointer;
+}
+
+.inline-catalog-box__bind input {
+  accent-color: var(--ink);
+}
+
+.inline-catalog-box__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .create-row {
@@ -1035,6 +1157,22 @@
   display: none !important;
 }
 
+.capture-paste-inline {
+  display: inline-flex;
+  align-items: center;
+}
+
+.capture-paste-inline__input {
+  width: 148px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--accent, #2563eb);
+  border-radius: var(--radius-btn);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-xs, 12px);
+}
+
 /* Единый сегмент пагинации без трёх отдельных обведённых кнопок */
 .position-nav {
   display: inline-flex;
@@ -1090,6 +1228,27 @@
 .create-footer__right {
   display: flex;
   gap: 8px;
+}
+
+.create-btn-draft {
+  border-style: dashed;
+  color: var(--ink-muted);
+}
+
+.create-btn-draft:hover {
+  border-style: solid;
+  color: var(--ink);
+}
+
+.draft-step-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm, 4px);
+  font-size: 11px;
+  color: var(--ink-muted);
+  white-space: nowrap;
 }
 
 /* ── Итоги ──────────────────────────────────────── */
@@ -3900,6 +4059,17 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+.ext-install-modal__browsers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ext-install-chip {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs, 11px);
 }
 
 .ext-install-modal__version {

@@ -34,6 +34,7 @@ const projectGlobals = {
   fieldDefs: 'writable',
   activeTab: 'writable',
   currentSort: 'writable',
+  hideClosedPurchases: 'writable',
   currentView: 'writable',
   activePurchaseId: 'writable',
   searchQuery: 'writable',
@@ -62,6 +63,8 @@ const projectGlobals = {
   calculateTotalAmount: 'readonly',
   calculateRowTotal: 'readonly',
   escapeHtml: 'readonly',
+  isDraftPurchase: 'readonly',
+  syncCreateSaveButton: 'readonly',
   getApiErrorMessage: 'readonly',
   getStageIdByName: 'readonly',
   getCreatorInfo: 'readonly',
@@ -109,8 +112,21 @@ const projectGlobals = {
   // api/cache.js
   invalidateSuggestions: 'readonly',
 
+  // api/catalog.js
+  toUpperFieldName: 'readonly',
+  extractCrmEntityId: 'readonly',
+  buildCatalogEnumPayload: 'readonly',
+  buildFilteredCatalogEnumPayload: 'readonly',
+  canCreateCatalogEntry: 'readonly',
+  addCatalogEntry: 'readonly',
+  deleteCatalogEntry: 'readonly',
+  syncCatalogFromCrm: 'readonly',
+  pushCatalogSharedSettingsToWorker: 'readonly',
+  getLastWorkerCatalogStatus: 'readonly',
+
   // api/sync.js
   b24Ready: 'writable',
+  reconcileStageCachesWithItems: 'readonly',
   loadAllDataInProgress: 'writable',
   PURCHASE_LOAD_LIMIT: 'readonly',
   purchaseLoadLimit: 'writable',
@@ -150,12 +166,17 @@ const projectGlobals = {
   sendToWorkInProgress: 'readonly',
   rollbackItem: 'readonly',
   rollbackSendToWork: 'readonly',
+  openStageModal: 'readonly',
+  closeStageModal: 'readonly',
+  submitStageChange: 'readonly',
+  changePurchaseStageSilent: 'readonly',
 
   // logic/settings/*
   saveSettings: 'readonly',
   switchAdminTab: 'readonly',
   renderSettingsTable: 'readonly',
   renderListDependencies: 'readonly',
+  syncCreateCatalogButtons: 'readonly',
   renderMappingSettings: 'readonly',
   renderFieldsStatus: 'readonly',
   renderUnavailableUsers: 'readonly',
@@ -175,6 +196,12 @@ const projectGlobals = {
 
   // ui/render.js
   loadMorePurchases: 'readonly',
+  isClosedPurchase: 'readonly',
+  syncHideClosedControl: 'readonly',
+  toggleHideClosed: 'readonly',
+  syncSortControl: 'readonly',
+  sortPurchasesList: 'readonly',
+  getAdaptiveTablePageSize: 'readonly',
   renderGrid: 'readonly',
   renderTable: 'readonly',
   hasBeenSentToWork: 'readonly',

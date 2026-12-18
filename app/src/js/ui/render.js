@@ -259,6 +259,10 @@ function purchaseActionFlags(item, ctx) {
   const hasBeenSentToWork = Boolean(
     (taskId && String(taskId).match(/^\d+$/)) || managerIds.length > 0,
   );
+  const isDraft =
+    typeof isDraftPurchase === 'function'
+      ? isDraftPurchase(target)
+      : /(?:^|_)DRAFT(?:_|$)/i.test(String(target.xmlId || ''));
 
   // manager в «Все» не получает менеджерских кнопок; head получает их именно в «Все».
   // В «Мои запросы» workflow-кнопки (заполнить, исправить, сравнить, счёт,
@@ -279,7 +283,12 @@ function purchaseActionFlags(item, ctx) {
 
   return {
     sendToWork:
-      isCreator && isCreation && (tab === '' || tab === 'my_requests') && !hasBeenSentToWork,
+      isCreator &&
+      isCreation &&
+      (tab === '' || tab === 'my_requests') &&
+      !hasBeenSentToWork &&
+      !isDraft,
+    isDraft,
     confirmReceipt:
       (isCreator || isAdmin) && deliveryAssigned && deliveryArrived && isDeliveryStage,
     fillData: workflowAllowed && canFillData && isCollection,
@@ -599,8 +608,169 @@ function onSearchChange(val) {
 }
 
 function changeSort(val) {
-  currentSort = val;
+  currentSort = val || 'default';
+  try {
+    localStorage.setItem('purchase_sort_1088', currentSort);
+  } catch (e) {}
   tablePage = 0;
+  syncSortControl();
+  render();
+}
+
+function syncSortControl() {
+  if (typeof document === 'undefined') return;
+  const sel = document.getElementById('sort-select');
+  if (!sel || typeof currentSort === 'undefined') return;
+  if (sel.value !== currentSort) sel.value = currentSort;
+}
+
+function getItemDeadlineTime(item) {
+  const field =
+    typeof actualFields !== 'undefined' && actualFields ? actualFields.deadlineZakup : '';
+  const raw = field && item ? item[field] : '';
+  if (!raw) return Infinity;
+  const ts = new Date(raw).getTime();
+  return Number.isFinite(ts) ? ts : Infinity;
+}
+
+function getItemCreatedTime(item) {
+  if (!item) return 0;
+  const raw = item.createdTime || item.begindate || '';
+  const ts = raw ? new Date(raw).getTime() : NaN;
+  return Number.isFinite(ts) ? ts : Number(item.id) || 0;
+}
+
+function getItemStageOrder(item) {
+  if (!item) return 99;
+  if (
+    typeof window !== 'undefined' &&
+    window.NovaData &&
+    typeof window.NovaData.getNovaStageMeta === 'function'
+  ) {
+    const meta = window.NovaData.getNovaStageMeta(item);
+    const m = /^ST-0*(\d+)/i.exec(String((meta && meta.code) || ''));
+    if (m) return Number(m[1]);
+  }
+  if (typeof spStagesSorted !== 'undefined' && Array.isArray(spStagesSorted)) {
+    const idx = spStagesSorted.findIndex((s) => s && String(s.id) === String(item.stageId));
+    if (idx >= 0) return idx + 1;
+  }
+  return 99;
+}
+
+function sortPurchasesList(list, sortKey) {
+  const key = sortKey || 'default';
+  const order = typeof customOrder !== 'undefined' && Array.isArray(customOrder) ? customOrder : [];
+  const stagesMap = typeof spStages !== 'undefined' ? spStages : null;
+  list.sort((a, b) => {
+    if (key === 'urgent') {
+      const closedA = isClosedPurchase(a, stagesMap) ? 1 : 0;
+      const closedB = isClosedPurchase(b, stagesMap) ? 1 : 0;
+      if (closedA !== closedB) return closedA - closedB;
+      const dA = getItemDeadlineTime(a);
+      const dB = getItemDeadlineTime(b);
+      if (dA !== dB) return dA - dB;
+      const stDiff = getItemStageOrder(a) - getItemStageOrder(b);
+      if (stDiff !== 0) return stDiff;
+      return (Number(b.id) || 0) - (Number(a.id) || 0);
+    }
+    if (key === 'deadline_asc') {
+      const closedA = isClosedPurchase(a, stagesMap) ? 1 : 0;
+      const closedB = isClosedPurchase(b, stagesMap) ? 1 : 0;
+      if (closedA !== closedB) return closedA - closedB;
+      const dA = getItemDeadlineTime(a);
+      const dB = getItemDeadlineTime(b);
+      if (dA !== dB) return dA - dB;
+      return (Number(b.id) || 0) - (Number(a.id) || 0);
+    }
+    if (key === 'deadline_desc') {
+      const dA = getItemDeadlineTime(a);
+      const dB = getItemDeadlineTime(b);
+      const vA = dA === Infinity ? -Infinity : dA;
+      const vB = dB === Infinity ? -Infinity : dB;
+      if (vA !== vB) return vB - vA;
+      return (Number(b.id) || 0) - (Number(a.id) || 0);
+    }
+    if (key === 'stage_asc') {
+      const diff = getItemStageOrder(a) - getItemStageOrder(b);
+      return diff !== 0 ? diff : (Number(b.id) || 0) - (Number(a.id) || 0);
+    }
+    if (key === 'stage_desc') {
+      const closedA = isClosedPurchase(a, stagesMap) ? 1 : 0;
+      const closedB = isClosedPurchase(b, stagesMap) ? 1 : 0;
+      if (closedA !== closedB) return closedA - closedB;
+      const diff = getItemStageOrder(b) - getItemStageOrder(a);
+      return diff !== 0 ? diff : (Number(b.id) || 0) - (Number(a.id) || 0);
+    }
+    if (key === 'date_desc') {
+      const diff = getItemCreatedTime(b) - getItemCreatedTime(a);
+      return diff !== 0 ? diff : (Number(b.id) || 0) - (Number(a.id) || 0);
+    }
+    if (key === 'date_asc') {
+      const diff = getItemCreatedTime(a) - getItemCreatedTime(b);
+      return diff !== 0 ? diff : (Number(a.id) || 0) - (Number(b.id) || 0);
+    }
+    if (key === 'amount_desc') return calculateTotalAmount(b) - calculateTotalAmount(a);
+    if (key === 'amount_asc') return calculateTotalAmount(a) - calculateTotalAmount(b);
+    const idxA = order.indexOf(a.id);
+    const idxB = order.indexOf(b.id);
+    if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+    if (idxA !== -1) return -1;
+    if (idxB !== -1) return 1;
+    return (Number(b.id) || 0) - (Number(a.id) || 0);
+  });
+  return list;
+}
+
+function getAdaptiveTablePageSize() {
+  if (typeof TABLE_PAGE_SIZE === 'number' && TABLE_PAGE_SIZE > 0 && TABLE_PAGE_SIZE !== 8) {
+    return TABLE_PAGE_SIZE;
+  }
+  return 10;
+}
+
+let _lastRenderedTablePageSize = 0;
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  let _tableResizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(_tableResizeTimer);
+    _tableResizeTimer = setTimeout(() => {
+      if (typeof currentView !== 'undefined' && currentView !== 'table') return;
+      const nextSize = getAdaptiveTablePageSize();
+      if (_lastRenderedTablePageSize && nextSize !== _lastRenderedTablePageSize) {
+        if (typeof render === 'function') render();
+      }
+    }, 180);
+  });
+}
+
+function isClosedPurchase(item, stagesMap) {
+  if (!item) return false;
+  const stages = stagesMap || (typeof spStages !== 'undefined' ? spStages : null);
+  const stage = stages && item.stageId ? stages[item.stageId] : null;
+  const stName = String((stage && stage.name) || '')
+    .toLowerCase()
+    .replace(/ё/g, 'е');
+  if (stName) return isTerminalStage(stName);
+  return /:(SUCCESS|FAIL)$/i.test(String(item.stageId || ''));
+}
+
+function syncHideClosedControl() {
+  if (typeof document === 'undefined') return;
+  const btn = document.getElementById('hide-closed-btn');
+  if (!btn) return;
+  const showClosed = typeof hideClosedPurchases !== 'undefined' && !hideClosedPurchases;
+  btn.classList.toggle('is-active', showClosed);
+  btn.setAttribute('aria-pressed', showClosed ? 'true' : 'false');
+}
+
+function toggleHideClosed(forceHideState) {
+  hideClosedPurchases = typeof forceHideState === 'boolean' ? forceHideState : !hideClosedPurchases;
+  try {
+    localStorage.setItem('purchase_show_closed_1088', hideClosedPurchases ? '0' : '1');
+  } catch (e) {}
+  tablePage = 0;
+  syncHideClosedControl();
   render();
 }
 
@@ -640,6 +810,8 @@ function render() {
     activeTab = 'my_requests';
   }
   syncActiveTabUI(activeTab);
+  syncHideClosedControl();
+  syncSortControl();
   if (!currentUser || !currentUser.ID) return;
   const isAdminUI = currentRole === 'admin';
   const isEconUI = isAdminUI || currentRole === 'econ';
@@ -674,33 +846,10 @@ function render() {
   if (typeof novaStageFilter !== 'undefined' && novaStageFilter) {
     filtered = filtered.filter((i) => getNovaStageCode(i) === novaStageFilter);
   }
-  if (currentSort !== 'default') {
-    filtered.sort((a, b) => {
-      if (currentSort === 'deadline_asc') {
-        const dateA = a[actualFields.deadlineZakup]
-          ? new Date(a[actualFields.deadlineZakup]).getTime()
-          : Infinity;
-        const dateB = b[actualFields.deadlineZakup]
-          ? new Date(b[actualFields.deadlineZakup]).getTime()
-          : Infinity;
-        return (isNaN(dateA) ? Infinity : dateA) - (isNaN(dateB) ? Infinity : dateB);
-      }
-      if (currentSort === 'date_desc')
-        return (new Date(b.createdTime).getTime() || 0) - (new Date(a.createdTime).getTime() || 0);
-      if (currentSort === 'amount_desc') return calculateTotalAmount(b) - calculateTotalAmount(a);
-      if (currentSort === 'amount_asc') return calculateTotalAmount(a) - calculateTotalAmount(b);
-      return 0;
-    });
-  } else {
-    filtered.sort((a, b) => {
-      const idxA = customOrder.indexOf(a.id);
-      const idxB = customOrder.indexOf(b.id);
-      if (idxA !== -1 && idxB !== -1) return idxA - idxB;
-      if (idxA !== -1) return -1;
-      if (idxB !== -1) return 1;
-      return b.id - a.id;
-    });
+  if (typeof hideClosedPurchases !== 'undefined' && hideClosedPurchases) {
+    filtered = filtered.filter((i) => !isClosedPurchase(i, spStages));
   }
+  sortPurchasesList(filtered, typeof currentSort !== 'undefined' ? currentSort : 'default');
   if (filtered.length === 0) {
     document.body.classList.add('nova-empty');
     const hasFilters =
@@ -1315,6 +1464,13 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
       let buttonsHtml = '';
       if (actionFlags.sendToWork) {
         buttonsHtml += `<button type="button" class="btn purchase-card__btn--info" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_work')" title="Отправить в работу">${novaBtnIcon('arrow-right', 'purchase-card__btn-icon--info')}<span>В работу</span></button>`;
+      } else if (
+        actionFlags.isDraft &&
+        isCreator &&
+        stName.includes('создание') &&
+        !hasBeenSentToWork(item, stName)
+      ) {
+        buttonsHtml += `<button type="button" class="btn purchase-card__btn--stage-soft" onclick="event.stopPropagation(); openEditModal(${safeId})" title="Черновик: пройдите все 3 этапа создания и нажмите «Сохранить», чтобы разрешить отправку в работу">${novaBtnIcon('edit', 'purchase-card__btn-icon--stage-soft')}<span>Черновик · шаг 3</span></button>`;
       }
       if (actionFlags.confirmReceipt) {
         buttonsHtml += `<button type="button" class="btn purchase-card__btn--stage" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')" title="Подтвердить получение">${novaBtnIcon('package-check', 'purchase-card__btn-icon--stage')}<span>Подтвердить получение</span></button>`;
@@ -1376,6 +1532,11 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
             'Откатить стадию',
             `event.stopPropagation(); rollbackItem(${safeId})`,
           );
+        adminActionsHtml += renderAdminMenuItem(
+          'arrow-right',
+          'Сменить стадию',
+          `event.stopPropagation(); openStageModal(${safeId})`,
+        );
         if (hasMgr && !isTerminalStage(stName))
           adminActionsHtml += renderAdminMenuItem(
             'send',
@@ -1740,7 +1901,9 @@ function renderTable(container, filtered) {
   const nowMs = Date.now();
 
   const totalRows = filtered.length;
-  const pageCount = Math.max(1, Math.ceil(totalRows / TABLE_PAGE_SIZE));
+  const pageSize = getAdaptiveTablePageSize();
+  _lastRenderedTablePageSize = pageSize;
+  const pageCount = Math.max(1, Math.ceil(totalRows / pageSize));
   if (
     typeof syncTablePageToActive !== 'undefined' &&
     syncTablePageToActive &&
@@ -1749,7 +1912,7 @@ function renderTable(container, filtered) {
   ) {
     const activeIdx = filtered.findIndex((i) => String(i.id) === String(activePurchaseId));
     if (activeIdx >= 0) {
-      tablePage = Math.floor(activeIdx / TABLE_PAGE_SIZE);
+      tablePage = Math.floor(activeIdx / pageSize);
     }
   }
   if (typeof syncTablePageToActive !== 'undefined') {
@@ -1757,8 +1920,8 @@ function renderTable(container, filtered) {
   }
   if (tablePage >= pageCount) tablePage = pageCount - 1;
   if (tablePage < 0) tablePage = 0;
-  const pageStart = tablePage * TABLE_PAGE_SIZE;
-  const pageItems = filtered.slice(pageStart, pageStart + TABLE_PAGE_SIZE);
+  const pageStart = tablePage * pageSize;
+  const pageItems = filtered.slice(pageStart, pageStart + pageSize);
 
   let html = `<div class="table-scroll thin-scroll"><table class="data-table"><thead><tr>
     <th>Закупка</th>
@@ -1833,6 +1996,8 @@ function renderTable(container, filtered) {
     if (isCreator && stName.includes('создание') && !hasBeenSentToWork(item, stName)) {
       if (actionFlags.sendToWork) {
         buttonsHtml += `<button class="btn btn-sm" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_work')">В работу</button>`;
+      } else if (actionFlags.isDraft) {
+        buttonsHtml += `<span class="draft-step-pill" title="Черновик: завершите 3-й этап оформления, чтобы отправить в работу">Черновик</span>`;
       }
       buttonsHtml += `<button class="action-icon-btn" title="Редактировать" aria-label="Редактировать" onclick="event.stopPropagation(); openEditModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
       buttonsHtml += `<button class="action-icon-btn delete" title="Удалить" aria-label="Удалить" onclick="event.stopPropagation(); deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;
@@ -1903,6 +2068,11 @@ function renderTable(container, filtered) {
           `event.stopPropagation(); rollbackItem(${safeId})`,
         );
       }
+      adminHtml += renderAdminMenuItem(
+        'arrow-right',
+        'Сменить стадию',
+        `event.stopPropagation(); openStageModal(${safeId})`,
+      );
       if (hasMgrT && !isTerminalStage(stName)) {
         adminHtml += renderAdminMenuItem(
           'send',
@@ -2019,7 +2189,7 @@ function renderTable(container, filtered) {
   html += `</tbody></table></div>`;
 
   const from = totalRows ? pageStart + 1 : 0;
-  const to = Math.min(pageStart + TABLE_PAGE_SIZE, totalRows);
+  const to = Math.min(pageStart + pageSize, totalRows);
   let pageButtons = `<button type="button" class="table-page" data-page="prev" ${tablePage === 0 ? 'disabled' : ''} aria-label="Предыдущая страница">◀</button>`;
   tablePageNumbers(tablePage, pageCount).forEach((p) => {
     if (p === '…') {

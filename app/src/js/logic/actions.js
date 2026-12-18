@@ -188,6 +188,13 @@ async function submitAction(e) {
       showToast('Закупка не найдена', 'error');
       return;
     }
+    if (typeof isDraftPurchase === 'function' && isDraftPurchase(item)) {
+      showToast(
+        'Нельзя отправить черновик в работу — сначала завершите 3-й этап сохранения',
+        'error',
+      );
+      return;
+    }
 
     const existingTaskId = item[actualFields.taskVyborSotr];
     if (existingTaskId && String(existingTaskId).match(/^\d+$/)) {
@@ -775,9 +782,163 @@ function rollbackSendToWork(id) {
   );
 }
 
+function ensureStageDialogLightDismiss(dialog) {
+  if (!dialog || dialog._lightDismissBound || 'closedBy' in HTMLDialogElement.prototype) return;
+  dialog._lightDismissBound = true;
+  const outside = (ev) => {
+    const r = dialog.getBoundingClientRect();
+    return (
+      ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom
+    );
+  };
+  let pressedOutside = false;
+  dialog.addEventListener('pointerdown', (ev) => {
+    pressedOutside = outside(ev);
+  });
+  dialog.addEventListener('pointerup', (ev) => {
+    if (pressedOutside && outside(ev)) dialog.close();
+  });
+}
+
+function openStageModal(id) {
+  if (currentRole !== 'admin') {
+    showToast('Доступно только администратору', 'error');
+    return;
+  }
+  const item = items.find((i) => String(i.id) === String(id));
+  if (!item) {
+    showToast('Закупка не найдена', 'error');
+    return;
+  }
+  const dialog = document.getElementById('modal-stage');
+  const titleEl = document.getElementById('stage-modal-title');
+  const idEl = document.getElementById('stage-modal-id');
+  const selectEl = document.getElementById('stage-modal-select');
+  if (!dialog || !selectEl || !idEl) return;
+
+  idEl.value = String(item.id);
+  if (titleEl) titleEl.textContent = 'Сменить стадию — закупка №' + item.id;
+
+  selectEl.innerHTML = '';
+  const list =
+    Array.isArray(spStagesSorted) && spStagesSorted.length
+      ? spStagesSorted
+      : Object.keys(spStages || {}).map((sid) => ({
+          id: sid,
+          name: (spStages[sid] && spStages[sid].name) || sid,
+        }));
+
+  list.forEach((st) => {
+    if (!st || !st.id) return;
+    const opt = document.createElement('option');
+    opt.value = String(st.id);
+    const isCurrent = String(st.id) === String(item.stageId);
+    opt.textContent = (st.name || st.id) + (isCurrent ? ' (текущая)' : '');
+    if (isCurrent) opt.selected = true;
+    selectEl.appendChild(opt);
+  });
+
+  ensureStageDialogLightDismiss(dialog);
+  if (typeof dialog.showModal === 'function') {
+    if (!dialog.open) dialog.showModal();
+  } else {
+    dialog.setAttribute('open', '');
+  }
+}
+
+function closeStageModal() {
+  const dialog = document.getElementById('modal-stage');
+  if (!dialog) return;
+  if (typeof dialog.close === 'function') {
+    if (dialog.open) dialog.close();
+  } else {
+    dialog.removeAttribute('open');
+  }
+}
+
+function changePurchaseStageSilent(id, targetStageId, done) {
+  if (currentRole !== 'admin') {
+    showToast('Доступно только администратору', 'error');
+    if (typeof done === 'function') done(false);
+    return;
+  }
+  const item = items.find((i) => String(i.id) === String(id));
+  if (!item) {
+    showToast('Закупка не найдена', 'error');
+    if (typeof done === 'function') done(false);
+    return;
+  }
+  const nextStageId = String(targetStageId || '').trim();
+  const stageObj = spStages && spStages[nextStageId];
+  if (!nextStageId || !stageObj) {
+    showToast('Выберите корректную стадию', 'error');
+    if (typeof done === 'function') done(false);
+    return;
+  }
+  if (String(item.stageId) === nextStageId) {
+    showToast('Стадия не изменилась', 'info');
+    if (typeof done === 'function') done(true);
+    return;
+  }
+
+  BX24.callMethod(
+    'crm.item.update',
+    {
+      entityTypeId: ENTITY_TYPE_ID,
+      id: parseInt(id, 10),
+      fields: { stageId: nextStageId },
+    },
+    (res) => {
+      if (res && typeof res.error === 'function' && res.error()) {
+        showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
+        if (typeof done === 'function') done(false);
+        return;
+      }
+      item.stageId = nextStageId;
+      if (typeof reconcileStageCachesWithItems === 'function') {
+        try {
+          reconcileStageCachesWithItems([item]);
+        } catch (err) {}
+      }
+      const targetName = stageObj.name || nextStageId;
+      logAction(
+        `Админ перевёл закупку ID ${id} на стадию «${targetName}» (без уведомлений)`,
+        'info',
+      );
+      showToast('Стадия изменена: ' + targetName, 'success');
+      if (typeof done === 'function') done(true);
+      if (typeof loadAllData === 'function') loadAllData();
+    },
+  );
+}
+
+function submitStageChange(e) {
+  if (e && typeof e.preventDefault === 'function') e.preventDefault();
+  const idEl = document.getElementById('stage-modal-id');
+  const selectEl = document.getElementById('stage-modal-select');
+  const btn = document.getElementById('btn-stage-save');
+  const id = idEl ? idEl.value : '';
+  const targetStageId = selectEl ? selectEl.value : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Перевод...';
+  }
+  changePurchaseStageSilent(id, targetStageId, (ok) => {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Перевести';
+    }
+    if (ok) closeStageModal();
+  });
+}
+
 window.submitAction = submitAction;
 window.rollbackItem = rollbackItem;
 window.rollbackSendToWork = rollbackSendToWork;
+window.openStageModal = openStageModal;
+window.closeStageModal = closeStageModal;
+window.submitStageChange = submitStageChange;
+window.changePurchaseStageSilent = changePurchaseStageSilent;
 window.saveApprovedInvoices = saveApprovedInvoices;
 window.saveApprovedAmounts = saveApprovedAmounts;
 window.getStageIdByName = getStageIdByName;

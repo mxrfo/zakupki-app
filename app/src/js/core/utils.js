@@ -114,6 +114,7 @@ function logAction(message, type = 'info') {
 }
 
 // Показ всплывающего уведомления (toast)
+let _toastTimer = null;
 function showToast(message, type = 'info') {
   let toast = document.getElementById('app-toast') || document.getElementById('toast');
   if (!toast) {
@@ -123,11 +124,14 @@ function showToast(message, type = 'info') {
       'position:fixed;bottom:20px;right:20px;padding:12px 20px;border-radius:8px;color:#fff;font-weight:500;z-index:10001;opacity:0;transition:opacity 0.3s;box-shadow:0 4px 12px rgba(0,0,0,0.15);';
     document.body.appendChild(toast);
   }
+  const kind = String(type || 'info').trim() || 'info';
   toast.textContent = message;
-  toast.className = `toast show ${type}`;
-  setTimeout(() => {
+  toast.className = `toast show toast--${kind} ${kind}`;
+  if (_toastTimer) clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => {
+    _toastTimer = null;
     toast.classList.remove('show');
-  }, 3000);
+  }, 3500);
 }
 
 // Очистка текста от HTML-тегов и лишних пробелов
@@ -308,7 +312,13 @@ function clearLogPanel() {
   logAction('Лог очищен', 'info');
 }
 
+function isDraftPurchase(item) {
+  if (!item || !item.xmlId) return false;
+  return /(?:^|_)DRAFT(?:_|$)/i.test(String(item.xmlId));
+}
+
 // Экспорт в глобальную область
+window.isDraftPurchase = isDraftPurchase;
 window.getApiErrorMessage = getApiErrorMessage;
 window.escapeHtml = escapeHtml;
 window.isSafeHttpUrl = isSafeHttpUrl;
