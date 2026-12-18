@@ -15,7 +15,8 @@ export function normalizeOrigin(raw) {
   if (!value) return '';
   try {
     const url = new URL(value);
-    if (url.protocol !== 'https:' && url.protocol !== 'http:') return '';
+    if (url.protocol !== 'https:') return '';
+    if (url.username || url.password) return '';
     return url.origin;
   } catch (_e) {
     return '';

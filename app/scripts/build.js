@@ -10,6 +10,7 @@ const path = require('path');
 const vm = require('vm');
 const archiver = require('archiver');
 const { execSync } = require('child_process');
+const esbuild = require('esbuild');
 
 const ROOT = path.resolve(__dirname, '..');
 const INPUT_HTML = path.join(ROOT, 'src', 'index.html');
@@ -325,9 +326,10 @@ async function build() {
   let html = fs.readFileSync(INPUT_HTML, 'utf8');
 
   // CSS
-  const css = inlineCssImports(CSS_FILE);
+  const rawCss = inlineCssImports(CSS_FILE);
+  const css = esbuild.transformSync(rawCss, { loader: 'css', minify: true }).code;
   console.log(
-    `✅ CSS собран с инлайновыми @import: ${CSS_FILE} (${(css.length / 1024).toFixed(1)} КБ)`,
+    `✅ CSS собран и минифицирован: ${CSS_FILE} (${(rawCss.length / 1024).toFixed(1)} → ${(css.length / 1024).toFixed(1)} КБ)`,
   );
 
   // JS
@@ -353,6 +355,11 @@ async function build() {
     js += `${js ? '\n\n' : ''}// Source: ${file}\n${content.trimEnd()}\n`;
     console.log(`✅ JS модуль: ${file} (${(content.length / 1024).toFixed(1)} КБ)`);
   }
+  const rawJsLen = js.length;
+  js = esbuild.transformSync(js, { loader: 'js', minify: true, charset: 'utf8' }).code;
+  console.log(
+    `🗜️ JS минифицирован: ${(rawJsLen / 1024).toFixed(1)} → ${(js.length / 1024).toFixed(1)} КБ`,
+  );
 
   // HTML
   html = replaceCssLink(html, css);

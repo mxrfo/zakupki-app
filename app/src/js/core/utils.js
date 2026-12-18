@@ -96,16 +96,17 @@ function isSafeHttpUrl(url) {
 
 // Логирование действий в консоль и UI (исправлен ID контейнера)
 function logAction(message, type = 'info') {
+  const safeMessage = sanitizeErrorText(message);
   const timestamp = new Date().toLocaleTimeString('ru-RU');
   console.log(
-    `[${timestamp}] ${type === 'error' ? '❌' : type === 'success' ? '✅' : 'ℹ️'} ${message}`,
+    `[${timestamp}] ${type === 'error' ? '❌' : type === 'success' ? '✅' : 'ℹ️'} ${safeMessage}`,
   );
   const logContainer = document.getElementById('logs-container');
   if (logContainer) {
     const div = document.createElement('div');
     div.className = `log-line log-${type}`;
     div.setAttribute('data-log-level', String(type || 'info'));
-    div.innerHTML = `<span class="log-time">[${timestamp}]</span> ${escapeHtml(message)}`;
+    div.innerHTML = `<span class="log-time">[${timestamp}]</span> ${escapeHtml(safeMessage)}`;
     logContainer.appendChild(div);
     logContainer.scrollTop = logContainer.scrollHeight;
     while (logContainer.children.length > 500) {

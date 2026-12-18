@@ -102,8 +102,9 @@ function sanitizeCharacteristics(raw) {
   const out = {};
   for (const [k, v] of Object.entries(raw)) {
     const key = firstText(k);
+    if (!key || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
     const val = firstText(v == null ? '' : String(v));
-    if (key && val && Object.keys(out).length < 20) {
+    if (val && Object.keys(out).length < 20) {
       out[key] = val;
     }
   }
@@ -271,17 +272,19 @@ export function collectPageSnapshotInTab() {
     return out;
   }
 
-  function walkLd(node, list) {
-    if (!node) return;
+  function walkLd(node, list, depth = 0) {
+    if (!node || depth > 16 || list.length >= 256) return;
     if (Array.isArray(node)) {
-      node.forEach((n) => walkLd(n, list));
+      for (let i = 0; i < node.length && list.length < 256; i++) {
+        walkLd(node[i], list, depth + 1);
+      }
       return;
     }
     if (typeof node !== 'object') return;
     list.push(node);
-    if (node['@graph']) walkLd(node['@graph'], list);
-    if (node.mainEntity) walkLd(node.mainEntity, list);
-    if (node.itemListElement) walkLd(node.itemListElement, list);
+    if (node['@graph']) walkLd(node['@graph'], list, depth + 1);
+    if (node.mainEntity) walkLd(node.mainEntity, list, depth + 1);
+    if (node.itemListElement) walkLd(node.itemListElement, list, depth + 1);
   }
 
   function extractLdProduct() {

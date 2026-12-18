@@ -27,6 +27,12 @@ function switchAdminTab(tab) {
 }
 
 function openAdminPanel() {
+  if (typeof actualRoles !== 'undefined' && actualRoles && actualRoles.isAdmin !== true) {
+    if (typeof showToast === 'function') {
+      showToast('Настройки доступны только администратору', 'error');
+    }
+    return;
+  }
   if (!document.getElementById('modal-settings')) return;
   try {
     document.getElementById('set-entityid').value = settings.entityTypeId;
@@ -267,6 +273,12 @@ function safeInt(v, def) {
 }
 
 function saveSettings() {
+  if (typeof actualRoles !== 'undefined' && actualRoles && actualRoles.isAdmin !== true) {
+    if (typeof showToast === 'function') {
+      showToast('Сохранение настроек доступно только администратору', 'error');
+    }
+    return;
+  }
   try {
     saveSettingsInner();
   } catch (e) {

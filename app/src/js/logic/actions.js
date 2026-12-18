@@ -876,7 +876,9 @@ function ensureStageDialogLightDismiss(dialog) {
 }
 
 function openStageModal(id) {
-  if (currentRole !== 'admin') {
+  const isRealAdmin =
+    typeof actualRoles === 'undefined' || !actualRoles || actualRoles.isAdmin === true;
+  if (!isRealAdmin || currentRole !== 'admin') {
     showToast('Доступно только администратору', 'error');
     return;
   }
@@ -932,7 +934,9 @@ function closeStageModal() {
 }
 
 function changePurchaseStageSilent(id, targetStageId, done) {
-  if (currentRole !== 'admin') {
+  const isRealAdmin =
+    typeof actualRoles === 'undefined' || !actualRoles || actualRoles.isAdmin === true;
+  if (!isRealAdmin || currentRole !== 'admin') {
     showToast('Доступно только администратору', 'error');
     if (typeof done === 'function') done(false);
     return;

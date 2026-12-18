@@ -77,7 +77,11 @@ test('POST /relay/session stores session with 30-day TTL and returns ok', async 
   assert.deepEqual(r.json, { ok: true });
   assert.equal(kv.puts.length, 1);
   assert.equal(kv.puts[0].key, `session:${CODE}`);
-  assert.deepEqual(kv.puts[0].opts, { expirationTtl: 2592000 });
+  assert.equal(kv.puts[0].opts.expirationTtl, 2592000);
+  assert.equal(kv.puts[0].opts.metadata.userId, '42');
+  assert.equal(kv.puts[0].opts.metadata.userName, 'Ivan Petrov');
+  assert.equal(kv.puts[0].opts.metadata.portal, 'example.bitrix24.ru');
+  assert.equal(typeof kv.puts[0].opts.metadata.ts, 'number');
   const stored = JSON.parse(kv.puts[0].value);
   assert.equal(stored.code, CODE);
   assert.equal(stored.userId, '42');
@@ -94,7 +98,10 @@ test('POST /relay/extension stores extension heartbeat with 30-day TTL and retur
   assert.deepEqual(r.json, { ok: true });
   assert.equal(kv.puts.length, 1);
   assert.equal(kv.puts[0].key, `ext:${CODE}`);
-  assert.deepEqual(kv.puts[0].opts, { expirationTtl: 2592000 });
+  assert.equal(kv.puts[0].opts.expirationTtl, 2592000);
+  assert.equal(kv.puts[0].opts.metadata.installIdShort, 'inst-123');
+  assert.equal(kv.puts[0].opts.metadata.version, '0.1.0');
+  assert.equal(typeof kv.puts[0].opts.metadata.ts, 'number');
   const stored = JSON.parse(kv.puts[0].value);
   assert.equal(stored.code, CODE);
   assert.equal(stored.installId, 'inst-12345678');

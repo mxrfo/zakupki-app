@@ -83,6 +83,7 @@ const projectGlobals = {
   calculateTotalAmount: 'readonly',
   calculateRowTotal: 'readonly',
   escapeHtml: 'readonly',
+  sanitizeErrorText: 'readonly',
   isDraftPurchase: 'readonly',
   syncCreateSaveButton: 'readonly',
   getApiErrorMessage: 'readonly',
@@ -124,6 +125,7 @@ const projectGlobals = {
   greetUser: 'readonly',
   buildBody: 'readonly',
   getPortalDomain: 'readonly',
+  normalizeBitrixPortalOrigin: 'readonly',
   clearBotCache: 'readonly',
 
   // api/core.js

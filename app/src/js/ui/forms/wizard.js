@@ -374,7 +374,10 @@ function openCreateModal() {
 
   departments.forEach((d) => {
     if (settings.visibleDepts.includes(String(d.ID)) && settings.deptShortNames[d.ID]) {
-      deptSelect.innerHTML += `<option value="${d.ID}">${d.NAME} (${settings.deptShortNames[d.ID]})</option>`;
+      const opt = document.createElement('option');
+      opt.value = String(d.ID);
+      opt.textContent = `${d.NAME || ''} (${settings.deptShortNames[d.ID]})`;
+      deptSelect.appendChild(opt);
       availableDepts++;
     }
   });
@@ -443,8 +446,13 @@ function openEditModal(id) {
   deptSelect.innerHTML = '';
   departments.forEach((d) => {
     const sn = settings.deptShortNames[d.ID];
-    if ((settings.visibleDepts.includes(String(d.ID)) && sn) || item[actualFields.dept] == d.ID) {
-      deptSelect.innerHTML += `<option value="${d.ID}" ${item[actualFields.dept] == d.ID ? 'selected' : ''}>${d.NAME} (${sn || '—'})</option>`;
+    const isCurrent = item[actualFields.dept] == d.ID;
+    if ((settings.visibleDepts.includes(String(d.ID)) && sn) || isCurrent) {
+      const opt = document.createElement('option');
+      opt.value = String(d.ID);
+      if (isCurrent) opt.selected = true;
+      opt.textContent = `${d.NAME || ''} (${sn || '—'})`;
+      deptSelect.appendChild(opt);
     }
   });
 

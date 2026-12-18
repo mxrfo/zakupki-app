@@ -114,8 +114,45 @@ function submitUpload(e) {
     );
   };
 
+  const ALLOWED_INVOICE_EXTENSIONS = ['.pdf', '.png', '.jpg', '.jpeg', '.webp'];
+  function hasAllowedInvoiceSignature(bytes) {
+    if (!bytes || bytes.length < 4) return false;
+    // PDF: %PDF-
+    if (bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46) {
+      return true;
+    }
+    // PNG: 89 50 4E 47
+    if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
+      return true;
+    }
+    // JPEG: FF D8 FF
+    if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+      return true;
+    }
+    // WebP: RIFF....WEBP
+    if (
+      bytes.length >= 12 &&
+      bytes[0] === 0x52 &&
+      bytes[1] === 0x49 &&
+      bytes[2] === 0x46 &&
+      bytes[3] === 0x46 &&
+      bytes[8] === 0x57 &&
+      bytes[9] === 0x45 &&
+      bytes[10] === 0x42 &&
+      bytes[11] === 0x50
+    ) {
+      return true;
+    }
+    return false;
+  }
+
   if (hasNewFile) {
     const file = fileInput.files[0];
+    const lowerName = String(file.name || '').toLowerCase();
+    const hasAllowedExt = ALLOWED_INVOICE_EXTENSIONS.some((ext) => lowerName.endsWith(ext));
+    if (!hasAllowedExt) {
+      return showToast('Допустимы только файлы PDF, PNG, JPG или WebP', 'error');
+    }
     // ✅ FIX: Лимит размера файла (10 МБ)
     if (file.size > 10 * 1024 * 1024) {
       return showToast('Файл слишком большой (макс. 10 МБ)', 'error');
@@ -128,7 +165,20 @@ function submitUpload(e) {
       logAction('FileReader error', 'error');
     };
     reader.onload = function (evt) {
-      const base64 = evt.target.result.split(',')[1];
+      const dataUrl = String((evt.target && evt.target.result) || '');
+      const base64 = dataUrl.split(',')[1] || '';
+      try {
+        const bin = atob(base64.slice(0, 32));
+        const headBytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) headBytes[i] = bin.charCodeAt(i);
+        if (!hasAllowedInvoiceSignature(headBytes)) {
+          showToast('Содержимое файла не похоже на PDF или изображение', 'error');
+          return;
+        }
+      } catch (sigErr) {
+        showToast('Не удалось проверить формат файла', 'error');
+        return;
+      }
       doUpdate([[file.name, base64]]);
     };
     reader.readAsDataURL(file);

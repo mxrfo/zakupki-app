@@ -632,8 +632,7 @@
   async function deleteCatalogEntry(opts) {
     const isRealAdmin =
       typeof actualRoles !== 'undefined' && actualRoles && actualRoles.isAdmin === true;
-    const isRoleAdmin = typeof currentRole !== 'undefined' && currentRole === 'admin';
-    if (!isRealAdmin && !isRoleAdmin) {
+    if (!isRealAdmin) {
       throw new Error('Удаление разделов и направлений доступно только администратору');
     }
 

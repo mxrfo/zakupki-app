@@ -29,21 +29,14 @@ var MODELS_PRIORITY = ['gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-3.1-flash
 
 async function resolveModel(env) {
   if (_cachedModel && _modelIndex < MODELS_PRIORITY.length) {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1/models?key=${env.GEMINI_API_KEY}&pageSize=200`);
-    if (!res.ok) throw new Error(`listModels HTTP ${res.status}`);
-    const data = await res.json();
-    const available = (data.models || []).map((m) => m.name.replace(/^models\//, ''));
-
-    for (var i = _modelIndex; i < MODELS_PRIORITY.length; i++) {
-      if (available.indexOf(MODELS_PRIORITY[i]) !== -1) {
-        _cachedModel = MODELS_PRIORITY[i];
-        _modelIndex = i;
-        return _cachedModel;
-      }
-    }
+    return _cachedModel;
   }
 
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1/models?key=${env.GEMINI_API_KEY}&pageSize=200`);
+  const res = await fetchWithTimeout(
+    'https://generativelanguage.googleapis.com/v1/models?pageSize=200',
+    { headers: { 'x-goog-api-key': String(env.GEMINI_API_KEY || '') } },
+    8000,
+  );
   if (!res.ok) throw new Error(`listModels HTTP ${res.status}`);
   const data = await res.json();
   const models = (data.models || []).filter(
@@ -57,6 +50,7 @@ async function resolveModel(env) {
     models[0];
   if (!pick) throw new Error('У аккаунта нет ни одной gemini-модели с generateContent');
   _cachedModel = pick.name.replace(/^models\//, '');
+  _modelIndex = Math.max(0, MODELS_PRIORITY.indexOf(_cachedModel));
   return _cachedModel;
 }
 
@@ -73,6 +67,107 @@ function json(data, status, corsHeaders) {
     status: status || 200,
     headers: { 'Content-Type': 'application/json; charset=utf-8', ...corsHeaders },
   });
+}
+
+const HTML_SECURITY_HEADERS = {
+  'X-Frame-Options': 'DENY',
+  'Content-Security-Policy': "frame-ancestors 'none'",
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+};
+
+function isBlockedTargetHost(hostname) {
+  const h = String(hostname || '').trim().toLowerCase().replace(/^\[|\]$/g, '');
+  if (!h) return true;
+  if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.internal')) {
+    return true;
+  }
+  if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(h)) {
+    const p = h.split('.').map(Number);
+    if (p.some((n) => !Number.isFinite(n) || n > 255)) return true;
+    if (p[0] === 0 || p[0] === 10 || p[0] === 127) return true;
+    if (p[0] === 169 && p[1] === 254) return true;
+    if (p[0] === 172 && p[1] >= 16 && p[1] <= 31) return true;
+    if (p[0] === 192 && p[1] === 168) return true;
+    if (p[0] === 100 && p[1] >= 64 && p[1] <= 127) return true;
+  }
+  if (h.includes(':')) {
+    if (h === '::1' || h === '::' || h.startsWith('fc') || h.startsWith('fd') || h.startsWith('fe80') || h.startsWith('::ffff:')) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function validatePublicHttpUrl(rawUrl) {
+  let u;
+  try {
+    u = new URL(String(rawUrl || '').trim());
+  } catch (e) {
+    return null;
+  }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  if (u.username || u.password) return null;
+  if (u.port && u.port !== '80' && u.port !== '443') return null;
+  if (isBlockedTargetHost(u.hostname)) return null;
+  return u;
+}
+
+async function readResponseTextWithCap(res, maxChars) {
+  const limit = maxChars || MAX_HTML_CHARS;
+  if (res && res.body && typeof res.body.getReader === 'function') {
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder('utf-8', { fatal: false });
+    let out = '';
+    try {
+      while (out.length < limit) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) out += decoder.decode(value, { stream: true });
+      }
+      out += decoder.decode();
+    } finally {
+      try {
+        await reader.cancel();
+      } catch (e) {}
+    }
+    return out.slice(0, limit);
+  }
+  return String((await res.text()) || '').slice(0, limit);
+}
+
+async function fetchSafeExternal(urlInput, opts = {}) {
+  let current = typeof urlInput === 'string' ? validatePublicHttpUrl(urlInput) : urlInput;
+  if (!current) throw new Error('Недопустимый URL');
+  const maxRedirects = 3;
+  for (let hop = 0; hop <= maxRedirects; hop++) {
+    const reqHeaders = { ...(opts.headers || {}) };
+    if (opts.cookieHeader && opts.cookieHostRe && current.protocol === 'https:' && opts.cookieHostRe.test(current.hostname)) {
+      reqHeaders.Cookie = opts.cookieHeader;
+    } else {
+      delete reqHeaders.Cookie;
+    }
+    const res = await fetchWithTimeout(
+      current.href,
+      { headers: reqHeaders, redirect: 'manual' },
+      opts.timeoutMs || FETCH_TIMEOUT_MS,
+    );
+    if (res.status >= 300 && res.status < 400) {
+      const loc = res.headers && typeof res.headers.get === 'function' ? res.headers.get('location') : '';
+      if (!loc) return res;
+      let next;
+      try {
+        next = validatePublicHttpUrl(new URL(loc, current.href).href);
+      } catch (e) {
+        next = null;
+      }
+      if (!next) throw new Error('Недопустимый редирект');
+      current = next;
+      continue;
+    }
+    return res;
+  }
+  throw new Error('Слишком много редиректов');
 }
 
 async function fetchWithTimeout(url, options, timeoutMs) {
@@ -103,8 +198,14 @@ function parsePrice(value) {
 
 function decodeEntities(value) {
   return String(value || '')
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_, num) => String.fromCodePoint(parseInt(num, 10)))
+    .replace(/&#x([0-9a-f]+);/gi, (m, hex) => {
+      const cp = parseInt(hex, 16);
+      return cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : m;
+    })
+    .replace(/&#(\d+);/g, (m, num) => {
+      const cp = parseInt(num, 10);
+      return cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : m;
+    })
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
     .replace(/&lt;/g, '<')
@@ -144,19 +245,19 @@ function extractMeta(html) {
   return map;
 }
 
-function walkLdNode(node, nodes) {
-  if (!node) return;
+function walkLdNode(node, nodes, depth = 0) {
+  if (!node || depth > 16 || nodes.length >= 256) return;
   if (Array.isArray(node)) {
-    node.forEach(function (child) {
-      walkLdNode(child, nodes);
-    });
+    for (var i = 0; i < node.length && nodes.length < 256; i++) {
+      walkLdNode(node[i], nodes, depth + 1);
+    }
     return;
   }
   if (typeof node !== 'object') return;
   nodes.push(node);
-  if (node['@graph']) walkLdNode(node['@graph'], nodes);
-  if (node.mainEntity) walkLdNode(node.mainEntity, nodes);
-  if (node.itemListElement) walkLdNode(node.itemListElement, nodes);
+  if (node['@graph']) walkLdNode(node['@graph'], nodes, depth + 1);
+  if (node.mainEntity) walkLdNode(node.mainEntity, nodes, depth + 1);
+  if (node.itemListElement) walkLdNode(node.itemListElement, nodes, depth + 1);
 }
 
 function parseJsonLd(html) {
@@ -418,15 +519,16 @@ async function fetchOzon(url, env) {
     'User-Agent': DEFAULT_UA,
     'Accept-Language': 'ru-RU,ru;q=0.9',
   };
-  if (cookie) headers.Cookie = cookie;
 
   if (result.article) {
     try {
       var apiUrl =
         'https://api.ozon.ru/composer-api.bx/page/json/v2?url=' +
         encodeURIComponent('/product/' + result.article + '/');
-      var apiRes = await fetchWithTimeout(apiUrl, {
+      var apiRes = await fetchSafeExternal(apiUrl, {
         headers: { ...headers, Accept: 'application/json', 'x-o3-language': 'ru' },
+        cookieHeader: cookie,
+        cookieHostRe: /(^|\.)ozon\.ru$/i,
       });
       if (apiRes.ok) {
         fillFromOzonComposer(result, await apiRes.json());
@@ -441,11 +543,12 @@ async function fetchOzon(url, env) {
   if (!result.price || !result.name) {
     var html = '';
     try {
-      var pageRes = await fetchWithTimeout(url.href, {
+      var pageRes = await fetchSafeExternal(url, {
         headers: { ...headers, Accept: 'text/html,application/xhtml+xml' },
-        redirect: 'follow',
+        cookieHeader: cookie,
+        cookieHostRe: /(^|\.)ozon\.ru$/i,
       });
-      if (pageRes.ok) html = (await pageRes.text()).slice(0, MAX_HTML_CHARS);
+      if (pageRes.ok) html = await readResponseTextWithCap(pageRes, MAX_HTML_CHARS);
       else console.log('Ozon page HTTP ' + pageRes.status);
     } catch (e) {
       console.log('Ozon page fetch failed: ' + e.message);
@@ -467,16 +570,15 @@ async function fetchOzon(url, env) {
 
 async function fetchGeneric(url) {
   var marketplace = marketplaceName(url.hostname);
-  var res = await fetchWithTimeout(url.href, {
+  var res = await fetchSafeExternal(url, {
     headers: {
       'User-Agent': DEFAULT_UA,
       Accept: 'text/html,application/xhtml+xml',
       'Accept-Language': 'ru-RU,ru;q=0.9',
     },
-    redirect: 'follow',
   });
   if (!res.ok) throw new Error('HTTP ' + res.status + ': страница недоступна');
-  var html = (await res.text()).slice(0, MAX_HTML_CHARS);
+  var html = await readResponseTextWithCap(res, MAX_HTML_CHARS);
   var result = emptyProduct(marketplace);
   fillFromHtml(result, html, marketplace);
   return result;
@@ -493,17 +595,17 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
     const url = new URL(request.url);
     try {
-      if (url.pathname === '/ping' && request.method === 'GET') {
+      if ((url.pathname === '/ping' || url.pathname === '/health') && request.method === 'GET') {
         return new Response('pong', { headers: corsHeaders });
       }
       if (url.pathname === '/collector' && request.method === 'GET') {
         return new Response(collectorPage(url.origin), {
-          headers: { 'Content-Type': 'text/html; charset=utf-8' },
+          headers: { 'Content-Type': 'text/html; charset=utf-8', ...HTML_SECURITY_HEADERS },
         });
       }
       if (url.pathname === '/extension' && request.method === 'GET') {
         return new Response(extensionPage(url.origin), {
-          headers: { 'Content-Type': 'text/html; charset=utf-8', ...corsHeaders },
+          headers: { 'Content-Type': 'text/html; charset=utf-8', ...HTML_SECURITY_HEADERS, ...corsHeaders },
         });
       }
       if (url.pathname === '/extension.zip' && request.method === 'GET') {
@@ -526,7 +628,7 @@ export default {
       }
       if (url.pathname === '/bridge' && request.method === 'GET') {
         return new Response(bridgePage(), {
-          headers: { 'Content-Type': 'text/html; charset=utf-8' },
+          headers: { 'Content-Type': 'text/html; charset=utf-8', ...HTML_SECURITY_HEADERS },
         });
       }
       if (url.pathname === '/parse' && request.method === 'POST') return await handleParse(request, env, corsHeaders);
@@ -556,13 +658,18 @@ export default {
 };
 
 
+const FORBIDDEN_BUNDLE_EXT_RE = /\.(?:ps1|bat|cmd|exe|vbs|vbe|js[ef]|ws[fh]|msi|msp|msc|scr|com|dll|sys|sh)$/i;
+
 function isSafeBundlePath(path) {
   if (typeof path !== 'string' || !path) return false;
   if (path.includes('\\') || path.includes('\0')) return false;
   if (path.startsWith('/')) return false;
   const parts = path.split('/');
   if (parts.some((p) => p === '' || p === '.' || p === '..')) return false;
-  return /^[A-Za-z0-9._\/-]+$/.test(path);
+  if (!/^[A-Za-z0-9._\/-]+$/.test(path)) return false;
+  // Disallow shell/binary installers inside the unpacked Chrome extension bundle
+  if (FORBIDDEN_BUNDLE_EXT_RE.test(path)) return false;
+  return true;
 }
 
 async function handleExtensionBundle(env, corsHeaders) {
@@ -593,10 +700,19 @@ async function handleExtensionBundle(env, corsHeaders) {
 const EXTENSION_ID = 'jcbpccjmecidomgfklfebhfdobekagpk';
 const EXTENSION_CRX_URL = 'https://zakupki-proxy.artemgvardin1.workers.dev/extension.crx';
 
+function escapeXmlAttr(value) {
+  return String(value || '')
+    .replace(/&/g, '&amp;')
+    .replace(/'/g, '&apos;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 function resolveExtensionCrxUrl(requestUrl) {
   try {
     const parsed = new URL(String(requestUrl || ''));
-    if (parsed.hostname.endsWith('.pages.dev')) {
+    if (parsed.hostname.toLowerCase() === 'zakupki-proxy.pages.dev') {
       return `${parsed.origin}/extension.crx`;
     }
   } catch (_e) {
@@ -635,12 +751,13 @@ async function handleExtensionUpdateXml(env, corsHeaders, requestUrl) {
     const crx = await env.CAPTURES.get('extension:crx', 'arrayBuffer');
     if (!crx) return new Response('Not found', { status: 404, headers: corsHeaders });
     const versionRaw = await env.CAPTURES.get('extension:version');
-    const version = typeof versionRaw === 'string' && versionRaw.trim() ? versionRaw.trim() : '0.1.0';
+    const rawTrimmed = typeof versionRaw === 'string' ? versionRaw.trim() : '';
+    const version = /^\d+(?:\.\d+){1,3}$/.test(rawTrimmed) ? rawTrimmed : '0.1.0';
     const crxUrl = resolveExtensionCrxUrl(requestUrl);
     const xml = "<?xml version='1.0' encoding='UTF-8'?>\n"
       + "<gupdate xmlns='http://www.google.com/update2/response' protocol='2.0'>\n"
-      + `  <app appid='${EXTENSION_ID}'>\n`
-      + `    <updatecheck codebase='${crxUrl}' version='${version}' />\n`
+      + `  <app appid='${escapeXmlAttr(EXTENSION_ID)}'>\n`
+      + `    <updatecheck codebase='${escapeXmlAttr(crxUrl)}' version='${escapeXmlAttr(version)}' />\n`
       + "  </app>\n"
       + "</gupdate>\n";
     return new Response(xml, {
@@ -704,8 +821,6 @@ async function handleExtensionZip(env, corsHeaders) {
 }
 
 function extensionPage(origin) {
-  const client = "(function(){\nvar RELAY_CODE_RE = /^[A-Z2-9]{8}$/;\nfunction readCode(){\n  try {\n    var q = new URLSearchParams(location.search || '').get('code') || '';\n    if (!q) {\n      var h = String(location.hash || '');\n      if (h.charAt(0) === '#') h = h.slice(1);\n      q = new URLSearchParams(h).get('code') || '';\n    }\n    var v = String(q).trim().toUpperCase();\n    return RELAY_CODE_RE.test(v) ? v : '';\n  } catch (e) { return ''; }\n}\nvar code = readCode();\nvar codeWrap = document.getElementById('code-wrap');\nvar codeEl = document.getElementById('code-value');\nvar noCodeEl = document.getElementById('no-code');\nvar statusEl = document.getElementById('ext-status');\nvar copyStatusEl = document.getElementById('copy-status');\nvar folderStatusEl = document.getElementById('folder-status');\nvar folderBtn = document.getElementById('extension-download-folder');\nif (code) {\n  if (codeEl) codeEl.textContent = code;\n  if (codeWrap) codeWrap.hidden = false;\n  if (noCodeEl) noCodeEl.hidden = true;\n} else {\n  if (codeWrap) codeWrap.hidden = true;\n  if (noCodeEl) noCodeEl.hidden = false;\n}\nfunction markInstalled(){\n  if (statusEl) { statusEl.textContent = 'Расширение установлено'; statusEl.className = 'status ok'; }\n}\nfunction markMissing(){\n  if (statusEl && statusEl.textContent !== 'Расширение установлено') { statusEl.textContent = 'Расширение не обнаружено'; statusEl.className = 'status warn'; }\n}\nfunction check(){\n  if (document.documentElement && document.documentElement.dataset && document.documentElement.dataset.zakupkiExtension === 'installed') { markInstalled(); return true; }\n  markMissing();\n  return false;\n}\nwindow.addEventListener('zakupki-extension-ready', function(){ markInstalled(); });\ntry {\n  var obs = new MutationObserver(function(){ check(); });\n  obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-zakupki-extension'] });\n} catch (e) {}\ncheck();\nsetTimeout(check, 0);\nsetTimeout(check, 500);\nsetTimeout(check, 1500);\nfunction showCopyStatus(msg, ok){ if (copyStatusEl) { copyStatusEl.textContent = msg; copyStatusEl.className = 'status ' + (ok ? 'ok' : 'warn'); } }\nfunction copyText(text){\n  var value = String(text || '');\n  if (!value) return Promise.resolve(false);\n  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {\n    return navigator.clipboard.writeText(value).then(function(){ return true; }).catch(function(){ return fallbackCopy(value); });\n  }\n  return Promise.resolve(fallbackCopy(value));\n}\nfunction fallbackCopy(value){\n  try {\n    var ta = document.createElement('textarea');\n    ta.value = value;\n    ta.setAttribute('readonly', '');\n    ta.style.position = 'fixed';\n    ta.style.left = '-9999px';\n    document.body.appendChild(ta);\n    ta.select();\n    ta.setSelectionRange(0, value.length);\n    var ok = false;\n    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }\n    document.body.removeChild(ta);\n    return !!ok;\n  } catch (e) { return false; }\n}\nfunction bindCopy(btnId, value){\n  var btn = document.getElementById(btnId);\n  if (!btn) return;\n  btn.addEventListener('click', function(){\n    copyText(value).then(function(ok){ showCopyStatus(ok ? ('Скопировано: ' + value) : 'Не удалось скопировать. Скопируйте вручную.', !!ok); });\n  });\n}\nbindCopy('copy-chrome-extensions', 'chrome://extensions');\nbindCopy('copy-chrome-shortcuts', 'chrome://extensions/shortcuts');\nfunction showFolderStatus(msg, ok){ if (folderStatusEl) { folderStatusEl.textContent = msg; folderStatusEl.className = 'status ' + (ok ? 'ok' : 'warn'); } }\nfunction isSafeBundlePath(path){\n  if (typeof path !== 'string' || !path) return false;\n  if (path.indexOf('\\\\') !== -1) return false;\n  if (path.charAt(0) === '/') return false;\n  var parts = path.split('/');\n  for (var i = 0; i < parts.length; i++) { if (!parts[i] || parts[i] === '.' || parts[i] === '..') return false; }\n  return /^[A-Za-z0-9._\\\\/-]+$/.test(path);\n}\nasync function writeBundleToFolder(){\n  if (!window.showDirectoryPicker) {\n    showFolderStatus('Этот браузер не поддерживает выбор папки. Используйте ZIP-ссылку выше.', false);\n    return;\n  }\n  var dir;\n  try { dir = await window.showDirectoryPicker({ mode: 'readwrite' }); } catch (e) { showFolderStatus('Папка не выбрана. Используйте ZIP-ссылку выше.', false); return; }\n  try {\n    showFolderStatus('Скачиваю список файлов...', false);\n    var res = await fetch('/extension/bundle', { method: 'GET' });\n    if (!res.ok) throw new Error('bundle http ' + res.status);\n    var data = await res.json();\n    if (!data || data.ok !== true || !Array.isArray(data.files)) throw new Error('bad bundle');\n    var files = data.files.filter(function(f){ return f && isSafeBundlePath(f.path) && typeof f.content === 'string'; });\n    if (!files.length) throw new Error('empty bundle');\n    var written = 0;\n    for (var i = 0; i < files.length; i++) {\n      var file = files[i];\n      var parts = file.path.split('/');\n      var current = dir;\n      for (var j = 0; j < parts.length - 1; j++) { current = await current.getDirectoryHandle(parts[j], { create: true }); }\n      var fh = await current.getFileHandle(parts[parts.length - 1], { create: true });\n      var w = await fh.createWritable();\n      try { await w.write(file.content); await w.close(); } catch (e) { try { await w.abort(); } catch (e2) {} throw e; }\n      written++;\n      showFolderStatus('Записано файлов: ' + written + ' из ' + files.length + '...', false);\n    }\n    showFolderStatus('Готово: ' + written + ' файлов. Теперь нажми \\\"Загрузить распакованное\\\" и выбери эту папку.', true);\n  } catch (e) {\n    showFolderStatus('Не удалось скачать файлы в папку. Используйте ZIP-ссылку выше.', false);\n  }\n}\nif (folderBtn && typeof folderBtn.addEventListener === 'function') { folderBtn.addEventListener('click', function(){ writeBundleToFolder(); }); }\n})();";
-
   return `<!doctype html>
 <html lang="ru">
 <head>
@@ -915,7 +1030,17 @@ async function handleModels(env, corsHeaders) {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1/models?key=${env.GEMINI_API_KEY}&pageSize=200`);
+  const res = await fetchWithTimeout(
+    'https://generativelanguage.googleapis.com/v1/models?pageSize=200',
+    { headers: { 'x-goog-api-key': String(env.GEMINI_API_KEY) } },
+    8000,
+  );
+  if (!res.ok) {
+    return new Response(JSON.stringify({ error: `Gemini HTTP ${res.status}` }), {
+      status: 502,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
   const data = await res.json();
   const list = (data.models || []).map((m) => ({ name: m.name, methods: m.supportedGenerationMethods }));
   return new Response(JSON.stringify({ resolved: _cachedModel, available: list }, null, 2), {
@@ -1043,18 +1168,20 @@ function readNonEmptyString(value, maxLen) {
 }
 
 async function listKeysByPrefix(kv, prefix) {
-  const names = [];
+  const entries = [];
   let cursor = undefined;
   do {
     const page = await kv.list({ prefix, cursor, limit: 1000 });
     const keys = page && Array.isArray(page.keys) ? page.keys : [];
     for (let i = 0; i < keys.length; i++) {
-      const name = keys[i] && keys[i].name;
-      if (typeof name === 'string') names.push(name);
+      const item = keys[i];
+      if (item && typeof item.name === 'string') {
+        entries.push({ name: item.name, metadata: item.metadata || null });
+      }
     }
     cursor = page && page.list_complete === false ? page.cursor : undefined;
   } while (cursor);
-  return names;
+  return entries;
 }
 
 async function handleRelaySession(request, env, corsHeaders) {
@@ -1068,18 +1195,22 @@ async function handleRelaySession(request, env, corsHeaders) {
   if (!userId || !userName || !portal) return json({ error: 'Invalid session' }, 400, corsHeaders);
   if (!env.CAPTURES) return json({ error: 'Relay storage not configured' }, 500, corsHeaders);
   try {
+    const ts = Date.now();
     const record = {
       code,
       userId,
       userName,
       portal,
-      ts: Date.now(),
+      ts,
     };
     if (body.role !== undefined && body.role !== null) {
       const role = readNonEmptyString(body.role, 120);
       if (role) record.role = role;
     }
-    await env.CAPTURES.put('session:' + code, JSON.stringify(record), { expirationTtl: SESSION_TTL_SECONDS });
+    await env.CAPTURES.put('session:' + code, JSON.stringify(record), {
+      expirationTtl: SESSION_TTL_SECONDS,
+      metadata: { userId, userName, portal, ts },
+    });
     return json({ ok: true }, 200, corsHeaders);
   } catch (err) {
     return relayStorageError(corsHeaders, err);
@@ -1097,13 +1228,17 @@ async function handleRelayExtension(request, env, corsHeaders) {
   if (!version) return json({ error: 'Invalid extension' }, 400, corsHeaders);
   if (!env.CAPTURES) return json({ error: 'Relay storage not configured' }, 500, corsHeaders);
   try {
+    const ts = Date.now();
     const record = {
       code,
       installId,
       version,
-      ts: Date.now(),
+      ts,
     };
-    await env.CAPTURES.put('ext:' + code, JSON.stringify(record), { expirationTtl: SESSION_TTL_SECONDS });
+    await env.CAPTURES.put('ext:' + code, JSON.stringify(record), {
+      expirationTtl: SESSION_TTL_SECONDS,
+      metadata: { installIdShort: shortInstallId(installId), version, ts },
+    });
     return json({ ok: true }, 200, corsHeaders);
   } catch (err) {
     return relayStorageError(corsHeaders, err);
@@ -1116,15 +1251,19 @@ async function handleRelaySessions(request, env, corsHeaders) {
   if (!env.CAPTURES) return json({ error: 'Relay storage not configured' }, 500, corsHeaders);
   // Returns masked codes only; never returns full codes or captures.
   try {
-    const sessionKeys = await listKeysByPrefix(env.CAPTURES, 'session:');
-    const extKeys = await listKeysByPrefix(env.CAPTURES, 'ext:');
+    const sessionEntries = await listKeysByPrefix(env.CAPTURES, 'session:');
+    const extEntries = await listKeysByPrefix(env.CAPTURES, 'ext:');
     const byCode = new Map();
 
-    for (let i = 0; i < sessionKeys.length; i++) {
-      const key = sessionKeys[i];
+    for (let i = 0; i < sessionEntries.length; i++) {
+      const entry = sessionEntries[i];
+      const key = entry.name;
       const code = key.slice('session:'.length);
       if (!RELAY_CODE_RE.test(code)) continue;
-      const rec = await env.CAPTURES.get(key, 'json');
+      const rec =
+        entry.metadata && typeof entry.metadata === 'object'
+          ? entry.metadata
+          : await env.CAPTURES.get(key, 'json');
       if (!rec || typeof rec !== 'object') continue;
       const existing = byCode.get(code) || { code };
       existing.userId = rec.userId != null ? String(rec.userId) : (existing.userId || '');
@@ -1134,14 +1273,19 @@ async function handleRelaySessions(request, env, corsHeaders) {
       byCode.set(code, existing);
     }
 
-    for (let i = 0; i < extKeys.length; i++) {
-      const key = extKeys[i];
+    for (let i = 0; i < extEntries.length; i++) {
+      const entry = extEntries[i];
+      const key = entry.name;
       const code = key.slice('ext:'.length);
       if (!RELAY_CODE_RE.test(code)) continue;
-      const rec = await env.CAPTURES.get(key, 'json');
+      const rec =
+        entry.metadata && typeof entry.metadata === 'object'
+          ? entry.metadata
+          : await env.CAPTURES.get(key, 'json');
       if (!rec || typeof rec !== 'object') continue;
       const existing = byCode.get(code) || { code };
-      existing.installIdShort = shortInstallId(rec.installId);
+      existing.installIdShort =
+        typeof rec.installIdShort === 'string' ? rec.installIdShort : shortInstallId(rec.installId);
       existing.extensionVersion = typeof rec.version === 'string' ? rec.version : (existing.extensionVersion || '');
       existing.extensionLastSeen = typeof rec.ts === 'number' ? rec.ts : (existing.extensionLastSeen ?? null);
       byCode.set(code, existing);
@@ -1196,14 +1340,9 @@ async function handleParse(request, env, corsHeaders) {
   const rawUrl = body && body.url;
   if (!rawUrl) return json({ error: 'URL is required' }, 400, corsHeaders);
 
-  let target;
-  try {
-    target = new URL(rawUrl);
-  } catch (e) {
-    return json({ error: 'Некорректный URL' }, 400, corsHeaders);
-  }
-  if (!['http:', 'https:'].includes(target.protocol)) {
-    return json({ error: 'Поддерживаются только HTTP и HTTPS ссылки' }, 400, corsHeaders);
+  const target = validatePublicHttpUrl(rawUrl);
+  if (!target) {
+    return json({ error: 'Некорректный или запрещённый URL' }, 400, corsHeaders);
   }
 
   // Захват из браузера: HTML уже получен пользовательской сессией.
@@ -1566,6 +1705,15 @@ function bridgePage() {
     "var clearBtn = document.getElementById('bridge-clear');\n" +
     'var sentIds = new Set();\n' +
     'var appWindow = window.opener || null;\n' +
+    "var appOrigin = '*';\n" +
+    'function isAllowedOrigin(orig){\n' +
+    "  if (!orig || typeof orig !== 'string') return false;\n" +
+    '  try {\n' +
+    '    var u = new URL(orig);\n' +
+    "    if (u.protocol !== 'https:') return false;\n" +
+    "    return /(^|\\.)bitrix24\\.[a-z.]{2,}$/i.test(u.hostname) || u.origin === location.origin;\n" +
+    '  } catch (e) { return false; }\n' +
+    '}\n' +
     'function getToken(){\n' +
     "  var h = location.hash || '';\n" +
     "  if (h.charAt(0) === '#') h = h.slice(1);\n" +
@@ -1607,7 +1755,7 @@ function bridgePage() {
     '}\n' +
     'function sendToApp(msg){\n' +
     '  if (appWindow) {\n' +
-    "    try { appWindow.postMessage(msg, '*'); } catch (e) {}\n" +
+    '    try { appWindow.postMessage(msg, appOrigin || "*"); } catch (e) {}\n' +
     '  }\n' +
     '}\n' +
     'function sendCapture(capture){\n' +
@@ -1627,10 +1775,12 @@ function bridgePage() {
     "  setStatus('Нет связи с приложением. Открой окно кнопкой «Подключить захват».');\n" +
     '}\n' +
     "window.addEventListener('message', function (event) {\n" +
+    '  if (event && typeof event.origin === "string" && event.origin && !isAllowedOrigin(event.origin)) return;\n' +
     '  var d = event.data || {};\n' +
     "  if (d.type === 'zakupki-app-hello') {\n" +
     '    if (!token || typeof d.token !== "string" || !d.token || d.token !== token) return;\n' +
     '    appWindow = event.source;\n' +
+    '    if (event && event.origin) appOrigin = event.origin;\n' +
     '    markConnected();\n' +
     "    sendToApp({ type: 'zakupki-bridge-ready', token: token });\n" +
     '    sentIds.clear();\n' +
@@ -1708,18 +1858,22 @@ ${client}
 </html>`;
 }
 
-async function fetchUrlMetadata(url, env) {  try {
+async function fetchUrlMetadata(url, env) {
+  try {
+    const target = validatePublicHttpUrl(url);
+    if (!target) return null;
     var headers = {
       'User-Agent': DEFAULT_UA,
       Accept: 'text/html',
     };
-    var host = new URL(url).hostname;
-    if (/(^|\.)ozon\.ru$/i.test(host) && env && env.OZON_COOKIE) {
-      headers.Cookie = String(env.OZON_COOKIE).trim();
-    }
-    const res = await fetchWithTimeout(url, { headers, redirect: 'follow' }, 8000);
+    const res = await fetchSafeExternal(target, {
+      headers,
+      timeoutMs: 8000,
+      cookieHeader: env && env.OZON_COOKIE ? String(env.OZON_COOKIE).trim() : '',
+      cookieHostRe: /(^|\.)ozon\.ru$/i,
+    });
     if (!res.ok) return null;
-    const html = await res.text();
+    const html = await readResponseTextWithCap(res, MAX_HTML_CHARS);
     const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
     const descMatch =
       html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i) ||
@@ -1758,6 +1912,13 @@ async function handleAiAnalysis(request, env, corsHeaders) {
   const url = formData.get('url');
   const imageBase64 = formData.get('imageBase64');
 
+  if (imageBase64 && String(imageBase64).length > 8 * 1024 * 1024) {
+    return new Response(JSON.stringify({ error: 'Изображение слишком большое (макс. 6 МБ)' }), {
+      status: 413,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+
   console.log(
     'AI request: url=' + (url || 'null') + ', imageKB=' + (imageBase64 ? (String(imageBase64).length / 1024).toFixed(1) : '0'),
   );
@@ -1792,7 +1953,15 @@ async function handleAiAnalysis(request, env, corsHeaders) {
     const parts = [];
 
     if (imageBase64) {
-      parts.push({ inline_data: { mime_type: 'image/jpeg', data: String(imageBase64) } });
+      const b64 = String(imageBase64).trim();
+      const mime = b64.startsWith('iVBOR')
+        ? 'image/png'
+        : b64.startsWith('UklGR')
+          ? 'image/webp'
+          : b64.startsWith('R0lGOD')
+            ? 'image/gif'
+            : 'image/jpeg';
+      parts.push({ inline_data: { mime_type: mime, data: b64 } });
     }
 
     let textPrompt = '';
@@ -1824,9 +1993,12 @@ async function handleAiAnalysis(request, env, corsHeaders) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 30000);
       try {
-        return await fetch(`https://generativelanguage.googleapis.com/v1/models/${m}:generateContent?key=${env.GEMINI_API_KEY}`, {
+        return await fetch(`https://generativelanguage.googleapis.com/v1/models/${m}:generateContent`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': String(env.GEMINI_API_KEY || ''),
+          },
           body: JSON.stringify(requestBody),
           signal: ctrl.signal,
         });

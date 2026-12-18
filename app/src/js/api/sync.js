@@ -161,9 +161,12 @@ function loadAllData(start) {
       }
       if (res.error()) {
         loadAllDataInProgress = false;
-        if (start === 0)
+        if (start === 0) {
+          const msg = getApiErrorMessage(res);
+          const safeMsg = typeof escapeHtml === 'function' ? escapeHtml(msg) : String(msg);
           document.getElementById('app-container').innerHTML =
-            '<div class="error-box">Ошибка: ' + getApiErrorMessage(res) + '</div>';
+            '<div class="error-box">Ошибка: ' + safeMsg + '</div>';
+        }
         return;
       }
       const newItems = res.data().items || [];

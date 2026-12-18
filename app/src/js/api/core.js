@@ -39,40 +39,73 @@ function bx24BatchWithTimeout(params, callback, timeoutMs) {
   });
 }
 
+function isValidBitrixPortalHost(hostname) {
+  const host = String(hostname || '')
+    .trim()
+    .toLowerCase();
+  if (!host || host.indexOf('cdn') !== -1) return false;
+  if (/^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.bitrix24\.[a-z.]{2,}$/i.test(host)) return true;
+  try {
+    if (
+      typeof window !== 'undefined' &&
+      window.location &&
+      window.location.hostname &&
+      host === String(window.location.hostname).toLowerCase()
+    ) {
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+function normalizeBitrixPortalOrigin(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  try {
+    const withScheme = /^https?:\/\//i.test(s) ? s : 'https://' + s;
+    const u = new URL(withScheme);
+    if (u.protocol !== 'https:' || u.username || u.password) return '';
+    if (!isValidBitrixPortalHost(u.hostname)) return '';
+    return u.origin;
+  } catch (e) {
+    return '';
+  }
+}
+
 function getPortalDomain() {
   if (window.__portalDomain) return window.__portalDomain;
   try {
     if (typeof BX24 !== 'undefined' && typeof BX24.getDomain === 'function') {
-      const d = BX24.getDomain();
-      if (d && d.indexOf('cdn') === -1 && d.indexOf('bitrix24') !== -1) {
-        window.__portalDomain = 'https://' + d;
-        return window.__portalDomain;
+      const origin = normalizeBitrixPortalOrigin(BX24.getDomain());
+      if (origin) {
+        window.__portalDomain = origin;
+        return origin;
       }
     }
   } catch (e) {}
   try {
     const m = window.location.search.match(/[?&]DOMAIN=([^&]+)/);
     if (m) {
-      const dom = decodeURIComponent(m[1]);
-      if (dom && dom.indexOf('cdn') === -1) {
-        window.__portalDomain = 'https://' + dom;
-        return window.__portalDomain;
+      const origin = normalizeBitrixPortalOrigin(decodeURIComponent(m[1]));
+      if (origin) {
+        window.__portalDomain = origin;
+        return origin;
       }
     }
   } catch (e) {}
   try {
     if (document.referrer) {
-      const o = new URL(document.referrer).origin;
-      if (o.indexOf('bitrix24') !== -1 && o.indexOf('cdn') === -1) {
-        window.__portalDomain = o;
-        return o;
+      const origin = normalizeBitrixPortalOrigin(document.referrer);
+      if (origin) {
+        window.__portalDomain = origin;
+        return origin;
       }
     }
   } catch (e) {}
-  const origin = window.location.origin;
-  if (origin && origin.indexOf('cdn') === -1) {
-    window.__portalDomain = origin;
-    return origin;
+  const locOrigin = normalizeBitrixPortalOrigin(window.location.origin);
+  if (locOrigin) {
+    window.__portalDomain = locOrigin;
+    return locOrigin;
   }
   return '';
 }

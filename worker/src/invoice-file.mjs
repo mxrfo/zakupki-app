@@ -129,12 +129,46 @@ export async function handleInvoiceFile(request, env, corsHeaders, fetchImpl = f
   if (Number.isFinite(declared) && declared > INVOICE_MAX_BYTES) {
     return failure(413, 'Файл слишком большой для просмотра', corsHeaders);
   }
-  const bytes = await upstream.arrayBuffer();
-  if (bytes.byteLength > INVOICE_MAX_BYTES) {
-    return failure(413, 'Файл слишком большой для просмотра', corsHeaders);
+  let payload;
+  if (upstream.body && typeof upstream.body.getReader === 'function') {
+    const reader = upstream.body.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (!value || !value.byteLength) continue;
+        total += value.byteLength;
+        if (total > INVOICE_MAX_BYTES) {
+          try {
+            await reader.cancel();
+          } catch (e) {}
+          return failure(413, 'Файл слишком большой для просмотра', corsHeaders);
+        }
+        chunks.push(value);
+      }
+    } finally {
+      try {
+        reader.releaseLock();
+      } catch (e) {}
+    }
+    const merged = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      merged.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    payload = merged.buffer;
+  } else {
+    const bytes = await upstream.arrayBuffer();
+    if (bytes.byteLength > INVOICE_MAX_BYTES) {
+      return failure(413, 'Файл слишком большой для просмотра', corsHeaders);
+    }
+    payload = bytes;
   }
 
-  return new Response(bytes, {
+  return new Response(payload, {
     status: 200,
     headers: {
       'Content-Type': safeContentType(upstreamType),

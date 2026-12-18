@@ -4,6 +4,10 @@
 let simulatedHeadDeptId = '';
 
 function toggleTestMode(val) {
+  if (typeof actualRoles !== 'undefined' && actualRoles && actualRoles.isAdmin !== true) {
+    showToast('Тестовый режим доступен только администратору', 'error');
+    return;
+  }
   isTestMode = val;
   localStorage.setItem('purchase_test_mode', isTestMode);
   logAction(isTestMode ? 'Включен режим тестирования' : 'Выключен режим тестирования', 'info');
@@ -96,6 +100,10 @@ function checkUserRoles() {
 
 // ✅ Симуляция роли: для head подставляем ведомый отдел
 function simulateRole(role) {
+  if (typeof actualRoles !== 'undefined' && actualRoles && actualRoles.isAdmin !== true) {
+    showToast('Переключение роли доступно только администратору', 'error');
+    return;
+  }
   currentRole = role;
   if (role === 'head') {
     let d = getFirstManagedDeptId();

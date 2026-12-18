@@ -45,7 +45,7 @@ try {
 
 // Роли и пользователи
 let actualRoles = { isAdmin: false, isEcon: false, isManager: false };
-let currentRole = 'admin';
+let currentRole = 'employee';
 let userNames = {};
 let userDepts = {};
 

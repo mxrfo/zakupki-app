@@ -371,12 +371,24 @@ async function takePurchaseInWork(id) {
         const tr2 = await bx24Call('tasks.task.add', { fields: taskPayload });
         const newTaskId = tr2 && tr2.data ? tr2.data().task.id : 0;
         if (newTaskId) {
-          await bx24Call('crm.item.update', {
-            entityTypeId: ENTITY_TYPE_ID,
-            id: safeId,
-            fields: { [actualFields.taskSbor]: String(newTaskId) },
-          });
-          item[actualFields.taskSbor] = String(newTaskId);
+          try {
+            await bx24Call('crm.item.update', {
+              entityTypeId: ENTITY_TYPE_ID,
+              id: safeId,
+              fields: { [actualFields.taskSbor]: String(newTaskId) },
+            });
+            item[actualFields.taskSbor] = String(newTaskId);
+          } catch (bindErr) {
+            try {
+              await bx24Call('tasks.task.delete', { taskId: newTaskId });
+            } catch (delErr) {
+              logAction(
+                'Не удалось откатить задачу #' + newTaskId + ': ' + delErr.message,
+                'warning',
+              );
+            }
+            throw bindErr;
+          }
         }
       } catch (sborErr) {
         logAction('Не удалось создать задачу сбора: ' + sborErr.message, 'warning');

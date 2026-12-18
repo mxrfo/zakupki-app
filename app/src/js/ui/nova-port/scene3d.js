@@ -4260,7 +4260,9 @@
       var hasEnv = state.quality === 'high';
       if (hasEnv) {
         var pmrem = new THREE.PMREMGenerator(renderer);
-        state.envTex = pmrem.fromScene(new THREE.RoomEnvironment(renderer), 0.04).texture;
+        var roomEnv = new THREE.RoomEnvironment(renderer);
+        state.envTex = pmrem.fromScene(roomEnv, 0.04).texture;
+        roomEnv.dispose();
         scene.environment = state.envTex;
         pmrem.dispose();
       } else {

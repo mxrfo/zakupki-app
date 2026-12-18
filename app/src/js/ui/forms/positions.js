@@ -765,7 +765,17 @@ function openLink(btn) {
   if (btn.disabled) return;
   const url = btn.dataset.url;
   if (!url || !url.trim()) return;
-  window.open(url, '_blank', 'noopener');
+  const isAllowed =
+    typeof isSafeHttpUrl === 'function'
+      ? isSafeHttpUrl(url)
+      : /^https?:\/\//i.test(String(url).trim());
+  if (!isAllowed) {
+    if (typeof showToast === 'function') {
+      showToast('Некорректная или небезопасная ссылка', 'error');
+    }
+    return;
+  }
+  window.open(url.trim(), '_blank', 'noopener');
 }
 
 function initResizableTable(tableId) {

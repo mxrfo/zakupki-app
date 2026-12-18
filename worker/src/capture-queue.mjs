@@ -3,17 +3,25 @@ export const CAPTURE_QUEUE_LIMIT = 20;
 export const CAPTURE_TTL_MS = 24 * 60 * 60 * 1000;
 
 export function isValidCapture(value) {
-  return (
-    value !== null &&
-    typeof value === 'object' &&
-    typeof value.id === 'string' &&
-    typeof value.ts === 'number' &&
-    Number.isFinite(value.ts) &&
-    typeof value.sourceUrl === 'string' &&
-    value.product !== null &&
-    typeof value.product === 'object' &&
-    typeof value.product.name === 'string'
-  );
+  if (
+    value === null ||
+    typeof value !== 'object' ||
+    typeof value.id !== 'string' ||
+    typeof value.ts !== 'number' ||
+    !Number.isFinite(value.ts) ||
+    typeof value.sourceUrl !== 'string' ||
+    value.product === null ||
+    typeof value.product !== 'object' ||
+    typeof value.product.name !== 'string'
+  ) {
+    return false;
+  }
+  try {
+    if (JSON.stringify(value).length > 32768) return false;
+  } catch (e) {
+    return false;
+  }
+  return true;
 }
 
 export function normalizeCaptureQueue(list, now) {

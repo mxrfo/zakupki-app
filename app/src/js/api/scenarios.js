@@ -1,12 +1,17 @@
 // js/api/scenarios.js — Тестовые сценарии
 
 function changeScenario(val) {
+  if (typeof actualRoles !== 'undefined' && actualRoles && actualRoles.isAdmin !== true) {
+    showToast('Сценарии доступны только администратору', 'error');
+    return;
+  }
   currentScenario = val;
   localStorage.setItem('purchase_scenario', val);
   showToast('Сценарий: ' + val);
 }
 
 function runScenarioAfterCreate(itemId) {
+  if (typeof actualRoles !== 'undefined' && actualRoles && actualRoles.isAdmin !== true) return;
   if (!isTestMode || currentScenario === 'none') return;
   if (scenarioRunning[itemId]) return;
   scenarioRunning[itemId] = true;

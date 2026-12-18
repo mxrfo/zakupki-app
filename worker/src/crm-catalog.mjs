@@ -250,12 +250,25 @@ async function writeKvShared(env, kvKey, shared) {
   await env.CAPTURES.put(kvKey, JSON.stringify(normalizeCatalogSharedState(shared)));
 }
 
+function timingSafeEqualStr(a, b) {
+  const s1 = String(a || '');
+  const s2 = String(b || '');
+  const len = Math.max(s1.length, s2.length);
+  let diff = s1.length ^ s2.length;
+  for (let i = 0; i < len; i++) {
+    diff |= (s1.charCodeAt(i) || 0) ^ (s2.charCodeAt(i) || 0);
+  }
+  return diff === 0;
+}
+
 function checkAuth(request, body, env, webhookBase, portalHost) {
   const requiredToken = String((env && env.CRM_CATALOG_TOKEN) || '').trim();
   if (requiredToken) {
     const headerToken = String(request.headers.get('X-Catalog-Token') || '').trim();
     const bodyToken = String((body && body.authToken) || '').trim();
-    if (headerToken !== requiredToken && bodyToken !== requiredToken) {
+    const headerOk = Boolean(headerToken) && timingSafeEqualStr(headerToken, requiredToken);
+    const bodyOk = Boolean(bodyToken) && timingSafeEqualStr(bodyToken, requiredToken);
+    if (!headerOk && !bodyOk) {
       return { ok: false, status: 401, error: 'Неверный токен доступа к каталогу CRM' };
     }
   }
@@ -367,6 +380,13 @@ export async function handleCrmCatalog(request, env, corsHeaders, fetchImpl = fe
           corsHeaders,
         );
       }
+      if (cfg.userTypeId && String(cfg.userTypeId).toLowerCase() !== 'enumeration') {
+        return jsonResp(
+          { error: `Поле ${toUpperFieldName(fieldCode)} не является списком (enumeration)` },
+          400,
+          corsHeaders,
+        );
+      }
 
       const { duplicate, enumPayload } = buildNextEnumPayload(cfg.enum, value);
       let alreadyExists = Boolean(duplicate);
@@ -471,6 +491,13 @@ export async function handleCrmCatalog(request, env, corsHeaders, fetchImpl = fe
         return jsonResp(
           { error: `Не найдена конфигурация поля ${toUpperFieldName(fieldCode)} в CRM` },
           404,
+          corsHeaders,
+        );
+      }
+      if (cfg.userTypeId && String(cfg.userTypeId).toLowerCase() !== 'enumeration') {
+        return jsonResp(
+          { error: `Поле ${toUpperFieldName(fieldCode)} не является списком (enumeration)` },
+          400,
           corsHeaders,
         );
       }

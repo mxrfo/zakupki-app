@@ -532,18 +532,25 @@ var novaStageFilter = '';
       }
     }
     if (context.invoiceUrl) {
-      var safeUrl = String(context.invoiceUrl).replace(/["'\\]/g, '');
-      if (safeUrl) {
-        // Просмотр счёта в окне приложения; без id карточки — прежнее открытие ссылки.
-        add(
-          'invoice',
-          'Счёт',
-          'receipt',
-          'info',
-          isFinite(safeId)
-            ? 'openInvoicePreview(' + safeId + ')'
-            : "window.open('" + safeUrl + "', '_blank', 'noopener')",
-        );
+      var rawInvoiceUrl = String(context.invoiceUrl).trim();
+      var invoiceUrlAllowed =
+        typeof isSafeHttpUrl === 'function'
+          ? isSafeHttpUrl(rawInvoiceUrl)
+          : /^https?:\/\//i.test(rawInvoiceUrl);
+      if (invoiceUrlAllowed || isFinite(safeId)) {
+        var safeUrl = invoiceUrlAllowed ? rawInvoiceUrl.replace(/["'\\<>]/g, '') : '';
+        if (isFinite(safeId) || safeUrl) {
+          // Просмотр счёта в окне приложения; без id карточки — прежнее открытие ссылки.
+          add(
+            'invoice',
+            'Счёт',
+            'receipt',
+            'info',
+            isFinite(safeId)
+              ? 'openInvoicePreview(' + safeId + ')'
+              : "window.open('" + safeUrl + "', '_blank', 'noopener')",
+          );
+        }
       }
     }
     return actions;

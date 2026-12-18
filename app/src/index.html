@@ -16,7 +16,7 @@
     />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; connect-src 'self' https: wss: ws: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; font-src 'self' data: https:; frame-src 'self' https: blob:;"
+      content="default-src 'self' https: data: blob: 'unsafe-inline'; connect-src 'self' https: wss: data: blob:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; font-src 'self' data: https:; frame-src 'self' https: blob:; object-src 'none'; base-uri 'self';"
     />
     <script>
       // SDK портала нужен только внутри фрейма Битрикс24.
@@ -24,9 +24,14 @@
       var isBitrixContext =
         /[?&](DOMAIN|APP_SID|AUTH_ID)=/i.test(window.location.search) ||
         /[#&](DOMAIN|APP_SID|AUTH_ID)=/i.test(window.location.hash) ||
-        /bitrix24\./i.test(document.referrer || '');
+        /^(?:https:\/\/)?(?:[a-z0-9-]+\.)*bitrix24\.[a-z.]{2,}(?:\/|$)/i.test(
+          document.referrer || '',
+        );
       if (window.self !== window.top && isBitrixContext) {
-        document.write('<script src="https://api.bitrix24.com/api/v1/"><' + '/script>');
+        var bxScript = document.createElement('script');
+        bxScript.src = 'https://api.bitrix24.com/api/v1/';
+        bxScript.async = false;
+        document.head.appendChild(bxScript);
       }
     </script>
     <link rel="stylesheet" href="src/css/styles.css" />
@@ -1651,6 +1656,7 @@
                 <input
                   type="file"
                   id="upload-file"
+                  accept=".pdf,.png,.jpg,.jpeg,.webp"
                   class="link-hidden"
                   onchange="updateFileName(this)"
                 />

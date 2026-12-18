@@ -220,18 +220,49 @@ function restoreEmptySettingsFields(target, backup) {
   return target;
 }
 
+function parseSafeSettingsJson(raw) {
+  const parsed = JSON.parse(String(raw || ''), function (key, value) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') return undefined;
+    return value;
+  });
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+  return parsed;
+}
+
+function sanitizeLoadedWorkerUrl(raw) {
+  if (
+    typeof window !== 'undefined' &&
+    window.AdminSettingsAdvanced &&
+    typeof window.AdminSettingsAdvanced.sanitizeWorkerUrl === 'function'
+  ) {
+    return window.AdminSettingsAdvanced.sanitizeWorkerUrl(raw);
+  }
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  try {
+    const u = new URL(s);
+    if (u.protocol !== 'https:' || u.username || u.password) return '';
+    return u.origin + u.pathname.replace(/\/+$/, '');
+  } catch (e) {
+    return '';
+  }
+}
+
 function loadSettingsWithFallback() {
   return new Promise(function (resolve) {
     BX24.callMethod('app.option.get', {}, function (res) {
       let loaded = false;
       if (res && !res.error() && res.data() && res.data().settings) {
         try {
-          const parsedSettings = JSON.parse(res.data().settings);
+          const parsedSettings = parseSafeSettingsJson(res.data().settings);
           settings = { ...settings, ...parsedSettings };
+          if (Object.prototype.hasOwnProperty.call(settings, 'workerUrl')) {
+            settings.workerUrl = sanitizeLoadedWorkerUrl(settings.workerUrl);
+          }
           // Пустые chatId/botId/clientId в общем источнике не должны затирать локальные ID.
           try {
             const backupRaw = localStorage.getItem('purchase_settings_backup');
-            if (backupRaw) restoreEmptySettingsFields(settings, JSON.parse(backupRaw));
+            if (backupRaw) restoreEmptySettingsFields(settings, parseSafeSettingsJson(backupRaw));
           } catch (e) {}
           delete settings.clientSecret;
           loaded = true;
@@ -244,15 +275,20 @@ function loadSettingsWithFallback() {
         try {
           const backup = localStorage.getItem('purchase_settings_backup');
           if (backup) {
-            const parsedSettings = JSON.parse(backup);
+            const parsedSettings = parseSafeSettingsJson(backup);
             settings = { ...settings, ...parsedSettings };
+            if (Object.prototype.hasOwnProperty.call(settings, 'workerUrl')) {
+              settings.workerUrl = sanitizeLoadedWorkerUrl(settings.workerUrl);
+            }
             delete settings.clientSecret;
             logAction('Настройки восстановлены из localStorage', 'info');
-            BX24.callMethod(
-              'app.option.set',
-              { options: { settings: JSON.stringify(settings) } },
-              function () {},
-            );
+            if (typeof actualRoles !== 'undefined' && actualRoles && actualRoles.isAdmin === true) {
+              BX24.callMethod(
+                'app.option.set',
+                { options: { settings: JSON.stringify(settings) } },
+                function () {},
+              );
+            }
           } else {
             logAction('Настройки не найдены — используются значения по умолчанию', 'info');
           }
@@ -444,10 +480,14 @@ function init() {
           saveSettingsToBoth();
         }
 
-        isTestMode = readLocalStorageSafe('purchase_test_mode') === 'true';
+        isTestMode = actualRoles.isAdmin
+          ? readLocalStorageSafe('purchase_test_mode') === 'true'
+          : false;
         const testToggle = document.getElementById('test-mode-toggle');
         if (testToggle) testToggle.checked = isTestMode;
-        currentScenario = readLocalStorageSafe('purchase_scenario') || 'none';
+        currentScenario = actualRoles.isAdmin
+          ? readLocalStorageSafe('purchase_scenario') || 'none'
+          : 'none';
         ENTITY_TYPE_ID = settings.entityTypeId || 1072;
         currentCategoryId = settings.categoryId || 65;
         systemUserId = settings.systemUserId || 175;
@@ -854,7 +894,7 @@ function applyActualFieldsFromMapping() {
   ]) {
     if (!Object.prototype.hasOwnProperty.call(settings.mapping, key)) settings.mapping[key] = '';
   }
-  for (const key in settings.mapping) {
+  for (const key of Object.keys(settings.mapping)) {
     const fieldCode = settings.mapping[key];
     const foundKey = Object.keys(fieldDefs).find(
       (k) => k.toLowerCase() === String(fieldCode).toLowerCase(),

@@ -42,7 +42,8 @@ function describeError(res) {
     }
     if (!desc) desc = callIfFn(res.error_description) || '';
     if (typeof desc === 'function') desc = callIfFn(desc) || '';
-    return 'Код ошибки: ' + code + (desc ? ' | ' + desc : '');
+    const raw = 'Код ошибки: ' + code + (desc ? ' | ' + desc : '');
+    return typeof sanitizeErrorText === 'function' ? sanitizeErrorText(raw) : raw;
   } catch (_) {
     return 'Код ошибки: UNKNOWN';
   }
@@ -67,11 +68,13 @@ function hashStr(s) {
 function checkDedup(key) {
   if (!key) return false;
   const k = 'b24_dk_ok_' + key;
-  const ts = parseInt(localStorage.getItem(k) || '0');
-  if (Date.now() - ts < 10 * 60 * 1000) {
-    logAction('Дубль успешного уведомления ' + key + ' пропущен', 'info');
-    return true;
-  }
+  try {
+    const ts = parseInt(localStorage.getItem(k) || '0', 10);
+    if (Date.now() - ts < 10 * 60 * 1000) {
+      logAction('Дубль успешного уведомления ' + key + ' пропущен', 'info');
+      return true;
+    }
+  } catch (e) {}
   return false;
 }
 
@@ -79,13 +82,13 @@ function checkDedup(key) {
 function markDedupSuccess(key) {
   if (!key) return;
   const k = 'b24_dk_ok_' + key;
-  localStorage.setItem(k, String(Date.now()));
-  // Очистка старых записей (>30 дней) — защита от QuotaExceededError
   try {
+    localStorage.setItem(k, String(Date.now()));
+    // Очистка старых записей (>30 дней) — защита от QuotaExceededError
     const keys = Object.keys(localStorage).filter((kk) => kk.indexOf('b24_dk_ok_') === 0);
     const now = Date.now();
     for (const kk of keys) {
-      const v = parseInt(localStorage.getItem(kk) || '0');
+      const v = parseInt(localStorage.getItem(kk) || '0', 10);
       if (v && now - v > DEDUP_TTL_MS) {
         localStorage.removeItem(kk);
       }
@@ -117,17 +120,23 @@ function normalizeDialogId(d) {
 function getRestDomain() {
   try {
     if (typeof BX24 !== 'undefined' && BX24.getDomain) {
-      const d = BX24.getDomain();
-      if (d && d.indexOf('cdn') === -1) return 'https://' + d;
+      const raw = BX24.getDomain();
+      if (typeof normalizeBitrixPortalOrigin === 'function') {
+        const origin = normalizeBitrixPortalOrigin(raw);
+        if (origin) return origin;
+      } else if (raw && raw.indexOf('cdn') === -1 && raw.indexOf('bitrix24') !== -1) {
+        return 'https://' + raw;
+      }
     }
   } catch (e) {}
   try {
-    if (window.__portalDomain) return window.__portalDomain;
-  } catch (e) {}
-  try {
-    if (typeof getPortalDomain === 'function') {
-      const d = getPortalDomain();
-      if (d) return d;
+    if (window.__portalDomain) {
+      if (typeof normalizeBitrixPortalOrigin === 'function') {
+        const origin = normalizeBitrixPortalOrigin(window.__portalDomain);
+        if (origin) return origin;
+      } else {
+        return window.__portalDomain;
+      }
     }
   } catch (e) {}
   return '';
@@ -286,10 +295,25 @@ function drainBotQueue(id) {
 }
 
 function getOrCreateBotToken() {
-  let t = localStorage.getItem('b24_bot_token');
+  let t = '';
+  try {
+    t = localStorage.getItem('b24_bot_token') || '';
+  } catch (e) {}
   if (!t) {
-    t = 'pab_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
-    localStorage.setItem('b24_bot_token', t);
+    if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      t =
+        'pab_' +
+        Array.from(bytes, function (b) {
+          return b.toString(16).padStart(2, '0');
+        }).join('');
+    } else {
+      t = 'pab_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+    }
+    try {
+      localStorage.setItem('b24_bot_token', t);
+    } catch (e) {}
   }
   return t;
 }

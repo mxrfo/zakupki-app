@@ -79,31 +79,14 @@ async function injectPageSnapshot(tabId) {
 function copyTextInPage(text) {
   const value = typeof text === 'string' ? text : '';
   if (!value) return Promise.resolve(false);
-  const fallbackCopy = () => {
-    try {
-      const ta = document.createElement('textarea');
-      ta.value = value;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.top = '-9999px';
-      ta.style.left = '-9999px';
-      (document.body || document.documentElement).appendChild(ta);
-      ta.focus();
-      ta.select();
-      const ok = document.execCommand('copy');
-      if (ta.parentNode) ta.parentNode.removeChild(ta);
-      return !!ok;
-    } catch (_e) {
-      return false;
-    }
-  };
+  // Use only direct Clipboard API; avoid placing multi-site basket in untrusted page DOM
   if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
     return navigator.clipboard.writeText(value).then(
       () => true,
-      () => fallbackCopy(),
+      () => false,
     );
   }
-  return Promise.resolve(fallbackCopy());
+  return Promise.resolve(false);
 }
 
 async function copyPayloadInTab(tabId, payload) {
@@ -365,7 +348,9 @@ if (ext?.commands?.onCommand?.addListener) {
 }
 
 if (ext?.runtime?.onMessage?.addListener) {
-  ext.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (!sender || sender.tab) return false;
+    if (ext?.runtime?.id && sender.id && sender.id !== ext.runtime.id) return false;
     if (!message || message.type !== 'capture-now') return false;
     captureActiveTab()
       .then((result) => {

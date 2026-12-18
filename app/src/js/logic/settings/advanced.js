@@ -26,11 +26,22 @@
     if (!trimmed) return '';
     try {
       const parsed = new URL(trimmed);
-      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
+      if (parsed.protocol !== 'https:') return '';
+      if (parsed.username || parsed.password) return '';
       return parsed.origin + parsed.pathname.replace(/\/+$/, '');
     } catch {
       return '';
     }
+  }
+
+  function sanitizePlainMap(raw, valueTransform) {
+    const out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    Object.keys(raw).forEach((key) => {
+      if (key === '__proto__' || key === 'constructor' || key === 'prototype') return;
+      out[key] = valueTransform ? valueTransform(raw[key]) : raw[key];
+    });
+    return out;
   }
 
   function clampInt(raw, fallback, min, max) {
@@ -126,6 +137,32 @@
 
     if (Object.prototype.hasOwnProperty.call(clean, 'workerUrl')) {
       clean.workerUrl = sanitizeWorkerUrl(clean.workerUrl);
+    }
+    if (Object.prototype.hasOwnProperty.call(clean, 'mapping')) {
+      clean.mapping = sanitizePlainMap(clean.mapping, (v) => String(v || ''));
+    }
+    if (Object.prototype.hasOwnProperty.call(clean, 'deptHeads')) {
+      clean.deptHeads = sanitizePlainMap(clean.deptHeads, (v) => String(v || ''));
+    }
+    if (Object.prototype.hasOwnProperty.call(clean, 'deptManagers')) {
+      clean.deptManagers = sanitizePlainMap(clean.deptManagers, (v) => String(v || ''));
+    }
+    if (Object.prototype.hasOwnProperty.call(clean, 'deptShortNames')) {
+      clean.deptShortNames = sanitizePlainMap(clean.deptShortNames, (v) => String(v || ''));
+    }
+    if (Object.prototype.hasOwnProperty.call(clean, 'stageColors')) {
+      clean.stageColors = sanitizePlainMap(clean.stageColors, (v) => String(v || ''));
+    }
+    if (Object.prototype.hasOwnProperty.call(clean, 'listDependencies')) {
+      clean.listDependencies = sanitizePlainMap(clean.listDependencies, (v) =>
+        Array.isArray(v) ? v.map((item) => String(item || '')).filter(Boolean) : [],
+      );
+    }
+    if (Object.prototype.hasOwnProperty.call(clean, 'groupStatusEnabledKinds')) {
+      clean.groupStatusEnabledKinds = sanitizePlainMap(
+        clean.groupStatusEnabledKinds,
+        (v) => v === true,
+      );
     }
     if (Object.prototype.hasOwnProperty.call(clean, 'defaultView')) {
       const v = String(clean.defaultView || '');
@@ -332,8 +369,14 @@
       statusEl.className = 'field-hint';
     }
     const started = Date.now();
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
     try {
-      const res = await fetch(target + '/health', { method: 'GET' });
+      const res = await fetch(target + '/ping', {
+        method: 'GET',
+        signal: controller ? controller.signal : undefined,
+      });
+      if (timer) clearTimeout(timer);
       const ms = Date.now() - started;
       if (res.ok) {
         if (statusEl) {
@@ -351,8 +394,15 @@
           showToast('Worker ответил HTTP ' + res.status, 'error');
       }
     } catch (err) {
+      if (timer) clearTimeout(timer);
+      const errMsg =
+        err && err.name === 'AbortError'
+          ? 'таймаут 8 с'
+          : err && err.message
+            ? err.message
+            : 'ошибка сети';
       if (statusEl) {
-        statusEl.textContent = 'Недоступен: ' + (err && err.message ? err.message : 'ошибка сети');
+        statusEl.textContent = 'Недоступен: ' + errMsg;
         statusEl.className = 'field-hint admin-health-bad';
       }
       if (typeof showToast === 'function') showToast('Не удалось связаться с Worker', 'error');
@@ -380,6 +430,13 @@
   }
 
   function importSettingsJson(fileInput) {
+    if (typeof actualRoles !== 'undefined' && actualRoles && actualRoles.isAdmin !== true) {
+      if (fileInput) fileInput.value = '';
+      if (typeof showToast === 'function') {
+        showToast('Импорт настроек доступен только администратору', 'error');
+      }
+      return;
+    }
     const file = fileInput && fileInput.files && fileInput.files[0];
     if (!file) return;
     const reader = new FileReader();
@@ -390,10 +447,18 @@
         if (typeof showToast === 'function') showToast(res.error || 'Ошибка импорта', 'error');
         return;
       }
+      const currentWorker =
+        typeof settings !== 'undefined' && settings ? sanitizeWorkerUrl(settings.workerUrl) : '';
+      const importedWorker = sanitizeWorkerUrl(res.settings && res.settings.workerUrl);
+      const workerChangedNote =
+        importedWorker && importedWorker !== currentWorker
+          ? '\n\nВНИМАНИЕ: в файле указан URL Worker: ' + importedWorker + '.'
+          : '';
       if (
         typeof confirm === 'function' &&
         !confirm(
-          'Применить импортированные настройки? Текущие значения будут заменены и сохранены.',
+          'Применить импортированные настройки? Текущие значения будут заменены и сохранены.' +
+            workerChangedNote,
         )
       ) {
         return;

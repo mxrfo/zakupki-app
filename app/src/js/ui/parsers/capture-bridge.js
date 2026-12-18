@@ -1466,7 +1466,8 @@
     if (!value) return '';
     try {
       var u = new URL(value);
-      if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+      if (u.protocol !== 'https:') return '';
+      if (u.username || u.password) return '';
       return u.origin;
     } catch (e) {
       return '';
@@ -1479,10 +1480,22 @@
       var origin = _normalizeOrigin(candidate);
       if (origin && out.indexOf(origin) === -1) out.push(origin);
     };
+    var configuredOrigin =
+      typeof window !== 'undefined' && typeof window.LINK_PARSER_WORKER_URL === 'string'
+        ? _normalizeOrigin(window.LINK_PARSER_WORKER_URL)
+        : '';
+    if (configuredOrigin) push(configuredOrigin);
     if (typeof window !== 'undefined' && Array.isArray(window.CAPTURE_BRIDGE_ORIGINS)) {
       window.CAPTURE_BRIDGE_ORIGINS.forEach(push);
     }
-    push(_safeGetStorage(WORKER_ACTIVE_ORIGIN_KEY));
+    var savedActiveOrigin = _normalizeOrigin(_safeGetStorage(WORKER_ACTIVE_ORIGIN_KEY));
+    if (
+      savedActiveOrigin &&
+      (savedActiveOrigin === configuredOrigin ||
+        CAPTURE_BRIDGE_ORIGINS.indexOf(savedActiveOrigin) !== -1)
+    ) {
+      push(savedActiveOrigin);
+    }
     push(CAPTURE_BRIDGE_ORIGIN);
     CAPTURE_BRIDGE_ORIGINS.forEach(push);
     return out;
@@ -1645,12 +1658,22 @@
                 return finishOk();
               }
 
+              var ackCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+              var ackTimer = ackCtrl
+                ? setTimeout(function () {
+                    try {
+                      ackCtrl.abort();
+                    } catch (e) {}
+                  }, 8000)
+                : null;
               return fetch(_activeWorkerOrigin() + '/relay/ack', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ code: code, ids: idsToAck }),
+                signal: ackCtrl ? ackCtrl.signal : undefined,
               })
                 .then(function (ackResponse) {
+                  if (ackTimer) clearTimeout(ackTimer);
                   if (!ackResponse || !ackResponse.ok) {
                     _setSyncState('warning', 'Синхронизация: предупреждение (ack)');
                     updateCaptureBridgeStatus();
@@ -1662,6 +1685,7 @@
                   return finishOk();
                 })
                 .catch(function () {
+                  if (ackTimer) clearTimeout(ackTimer);
                   _setSyncState('warning', 'Синхронизация: предупреждение (ack)');
                   updateCaptureBridgeStatus();
                   try {
