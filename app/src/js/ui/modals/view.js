@@ -604,10 +604,6 @@ function openViewModal(id) {
   const created = new Date(item.createdTime);
   const createdDate = Number.isNaN(created.getTime()) ? '—' : created.toLocaleDateString('ru-RU');
 
-  const commentText = cleanText(item[actualFields.comment]);
-  const commentAuthor =
-    userNames[item.updatedBy] || (item.updatedBy ? `Пользователь #${item.updatedBy}` : 'Система');
-
   const postponeRaw = item[actualFields.postponeDate];
   const isPostponed = Boolean(postponeRaw) && new Date(postponeRaw) > new Date();
   const postponeDateText = isPostponed ? formatViewDate(postponeRaw) : '';
@@ -804,7 +800,12 @@ function openViewModal(id) {
     .join('');
 
   const isAdminView = currentRole === 'admin';
-  const isMgrView = currentRole === 'manager';
+  const isSelfMgrView =
+    currentRole === 'employee' &&
+    Boolean(
+      currentUser && currentUser.ID && mgrIds.some((m) => String(m) === String(currentUser.ID)),
+    );
+  const isMgrView = currentRole === 'manager' || isSelfMgrView;
   const isHeadView = currentRole === 'head';
   const isApprovalCalcStage =
     stageNameLower.includes('согласование') && !stageNameLower.includes('обработка');
@@ -859,7 +860,21 @@ function openViewModal(id) {
     <h3 class="pm-hero__title">${escapeHtml(shortDesc || '—')}</h3>
   </section>`;
 
+  const isSentToWorkPending =
+    stageNameLower.includes('создание') &&
+    (typeof hasBeenSentToWork === 'function'
+      ? hasBeenSentToWork(item, stageNameLower)
+      : Boolean(
+          actualFields.taskVyborSotr &&
+          item[actualFields.taskVyborSotr] &&
+          String(item[actualFields.taskVyborSotr]).match(/^\d+$/),
+        ));
   const attentionBits = [];
+  if (isSentToWorkPending) {
+    attentionBits.push(
+      `<span class="pm-postponed pm-sent-badge">${viewIcon('send')}<span>Отправлено в работу · ожидает исполнителя</span></span>`,
+    );
+  }
   if (isPostponed) {
     attentionBits.push(
       `<span class="pm-postponed">${viewIcon('clock')}<span>Отложено до ${escapeHtml(postponeDateText)}</span></span>`,
@@ -870,19 +885,19 @@ function openViewModal(id) {
       `<span class="pm-postponed pm-postponed--cancelled">${viewIcon('circle-x')}<span>Закупка отменена</span></span>`,
     );
   }
-  if (commentText) {
-    const commentUpdatedText = item.updatedTime ? formatViewDate(item.updatedTime) : '—';
-    const commentMetaBits = [stageCode];
-    if (commentUpdatedText !== '—') commentMetaBits.push(commentUpdatedText);
-    attentionBits.push(
-      `<div class="pm-comment">
-        <div class="pm-comment__head">
-          <span class="pm-comment__label">Комментарий · <strong class="pm-comment__author">${escapeHtml(commentAuthor)}</strong></span>
-          <span class="pm-comment__meta">${escapeHtml(commentMetaBits.join(' · '))}</span>
-        </div>
-        <p class="pm-comment__text">${escapeHtml(commentText)}</p>
-      </div>`,
-    );
+  const viewCommentHtml =
+    typeof window !== 'undefined' &&
+    window.PurchaseCommentsUI &&
+    typeof window.PurchaseCommentsUI.renderCommentBlock === 'function'
+      ? window.PurchaseCommentsUI.renderCommentBlock(item, {
+          context: 'view',
+          stageColor,
+          stageCode,
+          stageName,
+        })
+      : '';
+  if (viewCommentHtml) {
+    attentionBits.push(viewCommentHtml);
   }
   const attentionHtml = attentionBits.length
     ? `<section class="pm-attention" aria-label="Требует внимания">${attentionBits.join('')}</section>`

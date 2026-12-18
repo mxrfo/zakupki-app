@@ -147,7 +147,7 @@ function autoMapInitFields() {
   const fd = window.fieldDefs || {};
   const mapping = settings.mapping || {};
   let changed = false;
-  ['paymentDate', 'deliveryDate', 'deliveryPlace'].forEach((key) => {
+  ['paymentDate', 'deliveryDate', 'deliveryPlace', 'commentHistory'].forEach((key) => {
     if (!Object.prototype.hasOwnProperty.call(mapping, key)) {
       mapping[key] = '';
       changed = true;
@@ -155,6 +155,7 @@ function autoMapInitFields() {
   });
   const searchTerms = {
     comment: ['комментарий', 'comment'],
+    commentHistory: ['история комментариев', 'comment_history', 'commenthistory'],
     detailPrice: ['цена за 1', 'цена за единицу', 'price'],
     detailSupplier: ['поставщик', 'supplier'],
     manager: ['менеджер отдела', 'исполнитель', 'manager'],
@@ -258,6 +259,11 @@ function loadSettingsWithFallback() {
         } catch (e) {
           logAction('Ошибка чтения backup: ' + e.message, 'error');
         }
+      }
+      if (typeof applyRuntimeSettings === 'function') {
+        try {
+          applyRuntimeSettings(true);
+        } catch (e) {}
       }
       resolve();
     });
@@ -840,7 +846,12 @@ function init() {
 function applyActualFieldsFromMapping() {
   actualFields = {};
   settings.mapping = settings.mapping || {};
-  for (const key of ['needOtherSuppliers', 'supplierComparison', 'contractConcluded']) {
+  for (const key of [
+    'needOtherSuppliers',
+    'supplierComparison',
+    'contractConcluded',
+    'commentHistory',
+  ]) {
     if (!Object.prototype.hasOwnProperty.call(settings.mapping, key)) settings.mapping[key] = '';
   }
   for (const key in settings.mapping) {

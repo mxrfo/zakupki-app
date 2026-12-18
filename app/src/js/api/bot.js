@@ -768,7 +768,23 @@ function notifyViaImFallback(userId, title, message, links, cb) {
 }
 
 /* ================= ЛИЧНОЕ УВЕДОМЛЕНИЕ ================= */
+function isBotNotificationSuppressed(channel, dedupeBase) {
+  // Тестовые отправки из админки всегда проходят
+  const dd = String(dedupeBase || '');
+  if (dd.indexOf('test_') === 0) return false;
+  const s = typeof settings !== 'undefined' && settings ? settings : {};
+  if (s.notificationsSilentMode === true) return true;
+  if (channel === 'personal' && s.personalNotificationsEnabled === false) return true;
+  if (channel === 'group' && s.groupNotificationsEnabled === false) return true;
+  return false;
+}
+
 function notifyUserViaBot(userId, title, message, links, cb, dedupeBase) {
+  if (isBotNotificationSuppressed('personal', dedupeBase)) {
+    logAction('Личное уведомление пропущено (настройки уведомлений)', 'info');
+    if (cb) cb(true);
+    return;
+  }
   const fullKey = dedupeBase ? dedupeBase + '_' + hashStr(message) : '';
   if (checkDedup(fullKey)) {
     if (cb) cb(true);
@@ -802,6 +818,11 @@ function notifyUserViaBot(userId, title, message, links, cb, dedupeBase) {
 
 /* ================= ГРУППОВОЙ СТАТУС ================= */
 function notifyGroupStatus(title, message, userIds, cb, dedupeBase) {
+  if (isBotNotificationSuppressed('group', dedupeBase)) {
+    logAction('Групповое уведомление пропущено (настройки уведомлений)', 'info');
+    if (cb) cb(true);
+    return;
+  }
   const fullKey = dedupeBase ? dedupeBase + '_' + hashStr(message) : '';
   if (checkDedup(fullKey)) {
     if (cb) cb(true);

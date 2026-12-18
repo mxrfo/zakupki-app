@@ -322,6 +322,26 @@
   color: var(--st-done);
 }
 
+.cell-stage__sent-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  color: #2563eb;
+  white-space: nowrap;
+}
+
+.cell-stage__sent-badge svg {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  color: #2563eb;
+}
+
 /* ── Итого ────────────────────────────────────────────── */
 
 .cell-amount {

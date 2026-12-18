@@ -633,46 +633,14 @@
   color: var(--danger);
 }
 
-.pm-comment {
-  padding: 10px 12px;
-  border-left: 3px solid var(--purchase-modal-accent, var(--st-01));
-  background: var(--surface);
+.pm-sent-badge {
+  border-color: rgba(37, 99, 235, 0.32);
+  background: rgba(37, 99, 235, 0.06);
+  color: #1d4ed8;
 }
 
-.pm-comment__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--ink-dim);
-}
-
-.pm-comment__author {
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.pm-comment__meta {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  color: var(--ink-dim);
-}
-
-.pm-comment__text {
-  margin-top: 6px;
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  color: var(--ink);
-  white-space: pre-line;
-  overflow-wrap: anywhere;
+.pm-sent-badge svg {
+  color: #2563eb;
 }
 
 /* ── Секции ────────────────────────────────────────────── */

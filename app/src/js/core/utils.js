@@ -104,12 +104,14 @@ function logAction(message, type = 'info') {
   if (logContainer) {
     const div = document.createElement('div');
     div.className = `log-line log-${type}`;
+    div.setAttribute('data-log-level', String(type || 'info'));
     div.innerHTML = `<span class="log-time">[${timestamp}]</span> ${escapeHtml(message)}`;
     logContainer.appendChild(div);
     logContainer.scrollTop = logContainer.scrollHeight;
     while (logContainer.children.length > 500) {
       logContainer.removeChild(logContainer.firstChild);
     }
+    syncLogPanelMeta();
   }
 }
 
@@ -134,13 +136,25 @@ function showToast(message, type = 'info') {
   }, 3500);
 }
 
-// Очистка текста от HTML-тегов и лишних пробелов
+// Очистка текста от HTML-тегов, декодирование сущностей и нормализация пробелов
 function cleanText(text) {
   if (!text) return '';
-  return String(text)
-    .replace(/<[^>]*>/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const stripped = String(text).replace(/<[^>]*>/g, '');
+  const decoded =
+    typeof CommentHistory !== 'undefined' && typeof CommentHistory.decodeHtmlEntities === 'function'
+      ? CommentHistory.decodeHtmlEntities(stripped)
+      : stripped
+          .replace(/&nbsp;/gi, ' ')
+          .replace(/&quot;/gi, '"')
+          .replace(/&apos;|&#39;/gi, "'")
+          .replace(/&lt;/gi, '<')
+          .replace(/&gt;/gi, '>')
+          .replace(/&amp;/gi, '&')
+          .replace(/&#(\d+);/g, (m, n) => {
+            const c = parseInt(n, 10);
+            return c >= 32 && c <= 0x10ffff ? String.fromCodePoint(c) : m;
+          });
+  return decoded.replace(/\s+/g, ' ').trim();
 }
 
 // Подсчёт общей суммы (товары + доставка)
@@ -379,6 +393,62 @@ function buildBody(item, opts) {
   return lines.join('\n');
 }
 
+function syncLogPanelMeta() {
+  const logContainer = document.getElementById('logs-container');
+  const countEl = document.getElementById('logs-count');
+  const filterEl = document.getElementById('logs-level-filter');
+  if (!logContainer) return;
+  const level = filterEl ? String(filterEl.value || 'all') : 'all';
+  let visible = 0;
+  const total = logContainer.children.length;
+  for (let i = 0; i < total; i += 1) {
+    const row = logContainer.children[i];
+    const rowLevel = row.getAttribute('data-log-level') || 'info';
+    const match = level === 'all' || rowLevel === level;
+    row.hidden = !match;
+    if (match) visible += 1;
+  }
+  if (countEl) {
+    countEl.textContent = level === 'all' ? `${total} записей` : `${visible} из ${total}`;
+  }
+}
+
+function filterLogPanel() {
+  syncLogPanelMeta();
+}
+
+async function copyLogsToClipboard() {
+  const logContainer = document.getElementById('logs-container');
+  if (!logContainer) return;
+  const lines = [];
+  for (let i = 0; i < logContainer.children.length; i += 1) {
+    const row = logContainer.children[i];
+    if (!row.hidden) lines.push((row.textContent || '').trim());
+  }
+  const text = lines.join('\n');
+  if (!text) {
+    showToast('Нет записей для копирования', 'info');
+    return;
+  }
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    showToast(`Скопировано записей: ${lines.length}`, 'success');
+  } catch {
+    showToast('Не удалось скопировать логи', 'error');
+  }
+}
+
 // Очистка панели логов (вызывается из index.html по клику кнопки "Очистить")
 function clearLogPanel() {
   const logContainer = document.getElementById('logs-container');
@@ -419,3 +489,5 @@ window.getFileInfo = getFileInfo;
 window.parseAmount = parseAmount;
 window.buildBody = buildBody;
 window.clearLogPanel = clearLogPanel;
+window.filterLogPanel = filterLogPanel;
+window.copyLogsToClipboard = copyLogsToClipboard;

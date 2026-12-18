@@ -239,7 +239,7 @@ test('дата и статус доставки отображаются во в
   assert.match(ACTIONS_SRC, /if \(type === 'mark_delivery_arrived'\)/);
   assert.match(
     RENDER_SRC,
-    /activeTab === 'inbox' &&\s*isMgrUI &&\s*!isAdminUI &&\s*stName\.includes\('согласование'\)/,
+    /activeTab === 'inbox' &&\s*(?:isMgrUI|canActAsMgrTable) &&\s*!isAdminUI &&\s*stName\.includes\('согласование'\)/,
   );
   assert.match(INDEX_HTML, /id="data-btn-save-draft"\s+class="btn data-modal__btn-draft"/);
   const modalsCss = fs.readFileSync(path.join(root, 'src/css/modals.css'), 'utf8');

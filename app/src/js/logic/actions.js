@@ -107,6 +107,17 @@ async function submitAction(e) {
     return;
   }
 
+  if (form.dataset && form.dataset.submitting === '1') return;
+  const actionSubmitBtn = form.querySelector('button[type="submit"]');
+  const lockActionForm = () => {
+    if (form.dataset) form.dataset.submitting = '1';
+    if (actionSubmitBtn) actionSubmitBtn.disabled = true;
+  };
+  const unlockActionForm = () => {
+    if (form.dataset) delete form.dataset.submitting;
+    if (actionSubmitBtn) actionSubmitBtn.disabled = false;
+  };
+
   const actionModalId = actionModal.id;
   const id = parseInt(form.querySelector('[data-action-id]').value, 10);
   const type = form.querySelector('[data-action-type]').value;
@@ -150,13 +161,29 @@ async function submitAction(e) {
       return;
     }
     fields[pf] = null;
-    if (comment && actualFields.comment && fieldDefs[actualFields.comment]) {
-      fields[actualFields.comment] = comment;
+    lockActionForm();
+    const itemForPostpone = items.find((i) => i.id == id) || { id };
+    if (comment && String(comment).trim()) {
+      if (
+        typeof window !== 'undefined' &&
+        window.PurchaseCommentsUI &&
+        typeof window.PurchaseCommentsUI.buildActionCommentFields === 'function'
+      ) {
+        const commentFields = await window.PurchaseCommentsUI.buildActionCommentFields(
+          itemForPostpone,
+          comment,
+          { targetStageId: itemForPostpone.stageId, action: 'remove_postpone' },
+        );
+        Object.assign(fields, commentFields);
+      } else if (actualFields.comment && fieldDefs[actualFields.comment]) {
+        fields[actualFields.comment] = comment;
+      }
     }
     BX24.callMethod(
       'crm.item.update',
       { entityTypeId: ENTITY_TYPE_ID, id: id, fields: fields },
       (res) => {
+        unlockActionForm();
         if (res.error()) {
           const err = getApiErrorMessage(res);
           logAction('Ошибка снятия отложки: ' + err, 'error');
@@ -247,8 +274,21 @@ async function submitAction(e) {
       }
     }
 
-    if (comment && actualFields.comment && fieldDefs[actualFields.comment]) {
-      fields[actualFields.comment] = comment;
+    if (comment && String(comment).trim()) {
+      if (
+        typeof window !== 'undefined' &&
+        window.PurchaseCommentsUI &&
+        typeof window.PurchaseCommentsUI.buildActionCommentFields === 'function'
+      ) {
+        const commentFields = await window.PurchaseCommentsUI.buildActionCommentFields(
+          item,
+          comment,
+          { targetStageId: item.stageId, action: 'send_to_work' },
+        );
+        Object.assign(fields, commentFields);
+      } else if (actualFields.comment && fieldDefs[actualFields.comment]) {
+        fields[actualFields.comment] = comment;
+      }
     }
 
     const headIdNum = parseInt(headId, 10);
@@ -389,6 +429,7 @@ ${shortDescText}`,
         ? actualFields.supplierComparison
         : '';
     let reworkFields;
+    lockActionForm();
     try {
       const latestItem = await readFreshPurchaseForRework(id);
       if (latestItem.stageId !== item.stageId) {
@@ -445,7 +486,20 @@ ${shortDescText}`,
           }
         });
       }
+      if (
+        typeof window !== 'undefined' &&
+        window.PurchaseCommentsUI &&
+        typeof window.PurchaseCommentsUI.buildActionCommentFields === 'function'
+      ) {
+        const commentFields = await window.PurchaseCommentsUI.buildActionCommentFields(
+          item,
+          comment,
+          { targetStageId, action: 'send_to_rework', latestItem },
+        );
+        Object.assign(reworkFields, commentFields);
+      }
     } catch (err) {
+      unlockActionForm();
       showToast(err.message || 'Не удалось подготовить запрос на сравнение поставщиков', 'error');
       return;
     }
@@ -454,6 +508,7 @@ ${shortDescText}`,
       'crm.item.update',
       { entityTypeId: ENTITY_TYPE_ID, id: id, fields: reworkFields },
       (res) => {
+        unlockActionForm();
         if (!res || res.error()) {
           const error = res ? getApiErrorMessage(res) : 'Пустой ответ Bitrix24';
           showToast('Ошибка: ' + error, 'error');
@@ -520,9 +575,23 @@ ${shortDescText}`,
   }
 
   fields.stageId = targetStageId;
-  // ✅ проверка fieldDefs перед записью
-  if (comment && actualFields.comment && fieldDefs[actualFields.comment]) {
-    fields[actualFields.comment] = comment;
+  lockActionForm();
+  // ✅ проверка fieldDefs перед записью + сохранение поэтапной истории комментариев
+  if (comment && String(comment).trim()) {
+    if (
+      typeof window !== 'undefined' &&
+      window.PurchaseCommentsUI &&
+      typeof window.PurchaseCommentsUI.buildActionCommentFields === 'function'
+    ) {
+      const commentFields = await window.PurchaseCommentsUI.buildActionCommentFields(
+        item,
+        comment,
+        { targetStageId, action: type },
+      );
+      Object.assign(fields, commentFields);
+    } else if (actualFields.comment && fieldDefs[actualFields.comment]) {
+      fields[actualFields.comment] = comment;
+    }
   }
   if (postponeDate && actualFields.postponeDate && fieldDefs[actualFields.postponeDate]) {
     fields[actualFields.postponeDate] = postponeDate;
@@ -544,13 +613,19 @@ ${shortDescText}`,
     'crm.item.update',
     { entityTypeId: ENTITY_TYPE_ID, id: id, fields: fields },
     (res) => {
+      unlockActionForm();
       if (res.error()) {
         showToast('Ошибка: ' + getApiErrorMessage(res), 'error');
       } else {
         showToast('Статус обновлен', 'success');
         try {
           item.stageId = targetStageId;
-          if (comment) item[actualFields.comment] = comment;
+          if (comment && actualFields.comment && fields[actualFields.comment] !== undefined) {
+            item[actualFields.comment] = fields[actualFields.comment];
+          }
+          if (actualFields.commentHistory && fields[actualFields.commentHistory] !== undefined) {
+            item[actualFields.commentHistory] = fields[actualFields.commentHistory];
+          }
           if (type === 'approve_invoice') {
             approvedInvoices[id] = true;
             saveApprovedInvoices();

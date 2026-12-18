@@ -46,8 +46,10 @@ test('hasBeenSentToWork: task id or manager means sent, empty means not sent', (
   assert.equal(hasBeenSentToWork({ MANAGER: [] }, 'создание запроса'), false);
 });
 
-test('list views render no sent label after sending to work', () => {
-  assert.equal(renderSource.includes('Отправлено в работу'), false);
+test('list views render neat sent-to-work badge in stage area without old row-action-state', () => {
+  assert.equal(renderSource.includes('cell-stage__sent-badge'), true);
+  assert.equal(renderSource.includes('nova-card__sent-badge'), true);
+  assert.equal(renderSource.includes('Отправлено в работу'), true);
   assert.equal(renderSource.includes('row-action-state'), false);
 });
 

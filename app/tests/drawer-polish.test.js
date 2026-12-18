@@ -6,7 +6,9 @@ const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 const viewSource = fs.readFileSync(path.join(root, 'src', 'js', 'ui', 'modals', 'view.js'), 'utf8');
+const commentsJsSource = fs.readFileSync(path.join(root, 'src', 'js', 'ui', 'comments.js'), 'utf8');
 const cssSource = fs.readFileSync(path.join(root, 'src', 'css', 'drawer.css'), 'utf8');
+const commentsCssSource = fs.readFileSync(path.join(root, 'src', 'css', 'comments.css'), 'utf8');
 
 function extractFn(source, name) {
   const marker = `function ${name}(`;
@@ -106,7 +108,7 @@ test('шапка детализации, порядок блоков, акцен
   assert.match(viewSource, /Итого по всем \$\{positionCount\} поз\.:/);
   assert.match(viewSource, /class="pm-audit__preview"/);
   assert.match(cssSource, /\.pm-audit__more\[open\] \.pm-audit__preview\s*\{[^}]*display:\s*none/);
-  assert.match(viewSource, /class="pm-comment__label"/);
+  assert.match(commentsJsSource, /class="pm-comment__label"/);
   assert.match(cssSource, /\.pm-link-btn\s*\{[^}]*height:\s*26px/);
   assert.match(cssSource, /\.pm-calc-edit\s*\{[^}]*height:\s*26px/);
   assert.match(cssSource, /\.pm-pos-pager__btn\s*\{[^}]*height:\s*26px/);
@@ -114,7 +116,7 @@ test('шапка детализации, порядок блоков, акцен
     viewSource,
     /\$\{kpiHtml\}\$\{attentionHtml\}\$\{heroHtml\}\$\{detailsHtml\}\$\{auditHtml\}/,
   );
-  assert.match(cssSource, /\.pm-comment\s*\{[^}]*var\(--purchase-modal-accent/);
+  assert.match(commentsCssSource, /\.pm-comment\s*\{[^}]*var\(--purchase-modal-accent/);
   assert.match(cssSource, /\.pm-empty__action svg\s*\{[^}]*var\(--purchase-modal-accent/);
   assert.match(cssSource, /\.pm-calc-edit svg\s*\{[^}]*var\(--purchase-modal-accent/);
   assert.match(viewSource, /<ol class="pm-route__list">/);

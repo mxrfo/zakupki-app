@@ -539,6 +539,43 @@
       </div>
     </div>
     <div
+      id="modal-comment-history"
+      class="modal-overlay comment-history-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="comment-history-title"
+    >
+      <div class="modal comment-history-modal__dialog">
+        <div class="modal-header">
+          <h2 id="comment-history-title">История комментариев</h2>
+          <button
+            class="btn-close"
+            type="button"
+            data-comment-history-close
+            aria-label="Закрыть историю комментариев"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body comment-history-modal__body" id="comment-history-body"></div>
+        <div class="modal-footer">
+          <button class="btn" type="button" data-comment-history-close>Закрыть</button>
+        </div>
+      </div>
+    </div>
+
+    <div
       id="modal-invoice-preview"
       class="modal-overlay invoice-preview"
       role="dialog"
@@ -2103,6 +2140,15 @@
             <button
               type="button"
               class="admin-tab"
+              data-tab="workflow"
+              onclick="switchAdminTab('workflow')"
+              role="tab"
+            >
+              Процесс
+            </button>
+            <button
+              type="button"
+              class="admin-tab"
               data-tab="roles"
               onclick="switchAdminTab('roles')"
               role="tab"
@@ -2306,6 +2352,137 @@
                 для критичного. В подписи {n} заменяется на число дней.
               </p>
             </section>
+            <section class="settings-card settings-divider">
+              <div class="settings-card__head">
+                <span class="settings-card__title">Worker, диагностика и резервная копия</span>
+              </div>
+              <div class="admin-diag-strip" id="admin-diagnostics-strip"></div>
+              <div class="form-group settings-field-full">
+                <label for="set-worker-url"
+                  >URL Cloudflare Worker (парсер, прокси счетов, релей)</label
+                >
+                <div class="admin-worker-row">
+                  <input
+                    type="url"
+                    id="set-worker-url"
+                    placeholder="пусто = адрес по умолчанию (zakupki-proxy...workers.dev)"
+                  />
+                  <button type="button" class="btn btn-sm" onclick="checkWorkerHealth()">
+                    Проверить связь
+                  </button>
+                </div>
+                <div class="field-hint" id="admin-worker-health-status">
+                  Позволяет сменить домен Worker без пересборки архива приложения.
+                </div>
+              </div>
+              <div class="admin-backup-row">
+                <button type="button" class="btn btn-sm" onclick="exportSettingsJson()">
+                  Экспорт настроек (JSON)
+                </button>
+                <label class="btn btn-sm admin-import-label">
+                  Импорт настроек
+                  <input
+                    type="file"
+                    accept="application/json,.json"
+                    hidden
+                    onchange="importSettingsJson(this)"
+                  />
+                </label>
+                <button type="button" class="btn btn-sm" onclick="resetAppMetadataCache()">
+                  Сбросить кэш метаданных
+                </button>
+              </div>
+            </section>
+          </div>
+          <div class="admin-panel" data-panel="workflow" role="tabpanel">
+            <section class="settings-card">
+              <div class="settings-card__head">
+                <span class="settings-card__title">Самостоятельное взятие заявок (ST-01)</span>
+              </div>
+              <div class="settings-check-stack">
+                <label class="settings-inline-check" for="set-allow-self-claim">
+                  <input
+                    type="checkbox"
+                    id="set-allow-self-claim"
+                    checked
+                    onchange="syncSelfClaimSubChecks()"
+                  />
+                  Разрешить сотрудникам отдела самим брать заявки в работу во «Входящих»
+                </label>
+                <label
+                  class="settings-inline-check settings-inline-check--sub"
+                  for="set-self-claim-close-task"
+                >
+                  <input type="checkbox" id="set-self-claim-close-task" checked />
+                  Закрывать задачу руководителя на выбор исполнителя (если есть права в Б24)
+                </label>
+                <label
+                  class="settings-inline-check settings-inline-check--sub"
+                  for="set-self-claim-create-sbor"
+                >
+                  <input type="checkbox" id="set-self-claim-create-sbor" />
+                  Создавать задачу «Сбор данных» (taskSbor) при самостоятельном взятии
+                </label>
+                <label
+                  class="settings-inline-check settings-inline-check--sub"
+                  for="set-self-claim-notify-group"
+                >
+                  <input type="checkbox" id="set-self-claim-notify-group" />
+                  Отправлять статусное уведомление в групповой чат при взятии
+                </label>
+              </div>
+            </section>
+            <section class="settings-card settings-divider">
+              <div class="settings-card__head">
+                <span class="settings-card__title">Комментарии и история</span>
+              </div>
+              <div class="settings-grid-2">
+                <div class="form-group">
+                  <label for="set-comment-collapse-chars"
+                    >Сворачивать комментарий длиннее (символов)</label
+                  >
+                  <input
+                    type="number"
+                    id="set-comment-collapse-chars"
+                    value="140"
+                    min="40"
+                    max="1000"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="set-comment-collapse-lines">Или если больше строк</label>
+                  <input type="number" id="set-comment-collapse-lines" value="2" min="1" max="10" />
+                </div>
+              </div>
+              <label class="settings-inline-check" for="set-allow-admin-edit-comments">
+                <input type="checkbox" id="set-allow-admin-edit-comments" />
+                Разрешить администратору редактировать чужие комментарии (с сохранением истории
+                правок)
+              </label>
+            </section>
+            <section class="settings-card settings-divider">
+              <div class="settings-card__head">
+                <span class="settings-card__title">Интерфейс по умолчанию</span>
+              </div>
+              <div class="settings-grid-2">
+                <div class="form-group">
+                  <label for="set-default-view">Стартовый вид при открытии</label>
+                  <select id="set-default-view">
+                    <option value="table">Список (таблица)</option>
+                    <option value="2d">2D-карточки</option>
+                    <option value="grid">3D-сцена</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="set-table-page-size">Строк на странице таблицы</label>
+                  <input type="number" id="set-table-page-size" value="10" min="5" max="50" />
+                </div>
+              </div>
+              <label class="settings-inline-check" for="set-hide-closed-default">
+                <input type="checkbox" id="set-hide-closed-default" checked />
+                Скрывать завершённые и отменённые закупки по умолчанию (для новых пользователей)
+              </label>
+            </section>
           </div>
           <div class="admin-panel" data-panel="roles" role="tabpanel">
             <div class="settings-panel-toolbar">
@@ -2335,9 +2512,26 @@
           <div class="admin-panel" data-panel="crm" role="tabpanel">
             <div class="settings-panel-toolbar">
               <div id="fields-status-container"></div>
-              <button type="button" class="btn btn-sm btn-primary" onclick="autoMapFields()">
-                Автонастроить маппинг
-              </button>
+              <div class="crm-filter-bar">
+                <input
+                  type="search"
+                  id="crm-mapping-search"
+                  class="crm-filter-search"
+                  placeholder="Поиск поля..."
+                  oninput="filterMappingSettings()"
+                />
+                <label class="settings-inline-check" for="crm-mapping-only-missing">
+                  <input
+                    type="checkbox"
+                    id="crm-mapping-only-missing"
+                    onchange="filterMappingSettings()"
+                  />
+                  Только несопоставленные
+                </label>
+                <button type="button" class="btn btn-sm btn-primary" onclick="autoMapFields()">
+                  Автонастроить маппинг
+                </button>
+              </div>
             </div>
             <p class="settings-panel-desc">
               Сопоставление внутренних полей приложения с полями смарт-процесса в CRM.
@@ -2521,6 +2715,32 @@
                 <div class="field-hint">Обязателен при eventMode=fetch.</div>
               </div>
             </section>
+            <section class="settings-card settings-divider">
+              <div class="settings-card__head">
+                <span class="settings-card__title">Управление уведомлениями</span>
+              </div>
+              <div class="admin-silent-banner" id="notify-silent-banner" hidden>
+                Включён тихий режим: боевые личные и групповые уведомления временно приостановлены
+                (тестовая отправка продолжает работать).
+              </div>
+              <div class="settings-check-stack">
+                <label class="settings-inline-check" for="set-notify-silent">
+                  <input type="checkbox" id="set-notify-silent" />
+                  Тихий режим — отключить все боевые уведомления (удобно на время импорта или
+                  тестов)
+                </label>
+                <label class="settings-inline-check" for="set-notify-personal">
+                  <input type="checkbox" id="set-notify-personal" checked />
+                  Личные уведомления бота сотрудникам
+                </label>
+                <label class="settings-inline-check" for="set-notify-group">
+                  <input type="checkbox" id="set-notify-group" checked />
+                  Групповые статусные уведомления в общий чат
+                </label>
+              </div>
+              <div class="settings-section-label">События группового чата</div>
+              <div class="bot-group-events-grid" id="bot-group-events-grid"></div>
+            </section>
           </div>
           <div class="admin-panel" data-panel="stages" role="tabpanel">
             <p class="settings-panel-desc">
@@ -2532,9 +2752,26 @@
           <div class="admin-panel" data-panel="logs" role="tabpanel">
             <div class="logs-toolbar">
               <span class="field-hint" id="logs-count">0 записей</span>
-              <button type="button" class="btn btn-sm btn-danger" onclick="clearLogPanel()">
-                Очистить
-              </button>
+              <div class="logs-toolbar__controls">
+                <select
+                  id="logs-level-filter"
+                  class="logs-level-select"
+                  aria-label="Фильтр уровня логов"
+                  onchange="filterLogPanel()"
+                >
+                  <option value="all">Все уровни</option>
+                  <option value="error">Только ошибки</option>
+                  <option value="warning">Предупреждения</option>
+                  <option value="success">Успешные</option>
+                  <option value="info">Инфо</option>
+                </select>
+                <button type="button" class="btn btn-sm" onclick="copyLogsToClipboard()">
+                  Копировать
+                </button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="clearLogPanel()">
+                  Очистить
+                </button>
+              </div>
             </div>
             <div class="logs-container thin-scroll" id="logs-container"></div>
           </div>
@@ -2678,6 +2915,7 @@
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script src="src/vendor/three.global.js" defer></script>
     <script src="src/js/core/pure-utils.js" defer></script>
+    <script src="src/js/core/comment-history.js" defer></script>
     <script src="src/js/core/supplier-comparison.js" defer></script>
     <script src="src/js/core/config.js" defer></script>
     <script src="src/js/core/state.js" defer></script>
@@ -2700,6 +2938,7 @@
     <script src="src/js/ui/nova-port/modals.js" defer></script>
     <script src="src/js/ui/nova-port/app.js" defer></script>
     <script src="src/js/ui/nova-port/scene3d.js" defer></script>
+    <script src="src/js/ui/comments.js" defer></script>
     <script src="src/js/ui/render.js" defer></script>
     <script src="src/js/ui/modals/core.js" defer></script>
     <script src="src/js/ui/modals/view.js" defer></script>
@@ -2722,6 +2961,7 @@
     <script src="src/js/ui/modals/edit-amount.js" defer></script>
     <script src="src/js/ui/modals/past.js" defer></script>
     <script src="src/js/logic/settings/core.js" defer></script>
+    <script src="src/js/logic/settings/advanced.js" defer></script>
     <script src="src/js/logic/settings/roles.js" defer></script>
     <script src="src/js/logic/settings/crm.js" defer></script>
     <script src="src/js/logic/settings/deps.js" defer></script>

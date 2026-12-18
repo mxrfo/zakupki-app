@@ -156,6 +156,18 @@ function groupStatusNotify(item, kind, dedupeBase, cb, extra) {
     if (typeof cb === 'function') cb(false);
     return;
   }
+  const s = typeof settings !== 'undefined' && settings ? settings : {};
+  if (
+    s.notificationsSilentMode === true ||
+    s.groupNotificationsEnabled === false ||
+    (s.groupStatusEnabledKinds && s.groupStatusEnabledKinds[kind] === false)
+  ) {
+    if (typeof logAction === 'function') {
+      logAction('Групповой статус "' + kind + '" отключён в настройках', 'info');
+    }
+    if (typeof cb === 'function') cb(true);
+    return;
+  }
   const conf = GROUP_STATUS_KINDS[kind];
   if (!conf) {
     if (typeof cb === 'function') cb(false);

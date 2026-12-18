@@ -69,10 +69,16 @@ function itemVisibleInTab(tab, item, ctx) {
       (context.departments || []).some(
         (dept) => String(dept.ID) === itemDeptId && String(dept.UF_HEAD) === String(user.ID),
       ));
+  const isCreationStage = stageName.includes('создание');
+  const taskVyborRaw = actual.taskVyborSotr ? item[actual.taskVyborSotr] : null;
+  const hasTaskVybor = Boolean(taskVyborRaw && String(taskVyborRaw).match(/^\d+$/));
+  const mgrValueRaw = actual.manager ? item[actual.manager] : null;
+  const mgrIdsAll = Array.isArray(mgrValueRaw) ? mgrValueRaw : mgrValueRaw ? [mgrValueRaw] : [];
+  const hasAssignedMgr = mgrIdsAll.some((id) => parseInt(id, 10) > 0);
+  const isDirectlyAssignedManager = mgrIdsAll.some((id) => String(id) === String(user.ID));
+  const isSentToWorkAwaitingExecutor = isCreationStage && hasTaskVybor && !hasAssignedMgr;
   const isAssignedManager = (() => {
-    const mgrValue = actual.manager ? item[actual.manager] : null;
-    const mgrIds = Array.isArray(mgrValue) ? mgrValue : mgrValue ? [mgrValue] : [];
-    if (mgrIds.some((id) => String(id) === String(user.ID))) return true;
+    if (isDirectlyAssignedManager) return true;
     if (String((settingsRef.deptManagers || {})[itemDeptId]) === String(user.ID)) return true;
     return isDeptHead;
   })();
@@ -129,7 +135,16 @@ function itemVisibleInTab(tab, item, ctx) {
   }
 
   if (tab === 'inbox') {
-    if (stageName.includes('создание')) return false;
+    if (isCreationStage) {
+      if (!isSentToWorkAwaitingExecutor) return false;
+      const allowSelfClaim = settingsRef.allowSelfClaim !== false;
+      if (isAdmin) return true;
+      if (isHead) return ownsDept || isDeptHead;
+      if (!allowSelfClaim) return false;
+      if (isManager || role === 'employee') return ownsDept || isAssignedManager;
+      if (isEcon) return ownsDept;
+      return false;
+    }
     if (isAdmin) return true;
     if (isEcon) {
       return (
@@ -153,7 +168,7 @@ function itemVisibleInTab(tab, item, ctx) {
         ])
       );
     }
-    if (isManager) {
+    if (isManager || (role === 'employee' && isDirectlyAssignedManager)) {
       if (
         !hasNeedle([
           'сбор данных',
@@ -169,9 +184,11 @@ function itemVisibleInTab(tab, item, ctx) {
         return false;
       }
       if (hasNeedle(['достав', 'ожидан', 'получени'])) {
-        return paymentSettled && (ownsDept || isAssignedManager);
+        return (
+          paymentSettled && (isManager ? ownsDept || isAssignedManager : isDirectlyAssignedManager)
+        );
       }
-      return ownsDept || isAssignedManager;
+      return isManager ? ownsDept || isAssignedManager : isDirectlyAssignedManager;
     }
     return false;
   }
@@ -249,16 +266,48 @@ function purchaseActionFlags(item, ctx) {
       deliveryArrivedRaw === 1 ||
       /\[Доставлено\]/i.test(deliveryPlaceRaw));
 
+  const settingsRef = context.settings || {};
+  let userDeptIds = Array.isArray(user.UF_DEPARTMENT)
+    ? user.UF_DEPARTMENT
+    : user.UF_DEPARTMENT
+      ? [user.UF_DEPARTMENT]
+      : [];
+  userDeptIds = userDeptIds.map(String);
+  if (isHead && context.simulatedHeadDeptId) userDeptIds = [String(context.simulatedHeadDeptId)];
+  if (userDeptIds.length === 0) {
+    Object.keys(settingsRef.deptHeads || {}).forEach((key) => {
+      if (String(settingsRef.deptHeads[key]) === String(user.ID)) userDeptIds.push(String(key));
+    });
+    Object.keys(settingsRef.deptManagers || {}).forEach((key) => {
+      if (String(settingsRef.deptManagers[key]) === String(user.ID)) userDeptIds.push(String(key));
+    });
+  }
+  const rawDept = actual.dept ? target[actual.dept] : null;
+  const firstDept = Array.isArray(rawDept) ? rawDept[0] : rawDept;
+  const itemDeptId = firstDept === undefined || firstDept === null ? '' : String(firstDept);
+  const ownsDept = Boolean(itemDeptId) && userDeptIds.includes(itemDeptId);
+  const isDeptHead =
+    Boolean(itemDeptId) &&
+    ((isHead && ownsDept) ||
+      String((settingsRef.deptHeads || {})[itemDeptId]) === String(user.ID) ||
+      (context.departments || []).some(
+        (dept) => String(dept.ID) === itemDeptId && String(dept.UF_HEAD) === String(user.ID),
+      ));
+
   const taskId = actual.taskVyborSotr ? target[actual.taskVyborSotr] : null;
+  const hasTaskVybor = Boolean(taskId && String(taskId).match(/^\d+$/));
   const managerValue = actual.manager ? target[actual.manager] : null;
   const managerIds = Array.isArray(managerValue)
     ? managerValue
     : managerValue
       ? [managerValue]
       : [];
-  const hasBeenSentToWork = Boolean(
-    (taskId && String(taskId).match(/^\d+$/)) || managerIds.length > 0,
-  );
+  const hasAssignedManager = managerIds.some((id) => parseInt(id, 10) > 0);
+  const isDirectlyAssignedManager = managerIds.some((id) => String(id) === String(user.ID));
+  const isSelfAssignedManager = role === 'employee' && isDirectlyAssignedManager;
+  const hasBeenSentToWork = Boolean(hasTaskVybor || hasAssignedManager);
+  const sentToWorkPending = isCreation && hasBeenSentToWork;
+  const isAwaitingExecutor = isCreation && hasTaskVybor && !hasAssignedManager;
   const isDraft =
     typeof isDraftPurchase === 'function'
       ? isDraftPurchase(target)
@@ -270,17 +319,21 @@ function purchaseActionFlags(item, ctx) {
   // во «Входящих», а в «Моих» видят лишь действия создателя.
   const workflowAllowed =
     isAdmin ||
-    (isManager && tab !== 'all' && tab !== 'my_requests') ||
+    ((isManager || isSelfAssignedManager) && tab !== 'all' && tab !== 'my_requests') ||
     ((isHead || isEcon) && tab !== 'my_requests');
   const canFillData =
-    isAdmin || (isManager && tab !== 'all') || (isHead && (tab === 'all' || tab === ''));
-  const canUploadInvoice = isAdmin || (isManager && tab !== 'all') || isHead;
+    isAdmin ||
+    ((isManager || isSelfAssignedManager) && tab !== 'all') ||
+    (isHead && (tab === 'all' || tab === ''));
+  const canUploadInvoice =
+    isAdmin || ((isManager || isSelfAssignedManager) && tab !== 'all') || isHead;
   const canManageDelivery =
     workflowAllowed &&
-    (isAdmin || (isManager && tab !== 'all') || isHead) &&
+    (isAdmin || ((isManager || isSelfAssignedManager) && tab !== 'all') || isHead) &&
     isDeliveryStage &&
     paymentSettled;
 
+  const allowSelfClaim = settingsRef.allowSelfClaim !== false;
   return {
     sendToWork:
       isCreator &&
@@ -288,6 +341,16 @@ function purchaseActionFlags(item, ctx) {
       (tab === '' || tab === 'my_requests') &&
       !hasBeenSentToWork &&
       !isDraft,
+    sentToWorkPending,
+    takeInWork:
+      allowSelfClaim &&
+      isAwaitingExecutor &&
+      tab !== 'my_requests' &&
+      tab !== 'all' &&
+      (isAdmin || ownsDept || isDeptHead),
+    assignExecutor:
+      isAwaitingExecutor && tab !== 'my_requests' && tab !== 'all' && (isAdmin || isDeptHead),
+    isSelfAssignedManager,
     isDraft,
     confirmReceipt:
       (isCreator || isAdmin) && deliveryAssigned && deliveryArrived && isDeliveryStage,
@@ -302,9 +365,13 @@ function purchaseActionFlags(item, ctx) {
     // что доставка фактически прибыла.
     receiptPending: isCreator && isDeliveryStage && (!deliveryAssigned || !deliveryArrived),
     correctData:
-      workflowAllowed && (isAdmin || isManager || isHead) && stageName.includes('корректировк'),
+      workflowAllowed &&
+      (isAdmin || isManager || isSelfAssignedManager || isHead) &&
+      stageName.includes('корректировк'),
     compareSuppliers:
-      workflowAllowed && (isManager || isEconRole) && stageName.includes('корректировк'),
+      workflowAllowed &&
+      (isManager || isSelfAssignedManager || isEconRole) &&
+      stageName.includes('корректировк'),
     deliveryAssigned,
     deliveryArrived,
   };
@@ -726,6 +793,11 @@ function getAdaptiveTablePageSize() {
   if (typeof TABLE_PAGE_SIZE === 'number' && TABLE_PAGE_SIZE > 0 && TABLE_PAGE_SIZE !== 8) {
     return TABLE_PAGE_SIZE;
   }
+  const configured =
+    typeof settings !== 'undefined' && settings ? parseInt(settings.tablePageSize, 10) : NaN;
+  if (Number.isFinite(configured) && configured >= 5 && configured <= 50) {
+    return configured;
+  }
   return 10;
 }
 
@@ -946,6 +1018,7 @@ function isReceiptStage(stName) {
 }
 
 function initializePurchaseCarousel(container) {
+  const carousel = container.querySelector('.carousel');
   const viewport = container.querySelector('.carousel__viewport');
   const track = container.querySelector('.carousel__track');
   const dots = container.querySelector('.carousel__dots');
@@ -956,6 +1029,7 @@ function initializePurchaseCarousel(container) {
   const slides = Array.from(track.children);
   const total = slides.length;
 
+  if (carousel) carousel.classList.toggle('is-single', total === 1);
   empty.hidden = total > 0;
   viewport.hidden = total === 0;
   dots.hidden = total < 2;
@@ -1462,6 +1536,12 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
       const showCreatorManage =
         isCreator && stName.includes('создание') && !hasBeenSentToWork(item, stName);
       let buttonsHtml = '';
+      if (actionFlags.takeInWork) {
+        buttonsHtml += `<button type="button" class="btn purchase-card__btn--stage" onclick="event.stopPropagation(); takePurchaseInWork(${safeId})" title="Назначить себя исполнителем и перевести на сбор данных">${novaBtnIcon('hand', 'purchase-card__btn-icon--stage')}<span>Взять в работу</span></button>`;
+      }
+      if (actionFlags.assignExecutor) {
+        buttonsHtml += `<button type="button" class="btn purchase-card__btn--info" onclick="event.stopPropagation(); openExecutorModal(${safeId})" title="Выбрать сотрудника отдела">${novaBtnIcon('user', 'purchase-card__btn-icon--info')}<span>Назначить исполнителя</span></button>`;
+      }
       if (actionFlags.sendToWork) {
         buttonsHtml += `<button type="button" class="btn purchase-card__btn--info" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_work')" title="Отправить в работу">${novaBtnIcon('arrow-right', 'purchase-card__btn-icon--info')}<span>В работу</span></button>`;
       } else if (
@@ -1475,7 +1555,8 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
       if (actionFlags.confirmReceipt) {
         buttonsHtml += `<button type="button" class="btn purchase-card__btn--stage" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')" title="Подтвердить получение">${novaBtnIcon('package-check', 'purchase-card__btn-icon--stage')}<span>Подтвердить получение</span></button>`;
       }
-      if (isMgrUI || isEconUI || isHeadUI) {
+      const canActAsMgrCard = isMgrUI || Boolean(actionFlags.isSelfAssignedManager);
+      if (canActAsMgrCard || isEconUI || isHeadUI) {
         if (actionFlags.fillData && !dataSent) {
           buttonsHtml += `<button type="button" class="btn purchase-card__btn--stage-soft" onclick="event.stopPropagation(); openDataModal(${safeId})">${novaBtnIcon('edit', 'purchase-card__btn-icon--stage-soft')}<span>Заполнить</span></button>`;
         }
@@ -1483,7 +1564,7 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
           buttonsHtml += `<button type="button" class="btn purchase-card__btn--rework" onclick="event.stopPropagation(); openDataModal(${safeId})">${novaBtnIcon('rotate-ccw', 'purchase-card__btn-icon--rework')}<span>Исправить данные</span></button>`;
         }
         if (actionFlags.compareSuppliers) {
-          buttonsHtml += renderSupplierComparisonActions(item, safeId, isEconUI, isMgrUI);
+          buttonsHtml += renderSupplierComparisonActions(item, safeId, isEconUI, canActAsMgrCard);
         }
         if (actionFlags.uploadInvoice) {
           buttonsHtml += `<button type="button" class="btn purchase-card__btn--stage-soft" onclick="event.stopPropagation(); openUploadModal(${safeId})">${novaBtnIcon('upload', 'purchase-card__btn-icon--stage-soft')}<span>Загрузить счёт</span></button>`;
@@ -1581,7 +1662,6 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
       const amount = escapeHtml(amountText);
       const shortDesc = escapeHtml(getShortDesc(item));
       const fileInfo = getFileInfo(item, actualFields.fileInvoice);
-      const econComment = escapeHtml(cleanText(item[actualFields.comment]));
       const isInvoiceStageOrLater =
         stName.includes('загрузка') ||
         stName.includes('обработка') ||
@@ -1686,6 +1766,17 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
       const deliveryRowHtml = deliveryMeta.assigned
         ? `<div class="nova-card__delivery${deliveryMeta.arrived ? ' is-arrived' : ''}" title="${escapeHtml(`${deliveryMeta.arrived ? 'Доставка прибыла' : 'Доставка назначена'}: ${deliveryMeta.dateText} · ${deliveryMeta.placeText}`)}"><span class="nova-card__delivery-main">${novaBtnIcon(deliveryMeta.arrived ? 'package-check' : 'truck')}<span>${deliveryMeta.arrived ? 'Доставка прибыла' : 'Доставка назначена'} · ${escapeHtml(deliveryMeta.dateText)}</span></span><span class="nova-card__delivery-place">${escapeHtml(deliveryMeta.placeText)}</span></div>`
         : '';
+      const cardCommentHtml =
+        typeof window !== 'undefined' &&
+        window.PurchaseCommentsUI &&
+        typeof window.PurchaseCommentsUI.renderCommentBlock === 'function'
+          ? window.PurchaseCommentsUI.renderCommentBlock(item, {
+              context: 'card',
+              stageColor,
+              stageCode,
+              stageName: stage.name || '',
+            })
+          : '';
       card.innerHTML = `
         <button class="purchase-card__surface" type="button" aria-label="Открыть детали закупки №${safeId}"></button>
         <div class="nova-card nova-card--${actionClass}" data-status="${cardStatus}">
@@ -1696,7 +1787,10 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
                 <div class="nova-card__number">ЗАКУПКА №${safeId}</div>
                 <div class="nova-card__sub">${shortDept} · от ${headingDate}</div>
               </div>
-              <div class="nova-card__stage-chip"><span class="nova-card__swatch" style="background-color:${stageColor}"></span>${stageCode} · ${escapeHtml(stageShort)}</div>
+              <div class="nova-card__head-right">
+                <div class="nova-card__stage-chip"><span class="nova-card__swatch" style="background-color:${stageColor}"></span>${stageCode} · ${escapeHtml(stageShort)}</div>
+                ${actionFlags.sentToWorkPending ? `<div class="nova-card__sent-badge" title="Заявка отправлена в работу и ожидает исполнителя">${novaBtnIcon('send')}<span>Отправлено в работу</span></div>` : ''}
+              </div>
             </div>
             <div class="nova-card__metrics">
               <div>
@@ -1727,7 +1821,7 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
             <div class="nova-card__people"><span>Заказчик: ${escapeHtml(creatorName)}</span><span class="${managerAssigned ? '' : 'is-muted'}">Менеджер: ${escapeHtml(managerLabel)}</span></div>
           </div>
           ${actionClass ? `<div class="purchase-card__actions purchase-card__actions--${actionClass}${actionClass === 'approval' ? ' purchase-card__approval-actions' : ''}"><div class="purchase-card__actions-main">${buttonsHtml}</div>${adminMenuHtml}<div class="purchase-card__actions-details"><button class="btn purchase-card__details-btn" type="button" onclick="event.stopPropagation(); openViewModal(${safeId})">${novaBtnIcon('panel-right')}<span>Детали</span></button></div></div>` : ''}
-          ${isFullView && econComment ? `<div class="nova-card__comment">${econComment}</div>` : ''}
+          ${cardCommentHtml}
           ${isFullView && isAmountChanged ? `<div class="purchase-card__warning">${ALERT_TRIANGLE_ICON}<span>Сумма изменена: <b>${escapeHtml(formatMoney(savedAmount))}</b> <span class="purchase-card__warning-arrow">→</span> <b>${escapeHtml(formatMoney(currentTotalAmount))}</b></span></div>` : ''}
         </div>
       `;
@@ -1773,6 +1867,12 @@ function compactTableActions(html) {
     } else if (/выбрат/.test(l)) {
       icon = 'check';
       tone = 'approve';
+    } else if (/взять в работу/.test(l)) {
+      icon = 'hand';
+      tone = 'stage';
+    } else if (/назначить исполнител/.test(l)) {
+      icon = 'user';
+      tone = 'info';
     } else if (/в работу/.test(l)) {
       icon = 'arrow-right';
       tone = 'info';
@@ -2001,6 +2101,12 @@ function renderTable(container, filtered) {
     const overdueActive = deadlineDaysLeftT !== null && deadlineDaysLeftT < 0;
 
     let buttonsHtml = '';
+    if (actionFlags.takeInWork) {
+      buttonsHtml += `<button class="btn btn-sm" title="Взять в работу" onclick="event.stopPropagation(); takePurchaseInWork(${safeId})">Взять в работу</button>`;
+    }
+    if (actionFlags.assignExecutor) {
+      buttonsHtml += `<button class="btn btn-sm" title="Назначить исполнителя" onclick="event.stopPropagation(); openExecutorModal(${safeId})">Назначить исполнителя</button>`;
+    }
     if (isCreator && stName.includes('создание') && !hasBeenSentToWork(item, stName)) {
       if (actionFlags.sendToWork) {
         buttonsHtml += `<button class="btn btn-sm" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_work')">В работу</button>`;
@@ -2011,7 +2117,8 @@ function renderTable(container, filtered) {
     if (actionFlags.confirmReceipt) {
       buttonsHtml += `<button class="btn btn-sm" title="Подтвердить получение" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')">Подтвердить получение</button>`;
     }
-    if (isMgrUI || isEconUI || isHeadUI) {
+    const canActAsMgrTable = isMgrUI || Boolean(actionFlags.isSelfAssignedManager);
+    if (canActAsMgrTable || isEconUI || isHeadUI) {
       if (actionFlags.fillData && !dataSent) {
         buttonsHtml += `<button class="btn btn-sm" onclick="event.stopPropagation(); openDataModal(${safeId})">Заполнить</button>`;
       }
@@ -2019,11 +2126,11 @@ function renderTable(container, filtered) {
         buttonsHtml += `<button class="btn btn-sm" onclick="event.stopPropagation(); openDataModal(${safeId})">Исправить данные</button>`;
       }
       if (actionFlags.compareSuppliers) {
-        buttonsHtml += renderSupplierComparisonActions(item, safeId, isEconUI, isMgrUI);
+        buttonsHtml += renderSupplierComparisonActions(item, safeId, isEconUI, canActAsMgrTable);
       }
       if (
         activeTab === 'inbox' &&
-        isMgrUI &&
+        canActAsMgrTable &&
         !isAdminUI &&
         stName.includes('согласование') &&
         !stName.includes('обработка')
@@ -2178,6 +2285,7 @@ function renderTable(container, filtered) {
       <td class="cell-stage" data-label="Стадия">
         <div class="cell-stage__row"><span class="cell-stage__code">${stageMeta.code}</span><span class="cell-stage__name">${escapeHtml(stage.name || '')}</span></div>
         <div class="stage-pips" aria-hidden="true">${pips}</div>
+        ${actionFlags.sentToWorkPending ? `<div class="cell-stage__sent-badge" title="Заявка отправлена в работу и ожидает исполнителя">${novaBtnIcon('send')}<span>Отправлено в работу</span></div>` : ''}
       </td>
       <td class="cell-actions" data-label="Действие" onclick="event.stopPropagation()">
         <div class="row-actions">

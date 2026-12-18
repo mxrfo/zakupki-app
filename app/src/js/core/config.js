@@ -37,6 +37,7 @@ const DEFAULT_MAPPING = {
   taskSbor: 'ufCrm17_TECH_ZAD_SBOR',
   taskZagruz: 'ufCrm17_TECH_ZAD_ZAGRUZ',
   delegateHistory: 'ufCrm17_TECH_DELEG',
+  commentHistory: '',
   approvedAmount: '',
   approvedInvoice: '',
   needOtherSuppliers: '',
@@ -80,6 +81,40 @@ let settings = {
   deadlineTagDays: '{n} дн.',
   deadlineTagOverdue: 'Просрочено',
   unavailableUsers: [],
+  // Правила процесса (Workflow)
+  allowSelfClaim: true,
+  selfClaimCloseHeadTask: true,
+  selfClaimCreateSborTask: false,
+  selfClaimNotifyGroup: false,
+  // Комментарии
+  commentCollapseChars: 140,
+  commentCollapseLines: 2,
+  allowAdminEditComments: false,
+  // Интерфейс по умолчанию
+  defaultView: 'table',
+  tablePageSize: 10,
+  hideClosedByDefault: true,
+  // Уведомления (управление без правки кода)
+  notificationsSilentMode: false,
+  personalNotificationsEnabled: true,
+  groupNotificationsEnabled: true,
+  groupStatusEnabledKinds: {
+    assigned: true,
+    sent_to_approval: true,
+    approved: true,
+    rejected: true,
+    rework: true,
+    invoice_received: true,
+    invoice_paid: true,
+    delivery_scheduled: true,
+    delivery_updated: true,
+    delivery_delayed: true,
+    delivery_cancelled: true,
+    delivery_arrived: true,
+    completed: true,
+  },
+  // Worker / Интеграции
+  workerUrl: '',
   lastBuildId: '',
   lastHandlerUrl: '',
 };

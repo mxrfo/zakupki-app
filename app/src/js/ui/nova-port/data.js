@@ -220,6 +220,8 @@ var novaStageFilter = '';
     'compare_select',
     'confirm_receipt',
     'mark_delivery_arrived',
+    'take_in_work',
+    'assign_executor',
     'send_to_work',
     'upload_invoice',
     'fill',
@@ -230,6 +232,7 @@ var novaStageFilter = '';
   function purchaseActionRank(action, primaryKey) {
     var key = String((action && action.key) || '');
     if (key && key === primaryKey) return 0;
+    if (key === 'assign_executor') return 1;
     if (key.indexOf('compare_') === 0) return 1;
     if (key === 'correct') return 2;
     if (key === 'send_to_rework') return 3;
@@ -278,6 +281,7 @@ var novaStageFilter = '';
   function purchaseActionSlot(action, primaryKey) {
     var key = String((action && action.key) || '');
     if (key && key === primaryKey) return 'main';
+    if (key === 'assign_executor') return 'assign';
     if (key.indexOf('compare_') === 0) return 'compare';
     if (key === 'correct') return 'correct';
     if (key === 'send_to_rework') return 'question';
@@ -305,6 +309,7 @@ var novaStageFilter = '';
       return action || null;
     }
     take('main');
+    take('assign');
     take('compare');
     take('correct');
     take('question');
@@ -342,7 +347,7 @@ var novaStageFilter = '';
     var role = String(context.role || '');
     var isAdmin = role === 'admin';
     var isEcon = isAdmin || role === 'econ';
-    var isMgr = isAdmin || role === 'manager';
+    var isMgr = isAdmin || role === 'manager' || !!flags.isSelfAssignedManager;
     var isHead = isAdmin || role === 'head';
     var safeId = parseInt(item && item.id, 10);
     var actions = [];
@@ -356,6 +361,28 @@ var novaStageFilter = '';
         onclick: onclick || '',
         title: title || '',
       });
+    }
+    if (flags.takeInWork) {
+      add(
+        'take_in_work',
+        'Взять в работу',
+        'hand',
+        'stage',
+        'takePurchaseInWork(' + safeId + ')',
+        false,
+        'Назначить себя исполнителем и перевести на сбор данных',
+      );
+    }
+    if (flags.assignExecutor) {
+      add(
+        'assign_executor',
+        'Назначить исполнителя',
+        'user',
+        'info',
+        'openExecutorModal(' + safeId + ')',
+        false,
+        'Выбрать сотрудника отдела для исполнения закупки',
+      );
     }
     if (flags.sendToWork) {
       add(

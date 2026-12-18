@@ -1794,3 +1794,152 @@
     display: none;
   }
 }
+
+/* ── Расширенные настройки админки (Workflow, CRM-группы, Уведомления, Логи) ── */
+
+.admin-diag-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.admin-diag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ink-dim);
+}
+
+.admin-diag-chip strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.admin-worker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-worker-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.admin-health-ok {
+  color: var(--st-done, #16a34a);
+}
+
+.admin-health-bad {
+  color: var(--danger, #dc2626);
+}
+
+.admin-backup-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+
+.admin-import-label {
+  cursor: pointer;
+}
+
+.settings-check-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-inline-check--sub {
+  margin-left: 20px;
+}
+
+.admin-silent-banner {
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border: 1px solid rgba(217, 91, 0, 0.35);
+  border-left: 3px solid var(--warning-strong, #d95b00);
+  background: var(--warning-bg, rgba(217, 91, 0, 0.08));
+  color: var(--warning-title, #9a3412);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+
+.bot-group-events-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px 14px;
+  margin-top: 8px;
+}
+
+.crm-filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-left: auto;
+}
+
+.crm-filter-search {
+  min-width: 170px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-xs);
+}
+
+.crm-map-group {
+  margin-bottom: 16px;
+}
+
+.crm-map-group__title {
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-dim);
+}
+
+.crm-map-group__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px 14px;
+}
+
+.stage-color-editor__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.logs-toolbar__controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.logs-level-select {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-xs);
+}

@@ -10,7 +10,16 @@ function switchAdminTab(tab) {
   document.querySelectorAll('.admin-panel').forEach(function (p) {
     p.classList.toggle('active', p.getAttribute('data-panel') === tab);
   });
-  if (tab === 'bot') renderBotStatus();
+  if (tab === 'bot') {
+    renderBotStatus();
+    if (window.AdminSettingsAdvanced) window.AdminSettingsAdvanced.renderNotificationControls();
+  }
+  if (tab === 'workflow' && window.AdminSettingsAdvanced) {
+    window.AdminSettingsAdvanced.renderWorkflowSettings();
+  }
+  if (tab === 'stages' && typeof window.renderStageColorEditor === 'function') {
+    window.renderStageColorEditor();
+  }
   if (tab === 'absence') renderUnavailableUsers();
   if (tab === 'extension-sessions' && typeof window.renderExtensionSessions === 'function') {
     window.renderExtensionSessions();
@@ -59,6 +68,9 @@ function openAdminPanel() {
         deadlineSettingsSnapshot[key] = settings[key];
       });
     }
+    if (!stageColorsSnapshot) {
+      stageColorsSnapshot = settings.stageColors ? { ...settings.stageColors } : null;
+    }
     bindDeadlinePreviews();
     renderSettingsTable();
     renderListDependencies();
@@ -66,6 +78,11 @@ function openAdminPanel() {
     renderFieldsStatus();
     renderUnavailableUsers();
     renderBotStatus();
+    if (window.AdminSettingsAdvanced) {
+      window.AdminSettingsAdvanced.renderWorkflowSettings();
+      window.AdminSettingsAdvanced.renderNotificationControls();
+      window.AdminSettingsAdvanced.renderAdminDiagnostics();
+    }
     switchAdminTab('main');
     document.getElementById('modal-settings').style.display = 'flex';
   } catch (e) {
@@ -79,6 +96,7 @@ function openAdminPanel() {
 // Живое применение настроек дедлайна: бейджи в приложении обновляются сразу,
 // а «Отмена»/«X» возвращают значения, которые были до открытия панели.
 let deadlineSettingsSnapshot = null;
+let stageColorsSnapshot = null;
 
 const DEADLINE_SETTING_KEYS = [
   'deadlineRedDays',
@@ -130,11 +148,18 @@ function applyDeadlineSettingsLive() {
 }
 
 function cancelSettings() {
+  let needsRender = false;
   if (deadlineSettingsSnapshot) {
     Object.assign(settings, deadlineSettingsSnapshot);
     deadlineSettingsSnapshot = null;
-    if (typeof render === 'function') render();
+    needsRender = true;
   }
+  if (stageColorsSnapshot !== null) {
+    settings.stageColors = { ...stageColorsSnapshot };
+    stageColorsSnapshot = null;
+    needsRender = true;
+  }
+  if (needsRender && typeof render === 'function') render();
   closeModal('modal-settings');
 }
 
@@ -265,6 +290,25 @@ function saveSettingsInner() {
   settings.absenceField = document.getElementById('set-absence-field').value.trim();
   settings.absenceValues = document.getElementById('set-absence-values').value.trim();
   Object.assign(settings, readDeadlineSettingsFromDom());
+  if (window.AdminSettingsAdvanced) {
+    const workerInput = document.getElementById('set-worker-url');
+    if (workerInput) {
+      settings.workerUrl = window.AdminSettingsAdvanced.sanitizeWorkerUrl(workerInput.value);
+    }
+    Object.assign(settings, window.AdminSettingsAdvanced.readWorkflowSettingsFromDom());
+    Object.assign(settings, window.AdminSettingsAdvanced.readNotificationControlsFromDom());
+  }
+  // Палитра стадий (если вкладка «Стадии» открывалась)
+  const stageColorInputs = document.querySelectorAll(
+    '#stages-mapping-container input[data-stage-id]',
+  );
+  if (stageColorInputs.length > 0) {
+    const colors = {};
+    stageColorInputs.forEach((inp) => {
+      colors[String(inp.dataset.stageId)] = inp.value;
+    });
+    settings.stageColors = colors;
+  }
 
   // ✅ FIX: собираем только из DOM, не трогая остальные поля.
   // Роли отделов — только если таблица отрендерена.
@@ -343,6 +387,11 @@ function saveSettingsInner() {
   }
 
   logAction('Сохранение настроек...', 'info');
+  deadlineSettingsSnapshot = null;
+  stageColorsSnapshot = null;
+  if (window.AdminSettingsAdvanced) {
+    window.AdminSettingsAdvanced.applyRuntimeSettings(false);
+  }
   // saveSettingsToBoth определена в core/init.js (hoisted в глобальный scope)
   saveSettingsToBoth();
   if (typeof window.pushCatalogSharedSettingsToWorker === 'function') {

@@ -1012,16 +1012,16 @@
   function renderStageColorEditor() {
     var host = document.getElementById('stages-mapping-container');
     if (!host || !window.NovaData) return;
-    var editor = host.querySelector('.stage-color-editor');
-    if (editor) return;
+    var existing = host.querySelector('.stage-color-editor');
+    if (existing) existing.remove();
     var stages = window.NovaData.stageList();
     if (!stages.length) return;
-    editor = document.createElement('div');
+    var editor = document.createElement('div');
     editor.className = 'stage-color-editor';
     var head = document.createElement('p');
     head.className = 'field-hint';
     head.textContent =
-      'Палитра отображения: цвет применяется к стадии во всех видах. Сохраняется в настройках приложения.';
+      'Палитра отображения: цвет обновляется сразу в превью, а кнопка «Сохранить» внизу фиксирует изменения (кнопка «Отмена» откатывает).';
     editor.appendChild(head);
     var map = (settings && settings.stageColors) || {};
     stages.forEach(function (s) {
@@ -1036,9 +1036,17 @@
       input.className = 'stage-color-row__input';
       input.value = map[String(s.id)] || meta.color;
       input.dataset.stageId = s.id;
+      input.addEventListener('input', function () {
+        settings.stageColors = Object.assign({}, settings.stageColors || {}, {
+          [String(s.id)]: input.value,
+        });
+        if (typeof render === 'function') render();
+      });
       row.append(name, input);
       editor.appendChild(row);
     });
+    var actionsRow = document.createElement('div');
+    actionsRow.className = 'stage-color-editor__actions';
     var save = document.createElement('button');
     save.type = 'button';
     save.className = 'btn btn-sm btn-primary';
@@ -1057,9 +1065,29 @@
       }
       if (typeof render === 'function') render();
     });
-    editor.appendChild(save);
+    var reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'btn btn-sm';
+    reset.textContent = 'Сбросить цвета';
+    reset.addEventListener('click', function () {
+      resetStageColors();
+    });
+    actionsRow.append(save, reset);
+    editor.appendChild(actionsRow);
     host.appendChild(editor);
   }
+
+  function resetStageColors() {
+    if (typeof settings !== 'undefined' && settings) {
+      settings.stageColors = {};
+    }
+    renderStageColorEditor();
+    if (typeof render === 'function') render();
+    if (typeof showToast === 'function')
+      showToast('Цвета стадий сброшены — нажмите «Сохранить» для фиксации', 'info');
+  }
+  window.resetStageColors = resetStageColors;
+  window.renderStageColorEditor = renderStageColorEditor;
 
   function bindStageTab() {
     var tab = document.querySelector('.admin-tab[data-tab="stages"]');
@@ -1073,6 +1101,7 @@
   function decorateAdminTabs() {
     var map = {
       main: 'settings',
+      workflow: 'refresh',
       roles: 'user',
       crm: 'file-text',
       deps: 'list',
@@ -1080,6 +1109,7 @@
       bot: 'send',
       stages: 'grid',
       logs: 'list',
+      'extension-sessions': 'package',
     };
     document.querySelectorAll('.admin-tab').forEach(function (tab) {
       if (tab.querySelector('svg')) return;

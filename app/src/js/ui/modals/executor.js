@@ -254,5 +254,165 @@ async function submitExecutor(e) {
   }
 }
 
+const takeInWorkInProgress = {};
+
+// Самостоятельное взятие заявки в работу сотрудником отдела (без уведомлений)
+async function takePurchaseInWork(id) {
+  const safeId = parseInt(id, 10);
+  if (!safeId) {
+    showToast('Некорректный ID закупки', 'error');
+    return false;
+  }
+  const s = typeof settings !== 'undefined' && settings ? settings : {};
+  if (s.allowSelfClaim === false) {
+    showToast('Самостоятельное взятие заявок отключено в настройках', 'warning');
+    return false;
+  }
+  if (takeInWorkInProgress[safeId]) return false;
+
+  const uid =
+    typeof currentUser !== 'undefined' && currentUser && currentUser.ID
+      ? parseInt(currentUser.ID, 10)
+      : 0;
+  if (!uid) {
+    showToast('Не удалось определить текущего сотрудника', 'error');
+    return false;
+  }
+
+  takeInWorkInProgress[safeId] = true;
+  const item = items.find((i) => Number(i.id) === safeId);
+  logAction(
+    'Самостоятельное взятие закупки №' + safeId + ' в работу (сотрудник ' + uid + ')',
+    'info',
+  );
+
+  try {
+    const fresh = await bx24Call('crm.item.get', { entityTypeId: ENTITY_TYPE_ID, id: safeId });
+    const freshItem = fresh && fresh.data ? fresh.data().item : null;
+    if (freshItem) {
+      const mgr = actualFields.manager ? freshItem[actualFields.manager] : null;
+      const mgrIds = Array.isArray(mgr) ? mgr : mgr ? [mgr] : [];
+      const assignedId = mgrIds.find((m) => parseInt(m, 10) > 0);
+      if (assignedId) {
+        const who = (typeof userNames !== 'undefined' && userNames[assignedId]) || '#' + assignedId;
+        showToast('Исполнитель уже назначен: ' + who, 'info');
+        loadAllData();
+        return false;
+      }
+      if (freshItem.stageId && typeof spStages !== 'undefined' && spStages[freshItem.stageId]) {
+        const freshStageName = String(spStages[freshItem.stageId].name || '')
+          .toLowerCase()
+          .replace(/ё/g, 'е');
+        if (!freshStageName.includes('создан')) {
+          showToast('Закупка уже переведена на следующий этап', 'info');
+          loadAllData();
+          return false;
+        }
+      }
+    }
+
+    const sborStageId = getStageIdByName('сбор данных');
+    const updFields = {};
+    if (actualFields.manager) updFields[actualFields.manager] = [String(uid)];
+    if (sborStageId) updFields.stageId = sborStageId;
+
+    await bx24Call('crm.item.update', {
+      entityTypeId: ENTITY_TYPE_ID,
+      id: safeId,
+      fields: updFields,
+    });
+
+    if (item) {
+      if (actualFields.manager) item[actualFields.manager] = [String(uid)];
+      if (sborStageId) item.stageId = sborStageId;
+    }
+
+    // Best-effort закрытие задачи выбора исполнителя (если у сотрудника нет прав закрыть чужую задачу — не откатываем)
+    const rawTaskId =
+      (freshItem && actualFields.taskVyborSotr && freshItem[actualFields.taskVyborSotr]) ||
+      (item && actualFields.taskVyborSotr && item[actualFields.taskVyborSotr]);
+    const taskId = rawTaskId && String(rawTaskId).match(/^\d+$/) ? parseInt(rawTaskId, 10) : 0;
+    if (taskId && s.selfClaimCloseHeadTask !== false) {
+      try {
+        await bx24Call('tasks.task.update', {
+          taskId: taskId,
+          fields: { ACCOMPLICES: [uid], STATUS: 5 },
+        });
+        logAction(
+          'Задача выбора исполнителя #' + taskId + ' закрыта при взятии в работу',
+          'success',
+        );
+      } catch (taskErr) {
+        logAction(
+          'Не удалось закрыть задачу выбора исполнителя #' + taskId + ': ' + taskErr.message,
+          'warning',
+        );
+      }
+    }
+
+    if (
+      s.selfClaimCreateSborTask === true &&
+      item &&
+      actualFields.taskSbor &&
+      !item[actualFields.taskSbor]
+    ) {
+      try {
+        const shortDescText = typeof getShortDesc === 'function' ? getShortDesc(item) : '';
+        const headId = typeof resolveDeptHeadId === 'function' ? resolveDeptHeadId(item, true) : 0;
+        const taskPayload = {
+          TITLE: '[Закупка] Сбор данных и расчет по закупке',
+          RESPONSIBLE_ID: uid,
+          CREATED_BY: parseInt(systemUserId, 10) || 1,
+          DESCRIPTION: 'Необходимо собрать данные по закупке "' + shortDescText + '".',
+          STATUS: 2,
+          ADD_IN_REPORT: 'Y',
+        };
+        if (headId) taskPayload.OBSERVERS = [headId];
+        const tr2 = await bx24Call('tasks.task.add', { fields: taskPayload });
+        const newTaskId = tr2 && tr2.data ? tr2.data().task.id : 0;
+        if (newTaskId) {
+          await bx24Call('crm.item.update', {
+            entityTypeId: ENTITY_TYPE_ID,
+            id: safeId,
+            fields: { [actualFields.taskSbor]: String(newTaskId) },
+          });
+          item[actualFields.taskSbor] = String(newTaskId);
+        }
+      } catch (sborErr) {
+        logAction('Не удалось создать задачу сбора: ' + sborErr.message, 'warning');
+      }
+    }
+
+    if (s.selfClaimNotifyGroup === true && item && typeof groupStatusNotify === 'function') {
+      try {
+        groupStatusNotify(item, 'assigned', 'group_assigned_' + safeId + '_' + uid);
+      } catch (notifyErr) {
+        logAction('Ошибка группового статуса при взятии: ' + notifyErr.message, 'warning');
+      }
+    }
+
+    showToast('Закупка №' + safeId + ' взята в работу', 'success');
+    const viewModal =
+      typeof document !== 'undefined' ? document.getElementById('modal-view') : null;
+    if (
+      viewModal &&
+      viewModal.style.display === 'flex' &&
+      typeof openViewModal === 'function' &&
+      String(typeof activePurchaseId !== 'undefined' ? activePurchaseId : '') === String(safeId)
+    ) {
+      openViewModal(safeId);
+    }
+    loadAllData();
+    return true;
+  } catch (err) {
+    logAction('Ошибка взятия закупки в работу: ' + err.message, 'error');
+    showToast('Ошибка: ' + err.message, 'error');
+    return false;
+  } finally {
+    delete takeInWorkInProgress[safeId];
+  }
+}
+
 window.openExecutorModal = openExecutorModal;
 window.submitExecutor = submitExecutor;
+window.takePurchaseInWork = takePurchaseInWork;

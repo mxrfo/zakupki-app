@@ -222,7 +222,9 @@ test('2D-карточка и таблица не рендерят compare_view',
   assert.ok(fn.includes("openSupplierComparison(${safeId}, 'edit')"), 'compare_edit сохранён');
   assert.ok(fn.includes('openSupplierComparisonSelection(${safeId})'), 'compare_select сохранён');
   const calls =
-    renderSource.match(/renderSupplierComparisonActions\(item, safeId, isEconUI, isMgrUI\)/g) || [];
+    renderSource.match(
+      /renderSupplierComparisonActions\(item, safeId, isEconUI, (?:isMgrUI|canActAsMgr\w+)\)/g,
+    ) || [];
   assert.ok(calls.length >= 3, 'определение + вызовы из карточки и таблицы');
 });
 

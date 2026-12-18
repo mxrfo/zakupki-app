@@ -804,7 +804,7 @@ function markDeliveryArrived(id) {
   executeMarkDeliveryArrived(item.id, '');
 }
 
-function executeMarkDeliveryArrived(id, comment) {
+async function executeMarkDeliveryArrived(id, comment) {
   const item = items.find((entry) => String(entry.id) === String(id));
   if (!item) {
     showToast('Закупка не найдена', 'error');
@@ -828,8 +828,21 @@ function executeMarkDeliveryArrived(id, comment) {
 
   const fields = buildDeliveryArrivedUpdate(item, { actualFields });
   const cleanComment = String(comment || '').trim();
-  if (cleanComment && actualFields.comment && fieldDefs[actualFields.comment]) {
-    fields[actualFields.comment] = cleanComment;
+  if (cleanComment) {
+    if (
+      typeof window !== 'undefined' &&
+      window.PurchaseCommentsUI &&
+      typeof window.PurchaseCommentsUI.buildActionCommentFields === 'function'
+    ) {
+      const commentFields = await window.PurchaseCommentsUI.buildActionCommentFields(
+        item,
+        cleanComment,
+        { targetStageId: item.stageId, action: 'mark_delivery_arrived' },
+      );
+      Object.assign(fields, commentFields);
+    } else if (actualFields.comment && fieldDefs[actualFields.comment]) {
+      fields[actualFields.comment] = cleanComment;
+    }
   }
   if (!Object.keys(fields).length) {
     showToast('Поля доставки не настроены в CRM', 'error');

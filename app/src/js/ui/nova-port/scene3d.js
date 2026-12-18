@@ -793,6 +793,34 @@
       ctx.fillStyle = '#e2e8f0';
       ctx.font = '700 26px ' + mono;
       ctx.fillText(delDateLabel, w - 52, 587);
+    } else {
+      var stLabelLower = String((meta && meta.label) || '')
+        .toLowerCase()
+        .replace(/ё/g, 'е');
+      var isCreationOled = meta.code === 'ST-01' || stLabelLower.indexOf('создан') !== -1;
+      var sentToWorkOled =
+        isCreationOled &&
+        (typeof hasBeenSentToWork === 'function'
+          ? hasBeenSentToWork(item, stLabelLower)
+          : Boolean(
+              actualFields.taskVyborSotr &&
+              item[actualFields.taskVyborSotr] &&
+              String(item[actualFields.taskVyborSotr]).match(/^\d+$/),
+            ));
+      if (sentToWorkOled) {
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#60a5fa';
+        ctx.beginPath();
+        ctx.arc(60, 586, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = '700 22px ' + mono;
+        ctx.fillText('ОТПРАВЛЕНО В РАБОТУ', 78, 587);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 20px ' + mono;
+        ctx.fillText('ОЖИДАЕТ ИСПОЛНИТЕЛЯ', w - 52, 587);
+      }
     }
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
