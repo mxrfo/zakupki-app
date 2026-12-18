@@ -368,12 +368,12 @@ var novaStageFilter = '';
     } else if (flags.isDraft) {
       add(
         'finish_draft',
-        'Черновик · шаг 3',
+        'Черновик',
         'edit',
         'stage-quiet',
         'openEditModal(' + safeId + ')',
         false,
-        'Черновик: завершите 3-й этап оформления, чтобы разрешить отправку в работу',
+        'Черновик: продолжите оформление и нажмите «Сохранить» на 3-м шаге, чтобы отправить заявку в работу',
       );
     }
     if (flags.confirmReceipt) {

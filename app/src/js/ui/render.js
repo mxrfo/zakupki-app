@@ -1470,7 +1470,7 @@ function renderGrid(container, filtered, isAdminUI, isEconUI, isMgrUI) {
         stName.includes('создание') &&
         !hasBeenSentToWork(item, stName)
       ) {
-        buttonsHtml += `<button type="button" class="btn purchase-card__btn--stage-soft" onclick="event.stopPropagation(); openEditModal(${safeId})" title="Черновик: пройдите все 3 этапа создания и нажмите «Сохранить», чтобы разрешить отправку в работу">${novaBtnIcon('edit', 'purchase-card__btn-icon--stage-soft')}<span>Черновик · шаг 3</span></button>`;
+        buttonsHtml += `<button type="button" class="btn purchase-card__btn--stage-soft" onclick="event.stopPropagation(); openEditModal(${safeId})" title="Черновик: продолжите оформление и нажмите «Сохранить» на 3-м шаге, чтобы отправить заявку в работу">${novaBtnIcon('edit', 'purchase-card__btn-icon--stage-soft')}<span>Черновик</span></button>`;
       }
       if (actionFlags.confirmReceipt) {
         buttonsHtml += `<button type="button" class="btn purchase-card__btn--stage" onclick="event.stopPropagation(); openActionModal(${safeId}, 'confirm_receipt')" title="Подтвердить получение">${novaBtnIcon('package-check', 'purchase-card__btn-icon--stage')}<span>Подтвердить получение</span></button>`;
@@ -1747,6 +1747,12 @@ function compactTableActions(html) {
   wrap.innerHTML = html;
   let out = '';
   Array.prototype.forEach.call(wrap.children, function (el) {
+    // Информационные вставки (span-плашки) не превращаем в кнопки-иконки:
+    // иначе плашка «Черновик» рендерится как бессмысленная зелёная галочка.
+    if (el.tagName !== 'BUTTON' && el.tagName !== 'A') {
+      out += el.outerHTML;
+      return;
+    }
     const label =
       (el.textContent || '').trim() ||
       el.getAttribute('title') ||
@@ -1996,8 +2002,6 @@ function renderTable(container, filtered) {
     if (isCreator && stName.includes('создание') && !hasBeenSentToWork(item, stName)) {
       if (actionFlags.sendToWork) {
         buttonsHtml += `<button class="btn btn-sm" onclick="event.stopPropagation(); openActionModal(${safeId}, 'send_to_work')">В работу</button>`;
-      } else if (actionFlags.isDraft) {
-        buttonsHtml += `<span class="draft-step-pill" title="Черновик: завершите 3-й этап оформления, чтобы отправить в работу">Черновик</span>`;
       }
       buttonsHtml += `<button class="action-icon-btn" title="Редактировать" aria-label="Редактировать" onclick="event.stopPropagation(); openEditModal(${safeId})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`;
       buttonsHtml += `<button class="action-icon-btn delete" title="Удалить" aria-label="Удалить" onclick="event.stopPropagation(); deleteItem(${safeId}, event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`;

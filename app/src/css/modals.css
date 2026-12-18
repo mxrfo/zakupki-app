@@ -1237,18 +1237,8 @@ dialog.admin-stage-dialog::backdrop {
 
 .create-btn-draft:hover {
   border-style: solid;
-  color: var(--ink);
-}
-
-.draft-step-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-sm, 4px);
-  font-size: 11px;
-  color: var(--ink-muted);
-  white-space: nowrap;
+  /* Инверсия: фон --ink из .btn:hover, поэтому текст/иконка светлые. */
+  color: var(--bg);
 }
 
 /* ── Итоги ──────────────────────────────────────── */
