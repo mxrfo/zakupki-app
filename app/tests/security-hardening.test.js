@@ -137,9 +137,10 @@ test('non-admin cannot call simulateRole, toggleTestMode, changeScenario, runSce
 
 test('api/core.js rejects non-Bitrix DOMAIN parameter and attacker subdomains', () => {
   const src = read('src/js/api/core.js');
-  const makeCtx = (search, referrer = '') => {
+  const makeCtx = (search, referrer = '', bx24 = undefined) => {
     const ctx = {
       URL,
+      BX24: bx24,
       window: {
         location: { search, origin: 'https://cdn-ru.bitrix24.ru', hostname: 'cdn-ru.bitrix24.ru' },
       },
@@ -160,6 +161,15 @@ test('api/core.js rejects non-Bitrix DOMAIN parameter and attacker subdomains', 
   assert.equal(
     makeCtx('', 'https://smk.bitrix24.ru/stream/').getPortalDomain(),
     'https://smk.bitrix24.ru',
+  );
+
+  const authCtx = makeCtx('', '', {
+    getDomain: () => 'smk.bitrix24.ru',
+    getAuth: () => ({ access_token: 'tok-xyz' }),
+  });
+  assert.deepEqual(
+    { ...authCtx.getWorkerAuthHeaders() },
+    { 'X-Bitrix-Domain': 'smk.bitrix24.ru', 'X-Bitrix-Auth': 'tok-xyz' },
   );
 });
 

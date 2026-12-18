@@ -263,7 +263,33 @@ function sendBotNotification(userId, title, message, links, cb, dedupeBase) {
   notifyUserViaBot(userId, title, message, links, cb, dedupeBase);
 }
 
+function getWorkerAuthHeaders() {
+  const headers = {};
+  try {
+    let host = '';
+    if (typeof BX24 !== 'undefined' && typeof BX24.getDomain === 'function') {
+      const origin = normalizeBitrixPortalOrigin(BX24.getDomain());
+      if (origin) host = new URL(origin).hostname.toLowerCase();
+    }
+    if (!host) {
+      const portalOrigin = getPortalDomain();
+      if (portalOrigin) host = new URL(portalOrigin).hostname.toLowerCase();
+    }
+    let token = '';
+    if (typeof BX24 !== 'undefined' && typeof BX24.getAuth === 'function') {
+      const auth = BX24.getAuth();
+      if (auth && auth.access_token) token = String(auth.access_token).trim();
+    }
+    if (host && token) {
+      headers['X-Bitrix-Domain'] = host;
+      headers['X-Bitrix-Auth'] = token;
+    }
+  } catch (e) {}
+  return headers;
+}
+
 window.getPortalDomain = getPortalDomain;
+window.getWorkerAuthHeaders = getWorkerAuthHeaders;
 window.buildAppLink = buildAppLink;
 window.formatCreatedDate = formatCreatedDate;
 window.formatDeadline = formatDeadline;

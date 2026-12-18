@@ -4,6 +4,8 @@
  * PDF/картинку без скачивания. Только https и только хосты Битрикс24 (защита от SSRF).
  */
 
+import { verifyBitrixCaller } from './auth.mjs';
+
 export const INVOICE_MAX_BYTES = 15 * 1024 * 1024;
 export const INVOICE_MAX_REDIRECTS = 3;
 export const INVOICE_FETCH_TIMEOUT_MS = 20000;
@@ -96,6 +98,9 @@ async function fetchFollowingBitrixRedirects(startUrl, extraHosts, fetchImpl) {
 }
 
 export async function handleInvoiceFile(request, env, corsHeaders, fetchImpl = fetch) {
+  const caller = await verifyBitrixCaller(request, env, { allowCatalogToken: true, fetchImpl });
+  if (!caller.ok) return failure(caller.status, caller.error, corsHeaders);
+
   let body;
   try {
     body = await request.json();
@@ -105,6 +110,9 @@ export async function handleInvoiceFile(request, env, corsHeaders, fetchImpl = f
   const extraHosts = parseExtraHosts(env && env.PORTAL_HOSTS);
   const target = validateInvoiceUrl(body && body.url, extraHosts);
   if (!target) return failure(400, 'Недопустимая ссылка на файл', corsHeaders);
+  if (caller.portalHost && target.hostname.toLowerCase() !== caller.portalHost) {
+    return failure(403, 'Домен файла не совпадает с текущим порталом', corsHeaders);
+  }
 
   let result;
   try {

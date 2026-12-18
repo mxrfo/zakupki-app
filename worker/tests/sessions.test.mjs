@@ -50,11 +50,11 @@ function makeKv({ throwOn } = {}) {
   };
 }
 
-async function call(path, body, env = {}) {
+async function call(path, body, env = {}, headers = {}) {
   const res = await worker.fetch(
     new Request(`https://example.test${path}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...headers },
       body: JSON.stringify(body),
     }),
     env,
@@ -65,6 +65,26 @@ async function call(path, body, env = {}) {
   try { json = JSON.parse(text); } catch { json = null; }
   return { res, json, text };
 }
+
+function withAdminSessionFetch(fn, { isAdmin = true } = {}) {
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    if (String(url).endsWith('/user.current.json')) {
+      return new Response(JSON.stringify({ result: { ID: '1', ACTIVE: true } }), { status: 200 });
+    }
+    if (String(url).endsWith('/user.admin.json')) {
+      return new Response(JSON.stringify({ result: isAdmin }), { status: 200 });
+    }
+    return new Response('{}', { status: 404 });
+  };
+  return Promise.resolve()
+    .then(fn)
+    .finally(() => {
+      globalThis.fetch = origFetch;
+    });
+}
+
+const ADMIN_HEADERS = { 'X-Bitrix-Domain': 'p1.bitrix24.ru', 'X-Bitrix-Auth': 'adm-tok' };
 
 const CODE = 'K7MN2PQ4';
 const CODE2 = 'ABCD2EFG';
@@ -142,15 +162,15 @@ test('POST /relay/sessions merges by code, masks code, computes active, sorts de
   await kv.put(`session:${CODE2}`, JSON.stringify({ code: CODE2, userId: '7', userName: 'Old', portal: 'p2.bitrix24.ru', ts: old }));
   await kv.put(`ext:${CODE2}`, JSON.stringify({ code: CODE2, installId: 'install-old000000', version: '0.0.1', ts: old }));
 
-  const r = await call('/relay/sessions', {}, env);
+  const r = await withAdminSessionFetch(() => call('/relay/sessions', {}, env, ADMIN_HEADERS));
   assert.equal(r.res.status, 200);
   assert.equal(r.json.ok, true);
   assert.ok(Array.isArray(r.json.sessions));
   assert.equal(r.json.sessions.length, 2);
 
-  // sorted desc by latest
-  assert.equal(r.json.sessions[0].codeMasked, 'K7••••Q4');
-  assert.equal(r.json.sessions[1].codeMasked, 'AB••••FG');
+  // sorted desc by latest, prefix never exposed
+  assert.equal(r.json.sessions[0].codeMasked, '••••••Q4');
+  assert.equal(r.json.sessions[1].codeMasked, '••••••FG');
 
   const first = r.json.sessions[0];
   assert.equal(first.userId, '42');
@@ -200,7 +220,7 @@ test('POST /relay/sessions caps at 100 and handles missing side', async () => {
     codes.push(cc);
     await kv.put(`session:${cc}`, JSON.stringify({ code: cc, userId: String(i), userName: 'U' + i, portal: 'p', ts: now - i }));
   }
-  const r = await call('/relay/sessions', {}, env);
+  const r = await withAdminSessionFetch(() => call('/relay/sessions', {}, env, ADMIN_HEADERS));
   assert.equal(r.res.status, 200);
   assert.equal(r.json.sessions.length, 100);
   // newest first (i=0 has largest ts)
@@ -215,8 +235,18 @@ test('relay session/extension/sessions errors: missing binding and storage throw
   assert.deepEqual(r1.json, { error: 'Relay storage not configured' });
   const r2 = await call('/relay/extension', { code: CODE, installId: 'inst-12345678', version: '1' }, {});
   assert.equal(r2.res.status, 500);
-  const r3 = await call('/relay/sessions', {}, {});
+  const r3 = await withAdminSessionFetch(() => call('/relay/sessions', {}, {}, ADMIN_HEADERS));
   assert.equal(r3.res.status, 500);
+
+  const unauthSessions = await call('/relay/sessions', {}, { CAPTURES: makeKv() });
+  assert.equal(unauthSessions.res.status, 401);
+
+  const nonAdminSessions = await withAdminSessionFetch(
+    () =>
+      call('/relay/sessions', {}, { CAPTURES: makeKv() }, { 'X-Bitrix-Domain': 'p1.bitrix24.ru', 'X-Bitrix-Auth': 'usr-tok' }),
+    { isAdmin: false },
+  );
+  assert.equal(nonAdminSessions.res.status, 403);
 
   const kv = makeKv({ throwOn: 'put' });
   const r4 = await call('/relay/session', { code: CODE, userId: '1', userName: 'N', portal: 'p' }, { CAPTURES: kv });

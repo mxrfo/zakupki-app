@@ -131,9 +131,14 @@
     const origins = workerOrigins();
     for (let i = 0; i < origins.length; i += 1) {
       try {
+        const authHeaders =
+          typeof window !== 'undefined' && typeof window.getWorkerAuthHeaders === 'function'
+            ? window.getWorkerAuthHeaders()
+            : {};
+        const reqHeaders = Object.assign({ 'Content-Type': 'application/json' }, authHeaders || {});
         const res = await timedFetch(origins[i] + '/invoice-file', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: reqHeaders,
           body: JSON.stringify({ url: urlMachine }),
           referrerPolicy: 'no-referrer',
         });

@@ -17,6 +17,7 @@ import {
 } from './capture-queue.mjs';
 import { handleInvoiceFile } from './invoice-file.mjs';
 import { handleCrmCatalog } from './crm-catalog.mjs';
+import { verifyBitrixCaller } from './auth.mjs';
 
 const DEFAULT_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
@@ -589,7 +590,7 @@ export default {
     const corsHeaders = {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, X-Catalog-Token',
+      'Access-Control-Allow-Headers': 'Content-Type, X-Catalog-Token, X-Bitrix-Domain, X-Bitrix-Auth',
       'Access-Control-Max-Age': '86400',
     };
     if (request.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
@@ -635,7 +636,7 @@ export default {
       if (url.pathname === '/ai' && request.method === 'POST') return await handleAiAnalysis(request, env, corsHeaders);
       if (url.pathname === '/invoice-file' && request.method === 'POST') return await handleInvoiceFile(request, env, corsHeaders);
       if (url.pathname === '/crm/catalog' && request.method === 'POST') return await handleCrmCatalog(request, env, corsHeaders);
-      if (url.pathname === '/models' && request.method === 'GET') return await handleModels(env, corsHeaders);
+      if (url.pathname === '/models' && request.method === 'GET') return await handleModels(request, env, corsHeaders);
       if (url.pathname === '/relay/push' && request.method === 'POST') return await handleRelayPush(request, env, corsHeaders);
       if (url.pathname === '/relay/pull' && request.method === 'POST') return await handleRelayPull(request, env, corsHeaders);
       if (url.pathname === '/relay/ack' && request.method === 'POST') return await handleRelayAck(request, env, corsHeaders);
@@ -649,7 +650,7 @@ export default {
       });
     } catch (error) {
       console.error('WORKER uncaught:', error.message);
-      return new Response(JSON.stringify({ error: error.message }), {
+      return new Response(JSON.stringify({ error: 'Internal server error' }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
@@ -1023,7 +1024,9 @@ if (folderBtn) { folderBtn.addEventListener('click', function(){ writeBundleToFo
 </html>`;
 }
 
-async function handleModels(env, corsHeaders) {
+async function handleModels(request, env, corsHeaders) {
+  const caller = await verifyBitrixCaller(request, env, { allowCatalogToken: true });
+  if (!caller.ok) return json({ error: caller.error }, caller.status, corsHeaders);
   if (!env.GEMINI_API_KEY) {
     return new Response(JSON.stringify({ error: 'GEMINI_API_KEY не настроен' }), {
       status: 500,
@@ -1150,7 +1153,7 @@ const SESSION_ACTIVE_MS = 7 * 24 * 60 * 60 * 1000;
 function maskRelayCode(code) {
   const s = String(code || '');
   if (s.length < 4) return '••••';
-  return s.slice(0, 2) + '••••' + s.slice(-2);
+  return '••••••' + s.slice(-2);
 }
 
 function shortInstallId(value) {
@@ -1248,6 +1251,12 @@ async function handleRelayExtension(request, env, corsHeaders) {
 async function handleRelaySessions(request, env, corsHeaders) {
   const body = await readRelayBody(request);
   if (!body || typeof body !== 'object') return json({ error: 'Invalid JSON' }, 400, corsHeaders);
+  const caller = await verifyBitrixCaller(request, env, {
+    requireAdmin: true,
+    allowCatalogToken: true,
+    body,
+  });
+  if (!caller.ok) return json({ error: caller.error }, caller.status, corsHeaders);
   if (!env.CAPTURES) return json({ error: 'Relay storage not configured' }, 500, corsHeaders);
   // Returns masked codes only; never returns full codes or captures.
   try {
@@ -1331,6 +1340,8 @@ async function handleRelaySessions(request, env, corsHeaders) {
 }
 
 async function handleParse(request, env, corsHeaders) {
+  const caller = await verifyBitrixCaller(request, env, { allowCatalogToken: true });
+  if (!caller.ok) return json({ error: caller.error }, caller.status, corsHeaders);
   let body;
   try {
     body = await request.json();
@@ -1892,6 +1903,8 @@ async function fetchUrlMetadata(url, env) {
 }
 
 async function handleAiAnalysis(request, env, corsHeaders) {
+  const caller = await verifyBitrixCaller(request, env, { allowCatalogToken: true });
+  if (!caller.ok) return json({ error: caller.error }, caller.status, corsHeaders);
   if (!env.GEMINI_API_KEY) {
     return new Response(JSON.stringify({ error: 'GEMINI_API_KEY не настроен в Cloudflare.' }), {
       status: 500,

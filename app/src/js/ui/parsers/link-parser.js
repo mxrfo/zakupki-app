@@ -92,9 +92,17 @@
       response = await window.zakupkiWorkerFetch(pathOrUrl, options, 10000);
     } else {
       let lastErr = null;
+      const authHeaders =
+        typeof window !== 'undefined' && typeof window.getWorkerAuthHeaders === 'function'
+          ? window.getWorkerAuthHeaders()
+          : {};
+      const fallbackInit = Object.assign({}, options || {});
+      if (authHeaders && (authHeaders['X-Bitrix-Domain'] || authHeaders['X-Bitrix-Auth'])) {
+        fallbackInit.headers = Object.assign({}, authHeaders, fallbackInit.headers || {});
+      }
       for (const base of WORKER_URLS) {
         try {
-          const res = await fetch(base + pathOrUrl, options);
+          const res = await fetch(base + pathOrUrl, fallbackInit);
           if (res.status < 500 || base === WORKER_URLS[WORKER_URLS.length - 1]) {
             response = res;
             break;

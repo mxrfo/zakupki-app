@@ -30,11 +30,29 @@ function makeKv() {
 }
 
 function makeReq(body, headers = {}) {
+  const defaultAuth =
+    Object.prototype.hasOwnProperty.call(headers, 'X-Bitrix-Domain') ||
+    Object.prototype.hasOwnProperty.call(headers, 'X-Catalog-Token')
+      ? {}
+      : { 'X-Bitrix-Domain': 'smk.bitrix24.ru', 'X-Bitrix-Auth': 'valid-session-tok' };
   return new Request('https://example.test/crm/catalog', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...headers },
+    headers: { 'Content-Type': 'application/json', ...defaultAuth, ...headers },
     body: JSON.stringify(body),
   });
+}
+
+function mockBitrixAuth(url, opts = {}) {
+  if (String(url).endsWith('/user.current.json')) {
+    return new Response(
+      JSON.stringify({ result: { ID: opts.userId || '1', ACTIVE: true } }),
+      { status: 200 },
+    );
+  }
+  if (String(url).endsWith('/user.admin.json')) {
+    return new Response(JSON.stringify({ result: opts.isAdmin !== false }), { status: 200 });
+  }
+  return null;
 }
 
 test('toUpperFieldName & extractCrmEntityId convert Bitrix24 smart process codes', () => {
@@ -73,19 +91,26 @@ test('buildNextEnumPayload preserves existing IDs and catches case-insensitive d
 
 test('handleCrmCatalog returns status & 503 when BITRIX_WEBHOOK_URL is absent', async () => {
   const kv = makeKv();
-  const statusRes = await worker.fetch(
-    makeReq({ action: 'status', portalHost: 'smk.bitrix24.ru', entityTypeId: 1072 }),
-    { CAPTURES: kv },
-  );
-  assert.equal(statusRes.status, 200);
-  const statusJson = await statusRes.json();
-  assert.equal(statusJson.ok, true);
-  assert.equal(statusJson.webhookConfigured, false);
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => mockBitrixAuth(url) || new Response('{}', { status: 404 });
+  try {
+    const statusRes = await worker.fetch(
+      makeReq({ action: 'status', portalHost: 'smk.bitrix24.ru', entityTypeId: 1072 }),
+      { CAPTURES: kv },
+    );
+    assert.equal(statusRes.status, 200);
+    const statusJson = await statusRes.json();
+    assert.equal(statusJson.ok, true);
+    assert.equal(statusJson.webhookConfigured, false);
+  } finally {
+    globalThis.fetch = origFetch;
+  }
 
   const addRes = await handleCrmCatalog(
     makeReq({ action: 'add_enum', fieldCode: 'ufCrm17_1', value: 'Новый' }),
     { CAPTURES: kv },
     cors,
+    async (url) => mockBitrixAuth(url) || new Response('{}', { status: 404 }),
   );
   assert.equal(addRes.status, 503);
   const addJson = await addRes.json();
@@ -105,6 +130,8 @@ test('handleCrmCatalog adds enum item via Bitrix webhook and updates bound secti
 
   const calls = [];
   const fetchImpl = async (url, init) => {
+    const authRes = mockBitrixAuth(url, { isAdmin: false });
+    if (authRes) return authRes;
     const body = JSON.parse(init.body);
     calls.push({ url, body });
     if (url.endsWith('/userfieldconfig.list.json')) {
@@ -180,17 +207,32 @@ test('handleCrmCatalog adds enum item via Bitrix webhook and updates bound secti
   assert.equal(calls.length, 4);
 });
 
-test('handleCrmCatalog enforces portalHost match & optional CRM_CATALOG_TOKEN', async () => {
+test('handleCrmCatalog enforces fail-closed Bitrix session/token auth, portalHost match & admin roles', async () => {
   const kv = makeKv();
+  const unauth = await handleCrmCatalog(
+    new Request('https://example.test/crm/catalog', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'status', portalHost: 'smk.bitrix24.ru' }),
+    }),
+    { CAPTURES: kv, BITRIX_WEBHOOK_URL: 'https://smk.bitrix24.ru/rest/1/tok/' },
+    cors,
+  );
+  assert.equal(unauth.status, 401);
+
   const resBadHost = await handleCrmCatalog(
     makeReq({ action: 'status', portalHost: 'other.bitrix24.ru' }),
     { CAPTURES: kv, BITRIX_WEBHOOK_URL: 'https://smk.bitrix24.ru/rest/1/tok/' },
     cors,
+    async (url) => mockBitrixAuth(url) || new Response('{}', { status: 404 }),
   );
   assert.equal(resBadHost.status, 403);
 
   const resBadTok = await handleCrmCatalog(
-    makeReq({ action: 'status', portalHost: 'smk.bitrix24.ru' }),
+    makeReq(
+      { action: 'status', portalHost: 'smk.bitrix24.ru' },
+      { 'X-Catalog-Token': 'wrong-key' },
+    ),
     {
       CAPTURES: kv,
       BITRIX_WEBHOOK_URL: 'https://smk.bitrix24.ru/rest/1/tok/',
@@ -199,6 +241,14 @@ test('handleCrmCatalog enforces portalHost match & optional CRM_CATALOG_TOKEN', 
     cors,
   );
   assert.equal(resBadTok.status, 401);
+
+  const nonAdminSave = await handleCrmCatalog(
+    makeReq({ action: 'save_shared', portalHost: 'smk.bitrix24.ru', allowManagersCatalogCreate: true }),
+    { CAPTURES: kv, BITRIX_WEBHOOK_URL: 'https://smk.bitrix24.ru/rest/1/tok/' },
+    cors,
+    async (url) => mockBitrixAuth(url, { isAdmin: false }) || new Response('{}', { status: 404 }),
+  );
+  assert.equal(nonAdminSave.status, 403);
 
   const resOk = await handleCrmCatalog(
     makeReq({ action: 'save_shared', portalHost: 'smk.bitrix24.ru', allowManagersCatalogCreate: true }, { 'X-Catalog-Token': 'secret-key' }),
@@ -235,6 +285,8 @@ test('buildFilteredEnumPayload removes target ID and handleCrmCatalog delete_enu
   );
 
   const fetchImpl = async (url, init) => {
+    const authRes = mockBitrixAuth(url, { isAdmin: true });
+    if (authRes) return authRes;
     const body = JSON.parse(init.body);
     if (url.endsWith('/userfieldconfig.list.json')) {
       return new Response(

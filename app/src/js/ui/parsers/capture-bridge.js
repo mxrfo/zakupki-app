@@ -1521,6 +1521,13 @@
       var ctrl = null;
       var timer = null;
       var reqInit = init ? Object.assign({}, init) : {};
+      var authHeaders =
+        typeof window !== 'undefined' && typeof window.getWorkerAuthHeaders === 'function'
+          ? window.getWorkerAuthHeaders()
+          : {};
+      if (authHeaders && (authHeaders['X-Bitrix-Domain'] || authHeaders['X-Bitrix-Auth'])) {
+        reqInit.headers = Object.assign({}, authHeaders, reqInit.headers || {});
+      }
       if (!reqInit.signal && timeoutMs > 0 && typeof AbortController !== 'undefined') {
         ctrl = new AbortController();
         reqInit.signal = ctrl.signal;

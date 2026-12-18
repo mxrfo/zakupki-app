@@ -2,6 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import worker from '../src/worker.js';
+import { clearAuthCacheForTests } from '../src/auth.mjs';
+
+const AUTH_HDRS = { 'X-Bitrix-Domain': 'smk.bitrix24.ru', 'X-Bitrix-Auth': 'test-bitrix-token' };
+
+function stubBitrixFetch(extraHandler) {
+  return async (url, init = {}) => {
+    if (String(url).endsWith('/user.current.json')) {
+      return new Response(JSON.stringify({ result: { ID: '1', ACTIVE: true } }), { status: 200 });
+    }
+    if (String(url).endsWith('/user.admin.json')) {
+      return new Response(JSON.stringify({ result: true }), { status: 200 });
+    }
+    return extraHandler ? extraHandler(url, init) : new Response('{}', { status: 404 });
+  };
+}
 
 test('GET /health alias returns pong', async () => {
   const res = await worker.fetch(new Request('https://example.test/health'), {}, {});
@@ -9,30 +24,48 @@ test('GET /health alias returns pong', async () => {
   assert.equal(await res.text(), 'pong');
 });
 
-test('POST /parse rejects SSRF loopback, metadata, private IPs, and embedded credentials', async () => {
-  const blockedUrls = [
-    'http://127.0.0.1/admin',
-    'http://169.254.169.254/latest/meta-data/',
-    'http://localhost:8080/secret',
-    'https://10.0.0.1/',
-    'https://172.16.0.1/',
-    'https://192.168.1.1/',
-    'https://[::1]/',
-    'https://user:pass@ozon.ru/product/1/',
-    'https://ozon.ru:8443/product/1/',
-  ];
+test('POST /parse requires auth and rejects SSRF loopback, metadata, private IPs, and embedded credentials', async () => {
+  const unauth = await worker.fetch(
+    new Request('https://example.test/parse', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: 'https://ozon.ru/product/1/' }),
+    }),
+    {},
+    {},
+  );
+  assert.equal(unauth.status, 401);
 
-  for (const url of blockedUrls) {
-    const res = await worker.fetch(
-      new Request('https://example.test/parse', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url }),
-      }),
-      {},
-      {},
-    );
-    assert.equal(res.status, 400, `Expected 400 for ${url}, got ${res.status}`);
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = stubBitrixFetch();
+  clearAuthCacheForTests();
+  try {
+    const blockedUrls = [
+      'http://127.0.0.1/admin',
+      'http://169.254.169.254/latest/meta-data/',
+      'http://localhost:8080/secret',
+      'https://10.0.0.1/',
+      'https://172.16.0.1/',
+      'https://192.168.1.1/',
+      'https://[::1]/',
+      'https://user:pass@ozon.ru/product/1/',
+      'https://ozon.ru:8443/product/1/',
+    ];
+
+    for (const url of blockedUrls) {
+      const res = await worker.fetch(
+        new Request('https://example.test/parse', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...AUTH_HDRS },
+          body: JSON.stringify({ url }),
+        }),
+        {},
+        {},
+      );
+      assert.equal(res.status, 400, `Expected 400 for ${url}, got ${res.status}`);
+    }
+  } finally {
+    globalThis.fetch = origFetch;
   }
 });
 
@@ -107,7 +140,8 @@ test('GET /extension/update.xml ignores non-allowlisted .pages.dev hosts and esc
 test('POST /ai sends x-goog-api-key header, caches model, and rejects >8MB images with 413', async () => {
   const calls = [];
   const origFetch = globalThis.fetch;
-  globalThis.fetch = async (url, init = {}) => {
+  clearAuthCacheForTests();
+  globalThis.fetch = stubBitrixFetch(async (url, init = {}) => {
     calls.push({ url: String(url), headers: init.headers || {}, body: init.body });
     if (String(url).includes('/models?pageSize=')) {
       return new Response(
@@ -123,13 +157,13 @@ test('POST /ai sends x-goog-api-key header, caches model, and rejects >8MB image
       }),
       { status: 200 },
     );
-  };
+  });
 
   try {
     const fdOversize = new FormData();
     fdOversize.append('imageBase64', 'A'.repeat(8 * 1024 * 1024 + 1));
     const overRes = await worker.fetch(
-      new Request('https://example.test/ai', { method: 'POST', body: fdOversize }),
+      new Request('https://example.test/ai', { method: 'POST', headers: AUTH_HDRS, body: fdOversize }),
       { GEMINI_API_KEY: 'secret-gemini-key' },
       {},
     );
@@ -138,7 +172,7 @@ test('POST /ai sends x-goog-api-key header, caches model, and rejects >8MB image
     const fd1 = new FormData();
     fd1.append('imageBase64', 'iVBORw0KGgoAAAANSUhEUg==');
     const r1 = await worker.fetch(
-      new Request('https://example.test/ai', { method: 'POST', body: fd1 }),
+      new Request('https://example.test/ai', { method: 'POST', headers: AUTH_HDRS, body: fd1 }),
       { GEMINI_API_KEY: 'secret-gemini-key' },
       {},
     );
@@ -147,7 +181,7 @@ test('POST /ai sends x-goog-api-key header, caches model, and rejects >8MB image
     const fd2 = new FormData();
     fd2.append('imageBase64', 'iVBORw0KGgoAAAANSUhEUg==');
     const r2 = await worker.fetch(
-      new Request('https://example.test/ai', { method: 'POST', body: fd2 }),
+      new Request('https://example.test/ai', { method: 'POST', headers: AUTH_HDRS, body: fd2 }),
       { GEMINI_API_KEY: 'secret-gemini-key' },
       {},
     );

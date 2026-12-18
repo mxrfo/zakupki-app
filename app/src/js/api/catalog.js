@@ -192,9 +192,13 @@
   }
 
   async function callWorkerCatalog(payload) {
+    const authHeaders =
+      typeof window !== 'undefined' && typeof window.getWorkerAuthHeaders === 'function'
+        ? window.getWorkerAuthHeaders()
+        : {};
     const reqInit = {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: Object.assign({ 'Content-Type': 'application/json' }, authHeaders || {}),
       body: JSON.stringify(payload || {}),
     };
     let response = null;

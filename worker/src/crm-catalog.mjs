@@ -8,6 +8,7 @@
  */
 
 import { isAllowedInvoiceHost, parseExtraHosts } from './invoice-file.mjs';
+import { verifyBitrixCaller } from './auth.mjs';
 
 const BITRIX_REST_TIMEOUT_MS = 15000;
 const CATALOG_VALUE_MAX_LEN = 120;
@@ -250,27 +251,17 @@ async function writeKvShared(env, kvKey, shared) {
   await env.CAPTURES.put(kvKey, JSON.stringify(normalizeCatalogSharedState(shared)));
 }
 
-function timingSafeEqualStr(a, b) {
-  const s1 = String(a || '');
-  const s2 = String(b || '');
-  const len = Math.max(s1.length, s2.length);
-  let diff = s1.length ^ s2.length;
-  for (let i = 0; i < len; i++) {
-    diff |= (s1.charCodeAt(i) || 0) ^ (s2.charCodeAt(i) || 0);
-  }
-  return diff === 0;
-}
+async function checkAuth(request, body, env, webhookBase, portalHost, fetchImpl) {
+  const caller = await verifyBitrixCaller(request, env, {
+    allowCatalogToken: true,
+    checkAdminFlag: true,
+    body,
+    fetchImpl,
+  });
+  if (!caller.ok) return caller;
 
-function checkAuth(request, body, env, webhookBase, portalHost) {
-  const requiredToken = String((env && env.CRM_CATALOG_TOKEN) || '').trim();
-  if (requiredToken) {
-    const headerToken = String(request.headers.get('X-Catalog-Token') || '').trim();
-    const bodyToken = String((body && body.authToken) || '').trim();
-    const headerOk = Boolean(headerToken) && timingSafeEqualStr(headerToken, requiredToken);
-    const bodyOk = Boolean(bodyToken) && timingSafeEqualStr(bodyToken, requiredToken);
-    if (!headerOk && !bodyOk) {
-      return { ok: false, status: 401, error: 'Неверный токен доступа к каталогу CRM' };
-    }
+  if (caller.portalHost && portalHost && caller.portalHost !== portalHost) {
+    return { ok: false, status: 403, error: 'Домен портала не совпадает с текущей сессией' };
   }
   if (webhookBase && portalHost) {
     const webhookHost = new URL(webhookBase).hostname.toLowerCase();
@@ -278,7 +269,7 @@ function checkAuth(request, body, env, webhookBase, portalHost) {
       return { ok: false, status: 403, error: 'Домен портала не совпадает с настроенным вебхуком' };
     }
   }
-  return { ok: true };
+  return caller;
 }
 
 export async function handleCrmCatalog(request, env, corsHeaders, fetchImpl = fetch) {
@@ -295,10 +286,11 @@ export async function handleCrmCatalog(request, env, corsHeaders, fetchImpl = fe
   const extraHosts = parseExtraHosts(env && env.PORTAL_HOSTS);
   const webhookBase = validateWebhookUrl(env && env.BITRIX_WEBHOOK_URL, extraHosts);
 
-  const auth = checkAuth(request, body, env, webhookBase, portalHost);
+  const auth = await checkAuth(request, body, env, webhookBase, portalHost, fetchImpl);
   if (!auth.ok) return jsonResp({ error: auth.error }, auth.status, corsHeaders);
 
-  const effectiveHost = portalHost || (webhookBase ? new URL(webhookBase).hostname.toLowerCase() : 'default');
+  const effectiveHost =
+    portalHost || auth.portalHost || (webhookBase ? new URL(webhookBase).hostname.toLowerCase() : 'default');
   const kvKey = buildCatalogKvKey(effectiveHost, entityTypeId);
 
   if (action === 'status') {
@@ -335,6 +327,13 @@ export async function handleCrmCatalog(request, env, corsHeaders, fetchImpl = fe
   }
 
   if (action === 'save_shared') {
+    if (!auth.isAdmin) {
+      return jsonResp(
+        { error: 'Изменение общих настроек справочника доступно только администратору' },
+        403,
+        corsHeaders,
+      );
+    }
     const nextShared = normalizeCatalogSharedState({
       listDependencies: body && body.listDependencies,
       allowManagersCatalogCreate: body && body.allowManagersCatalogCreate,
@@ -345,6 +344,14 @@ export async function handleCrmCatalog(request, env, corsHeaders, fetchImpl = fe
   }
 
   if (action === 'add_enum') {
+    const shared = await readKvShared(env, kvKey);
+    if (!auth.isAdmin && !shared.allowManagersCatalogCreate) {
+      return jsonResp(
+        { error: 'Добавление пунктов в справочник запрещено политикой портала' },
+        403,
+        corsHeaders,
+      );
+    }
     if (!webhookBase) {
       return jsonResp(
         {
@@ -362,6 +369,9 @@ export async function handleCrmCatalog(request, env, corsHeaders, fetchImpl = fe
       .trim()
       .replace(/\s+/g, ' ');
     if (!fieldCode) return jsonResp({ error: 'Не указан код поля CRM' }, 400, corsHeaders);
+    if (!/^(?:ufCrm\d+_|UF_CRM_\d+_)/i.test(fieldCode)) {
+      return jsonResp({ error: 'Недопустимый код поля CRM' }, 400, corsHeaders);
+    }
     if (!value) return jsonResp({ error: 'Введите название значения' }, 400, corsHeaders);
     if (value.length > CATALOG_VALUE_MAX_LEN) {
       return jsonResp(
@@ -432,16 +442,16 @@ export async function handleCrmCatalog(request, env, corsHeaders, fetchImpl = fe
         ? matchedItems[matchedItems.length - 1]
         : duplicate;
 
-      const shared = await readKvShared(env, kvKey);
+      const latestShared = await readKvShared(env, kvKey);
       const bindSectionId = String((body && body.bindToSectionId) || '').trim();
       if (bindSectionId && createdItem && createdItem.ID) {
-        const currentForSection = shared.listDependencies[bindSectionId] || [];
+        const currentForSection = latestShared.listDependencies[bindSectionId] || [];
         const idStr = String(createdItem.ID);
         if (body.forceBind || currentForSection.length > 0) {
           if (!currentForSection.includes(idStr)) {
-            shared.listDependencies[bindSectionId] = [...currentForSection, idStr];
-            shared.updatedAt = Date.now();
-            await writeKvShared(env, kvKey, shared);
+            latestShared.listDependencies[bindSectionId] = [...currentForSection, idStr];
+            latestShared.updatedAt = Date.now();
+            await writeKvShared(env, kvKey, latestShared);
           }
         }
       }
@@ -454,7 +464,7 @@ export async function handleCrmCatalog(request, env, corsHeaders, fetchImpl = fe
           item: createdItem || { ID: '', VALUE: value },
           fieldItems: items,
           fields,
-          shared,
+          shared: latestShared,
         },
         200,
         corsHeaders,
@@ -469,6 +479,13 @@ export async function handleCrmCatalog(request, env, corsHeaders, fetchImpl = fe
   }
 
   if (action === 'delete_enum') {
+    if (!auth.isAdmin) {
+      return jsonResp(
+        { error: 'Удаление пунктов справочника доступно только администратору' },
+        403,
+        corsHeaders,
+      );
+    }
     if (!webhookBase) {
       return jsonResp(
         {
@@ -484,6 +501,9 @@ export async function handleCrmCatalog(request, env, corsHeaders, fetchImpl = fe
     const kind = body && body.kind === 'section' ? 'section' : 'direction';
     if (!fieldCode || !itemId) {
       return jsonResp({ error: 'Не указаны fieldCode и itemId для удаления' }, 400, corsHeaders);
+    }
+    if (!/^(?:ufCrm\d+_|UF_CRM_\d+_)/i.test(fieldCode)) {
+      return jsonResp({ error: 'Недопустимый код поля CRM' }, 400, corsHeaders);
     }
     try {
       const cfg = await findFieldConfig(webhookBase, fieldCode, fetchImpl);

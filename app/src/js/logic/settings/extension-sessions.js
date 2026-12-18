@@ -130,9 +130,13 @@
             } catch (e) {}
           }, 10000);
 
+        var authHeaders =
+          typeof window !== 'undefined' && typeof window.getWorkerAuthHeaders === 'function'
+            ? window.getWorkerAuthHeaders()
+            : {};
         res = await fetch(_origin() + '/relay/sessions', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: Object.assign({ 'Content-Type': 'application/json' }, authHeaders || {}),
           body: JSON.stringify({}),
           signal: controller ? controller.signal : undefined,
         });

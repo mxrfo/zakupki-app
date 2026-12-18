@@ -130,6 +130,7 @@ const projectGlobals = {
 
   // api/core.js
   BX24: 'readonly',
+  getWorkerAuthHeaders: 'readonly',
 
   // api/cache.js
   invalidateSuggestions: 'readonly',
