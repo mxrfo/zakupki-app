@@ -629,41 +629,36 @@ function openViewModal(id) {
   const isAmountChanged = savedAmount !== undefined && Math.abs(savedAmount - totalAmount) > 0.009;
 
   const deadlineRaw = item[actualFields.deadlineZakup];
-  let deadlineDaysLeft = null;
-  if (deadlineRaw && !isTerminal) {
-    const rawDate = String(deadlineRaw);
-    const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(rawDate);
-    const parsedDue = dateOnly
-      ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))
-      : new Date(deadlineRaw);
-    if (!Number.isNaN(parsedDue.getTime())) {
-      const now = new Date();
-      const dueDay = Date.UTC(parsedDue.getFullYear(), parsedDue.getMonth(), parsedDue.getDate());
-      const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-      deadlineDaysLeft = Math.round((dueDay - today) / 86400000);
-    }
-  }
-  const isOverdue = deadlineDaysLeft !== null && deadlineDaysLeft < 0;
-  const isSoon = deadlineDaysLeft !== null && deadlineDaysLeft >= 0 && deadlineDaysLeft <= 3;
+  const deadlineDaysLeft =
+    deadlineRaw && !isTerminal && typeof getDeadlineDaysLeft === 'function'
+      ? getDeadlineDaysLeft(deadlineRaw)
+      : null;
+  const deadlineTone =
+    typeof getDeadlineTone === 'function' ? getDeadlineTone(deadlineDaysLeft) : 'none';
+  const isOverdue = deadlineTone === 'overdue';
+  const isSoon = deadlineTone === 'critical' || deadlineTone === 'warning';
   const deadlineToneClass = isOverdue
     ? ' pm-kpi__cell--overdue'
     : isSoon
       ? ' pm-kpi__cell--soon'
       : '';
   const deadlineDateText = formatViewDate(deadlineRaw);
-  // Основной путь — getDeadlineDisplay: он сам отдаёт deadline-badge--overdue/--soon
-  // (или спокойную дату >3 дней), отдельный бейдж рядом не рендерим, чтобы не дублировать.
+  // Основной путь — getDeadlineDisplay: он сам отдаёт бейдж по порогам из настроек.
   let deadlineValueHtml = escapeHtml(deadlineDateText);
   let deadlineBadgeHtml = '';
   if (!isTerminal && typeof getDeadlineDisplay === 'function') {
     deadlineValueHtml = getDeadlineDisplay(deadlineRaw);
   } else if (deadlineDaysLeft !== null) {
-    if (deadlineDaysLeft < 0) {
-      deadlineBadgeHtml = '<span class="pm-badge pm-badge--danger">Просрочено</span>';
-    } else if (deadlineDaysLeft === 0) {
-      deadlineBadgeHtml = '<span class="pm-badge pm-badge--soon">Сегодня</span>';
+    const toneColor =
+      typeof getDeadlineToneColor === 'function' ? getDeadlineToneColor(deadlineTone) : '';
+    const toneStyle = toneColor ? ` style="--deadline-tone: ${toneColor}"` : '';
+    const tag = typeof deadlineTagText === 'function' ? deadlineTagText(deadlineDaysLeft) : '';
+    if (isOverdue) {
+      deadlineBadgeHtml = `<span class="pm-badge pm-badge--danger"${toneStyle}>${escapeHtml(tag)}</span>`;
+    } else if (isSoon) {
+      deadlineBadgeHtml = `<span class="pm-badge pm-badge--soon"${toneStyle}>${escapeHtml(tag)}</span>`;
     } else {
-      deadlineBadgeHtml = `<span class="pm-badge ${deadlineDaysLeft <= 3 ? 'pm-badge--soon' : 'pm-badge--muted'}">Осталось ${deadlineDaysLeft} дн.</span>`;
+      deadlineBadgeHtml = `<span class="pm-badge pm-badge--muted">Осталось ${deadlineDaysLeft} дн.</span>`;
     }
   }
 

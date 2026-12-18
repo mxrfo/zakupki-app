@@ -2229,6 +2229,50 @@
                   </div>
                 </div>
               </div>
+              <div class="settings-card__head settings-card__head--sub">
+                <span class="settings-card__title">Внешний вид бейджа срока</span>
+              </div>
+              <div class="settings-grid-2">
+                <div class="form-group">
+                  <label for="set-deadline-warning-color">Цвет предупреждения (ST-04)</label>
+                  <div class="settings-deadline-row">
+                    <input type="color" id="set-deadline-warning-color" value="#ff6d00" />
+                    <span class="field-hint"
+                      >По умолчанию совпадает с цветом стадии «Корректировка данных».</span
+                    >
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="set-deadline-critical-color">Цвет критичного и просроченного</label>
+                  <div class="settings-deadline-row">
+                    <input type="color" id="set-deadline-critical-color" value="#d62828" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="set-deadline-show-icon">Иконка</label>
+                  <label class="settings-inline-check" for="set-deadline-show-icon">
+                    <input type="checkbox" id="set-deadline-show-icon" checked />
+                    Показывать иконку часов в бейдже
+                  </label>
+                </div>
+                <div class="form-group">
+                  <label for="set-deadline-tag-overdue">Подпись «просрочено»</label>
+                  <input type="text" id="set-deadline-tag-overdue" placeholder="Просрочено" />
+                </div>
+                <div class="form-group">
+                  <label for="set-deadline-tag-today">Подпись на сегодня</label>
+                  <input type="text" id="set-deadline-tag-today" placeholder="Сегодня" />
+                </div>
+                <div class="form-group">
+                  <label for="set-deadline-tag-tomorrow">Подпись на завтра</label>
+                  <input type="text" id="set-deadline-tag-tomorrow" placeholder="Завтра" />
+                </div>
+                <div class="form-group">
+                  <label for="set-deadline-tag-days">Подпись для N дней</label>
+                  <input type="text" id="set-deadline-tag-days" placeholder="{n} дн." />
+                  <div class="field-hint">{n} заменяется на число дней.</div>
+                </div>
+              </div>
             </section>
           </div>
           <div class="admin-panel" data-panel="roles" role="tabpanel">

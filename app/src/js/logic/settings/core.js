@@ -32,6 +32,19 @@ function openAdminPanel() {
       settings.absenceValues || 'отпуск,больничный,командировка';
     document.getElementById('set-deadline-red').value = settings.deadlineRedDays;
     document.getElementById('set-deadline-yellow').value = settings.deadlineYellowDays;
+    document.getElementById('set-deadline-warning-color').value =
+      settings.deadlineWarningColor || '#ff6d00';
+    document.getElementById('set-deadline-critical-color').value =
+      settings.deadlineCriticalColor || '#d62828';
+    document.getElementById('set-deadline-show-icon').checked =
+      settings.deadlineBadgeShowIcon !== false;
+    document.getElementById('set-deadline-tag-today').value =
+      settings.deadlineTagToday || 'Сегодня';
+    document.getElementById('set-deadline-tag-tomorrow').value =
+      settings.deadlineTagTomorrow || 'Завтра';
+    document.getElementById('set-deadline-tag-days').value = settings.deadlineTagDays || '{n} дн.';
+    document.getElementById('set-deadline-tag-overdue').value =
+      settings.deadlineTagOverdue || 'Просрочено';
     bindDeadlinePreviews();
     renderSettingsTable();
     renderListDependencies();
@@ -51,15 +64,23 @@ function openAdminPanel() {
 
 function bindDeadlinePreviews() {
   const fields = [
-    ['set-deadline-red', 'set-deadline-red-preview'],
-    ['set-deadline-yellow', 'set-deadline-yellow-preview'],
+    'set-deadline-red',
+    'set-deadline-yellow',
+    'set-deadline-warning-color',
+    'set-deadline-critical-color',
+    'set-deadline-show-icon',
+    'set-deadline-tag-today',
+    'set-deadline-tag-tomorrow',
+    'set-deadline-tag-days',
+    'set-deadline-tag-overdue',
   ];
 
-  fields.forEach(function (field) {
-    const input = document.getElementById(field[0]);
+  fields.forEach(function (id) {
+    const input = document.getElementById(id);
     if (!input) return;
     if (input.dataset.deadlinePreviewBound !== 'true') {
       input.addEventListener('input', updateDeadlinePreviews);
+      input.addEventListener('change', updateDeadlinePreviews);
       input.dataset.deadlinePreviewBound = 'true';
     }
   });
@@ -68,16 +89,44 @@ function bindDeadlinePreviews() {
 }
 
 function updateDeadlinePreviews() {
+  const readValue = function (id, fallback) {
+    const el = document.getElementById(id);
+    return el ? el.value : fallback;
+  };
+  const readText = function (id, fallback) {
+    const value = String(readValue(id, '') || '').trim();
+    return value || fallback;
+  };
+  const escape = function (text) {
+    return typeof escapeHtml === 'function' ? escapeHtml(text) : String(text);
+  };
+
+  const warningColor = readText('set-deadline-warning-color', '#ff6d00');
+  const criticalColor = readText('set-deadline-critical-color', '#d62828');
+  const iconInput = document.getElementById('set-deadline-show-icon');
+  const showIcon = !iconInput || iconInput.checked;
+  const todayText = readText('set-deadline-tag-today', 'Сегодня');
+  const tomorrowText = readText('set-deadline-tag-tomorrow', 'Завтра');
+  const daysTemplate = readText('set-deadline-tag-days', '{n} дн.');
+  const icon = showIcon && typeof getDeadlineIconSvg === 'function' ? getDeadlineIconSvg() : '';
+
+  const tagFor = function (days) {
+    if (days === 0) return todayText;
+    if (days === 1) return tomorrowText;
+    return daysTemplate.replace(/\{n\}/g, String(days));
+  };
+
   [
-    ['set-deadline-red', 'set-deadline-red-preview', 3],
-    ['set-deadline-yellow', 'set-deadline-yellow-preview', 7],
+    ['set-deadline-red', 'set-deadline-red-preview', criticalColor, 3],
+    ['set-deadline-yellow', 'set-deadline-yellow-preview', warningColor, 7],
   ].forEach(function (field) {
     const input = document.getElementById(field[0]);
     const preview = document.getElementById(field[1]);
     if (!input || !preview) return;
-    const days = Math.max(0, safeInt(input.value, field[2]));
-    preview.textContent = days + ' дн.';
-    preview.setAttribute('aria-label', 'Пример отображения порога: ' + days + ' дней');
+    const days = Math.max(0, safeInt(input.value, field[3]));
+    preview.style.setProperty('--deadline-tone', field[2]);
+    preview.innerHTML = icon + escape(tagFor(days));
+    preview.setAttribute('aria-label', 'Пример отображения: ' + tagFor(days));
   });
 }
 
@@ -112,6 +161,19 @@ function saveSettingsInner() {
   settings.absenceValues = document.getElementById('set-absence-values').value.trim();
   settings.deadlineRedDays = safeInt(document.getElementById('set-deadline-red').value, 3);
   settings.deadlineYellowDays = safeInt(document.getElementById('set-deadline-yellow').value, 7);
+  settings.deadlineWarningColor =
+    document.getElementById('set-deadline-warning-color').value || '#ff6d00';
+  settings.deadlineCriticalColor =
+    document.getElementById('set-deadline-critical-color').value || '#d62828';
+  settings.deadlineBadgeShowIcon = document.getElementById('set-deadline-show-icon').checked;
+  settings.deadlineTagToday =
+    document.getElementById('set-deadline-tag-today').value.trim() || 'Сегодня';
+  settings.deadlineTagTomorrow =
+    document.getElementById('set-deadline-tag-tomorrow').value.trim() || 'Завтра';
+  settings.deadlineTagDays =
+    document.getElementById('set-deadline-tag-days').value.trim() || '{n} дн.';
+  settings.deadlineTagOverdue =
+    document.getElementById('set-deadline-tag-overdue').value.trim() || 'Просрочено';
 
   // ✅ FIX: собираем только из DOM, не трогая остальные поля.
   // Роли отделов — только если таблица отрендерена.

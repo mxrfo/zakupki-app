@@ -382,7 +382,7 @@ test('личные уведомления о завершении, 8/8 на Ис
   const novaCss = fs.readFileSync(path.join(root, 'src/css/nova.css'), 'utf8');
   assert.match(
     novaCss,
-    /\.deadline-badge--soon \.deadline-badge__tag\s*\{[^}]*background:\s*var\(--surface-elevated\)/,
+    /\.deadline-badge--soon \.deadline-badge__tag\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--deadline-tone\)/,
   );
   const scCss = fs.readFileSync(path.join(root, 'src/css/supplier-comparison.css'), 'utf8');
   assert.match(scCss, /--sc-selected:\s*var\(--ink\);/);

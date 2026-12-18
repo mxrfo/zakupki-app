@@ -490,15 +490,41 @@
   min-width: 0;
 }
 
+.settings-deadline-row input[type="color"] {
+  flex: 0 0 auto;
+  width: 44px;
+  padding: 2px;
+  cursor: pointer;
+}
+
+.settings-inline-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control-h);
+  font-size: var(--text-xs);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.settings-card__head--sub {
+  margin-top: 18px;
+}
+
 .settings-deadline-preview {
+  --deadline-tone: var(--st-04);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 4px;
   flex: none;
   height: var(--control-h);
   min-width: 58px;
   padding: 0 9px;
   border-radius: var(--radius-btn);
+  background: color-mix(in srgb, var(--deadline-tone) 8%, var(--surface-elevated));
+  color: color-mix(in srgb, var(--deadline-tone) 68%, var(--ink));
+  border: 1px solid color-mix(in srgb, var(--deadline-tone) 55%, var(--line-strong));
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   font-weight: 500;
@@ -507,16 +533,18 @@
   letter-spacing: 0.04em;
 }
 
+.settings-deadline-preview .deadline-badge__icon {
+  width: 12px;
+  height: 12px;
+  color: var(--deadline-tone);
+}
+
 .settings-deadline-preview--red {
-  background: rgba(214, 40, 40, 0.1);
-  color: var(--danger);
-  border: 1px solid rgba(214, 40, 40, 0.3);
+  --deadline-tone: var(--danger);
 }
 
 .settings-deadline-preview--yellow {
-  background: rgba(255, 109, 0, 0.1);
-  color: var(--warning-title);
-  border: 1px solid rgba(255, 109, 0, 0.35);
+  --deadline-tone: var(--st-04);
 }
 
 /* ── Вкладка «Роли отделов» и таблицы настроек ──────────── */

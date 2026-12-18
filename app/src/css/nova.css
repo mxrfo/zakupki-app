@@ -681,6 +681,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 /* ── Статус дедлайна (таблица, карточка, drawer) ──────── */
 
 .deadline-badge {
+  --deadline-tone: var(--st-04);
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
@@ -692,7 +693,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   width: 12px;
   height: 12px;
   flex: none;
-  color: var(--warning-strong);
+  color: var(--deadline-tone);
 }
 
 .deadline-badge__date {
@@ -719,18 +720,19 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 .deadline-badge--soon .deadline-badge__tag {
-  background: var(--surface-elevated);
-  border: 1px solid color-mix(in srgb, var(--st-04) 48%, var(--line-strong));
-  color: var(--warning-title);
+  background: color-mix(in srgb, var(--deadline-tone) 8%, var(--surface-elevated));
+  border: 1px solid color-mix(in srgb, var(--deadline-tone) 55%, var(--line-strong));
+  /* Текст — тот же тон, но затемнённый до читаемого контраста. */
+  color: color-mix(in srgb, var(--deadline-tone) 68%, var(--ink));
 }
 
 .deadline-badge--overdue .deadline-badge__date {
-  color: var(--danger);
+  color: var(--deadline-tone);
   font-weight: 600;
 }
 
 .deadline-badge--overdue .deadline-badge__tag {
-  background: var(--surface-elevated);
-  border: 1px solid color-mix(in srgb, var(--danger) 42%, var(--line-strong));
-  color: var(--danger);
+  background: color-mix(in srgb, var(--deadline-tone) 8%, var(--surface-elevated));
+  border: 1px solid color-mix(in srgb, var(--deadline-tone) 45%, var(--line-strong));
+  color: color-mix(in srgb, var(--deadline-tone) 78%, var(--ink));
 }

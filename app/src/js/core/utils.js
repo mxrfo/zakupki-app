@@ -192,31 +192,102 @@ function getDisplayValue(item, fieldCode, type) {
   return String(val);
 }
 
-// Сроки выводятся капсулой только вблизи дедлайна или после его наступления.
-function getDeadlineDisplay(dateStr, withStatus = true) {
-  if (!dateStr) return '—';
+// ── Дедлайн: пороги и внешний вид бейджа (настройки админки) ──────────────
+
+function parseDeadlineDate(dateStr) {
+  if (!dateStr) return null;
   const rawDate = String(dateStr);
   const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(rawDate);
   const d = dateOnly
     ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))
     : new Date(dateStr);
-  if (isNaN(d.getTime())) return '—';
+  return isNaN(d.getTime()) ? null : d;
+}
 
-  const dateText = escapeHtml(d.toLocaleDateString('ru-RU'));
-  if (!withStatus) return dateText;
+// Дней до дедлайна (0 = сегодня, отрицательные = просрочено), null для пустой/битой даты.
+function getDeadlineDaysLeft(dateStr) {
+  const d = parseDeadlineDate(dateStr);
+  if (!d) return null;
   const now = new Date();
   const dueDay = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
   const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  const daysLeft = Math.round((dueDay - today) / 86400000);
+  return Math.round((dueDay - today) / 86400000);
+}
 
-  if (daysLeft < 0) {
-    return `<span class="deadline-badge deadline-badge--overdue" aria-label="Просрочено: ${dateText}"><span class="deadline-badge__date">${dateText}</span><span class="deadline-badge__tag">Просрочено</span></span>`;
+function deadlineThreshold(value, fallback) {
+  const n = parseInt(value, 10);
+  return Number.isFinite(n) && n >= 0 ? n : fallback;
+}
+
+function getDeadlineThresholds() {
+  const cfg = typeof settings === 'object' && settings ? settings : {};
+  const redDays = deadlineThreshold(cfg.deadlineRedDays, 3);
+  const yellowDays = deadlineThreshold(cfg.deadlineYellowDays, 7);
+  // Жёлтый порог не может быть раньше красного, иначе светофор теряет смысл.
+  return { redDays: redDays, yellowDays: Math.max(redDays, yellowDays) };
+}
+
+// overdue → critical (красный порог) → warning (жёлтый порог) → none.
+function getDeadlineTone(daysLeft) {
+  if (daysLeft === null || daysLeft === undefined) return 'none';
+  const t = getDeadlineThresholds();
+  if (daysLeft < 0) return 'overdue';
+  if (daysLeft <= t.redDays) return 'critical';
+  if (daysLeft <= t.yellowDays) return 'warning';
+  return 'none';
+}
+
+function sanitizeCssColor(value, fallback) {
+  const raw = String(value || '').trim();
+  const safe =
+    /^#[0-9a-f]{3,8}$/i.test(raw) ||
+    /^(rgb|rgba|hsl|hsla)\(\s*[\d.,%\s/]+\)$/i.test(raw) ||
+    /^[a-z]{3,20}$/i.test(raw);
+  return safe ? raw : fallback;
+}
+
+function deadlineTagText(daysLeft) {
+  const cfg = typeof settings === 'object' && settings ? settings : {};
+  if (daysLeft < 0) return String(cfg.deadlineTagOverdue || 'Просрочено');
+  if (daysLeft === 0) return String(cfg.deadlineTagToday || 'Сегодня');
+  if (daysLeft === 1) return String(cfg.deadlineTagTomorrow || 'Завтра');
+  return String(cfg.deadlineTagDays || '{n} дн.').replace(/\{n\}/g, String(daysLeft));
+}
+
+function getDeadlineToneColor(tone) {
+  const cfg = typeof settings === 'object' && settings ? settings : {};
+  if (tone === 'overdue' || tone === 'critical') {
+    return sanitizeCssColor(cfg.deadlineCriticalColor, '#d62828');
   }
-  if (daysLeft <= 3) {
-    const tag = daysLeft === 0 ? 'Сегодня' : daysLeft === 1 ? 'Завтра' : `${daysLeft} дн.`;
-    return `<span class="deadline-badge deadline-badge--soon" aria-label="Срок ${dateText}: ${tag}"><svg class="deadline-badge__icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg><span class="deadline-badge__date">${dateText}</span><span class="deadline-badge__tag">${tag}</span></span>`;
-  }
-  return dateText;
+  return sanitizeCssColor(cfg.deadlineWarningColor, '#ff6d00');
+}
+
+function getDeadlineIconSvg() {
+  return '<svg class="deadline-badge__icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>';
+}
+
+// Сроки выводятся капсулой только вблизи дедлайна или после его наступления.
+function getDeadlineDisplay(dateStr, withStatus = true) {
+  if (!dateStr) return '—';
+  const d = parseDeadlineDate(dateStr);
+  if (!d) return '—';
+  const dateText = escapeHtml(d.toLocaleDateString('ru-RU'));
+  if (!withStatus) return dateText;
+
+  const daysLeft = getDeadlineDaysLeft(dateStr);
+  const tone = getDeadlineTone(daysLeft);
+  if (tone === 'none') return dateText;
+
+  const cfg = typeof settings === 'object' && settings ? settings : {};
+  const color = getDeadlineToneColor(tone);
+  const tag = escapeHtml(deadlineTagText(daysLeft));
+  const icon = cfg.deadlineBadgeShowIcon === false ? '' : getDeadlineIconSvg();
+  const cls =
+    tone === 'overdue'
+      ? 'deadline-badge deadline-badge--overdue'
+      : 'deadline-badge deadline-badge--soon';
+  const aria = tone === 'overdue' ? `Просрочено: ${dateText}` : `Срок ${dateText}: ${tag}`;
+  return `<span class="${cls}" style="--deadline-tone: ${color}" aria-label="${aria}">${icon}<span class="deadline-badge__date">${dateText}</span><span class="deadline-badge__tag">${tag}</span></span>`;
 }
 
 // Извлечение информации о файле
@@ -329,6 +400,12 @@ window.calculateTotalAmount = calculateTotalAmount;
 window.formatMoney = formatMoney;
 window.getDisplayValue = getDisplayValue;
 window.getDeadlineDisplay = getDeadlineDisplay;
+window.getDeadlineDaysLeft = getDeadlineDaysLeft;
+window.getDeadlineTone = getDeadlineTone;
+window.getDeadlineThresholds = getDeadlineThresholds;
+window.deadlineTagText = deadlineTagText;
+window.getDeadlineToneColor = getDeadlineToneColor;
+window.getDeadlineIconSvg = getDeadlineIconSvg;
 window.getFileInfo = getFileInfo;
 window.parseAmount = parseAmount;
 window.buildBody = buildBody;

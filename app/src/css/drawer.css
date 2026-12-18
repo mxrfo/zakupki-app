@@ -563,13 +563,13 @@
 }
 
 .pm-badge--danger {
-  color: var(--danger);
+  color: color-mix(in srgb, var(--danger) 78%, var(--ink));
   border-color: color-mix(in srgb, var(--danger) 42%, var(--line-strong));
   background: var(--surface-elevated);
 }
 
 .pm-badge--soon {
-  color: var(--warning-title);
+  color: color-mix(in srgb, var(--st-04) 68%, var(--ink));
   border-color: color-mix(in srgb, var(--st-04) 48%, var(--line-strong));
   background: var(--surface-elevated);
 }
