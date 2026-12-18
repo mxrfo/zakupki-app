@@ -637,11 +637,14 @@ function openViewModal(id) {
     typeof getDeadlineTone === 'function' ? getDeadlineTone(deadlineDaysLeft) : 'none';
   const isOverdue = deadlineTone === 'overdue';
   const isSoon = deadlineTone === 'critical' || deadlineTone === 'warning';
-  const deadlineToneClass = isOverdue
-    ? ' pm-kpi__cell--overdue'
-    : isSoon
-      ? ' pm-kpi__cell--soon'
+  const deadlineToneColor =
+    deadlineTone !== 'none' && typeof getDeadlineToneColor === 'function'
+      ? getDeadlineToneColor(deadlineTone)
       : '';
+  const deadlineToneStyle = deadlineToneColor
+    ? ` style="--deadline-tone: ${deadlineToneColor}"`
+    : '';
+  const deadlineToneClass = deadlineTone === 'none' ? '' : ' pm-kpi__cell--urgent';
   const deadlineDateText = formatViewDate(deadlineRaw);
   // Основной путь — getDeadlineDisplay: он сам отдаёт бейдж по порогам из настроек.
   let deadlineValueHtml = escapeHtml(deadlineDateText);
@@ -815,7 +818,7 @@ function openViewModal(id) {
 
   const kpiHtml = `<section class="pm-kpi-wrap" aria-label="Срок и сумма закупки">
     <div class="pm-kpi">
-      <div class="pm-kpi__cell pm-kpi__cell--deadline${deadlineToneClass}">
+      <div class="pm-kpi__cell pm-kpi__cell--deadline${deadlineToneClass}"${deadlineToneStyle}>
         <span class="pm-kpi__label">Крайний срок</span>
         <strong class="pm-kpi__value pm-kpi__value--deadline">${deadlineValueHtml}</strong>
         ${deadlineBadgeHtml}

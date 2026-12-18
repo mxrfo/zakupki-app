@@ -429,14 +429,9 @@
   align-self: flex-start;
 }
 
-.pm-kpi__cell--deadline.pm-kpi__cell--overdue {
-  background: color-mix(in srgb, var(--danger) 4%, var(--surface));
-  box-shadow: inset 3px 0 0 var(--danger);
-}
-
-.pm-kpi__cell--deadline.pm-kpi__cell--soon {
-  background: color-mix(in srgb, var(--st-04) 5%, var(--surface));
-  box-shadow: inset 3px 0 0 var(--st-04);
+/* Без цветного фона: только полоса слева в тоне бейджа (ST-04/красный). */
+.pm-kpi__cell--deadline.pm-kpi__cell--urgent {
+  box-shadow: inset 3px 0 0 var(--deadline-tone, var(--st-04));
 }
 
 .pm-kpi__value {
