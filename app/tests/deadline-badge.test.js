@@ -201,6 +201,16 @@ test('жёлтый уровень можно скрыть, критичный и
   assert.match(ctx.getDeadlineDisplay(isoOffset(-1)), /deadline-badge--overdue/);
 });
 
+test('KPI срока в детальном просмотре использует компактный бейдж', () => {
+  const viewSrc = fs.readFileSync(path.join(root, 'src/js/ui/modals/view.js'), 'utf8');
+  assert.match(viewSrc, /pm-kpi__value pm-kpi__value--deadline/);
+  const drawerCss = fs.readFileSync(path.join(root, 'src/css/drawer.css'), 'utf8');
+  assert.match(
+    drawerCss,
+    /\.pm-kpi__value--deadline \.deadline-badge__date\s*\{[^}]*font-family:\s*var\(--font-mono\)/,
+  );
+});
+
 test('таблица: просрочка по дням (без дубля «Просрочено» на сегодня) и бейдж без переноса', () => {
   const renderSrc = fs.readFileSync(path.join(root, 'src/js/ui/render.js'), 'utf8');
   assert.match(

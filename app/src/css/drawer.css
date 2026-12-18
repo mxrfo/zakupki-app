@@ -430,13 +430,13 @@
 }
 
 .pm-kpi__cell--deadline.pm-kpi__cell--overdue {
-  background: rgba(214, 40, 40, 0.05);
+  background: color-mix(in srgb, var(--danger) 4%, var(--surface));
   box-shadow: inset 3px 0 0 var(--danger);
 }
 
 .pm-kpi__cell--deadline.pm-kpi__cell--soon {
-  background: rgba(255, 109, 0, 0.06);
-  box-shadow: inset 3px 0 0 var(--warning-strong);
+  background: color-mix(in srgb, var(--st-04) 5%, var(--surface));
+  box-shadow: inset 3px 0 0 var(--st-04);
 }
 
 .pm-kpi__value {
@@ -447,6 +447,33 @@
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+}
+
+/* Бейдж срока в детальном просмотре: компактная моно-типографика
+   вместо крупного display-шрифта, чтобы дата и тег читались как одно целое. */
+.pm-kpi__value--deadline {
+  font-size: var(--text-md);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.pm-kpi__value--deadline .deadline-badge__date {
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.pm-kpi__value--deadline .deadline-badge__tag {
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  line-height: 1;
+}
+
+.pm-kpi__value--deadline .deadline-badge__icon {
+  width: 13px;
+  height: 13px;
 }
 
 .pm-kpi__value.is-overdue {

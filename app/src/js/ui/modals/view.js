@@ -817,7 +817,7 @@ function openViewModal(id) {
     <div class="pm-kpi">
       <div class="pm-kpi__cell pm-kpi__cell--deadline${deadlineToneClass}">
         <span class="pm-kpi__label">Крайний срок</span>
-        <strong class="pm-kpi__value${isOverdue ? ' is-overdue' : ''}">${deadlineValueHtml}</strong>
+        <strong class="pm-kpi__value pm-kpi__value--deadline">${deadlineValueHtml}</strong>
         ${deadlineBadgeHtml}
       </div>
       <div class="pm-kpi__cell">
