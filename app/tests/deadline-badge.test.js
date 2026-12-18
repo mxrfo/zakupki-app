@@ -209,6 +209,10 @@ test('таблица: просрочка по дням (без дубля «Пр
   );
   const novaCss = fs.readFileSync(path.join(root, 'src/css/nova.css'), 'utf8');
   assert.match(novaCss, /\.deadline-badge\s*\{[^}]*flex-wrap:\s*nowrap/);
+  assert.match(
+    novaCss,
+    /\.deadline-badge--soon \.deadline-badge__tag\s*\{[^}]*color:\s*var\(--deadline-tone\)/,
+  );
 });
 
 test('админка содержит поля внешнего вида бейджа и сохраняет их', () => {

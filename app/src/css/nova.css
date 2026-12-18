@@ -722,8 +722,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .deadline-badge--soon .deadline-badge__tag {
   background: color-mix(in srgb, var(--deadline-tone) 8%, var(--surface-elevated));
   border: 1px solid color-mix(in srgb, var(--deadline-tone) 55%, var(--line-strong));
-  /* Текст — тот же тон, но затемнённый до читаемого контраста. */
-  color: color-mix(in srgb, var(--deadline-tone) 68%, var(--ink));
+  color: var(--deadline-tone);
 }
 
 .deadline-badge--overdue .deadline-badge__date {
@@ -734,18 +733,18 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .deadline-badge--overdue .deadline-badge__tag {
   background: color-mix(in srgb, var(--deadline-tone) 8%, var(--surface-elevated));
   border: 1px solid color-mix(in srgb, var(--deadline-tone) 45%, var(--line-strong));
-  color: color-mix(in srgb, var(--deadline-tone) 78%, var(--ink));
+  color: var(--deadline-tone);
 }
 
-/* Вариант «с заливкой»: плотнее тон, текст остаётся читаемым. */
+/* Вариант «с заливкой»: плотнее тон фона, текст остаётся чисто тональным. */
 .deadline-badge--filled .deadline-badge__tag {
   background: color-mix(in srgb, var(--deadline-tone) 18%, var(--surface-elevated));
   border-color: color-mix(in srgb, var(--deadline-tone) 80%, var(--line-strong));
-  color: color-mix(in srgb, var(--deadline-tone) 60%, var(--ink));
+  color: var(--deadline-tone);
 }
 
 /* Окрашивать дату в тон бейджа. */
 .deadline-badge--tinted .deadline-badge__date {
-  color: color-mix(in srgb, var(--deadline-tone) 68%, var(--ink));
+  color: var(--deadline-tone);
   font-weight: 600;
 }

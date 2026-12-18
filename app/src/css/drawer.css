@@ -569,7 +569,7 @@
 }
 
 .pm-badge--soon {
-  color: color-mix(in srgb, var(--st-04) 68%, var(--ink));
+  color: var(--st-04);
   border-color: color-mix(in srgb, var(--st-04) 48%, var(--line-strong));
   background: var(--surface-elevated);
 }
