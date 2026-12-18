@@ -2071,7 +2071,7 @@
           </div>
           <button
             class="btn-close settings-modal__close"
-            onclick="closeModal('modal-settings')"
+            onclick="cancelSettings()"
             type="button"
             aria-label="Закрыть"
           >
@@ -2553,7 +2553,7 @@
         <div class="modal-footer settings-modal__footer">
           <span class="settings-modal__footer-hint">Изменения применяются после сохранения</span>
           <div class="settings-modal__footer-actions">
-            <button class="btn" type="button" onclick="closeModal('modal-settings')">Отмена</button>
+            <button class="btn" type="button" onclick="cancelSettings()">Отмена</button>
             <button class="btn btn-primary settings-modal__save" onclick="saveSettings()">
               Сохранить
             </button>

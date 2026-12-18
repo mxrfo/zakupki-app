@@ -53,6 +53,12 @@ function openAdminPanel() {
     document.getElementById('set-deadline-tag-days').value = settings.deadlineTagDays || '{n} дн.';
     document.getElementById('set-deadline-tag-overdue').value =
       settings.deadlineTagOverdue || 'Просрочено';
+    if (!deadlineSettingsSnapshot) {
+      deadlineSettingsSnapshot = {};
+      DEADLINE_SETTING_KEYS.forEach(function (key) {
+        deadlineSettingsSnapshot[key] = settings[key];
+      });
+    }
     bindDeadlinePreviews();
     renderSettingsTable();
     renderListDependencies();
@@ -68,6 +74,73 @@ function openAdminPanel() {
     else console.error('Ошибка открытия настроек:', e);
     showToast('Ошибка: ' + message, 'error');
   }
+}
+
+// Живое применение настроек дедлайна: бейджи в приложении обновляются сразу,
+// а «Отмена»/«X» возвращают значения, которые были до открытия панели.
+let deadlineSettingsSnapshot = null;
+
+const DEADLINE_SETTING_KEYS = [
+  'deadlineRedDays',
+  'deadlineYellowDays',
+  'deadlineWarningColor',
+  'deadlineCriticalColor',
+  'deadlineBadgeShowIcon',
+  'deadlineBadgeShowDate',
+  'deadlineBadgeTintDate',
+  'deadlineBadgeHideWarning',
+  'deadlineBadgeStyle',
+  'deadlineTagToday',
+  'deadlineTagTomorrow',
+  'deadlineTagDays',
+  'deadlineTagOverdue',
+];
+
+function readDeadlineSettingsFromDom() {
+  return {
+    deadlineRedDays: safeInt(document.getElementById('set-deadline-red').value, 3),
+    deadlineYellowDays: safeInt(document.getElementById('set-deadline-yellow').value, 7),
+    deadlineWarningColor: document.getElementById('set-deadline-warning-color').value || '#ff6d00',
+    deadlineCriticalColor:
+      document.getElementById('set-deadline-critical-color').value || '#d62828',
+    deadlineBadgeShowIcon: document.getElementById('set-deadline-show-icon').checked,
+    deadlineBadgeShowDate: document.getElementById('set-deadline-show-date').checked,
+    deadlineBadgeTintDate: document.getElementById('set-deadline-tint-date').checked,
+    deadlineBadgeHideWarning: document.getElementById('set-deadline-hide-warning').checked,
+    deadlineBadgeStyle:
+      document.getElementById('set-deadline-badge-style').value === 'filled' ? 'filled' : 'outline',
+    deadlineTagToday: document.getElementById('set-deadline-tag-today').value.trim() || 'Сегодня',
+    deadlineTagTomorrow:
+      document.getElementById('set-deadline-tag-tomorrow').value.trim() || 'Завтра',
+    deadlineTagDays: document.getElementById('set-deadline-tag-days').value.trim() || '{n} дн.',
+    deadlineTagOverdue:
+      document.getElementById('set-deadline-tag-overdue').value.trim() || 'Просрочено',
+  };
+}
+
+function applyDeadlineSettingsLive() {
+  const next = readDeadlineSettingsFromDom();
+  let changed = false;
+  Object.keys(next).forEach(function (key) {
+    if (settings[key] !== next[key]) changed = true;
+  });
+  if (!changed) return;
+  Object.assign(settings, next);
+  if (typeof render === 'function') render();
+}
+
+function cancelSettings() {
+  if (deadlineSettingsSnapshot) {
+    Object.assign(settings, deadlineSettingsSnapshot);
+    deadlineSettingsSnapshot = null;
+    if (typeof render === 'function') render();
+  }
+  closeModal('modal-settings');
+}
+
+function onDeadlineSettingChanged() {
+  updateDeadlinePreviews();
+  applyDeadlineSettingsLive();
 }
 
 function bindDeadlinePreviews() {
@@ -91,8 +164,8 @@ function bindDeadlinePreviews() {
     const input = document.getElementById(id);
     if (!input) return;
     if (input.dataset.deadlinePreviewBound !== 'true') {
-      input.addEventListener('input', updateDeadlinePreviews);
-      input.addEventListener('change', updateDeadlinePreviews);
+      input.addEventListener('input', onDeadlineSettingChanged);
+      input.addEventListener('change', onDeadlineSettingChanged);
       input.dataset.deadlinePreviewBound = 'true';
     }
   });
@@ -191,26 +264,7 @@ function saveSettingsInner() {
   settings.botHandler = document.getElementById('set-bothandler').value.trim();
   settings.absenceField = document.getElementById('set-absence-field').value.trim();
   settings.absenceValues = document.getElementById('set-absence-values').value.trim();
-  settings.deadlineRedDays = safeInt(document.getElementById('set-deadline-red').value, 3);
-  settings.deadlineYellowDays = safeInt(document.getElementById('set-deadline-yellow').value, 7);
-  settings.deadlineWarningColor =
-    document.getElementById('set-deadline-warning-color').value || '#ff6d00';
-  settings.deadlineCriticalColor =
-    document.getElementById('set-deadline-critical-color').value || '#d62828';
-  settings.deadlineBadgeShowIcon = document.getElementById('set-deadline-show-icon').checked;
-  settings.deadlineBadgeShowDate = document.getElementById('set-deadline-show-date').checked;
-  settings.deadlineBadgeTintDate = document.getElementById('set-deadline-tint-date').checked;
-  settings.deadlineBadgeHideWarning = document.getElementById('set-deadline-hide-warning').checked;
-  settings.deadlineBadgeStyle =
-    document.getElementById('set-deadline-badge-style').value === 'filled' ? 'filled' : 'outline';
-  settings.deadlineTagToday =
-    document.getElementById('set-deadline-tag-today').value.trim() || 'Сегодня';
-  settings.deadlineTagTomorrow =
-    document.getElementById('set-deadline-tag-tomorrow').value.trim() || 'Завтра';
-  settings.deadlineTagDays =
-    document.getElementById('set-deadline-tag-days').value.trim() || '{n} дн.';
-  settings.deadlineTagOverdue =
-    document.getElementById('set-deadline-tag-overdue').value.trim() || 'Просрочено';
+  Object.assign(settings, readDeadlineSettingsFromDom());
 
   // ✅ FIX: собираем только из DOM, не трогая остальные поля.
   // Роли отделов — только если таблица отрендерена.
@@ -301,9 +355,11 @@ function saveSettingsInner() {
     window.applyActualFieldsFromMapping();
   if (typeof render === 'function') render();
   showToast('Настройки сохранены');
+  deadlineSettingsSnapshot = null;
   closeModal('modal-settings');
 }
 
 window.switchAdminTab = switchAdminTab;
 window.openAdminPanel = openAdminPanel;
 window.saveSettings = saveSettings;
+window.cancelSettings = cancelSettings;

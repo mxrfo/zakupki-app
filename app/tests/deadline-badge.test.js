@@ -229,11 +229,20 @@ test('админка содержит поля внешнего вида бей�
     assert.match(html, new RegExp(`id="${id}"`), `нет поля ${id}`);
   });
   const settingsSrc = fs.readFileSync(path.join(root, 'src/js/logic/settings/core.js'), 'utf8');
-  assert.match(settingsSrc, /settings\.deadlineWarningColor =/);
-  assert.match(settingsSrc, /settings\.deadlineBadgeShowIcon =/);
-  assert.match(settingsSrc, /settings\.deadlineBadgeShowDate =/);
-  assert.match(settingsSrc, /settings\.deadlineBadgeTintDate =/);
-  assert.match(settingsSrc, /settings\.deadlineBadgeHideWarning =/);
-  assert.match(settingsSrc, /settings\.deadlineBadgeStyle =/);
-  assert.match(settingsSrc, /settings\.deadlineTagDays =/);
+  [
+    'deadlineWarningColor',
+    'deadlineBadgeShowIcon',
+    'deadlineBadgeShowDate',
+    'deadlineBadgeTintDate',
+    'deadlineBadgeHideWarning',
+    'deadlineBadgeStyle',
+    'deadlineTagDays',
+  ].forEach((key) => {
+    assert.match(settingsSrc, new RegExp(`${key}:`), `нет сохранения ${key}`);
+  });
+  assert.match(settingsSrc, /Object\.assign\(settings, readDeadlineSettingsFromDom\(\)\)/);
+  assert.match(settingsSrc, /function applyDeadlineSettingsLive\(/);
+  assert.match(settingsSrc, /function cancelSettings\(/);
+  assert.match(html, /onclick="cancelSettings\(\)"/);
+  assert.doesNotMatch(html, /onclick="closeModal\('modal-settings'\)"/);
 });
