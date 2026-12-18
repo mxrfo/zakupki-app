@@ -1,20 +1,20 @@
 ﻿import {
-  WORKER_ORIGIN,
-  resolveWorkerOrigins,
-  MAX_HTML_BYTES,
-  normalizeCode,
-  isValidCode,
-  capHtml,
+  BASKET_LIMIT,
   buildCapture,
-  parseProductResponse,
-  parsePushResponse,
+  addCaptureToBasket,
+  formatClipboardPayload,
   badgeForError,
   formatToastText,
+  formatLocalToastText,
 } from './lib.js';
+import { collectPageSnapshotInTab, parseProductFromSnapshot } from './parser.js';
+
+const ext = typeof globalThis.browser !== 'undefined' && globalThis.browser?.runtime
+  ? globalThis.browser
+  : globalThis.chrome;
 
 const COMMAND_CAPTURE = 'capture-product';
 const BADGE_CLEAR_MS = 6000;
-const FETCH_TIMEOUT_MS = 10000;
 const TOAST_MS = 5000;
 
 let clearTimer = null;
@@ -26,16 +26,18 @@ function scheduleBadgeClear() {
   }
   clearTimer = setTimeout(() => {
     clearTimer = null;
-    void chrome.action.setBadgeText({ text: '' });
-    void chrome.action.setTitle({ title: 'Zakupki Capture' });
+    if (ext?.action) {
+      void ext.action.setBadgeText({ text: '' });
+      void ext.action.setTitle({ title: 'Zakupki Capture' });
+    }
   }, BADGE_CLEAR_MS);
 }
 
 async function showBadge(text, title, color) {
   try {
-    await chrome.action.setBadgeBackgroundColor({ color: color || '#6b7280' });
-    await chrome.action.setBadgeText({ text: text || '' });
-    await chrome.action.setTitle({ title: title || 'Zakupki Capture' });
+    await ext.action.setBadgeBackgroundColor({ color: color || '#6b7280' });
+    await ext.action.setBadgeText({ text: text || '' });
+    await ext.action.setTitle({ title: title || 'Zakupki Capture' });
   } catch (_e) {
     // Badge update failure is non-fatal.
   }
@@ -49,105 +51,87 @@ async function showError(kind, detail) {
   return title;
 }
 
-async function showSuccess(productName, queued, truncated) {
-  const name = typeof productName === 'string' && productName.trim() ? productName.trim() : 'Товар';
-  const shortName = name.length > 40 ? `${name.slice(0, 40)}…` : name;
-  const q =
-    typeof queued === 'number' && Number.isFinite(queued) && queued >= 0 ? Math.floor(queued) : 0;
-  const suffix = truncated ? ' · HTML обрезан' : '';
-  const title = `${shortName} · в очереди: ${q}${suffix}`;
-  await showBadge('✓', title, '#16a34a');
-  scheduleBadgeClear();
-  return { title, name: shortName, queued: q, truncated: !!truncated };
-}
-
 function isHttpUrl(url) {
   return typeof url === 'string' && /^https?:\/\//i.test(url);
 }
 
 async function getActiveHttpTab() {
-  const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+  const tabs = await ext.tabs.query({ active: true, currentWindow: true });
   const tab = Array.isArray(tabs) ? tabs[0] : null;
   if (!tab || typeof tab.id !== 'number') return { ok: false, reason: 'no-page' };
   if (!isHttpUrl(tab.url)) return { ok: false, reason: 'no-page' };
   return { ok: true, tab };
 }
 
-async function readRelayCode() {
-  const data = await chrome.storage.local.get(['relayCode']);
-  const code = normalizeCode(data?.relayCode);
-  return isValidCode(code) ? code : '';
-}
-
-async function getOrCreateInstallId() {
-  try {
-    const data = await chrome.storage.local.get(['installId']);
-    const existing = typeof data?.installId === 'string' ? data.installId.trim() : '';
-    if (existing && existing.length >= 8 && existing.length <= 64) return existing;
-    const id =
-      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-        ? crypto.randomUUID()
-        : 'inst_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
-    await chrome.storage.local.set({ installId: id });
-    return id;
-  } catch (_e) {
-    return '';
-  }
-}
-
-async function readActiveOrigin() {
-  try {
-    const data = await chrome.storage.local.get(['activeWorkerOrigin']);
-    return typeof data?.activeWorkerOrigin === 'string' ? data.activeWorkerOrigin : '';
-  } catch (_e) {
-    return '';
-  }
-}
-
-async function saveActiveOrigin(origin) {
-  try {
-    await chrome.storage.local.set({ activeWorkerOrigin: origin });
-  } catch (_e) {
-    // Non-fatal.
-  }
-}
-
-async function sendExtensionHeartbeat() {
-  try {
-    const code = await readRelayCode();
-    if (!code) return;
-    const installId = await getOrCreateInstallId();
-    if (!installId) return;
-    const version = chrome?.runtime?.getManifest?.().version || '';
-    if (!version) return;
-    await postJson('/relay/extension', {
-      code,
-      installId,
-      version: String(version).slice(0, 32),
-    });
-  } catch (_e) {
-    // non-fatal
-  }
-}
-
-function capturePage() {
-  return {
-    url: location.href,
-    html: document.documentElement.outerHTML,
-  };
-}
-
-async function injectCapture(tabId) {
-  const results = await chrome.scripting.executeScript({
+async function injectPageSnapshot(tabId) {
+  const results = await ext.scripting.executeScript({
     target: { tabId },
-    func: capturePage,
+    func: collectPageSnapshotInTab,
   });
   const first = Array.isArray(results) ? results[0] : null;
   const result = first?.result;
-  if (!result || typeof result.url !== 'string' || typeof result.html !== 'string') {
+  if (!result || typeof result.url !== 'string') {
     return { ok: false, error: 'Не удалось прочитать страницу' };
   }
   return { ok: true, data: result };
+}
+
+function copyTextInPage(text) {
+  const value = typeof text === 'string' ? text : '';
+  if (!value) return Promise.resolve(false);
+  const fallbackCopy = () => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = value;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      (document.body || document.documentElement).appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand('copy');
+      if (ta.parentNode) ta.parentNode.removeChild(ta);
+      return !!ok;
+    } catch (_e) {
+      return false;
+    }
+  };
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    return navigator.clipboard.writeText(value).then(
+      () => true,
+      () => fallbackCopy(),
+    );
+  }
+  return Promise.resolve(fallbackCopy());
+}
+
+async function copyPayloadInTab(tabId, payload) {
+  if (typeof tabId !== 'number' || !payload) return false;
+  try {
+    const results = await ext.scripting.executeScript({
+      target: { tabId },
+      func: copyTextInPage,
+      args: [payload],
+    });
+    const first = Array.isArray(results) ? results[0] : null;
+    return first?.result === true;
+  } catch (_e) {
+    return false;
+  }
+}
+
+async function readCaptureBasket() {
+  try {
+    const data = await ext.storage.local.get(['captureBasket']);
+    return Array.isArray(data?.captureBasket) ? data.captureBasket : [];
+  } catch (_e) {
+    return [];
+  }
+}
+
+async function saveCaptureBasket(basket) {
+  await ext.storage.local.set({ captureBasket: basket });
 }
 
 function toastInPage(payload) {
@@ -190,16 +174,16 @@ function toastInPage(payload) {
   }
 }
 
-async function showPageToast(tabId, result) {
+async function showPageToast(tabId, result, customMessage) {
   if (typeof tabId !== 'number') return;
   try {
-    await chrome.scripting.executeScript({
+    await ext.scripting.executeScript({
       target: { tabId },
       func: toastInPage,
       args: [
         {
           ok: result?.ok === true,
-          message: formatToastText(result),
+          message: customMessage || formatToastText(result),
           timeoutMs: TOAST_MS,
         },
       ],
@@ -211,62 +195,10 @@ async function showPageToast(tabId, result) {
 
 async function saveLastCapture(entry) {
   try {
-    await chrome.storage.local.set({ lastCapture: entry });
+    await ext.storage.local.set({ lastCapture: entry });
   } catch (_e) {
-    // Non-fatal; popup will just not show last result.
+    // Non-fatal.
   }
-}
-
-async function postJsonToOrigin(origin, path, payload, timeoutMs) {
-  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timer =
-    controller && timeoutMs > 0
-      ? setTimeout(() => {
-          try {
-            controller.abort();
-          } catch (_e) {
-            // ignore
-          }
-        }, timeoutMs)
-      : null;
-  try {
-    const response = await fetch(`${origin}${path}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      signal: controller ? controller.signal : undefined,
-    });
-    let body = null;
-    try {
-      body = await response.json();
-    } catch (_e) {
-      body = null;
-    }
-    return { status: response.status, body };
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
-}
-
-async function postJson(path, payload, timeoutMs = FETCH_TIMEOUT_MS) {
-  const preferred = await readActiveOrigin();
-  const origins = resolveWorkerOrigins(preferred);
-  let lastError = null;
-  let lastResponse = null;
-  for (const origin of origins) {
-    try {
-      const res = await postJsonToOrigin(origin, path, payload, timeoutMs);
-      if (res.status < 500) {
-        if (origin !== preferred) void saveActiveOrigin(origin);
-        return res;
-      }
-      lastResponse = res;
-    } catch (err) {
-      lastError = err;
-    }
-  }
-  if (lastResponse) return lastResponse;
-  throw lastError || new Error(`All Worker origins failed (${WORKER_ORIGIN})`);
 }
 
 function shortMessage(text, max = 160) {
@@ -282,7 +214,7 @@ async function finalizeResult(tabId, result) {
   };
   await saveLastCapture(entry);
   if (typeof tabId === 'number') {
-    await showPageToast(tabId, result);
+    await showPageToast(tabId, result, result.toastMessage || result.message);
   }
   return { ...result, message: entry.message, ts: entry.ts };
 }
@@ -297,7 +229,6 @@ export async function captureActiveTab() {
     };
     await showBadge('…', 'Захват уже выполняется', '#6b7280');
     scheduleBadgeClear();
-    // No tab toast here (we don't know tab) — but try to get it.
     try {
       const tabResult = await getActiveHttpTab();
       return await finalizeResult(tabResult.ok ? tabResult.tab.id : undefined, result);
@@ -321,31 +252,9 @@ export async function captureActiveTab() {
     }
     tabId = tabResult.tab.id;
 
-    let code = '';
+    let snapshot;
     try {
-      code = await readRelayCode();
-    } catch (_e) {
-      const title = await showError('storage', 'Не удалось прочитать код');
-      return await finalizeResult(tabId, {
-        ok: false,
-        reason: 'storage',
-        error: title,
-        message: title,
-      });
-    }
-    if (!code) {
-      const title = await showError('no-code');
-      return await finalizeResult(tabId, {
-        ok: false,
-        reason: 'no-code',
-        error: title,
-        message: title,
-      });
-    }
-
-    let page;
-    try {
-      const injected = await injectCapture(tabId);
+      const injected = await injectPageSnapshot(tabId);
       if (!injected.ok) {
         const msg = shortMessage(injected.error || 'Не удалось прочитать страницу');
         await showBadge('!', msg, '#dc2626');
@@ -357,7 +266,7 @@ export async function captureActiveTab() {
           message: msg,
         });
       }
-      page = injected.data;
+      snapshot = injected.data;
     } catch (_e) {
       const msg = 'Не удалось прочитать страницу';
       await showBadge('!', msg, '#dc2626');
@@ -365,34 +274,22 @@ export async function captureActiveTab() {
       return await finalizeResult(tabId, { ok: false, reason: 'inject', error: msg, message: msg });
     }
 
-    const capped = capHtml(page.html, MAX_HTML_BYTES);
-    const parseInput = { url: page.url, html: capped.html };
-
-    let parseRes;
-    try {
-      parseRes = await postJson('/parse', parseInput);
-    } catch (_e) {
-      const title = await showError('network');
-      return await finalizeResult(tabId, {
-        ok: false,
-        reason: 'network',
-        error: title,
-        message: title,
-      });
-    }
-
-    const parsed = parseProductResponse(parseRes.status, parseRes.body);
-    if (!parsed.ok) {
-      const msg = shortMessage(parsed.error || 'Не удалось разобрать страницу');
+    const product = parseProductFromSnapshot(snapshot);
+    if (!product || (!product.name && product.price == null)) {
+      const msg = 'Не удалось найти товар на странице';
       await showBadge('!', msg, '#dc2626');
       scheduleBadgeClear();
       return await finalizeResult(tabId, { ok: false, reason: 'parse', error: msg, message: msg });
     }
 
+    const captureId =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `cap_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
     const capture = buildCapture({
-      url: page.url,
-      product: parsed.product,
-      id: crypto.randomUUID(),
+      url: snapshot.url,
+      product,
+      id: captureId,
       ts: Date.now(),
     });
     if (!capture) {
@@ -405,38 +302,47 @@ export async function captureActiveTab() {
       });
     }
 
-    let pushRes;
+    let nextBasket;
     try {
-      pushRes = await postJson('/relay/push', { code, capture });
+      const currentBasket = await readCaptureBasket();
+      nextBasket = addCaptureToBasket(currentBasket, capture, BASKET_LIMIT);
+      await saveCaptureBasket(nextBasket);
     } catch (_e) {
-      const title = await showError('network');
+      const title = await showError('storage', 'Не удалось сохранить товар в список');
       return await finalizeResult(tabId, {
         ok: false,
-        reason: 'network',
+        reason: 'storage',
         error: title,
         message: title,
       });
     }
 
-    const pushed = parsePushResponse(pushRes.status, pushRes.body);
-    if (!pushed.ok) {
-      const title = await showError('push', pushed.error);
-      return await finalizeResult(tabId, {
-        ok: false,
-        reason: 'push',
-        error: title,
-        message: title,
-      });
-    }
+    const payload = formatClipboardPayload(nextBasket);
+    const copied = await copyPayloadInTab(tabId, payload);
 
-    const productName = parsed.product?.name;
-    const success = await showSuccess(productName, pushed.queued, capped.truncated);
-    void sendExtensionHeartbeat();
+    const productName = product.name || 'Товар';
+    const shortName = productName.length > 40 ? `${productName.slice(0, 40)}…` : productName;
+    const toastMessage = formatLocalToastText({
+      ok: true,
+      name: productName,
+      price: product.price,
+      count: nextBasket.length,
+      copied,
+    });
+    const badgeTitle = `${shortName} · в корзине: ${nextBasket.length}`;
+    await showBadge(String(nextBasket.length), badgeTitle, '#16a34a');
+    scheduleBadgeClear();
+
     return await finalizeResult(tabId, {
       ok: true,
-      queued: pushed.queued,
-      name: success.name,
-      message: formatToastText({ ok: true, name: success.name, queued: pushed.queued }),
+      count: nextBasket.length,
+      copied,
+      name: shortName,
+      price: product.price,
+      message: copied
+        ? `${shortName} · в корзине: ${nextBasket.length} (скопировано)`
+        : `${shortName} · в корзине: ${nextBasket.length}`,
+      toastMessage,
     });
   } catch (_e) {
     const title = await showError('parse', 'Неожиданная ошибка');
@@ -451,21 +357,16 @@ export async function captureActiveTab() {
   }
 }
 
-if (typeof chrome !== 'undefined' && chrome.commands?.onCommand?.addListener) {
-  chrome.commands.onCommand.addListener((command) => {
+if (ext?.commands?.onCommand?.addListener) {
+  ext.commands.onCommand.addListener((command) => {
     if (command !== COMMAND_CAPTURE) return;
     void captureActiveTab();
   });
 }
 
-if (typeof chrome !== 'undefined' && chrome.runtime?.onMessage?.addListener) {
-  chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-    if (!message) return false;
-    if (message.type === 'popup-opened') {
-      void sendExtensionHeartbeat();
-      return false;
-    }
-    if (message.type !== 'capture-now') return false;
+if (ext?.runtime?.onMessage?.addListener) {
+  ext.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    if (!message || message.type !== 'capture-now') return false;
     captureActiveTab()
       .then((result) => {
         sendResponse(result);

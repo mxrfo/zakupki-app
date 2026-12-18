@@ -4,6 +4,7 @@ export const WORKER_ORIGINS = [
   'https://zakupki-proxy.pages.dev',
 ];
 export const MAX_HTML_BYTES = 3 * 1024 * 1024;
+export const BASKET_LIMIT = 20;
 export const CODE_RE = /^[A-HJ-NP-Z2-9]{8}$/;
 
 /**
@@ -36,8 +37,8 @@ export function resolveWorkerOrigins(preferredOrigin) {
 }
 
 const ERROR_TITLES = {
-  'no-code': 'Введи код приложения в расширении',
-  'no-page': 'Открой страницу товара',
+  'no-code': 'Введите код приложения в расширении',
+  'no-page': 'Откройте страницу товара',
   parse: 'Не удалось разобрать страницу',
   push: 'Не удалось отправить захват',
   network: 'Нет связи с сервером',
@@ -202,4 +203,104 @@ export function formatLastCapture(entry) {
   const status = ok ? 'OK' : 'Ошибка';
   const parts = [time, status, message].filter(Boolean);
   return parts.join(' · ');
+}
+
+export function addCaptureToBasket(basket, capture, limit = BASKET_LIMIT) {
+  const list = Array.isArray(basket) ? basket.filter((x) => x && typeof x === 'object') : [];
+  if (!capture || typeof capture !== 'object' || !capture.id || !capture.sourceUrl) {
+    return list.slice(0, limit);
+  }
+  const normalizedUrl = String(capture.sourceUrl).trim();
+  const filtered = list.filter(
+    (item) => item.id !== capture.id && String(item.sourceUrl || '').trim() !== normalizedUrl,
+  );
+  return [capture, ...filtered].slice(0, limit);
+}
+
+export function removeCaptureFromBasket(basket, id) {
+  const list = Array.isArray(basket) ? basket : [];
+  const target = typeof id === 'string' ? id.trim() : '';
+  if (!target) return list.slice();
+  return list.filter((item) => item && item.id !== target);
+}
+
+export function formatClipboardPayload(basket) {
+  const list = Array.isArray(basket)
+    ? basket.filter((item) => item && typeof item === 'object' && item.product)
+    : [];
+  if (list.length === 0) return '';
+  return JSON.stringify({
+    zakupkiCapture: 1,
+    items: list,
+  });
+}
+
+export function formatLocalToastText(result) {
+  const r = result && typeof result === 'object' ? result : {};
+  if (r.ok) {
+    const nameRaw = typeof r.name === 'string' && r.name.trim() ? r.name.trim() : 'Товар';
+    const name = nameRaw.length > 52 ? `${nameRaw.slice(0, 52)}…` : nameRaw;
+    const price =
+      typeof r.price === 'number' && Number.isFinite(r.price) && r.price > 0
+        ? ` · ${r.price} ₽`
+        : '';
+    const count =
+      typeof r.count === 'number' && Number.isFinite(r.count) && r.count > 0
+        ? Math.floor(r.count)
+        : 1;
+    const tail = r.copied
+      ? 'Скопировано — Ctrl+V в Битрикс24'
+      : 'Откройте расширение → Скопировать';
+    return `Захвачено: ${name}${price}\nВ корзине: ${count} · ${tail}`;
+  }
+  const errRaw = typeof r.error === 'string' && r.error.trim() ? r.error.trim() : 'ошибка';
+  const err = errRaw.length > 120 ? `${errRaw.slice(0, 120)}…` : errRaw;
+  return `Захват: ${err}`;
+}
+
+export function detectBrowserInfo(userAgent) {
+  const ua = typeof userAgent === 'string' ? userAgent : '';
+  if (/YaBrowser\//i.test(ua)) {
+    return {
+      id: 'yandex',
+      name: 'Яндекс Браузер',
+      extensionsUrl: 'browser://extensions',
+      shortcutsUrl: 'browser://extensions/shortcuts',
+      isFirefox: false,
+    };
+  }
+  if (/OPR\/|Opera/i.test(ua)) {
+    return {
+      id: 'opera',
+      name: 'Opera',
+      extensionsUrl: 'opera://extensions',
+      shortcutsUrl: 'opera://extensions/configureCommands',
+      isFirefox: false,
+    };
+  }
+  if (/Edg\//i.test(ua)) {
+    return {
+      id: 'edge',
+      name: 'Microsoft Edge',
+      extensionsUrl: 'edge://extensions',
+      shortcutsUrl: 'edge://extensions/shortcuts',
+      isFirefox: false,
+    };
+  }
+  if (/Firefox\//i.test(ua)) {
+    return {
+      id: 'firefox',
+      name: 'Firefox',
+      extensionsUrl: 'about:debugging#/runtime/this-firefox',
+      shortcutsUrl: 'about:addons',
+      isFirefox: true,
+    };
+  }
+  return {
+    id: 'chrome',
+    name: 'Chrome',
+    extensionsUrl: 'chrome://extensions',
+    shortcutsUrl: 'chrome://extensions/shortcuts',
+    isFirefox: false,
+  };
 }

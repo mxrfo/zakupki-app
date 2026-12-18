@@ -19,7 +19,19 @@ import {
   WORKER_ORIGINS,
   normalizeOrigin,
   resolveWorkerOrigins,
+  addCaptureToBasket,
+  removeCaptureFromBasket,
+  formatClipboardPayload,
+  formatLocalToastText,
+  detectBrowserInfo,
 } from '../lib.js';
+import {
+  marketplaceName,
+  parsePrice,
+  cleanProductTitle,
+  extractArticleFromUrl,
+  parseProductFromSnapshot,
+} from '../parser.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const extDir = path.resolve(__dirname, '..');
@@ -262,7 +274,7 @@ test('formatLastCapture formats time, status and message', () => {
   assert.equal(formatLastCapture(null), '');
 });
 
-test('manifest has required MV3 fields and permissions', () => {
+test('manifest has required MV3 fields and offline permissions without relay hosts', () => {
   const manifest = readJson('manifest.json');
   assert.equal(manifest.manifest_version, 3);
   assert.equal(typeof manifest.name, 'string');
@@ -274,11 +286,8 @@ test('manifest has required MV3 fields and permissions', () => {
   assert.ok(perms.includes('scripting'));
   assert.ok(perms.includes('storage'));
 
-  const hosts = manifest.host_permissions || [];
-  assert.deepEqual(hosts, [
-    'https://zakupki-proxy.artemgvardin1.workers.dev/*',
-    'https://zakupki-proxy.pages.dev/*',
-  ]);
+  assert.equal(manifest.host_permissions, undefined);
+  assert.equal(manifest.content_scripts, undefined);
 
   const cmd = manifest.commands?.['capture-product'];
   assert.ok(cmd);
@@ -287,21 +296,14 @@ test('manifest has required MV3 fields and permissions', () => {
 
   const action = manifest.action;
   assert.equal(action?.default_popup, 'popup.html');
+  for (const size of ['16', '32', '48', '128']) {
+    assert.equal(manifest.icons?.[size], `icons/icon${size}.png`);
+    assert.equal(action?.default_icon?.[size], `icons/icon${size}.png`);
+  }
 
   const worker = manifest.background?.service_worker;
   assert.equal(worker, 'background.js');
   assert.equal(manifest.background?.type, 'module');
-
-  const cs = manifest.content_scripts || [];
-  assert.equal(cs.length, 1);
-  const entry = cs[0];
-  assert.deepEqual(entry.matches, [
-    'https://zakupki-proxy.artemgvardin1.workers.dev/collector*',
-    'https://zakupki-proxy.artemgvardin1.workers.dev/extension*',
-    'https://zakupki-proxy.pages.dev/collector*',
-    'https://zakupki-proxy.pages.dev/extension*',
-  ]);
-  assert.ok((entry.js || []).includes('collector-code.js'));
 });
 
 test('resolveWorkerOrigins puts preferred origin first and deduplicates mirrors', () => {
@@ -322,4 +324,202 @@ test('extractRelayCodeFromUrl reads code from query, hash param, or plain hash',
   assert.equal(extractRelayCodeFromUrl('https://x.test/extension'), '');
   assert.equal(extractRelayCodeFromUrl('https://x.test/extension?code=bad'), 'BAD');
   assert.equal(extractRelayCodeFromUrl('not a url'), '');
+});
+
+test('parser: marketplaceName, parsePrice, cleanProductTitle, extractArticleFromUrl', () => {
+  assert.equal(marketplaceName('www.ozon.ru'), 'Ozon');
+  assert.equal(marketplaceName('www.wildberries.ru'), 'Wildberries');
+  assert.equal(marketplaceName('market.yandex.ru'), 'Яндекс Маркет');
+  assert.equal(marketplaceName('www.example-shop.ru'), 'example-shop.ru');
+
+  assert.equal(parsePrice('1 250 ₽'), 1250);
+  assert.equal(parsePrice('1\u00a0250,50 руб.'), 1250.5);
+  assert.equal(parsePrice('0 ₽'), null);
+  assert.equal(parsePrice('нет'), null);
+
+  assert.equal(
+    cleanProductTitle('Дрель Bosch — купить по выгодной цене на OZON', 'Ozon'),
+    'Дрель Bosch',
+  );
+  assert.equal(extractArticleFromUrl('https://www.ozon.ru/product/drel-123456789/'), '123456789');
+  assert.equal(
+    extractArticleFromUrl('https://www.wildberries.ru/catalog/98765432/detail.aspx'),
+    '98765432',
+  );
+});
+
+test('parseProductFromSnapshot extracts Ozon two-price card with seller and characteristics', () => {
+  const product = parseProductFromSnapshot({
+    url: 'https://www.ozon.ru/product/kreslo-ofisnoe-1737126157/',
+    title: 'Кресло офисное — купить на OZON',
+    h1: 'Кресло офисное Ergonomic Black',
+    meta: {},
+    ld: {},
+    dom: {
+      name: 'Кресло офисное Ergonomic Black',
+      prices: ['8 490 ₽', '9 120 ₽'],
+      supplier: 'МебельПро',
+      article: '1737126157',
+      characteristics: { Цвет: 'Чёрный', Материал: 'Сетка' },
+    },
+  });
+  assert.equal(product.marketplace, 'Ozon');
+  assert.equal(product.name, 'Кресло офисное Ergonomic Black');
+  assert.equal(product.price, 9120);
+  assert.equal(product.priceDiscounted, 8490);
+  assert.equal(product.supplier, 'МебельПро');
+  assert.equal(product.article, '1737126157');
+  assert.deepEqual(product.characteristics, { Цвет: 'Чёрный', Материал: 'Сетка' });
+});
+
+test('parseProductFromSnapshot extracts Wildberries brand + name + wallet discount', () => {
+  const product = parseProductFromSnapshot({
+    url: 'https://www.wildberries.ru/catalog/217834966/detail.aspx',
+    title: 'Wildberries',
+    h1: 'Перфоратор',
+    meta: {},
+    ld: {},
+    dom: {
+      brand: 'Makita',
+      name: 'Перфоратор SDS-Plus',
+      price: '12 900 ₽',
+      priceDiscounted: '12 150 ₽',
+      supplier: 'ИнструментТрейд',
+      article: '217834966',
+    },
+  });
+  assert.equal(product.marketplace, 'Wildberries');
+  assert.equal(product.name, 'Makita / Перфоратор SDS-Plus');
+  assert.equal(product.price, 12900);
+  assert.equal(product.priceDiscounted, 12150);
+  assert.equal(product.supplier, 'ИнструментТрейд');
+  assert.equal(product.article, '217834966');
+});
+
+test('parseProductFromSnapshot falls back to JSON-LD and meta tags for generic shops', () => {
+  const product = parseProductFromSnapshot({
+    url: 'https://www.dns-shop.ru/product/abc/',
+    title: 'Монитор 27" — купить в DNS',
+    h1: '',
+    meta: { 'og:price:amount': '24999', 'product:brand': 'LG' },
+    ld: { name: 'Монитор LG 27"', sku: '501234', description: 'IPS 4K' },
+    dom: {},
+  });
+  assert.equal(product.marketplace, 'DNS');
+  assert.equal(product.name, 'Монитор LG 27"');
+  assert.equal(product.price, 24999);
+  assert.equal(product.supplier, 'LG');
+  assert.equal(product.article, '501234');
+  assert.equal(product.description, 'IPS 4K');
+});
+
+test('basket helpers add, dedupe by sourceUrl, remove, and format clipboard payload', () => {
+  const c1 = buildCapture({
+    url: 'https://ozon.ru/product/1',
+    product: { name: 'Товар 1', price: 100 },
+    id: 'id-1',
+    ts: 1000,
+  });
+  const c2 = buildCapture({
+    url: 'https://wb.ru/catalog/2',
+    product: { name: 'Товар 2', price: 200 },
+    id: 'id-2',
+    ts: 2000,
+  });
+  const c1Updated = buildCapture({
+    url: 'https://ozon.ru/product/1',
+    product: { name: 'Товар 1 (обновлён)', price: 120 },
+    id: 'id-3',
+    ts: 3000,
+  });
+
+  const initial = [];
+  const b1 = addCaptureToBasket(initial, c1, 20);
+  const b2 = addCaptureToBasket(b1, c2, 20);
+  assert.equal(initial.length, 0);
+  assert.deepEqual(
+    b2.map((x) => x.id),
+    ['id-2', 'id-1'],
+  );
+
+  const b3 = addCaptureToBasket(b2, c1Updated, 20);
+  assert.deepEqual(
+    b3.map((x) => x.id),
+    ['id-3', 'id-2'],
+  );
+
+  const payload = JSON.parse(formatClipboardPayload(b3));
+  assert.equal(payload.zakupkiCapture, 1);
+  assert.equal(payload.items.length, 2);
+
+  const b4 = removeCaptureFromBasket(b3, 'id-2');
+  assert.deepEqual(
+    b4.map((x) => x.id),
+    ['id-3'],
+  );
+
+  assert.equal(formatClipboardPayload([]), '');
+  assert.match(
+    formatLocalToastText({ ok: true, name: 'Дрель', price: 1500, count: 2, copied: true }),
+    /Ctrl\+V/,
+  );
+  assert.match(
+    formatLocalToastText({ ok: true, name: 'Дрель', price: 1500, count: 2, copied: false }),
+    /Скопировать/,
+  );
+});
+
+test('manifest.firefox.json has Gecko MV3 background.scripts and browser_specific_settings', () => {
+  const ff = readJson('manifest.firefox.json');
+  assert.equal(ff.manifest_version, 3);
+  assert.deepEqual(ff.background?.scripts, ['background.js']);
+  assert.equal(ff.background?.type, 'module');
+  assert.equal(ff.background?.service_worker, undefined);
+  assert.ok(ff.browser_specific_settings?.gecko?.id);
+  assert.ok((ff.permissions || []).includes('activeTab'));
+  assert.ok((ff.permissions || []).includes('scripting'));
+  assert.ok((ff.permissions || []).includes('storage'));
+  assert.equal(ff.commands?.['capture-product']?.suggested_key?.default, 'Ctrl+Shift+L');
+  for (const size of ['16', '32', '48', '128']) {
+    assert.equal(ff.icons?.[size], `icons/icon${size}.png`);
+    assert.equal(ff.action?.default_icon?.[size], `icons/icon${size}.png`);
+  }
+});
+
+test('extension icons exist as valid PNG files and popup.html displays the logo', () => {
+  const pngMagic = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  for (const size of ['16', '32', '48', '128']) {
+    const iconBytes = fs.readFileSync(path.join(extDir, 'icons', `icon${size}.png`));
+    assert.ok(iconBytes.length > 0, `icon${size}.png should not be empty`);
+    assert.ok(iconBytes.subarray(0, 8).equals(pngMagic), `icon${size}.png should start with PNG signature`);
+  }
+  const popupHtml = fs.readFileSync(path.join(extDir, 'popup.html'), 'utf8');
+  assert.match(popupHtml, /src="icons\/icon48\.png"/);
+});
+
+test('detectBrowserInfo returns browser-specific extension and shortcut URLs', () => {
+  const yandex = detectBrowserInfo('Mozilla/5.0 Chrome/120.0.0.0 YaBrowser/24.1.0 Safari/537.36');
+  assert.equal(yandex.id, 'yandex');
+  assert.equal(yandex.extensionsUrl, 'browser://extensions');
+  assert.equal(yandex.shortcutsUrl, 'browser://extensions/shortcuts');
+  assert.equal(yandex.isFirefox, false);
+
+  const opera = detectBrowserInfo('Mozilla/5.0 Chrome/120.0.0.0 Safari/537.36 OPR/106.0.0.0');
+  assert.equal(opera.id, 'opera');
+  assert.equal(opera.extensionsUrl, 'opera://extensions');
+  assert.equal(opera.shortcutsUrl, 'opera://extensions/configureCommands');
+
+  const firefox = detectBrowserInfo('Mozilla/5.0 (Windows NT 10.0; rv:128.0) Gecko/20100101 Firefox/128.0');
+  assert.equal(firefox.id, 'firefox');
+  assert.equal(firefox.extensionsUrl, 'about:debugging#/runtime/this-firefox');
+  assert.equal(firefox.shortcutsUrl, 'about:addons');
+  assert.equal(firefox.isFirefox, true);
+
+  const edge = detectBrowserInfo('Mozilla/5.0 Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0');
+  assert.equal(edge.id, 'edge');
+  assert.equal(edge.extensionsUrl, 'edge://extensions');
+
+  const chrome = detectBrowserInfo('Mozilla/5.0 Chrome/120.0.0.0 Safari/537.36');
+  assert.equal(chrome.id, 'chrome');
+  assert.equal(chrome.extensionsUrl, 'chrome://extensions');
 });

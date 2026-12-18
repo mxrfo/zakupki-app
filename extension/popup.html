@@ -18,7 +18,9 @@
       }
       body {
         margin: 0;
-        min-width: 340px;
+        width: 360px;
+        max-width: 100%;
+        box-sizing: border-box;
         background: var(--bg);
         color: var(--text);
         font:
@@ -29,10 +31,23 @@
       }
       main {
         padding: 14px;
+        box-sizing: border-box;
       }
       h1 {
-        margin: 0 0 4px;
+        margin: 0;
         font-size: 15px;
+      }
+      .brand-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+      .brand-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        flex: none;
       }
       p {
         margin: 0 0 10px;
@@ -64,18 +79,27 @@
         background: var(--accent);
         color: #fff;
         font: inherit;
+        font-weight: 500;
         cursor: pointer;
       }
       button.secondary {
         background: #334155;
       }
+      button.ghost {
+        background: #fff;
+        color: var(--text);
+        border: 1px solid var(--line);
+      }
       button:disabled {
-        opacity: 0.7;
+        opacity: 0.6;
         cursor: default;
       }
+      .grow {
+        flex: 1;
+      }
       .status {
-        min-height: 18px;
-        margin-top: 8px;
+        min-height: 16px;
+        margin-top: 6px;
         font-size: 12px;
       }
       .status[data-kind='ok'] {
@@ -96,14 +120,78 @@
       .hint a {
         color: var(--accent);
       }
-      kbd {
-        padding: 1px 5px;
+      .basket-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+      .basket-title {
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .basket-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        max-height: 190px;
+        overflow-y: auto;
+        margin-bottom: 10px;
+      }
+      .basket-empty {
+        padding: 10px;
+        border: 1px dashed var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .basket-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 8px 10px;
         border: 1px solid var(--line);
-        border-bottom-width: 2px;
-        border-radius: 4px;
-        background: #fff;
-        font: inherit;
+        border-radius: 8px;
+        background: var(--card);
+      }
+      .basket-item__body {
+        flex: 1;
+        min-width: 0;
+      }
+      .basket-item__name {
+        font-weight: 600;
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .basket-item__meta {
         font-size: 11px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .basket-item__remove {
+        padding: 2px 6px;
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid transparent;
+        border-radius: 6px;
+        line-height: 1;
+        font-size: 14px;
+      }
+      .basket-item__remove:hover {
+        color: var(--err);
+        border-color: var(--line);
+      }
+      details.relay-details summary {
+        cursor: pointer;
+        font-size: 12px;
+        color: var(--muted);
+        user-select: none;
+      }
+      details.relay-details[open] summary {
+        margin-bottom: 8px;
       }
       #last-capture-status {
         white-space: pre-wrap;
@@ -112,29 +200,29 @@
   </head>
   <body>
     <main>
-      <h1>Zakupki Capture</h1>
-      <p>Код связывает расширение с приложением.</p>
-
-      <label for="relay-code-input">Код приложения</label>
-      <div class="row">
-        <input
-          id="relay-code-input"
-          type="text"
-          inputmode="latin"
-          autocomplete="off"
-          spellcheck="false"
-          maxlength="8"
-          placeholder="ABCD2345"
-        />
-        <button id="relay-code-save" type="button">Сохранить</button>
+      <div class="brand-head">
+        <img src="icons/icon48.png" alt="АЛЬТЕРНАТИВА" class="brand-icon" />
+        <h1>Zakupki Capture</h1>
       </div>
-      <div id="relay-code-status" class="status" role="status" aria-live="polite"></div>
+      <p>Работает без VPN: захватите товары и вставьте в Битрикс24 через <strong>Ctrl+V</strong>.</p>
+
+      <div class="row">
+        <button id="capture-now" class="grow" type="button">+ Захватить страницу</button>
+      </div>
+      <div id="relay-capture-status" class="status" role="status" aria-live="polite"></div>
 
       <div class="section">
-        <div class="row">
-          <button id="capture-now" class="secondary" type="button">Захватить страницу</button>
+        <div class="basket-head">
+          <span class="basket-title" id="basket-title">Корзина захватов (0)</span>
         </div>
-        <div id="relay-capture-status" class="status" role="status" aria-live="polite"></div>
+        <div id="basket-list" class="basket-list"></div>
+        <div class="row">
+          <button id="copy-basket" class="secondary grow" type="button" disabled>
+            Скопировать для заявки
+          </button>
+          <button id="clear-basket" class="ghost" type="button" disabled>Очистить</button>
+        </div>
+        <div id="basket-copy-status" class="status" role="status" aria-live="polite"></div>
       </div>
 
       <div class="section hint">
@@ -143,26 +231,14 @@
           Изменить можно в <code>chrome://extensions/shortcuts</code>.
         </div>
         <div style="margin-top: 8px">
-          <button id="open-shortcuts" class="secondary" type="button">Настроить хоткей</button>
+          <button id="open-shortcuts" class="ghost" type="button">Настроить хоткей</button>
         </div>
         <div id="hotkey-open-status" class="status" role="status" aria-live="polite"></div>
       </div>
 
       <div class="section hint">
-        <div><strong>Последний результат:</strong></div>
+        <div><strong>Последний захват:</strong></div>
         <div id="last-capture-status">Пока нет попыток захвата.</div>
-      </div>
-
-      <div class="section hint">
-        <div style="margin-top: 2px">
-          <a
-            id="open-collector-link"
-            href="https://zakupki-proxy.artemgvardin1.workers.dev/collector"
-            target="_blank"
-            rel="noreferrer noopener"
-            >Открыть страницу захвата</a
-          >
-        </div>
       </div>
     </main>
     <script type="module" src="popup.js"></script>
