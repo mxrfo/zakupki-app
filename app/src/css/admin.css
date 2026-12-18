@@ -533,40 +533,16 @@
   border-color: var(--ink);
 }
 
-.settings-card__head--sub {
-  margin-top: 18px;
-}
-
 .settings-deadline-note {
   margin-top: 10px;
 }
 
+/* Превью в админке использует те же классы, что и боевой бейдж. */
 .settings-deadline-preview {
   --deadline-tone: var(--st-04);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
   flex: none;
-  height: var(--control-h);
+  justify-content: center;
   min-width: 58px;
-  padding: 0 9px;
-  border-radius: var(--radius-btn);
-  background: color-mix(in srgb, var(--deadline-tone) 8%, var(--surface-elevated));
-  color: color-mix(in srgb, var(--deadline-tone) 68%, var(--ink));
-  border: 1px solid color-mix(in srgb, var(--deadline-tone) 55%, var(--line-strong));
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.settings-deadline-preview .deadline-badge__icon {
-  width: 12px;
-  height: 12px;
-  color: var(--deadline-tone);
 }
 
 .settings-deadline-preview--red {
@@ -575,6 +551,13 @@
 
 .settings-deadline-preview--yellow {
   --deadline-tone: var(--st-04);
+}
+
+.settings-check-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin-top: 12px;
 }
 
 /* ── Вкладка «Роли отделов» и таблицы настроек ──────────── */

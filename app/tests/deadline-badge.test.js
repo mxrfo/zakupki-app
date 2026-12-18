@@ -164,6 +164,43 @@ test('withStatus=false отдаёт только дату', () => {
   assert.match(text, /^\d{2}\.\d{2}\.\d{4}$/);
 });
 
+test('дату можно скрыть, окрасить в тон или сменить стиль тега', () => {
+  const base = makeContext({ deadlineRedDays: 3, deadlineYellowDays: 14 });
+  assert.match(base.getDeadlineDisplay(isoOffset(2)), /deadline-badge__date/);
+
+  const noDate = makeContext({
+    deadlineRedDays: 3,
+    deadlineYellowDays: 14,
+    deadlineBadgeShowDate: false,
+  });
+  assert.doesNotMatch(noDate.getDeadlineDisplay(isoOffset(2)), /deadline-badge__date/);
+
+  const tinted = makeContext({
+    deadlineRedDays: 3,
+    deadlineYellowDays: 14,
+    deadlineBadgeTintDate: true,
+  });
+  assert.match(tinted.getDeadlineDisplay(isoOffset(2)), /deadline-badge--tinted/);
+
+  const filled = makeContext({
+    deadlineRedDays: 3,
+    deadlineYellowDays: 14,
+    deadlineBadgeStyle: 'filled',
+  });
+  assert.match(filled.getDeadlineDisplay(isoOffset(2)), /deadline-badge--filled/);
+});
+
+test('жёлтый уровень можно скрыть, критичный и просроченный остаются', () => {
+  const ctx = makeContext({
+    deadlineRedDays: 3,
+    deadlineYellowDays: 14,
+    deadlineBadgeHideWarning: true,
+  });
+  assert.doesNotMatch(ctx.getDeadlineDisplay(isoOffset(10)), /deadline-badge/);
+  assert.match(ctx.getDeadlineDisplay(isoOffset(2)), /deadline-badge--soon/);
+  assert.match(ctx.getDeadlineDisplay(isoOffset(-1)), /deadline-badge--overdue/);
+});
+
 test('таблица: просрочка по дням (без дубля «Просрочено» на сегодня) и бейдж без переноса', () => {
   const renderSrc = fs.readFileSync(path.join(root, 'src/js/ui/render.js'), 'utf8');
   assert.match(
@@ -180,6 +217,10 @@ test('админка содержит поля внешнего вида бей�
     'set-deadline-warning-color',
     'set-deadline-critical-color',
     'set-deadline-show-icon',
+    'set-deadline-show-date',
+    'set-deadline-tint-date',
+    'set-deadline-hide-warning',
+    'set-deadline-badge-style',
     'set-deadline-tag-today',
     'set-deadline-tag-tomorrow',
     'set-deadline-tag-days',
@@ -190,5 +231,9 @@ test('админка содержит поля внешнего вида бей�
   const settingsSrc = fs.readFileSync(path.join(root, 'src/js/logic/settings/core.js'), 'utf8');
   assert.match(settingsSrc, /settings\.deadlineWarningColor =/);
   assert.match(settingsSrc, /settings\.deadlineBadgeShowIcon =/);
+  assert.match(settingsSrc, /settings\.deadlineBadgeShowDate =/);
+  assert.match(settingsSrc, /settings\.deadlineBadgeTintDate =/);
+  assert.match(settingsSrc, /settings\.deadlineBadgeHideWarning =/);
+  assert.match(settingsSrc, /settings\.deadlineBadgeStyle =/);
   assert.match(settingsSrc, /settings\.deadlineTagDays =/);
 });

@@ -2209,11 +2209,10 @@
                   <div class="settings-deadline-row">
                     <input type="number" id="set-deadline-red" value="3" min="0" />
                     <span
-                      class="settings-deadline-preview settings-deadline-preview--red"
+                      class="deadline-badge deadline-badge--soon settings-deadline-preview settings-deadline-preview--red"
                       id="set-deadline-red-preview"
                       aria-live="polite"
-                      >3 дн.</span
-                    >
+                    ></span>
                   </div>
                 </div>
                 <div class="form-group">
@@ -2221,15 +2220,16 @@
                   <div class="settings-deadline-row">
                     <input type="number" id="set-deadline-yellow" value="7" min="0" />
                     <span
-                      class="settings-deadline-preview settings-deadline-preview--yellow"
+                      class="deadline-badge deadline-badge--soon settings-deadline-preview settings-deadline-preview--yellow"
                       id="set-deadline-yellow-preview"
                       aria-live="polite"
-                      >7 дн.</span
-                    >
+                    ></span>
                   </div>
                 </div>
               </div>
-              <div class="settings-card__head settings-card__head--sub">
+            </section>
+            <section class="settings-card settings-divider">
+              <div class="settings-card__head">
                 <span class="settings-card__title">Внешний вид бейджа срока</span>
               </div>
               <div class="settings-grid-2">
@@ -2250,16 +2250,40 @@
                   </div>
                 </div>
                 <div class="form-group">
-                  <label for="set-deadline-show-icon">Иконка</label>
-                  <label class="settings-inline-check" for="set-deadline-show-icon">
-                    <input type="checkbox" id="set-deadline-show-icon" checked />
-                    Показывать иконку часов
-                  </label>
+                  <label for="set-deadline-badge-style">Стиль тега</label>
+                  <select id="set-deadline-badge-style">
+                    <option value="outline">Контурный</option>
+                    <option value="filled">С заливкой</option>
+                  </select>
                 </div>
                 <div class="form-group">
-                  <label for="set-deadline-tag-overdue">Подпись «просрочено»</label>
-                  <input type="text" id="set-deadline-tag-overdue" placeholder="Просрочено" />
+                  <label for="set-deadline-hide-warning">Уровни</label>
+                  <label class="settings-inline-check" for="set-deadline-hide-warning">
+                    <input type="checkbox" id="set-deadline-hide-warning" />
+                    Только критичный уровень
+                  </label>
                 </div>
+              </div>
+              <div class="settings-check-grid">
+                <label class="settings-inline-check" for="set-deadline-show-icon">
+                  <input type="checkbox" id="set-deadline-show-icon" checked />
+                  Иконка часов
+                </label>
+                <label class="settings-inline-check" for="set-deadline-show-date">
+                  <input type="checkbox" id="set-deadline-show-date" checked />
+                  Показывать дату
+                </label>
+                <label class="settings-inline-check" for="set-deadline-tint-date">
+                  <input type="checkbox" id="set-deadline-tint-date" />
+                  Окрашивать дату в тон
+                </label>
+              </div>
+            </section>
+            <section class="settings-card settings-divider">
+              <div class="settings-card__head">
+                <span class="settings-card__title">Подписи бейджа</span>
+              </div>
+              <div class="settings-grid-2">
                 <div class="form-group">
                   <label for="set-deadline-tag-today">Подпись на сегодня</label>
                   <input type="text" id="set-deadline-tag-today" placeholder="Сегодня" />
@@ -2271,6 +2295,10 @@
                 <div class="form-group">
                   <label for="set-deadline-tag-days">Подпись для N дней</label>
                   <input type="text" id="set-deadline-tag-days" placeholder="{n} дн." />
+                </div>
+                <div class="form-group">
+                  <label for="set-deadline-tag-overdue">Подпись «просрочено»</label>
+                  <input type="text" id="set-deadline-tag-overdue" placeholder="Просрочено" />
                 </div>
               </div>
               <p class="field-hint settings-deadline-note">

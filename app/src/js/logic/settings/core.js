@@ -38,6 +38,14 @@ function openAdminPanel() {
       settings.deadlineCriticalColor || '#d62828';
     document.getElementById('set-deadline-show-icon').checked =
       settings.deadlineBadgeShowIcon !== false;
+    document.getElementById('set-deadline-show-date').checked =
+      settings.deadlineBadgeShowDate !== false;
+    document.getElementById('set-deadline-tint-date').checked =
+      settings.deadlineBadgeTintDate === true;
+    document.getElementById('set-deadline-hide-warning').checked =
+      settings.deadlineBadgeHideWarning === true;
+    document.getElementById('set-deadline-badge-style').value =
+      settings.deadlineBadgeStyle === 'filled' ? 'filled' : 'outline';
     document.getElementById('set-deadline-tag-today').value =
       settings.deadlineTagToday || 'Сегодня';
     document.getElementById('set-deadline-tag-tomorrow').value =
@@ -69,6 +77,10 @@ function bindDeadlinePreviews() {
     'set-deadline-warning-color',
     'set-deadline-critical-color',
     'set-deadline-show-icon',
+    'set-deadline-show-date',
+    'set-deadline-tint-date',
+    'set-deadline-hide-warning',
+    'set-deadline-badge-style',
     'set-deadline-tag-today',
     'set-deadline-tag-tomorrow',
     'set-deadline-tag-days',
@@ -97,6 +109,10 @@ function updateDeadlinePreviews() {
     const value = String(readValue(id, '') || '').trim();
     return value || fallback;
   };
+  const readChecked = function (id, fallback) {
+    const el = document.getElementById(id);
+    return el ? el.checked : fallback;
+  };
   const escape = function (text) {
     return typeof escapeHtml === 'function' ? escapeHtml(text) : String(text);
   };
@@ -109,12 +125,15 @@ function updateDeadlinePreviews() {
   };
   setHex('set-deadline-warning-color', 'set-deadline-warning-hex');
   setHex('set-deadline-critical-color', 'set-deadline-critical-hex');
-  const iconInput = document.getElementById('set-deadline-show-icon');
-  const showIcon = !iconInput || iconInput.checked;
+  const showIcon = readChecked('set-deadline-show-icon', true);
+  const showDate = readChecked('set-deadline-show-date', true);
+  const tintDate = readChecked('set-deadline-tint-date', false);
+  const filled = readText('set-deadline-badge-style', 'outline') === 'filled';
   const todayText = readText('set-deadline-tag-today', 'Сегодня');
   const tomorrowText = readText('set-deadline-tag-tomorrow', 'Завтра');
   const daysTemplate = readText('set-deadline-tag-days', '{n} дн.');
   const icon = showIcon && typeof getDeadlineIconSvg === 'function' ? getDeadlineIconSvg() : '';
+  const dateText = new Date().toLocaleDateString('ru-RU');
 
   const tagFor = function (days) {
     if (days === 0) return todayText;
@@ -130,9 +149,16 @@ function updateDeadlinePreviews() {
     const preview = document.getElementById(field[1]);
     if (!input || !preview) return;
     const days = Math.max(0, safeInt(input.value, field[3]));
+    const tag = tagFor(days);
     preview.style.setProperty('--deadline-tone', field[2]);
-    preview.innerHTML = icon + escape(tagFor(days));
-    preview.setAttribute('aria-label', 'Пример отображения: ' + tagFor(days));
+    preview.classList.toggle('deadline-badge--filled', filled);
+    preview.classList.toggle('deadline-badge--tinted', tintDate);
+    const dateHtml = showDate
+      ? '<span class="deadline-badge__date">' + escape(dateText) + '</span>'
+      : '';
+    preview.innerHTML =
+      icon + dateHtml + '<span class="deadline-badge__tag">' + escape(tag) + '</span>';
+    preview.setAttribute('aria-label', 'Пример отображения: ' + tag);
   });
 }
 
@@ -172,6 +198,11 @@ function saveSettingsInner() {
   settings.deadlineCriticalColor =
     document.getElementById('set-deadline-critical-color').value || '#d62828';
   settings.deadlineBadgeShowIcon = document.getElementById('set-deadline-show-icon').checked;
+  settings.deadlineBadgeShowDate = document.getElementById('set-deadline-show-date').checked;
+  settings.deadlineBadgeTintDate = document.getElementById('set-deadline-tint-date').checked;
+  settings.deadlineBadgeHideWarning = document.getElementById('set-deadline-hide-warning').checked;
+  settings.deadlineBadgeStyle =
+    document.getElementById('set-deadline-badge-style').value === 'filled' ? 'filled' : 'outline';
   settings.deadlineTagToday =
     document.getElementById('set-deadline-tag-today').value.trim() || 'Сегодня';
   settings.deadlineTagTomorrow =

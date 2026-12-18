@@ -736,3 +736,16 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   border: 1px solid color-mix(in srgb, var(--deadline-tone) 45%, var(--line-strong));
   color: color-mix(in srgb, var(--deadline-tone) 78%, var(--ink));
 }
+
+/* Вариант «с заливкой»: плотнее тон, текст остаётся читаемым. */
+.deadline-badge--filled .deadline-badge__tag {
+  background: color-mix(in srgb, var(--deadline-tone) 18%, var(--surface-elevated));
+  border-color: color-mix(in srgb, var(--deadline-tone) 80%, var(--line-strong));
+  color: color-mix(in srgb, var(--deadline-tone) 60%, var(--ink));
+}
+
+/* Окрашивать дату в тон бейджа. */
+.deadline-badge--tinted .deadline-badge__date {
+  color: color-mix(in srgb, var(--deadline-tone) 68%, var(--ink));
+  font-weight: 600;
+}

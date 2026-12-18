@@ -279,15 +279,24 @@ function getDeadlineDisplay(dateStr, withStatus = true) {
   if (tone === 'none') return dateText;
 
   const cfg = typeof settings === 'object' && settings ? settings : {};
+  if (tone === 'warning' && cfg.deadlineBadgeHideWarning === true) return dateText;
+
   const color = getDeadlineToneColor(tone);
   const tag = escapeHtml(deadlineTagText(daysLeft));
   const icon = cfg.deadlineBadgeShowIcon === false ? '' : getDeadlineIconSvg();
+  const dateHtml =
+    cfg.deadlineBadgeShowDate === false
+      ? ''
+      : `<span class="deadline-badge__date">${dateText}</span>`;
+  const mods =
+    (cfg.deadlineBadgeStyle === 'filled' ? ' deadline-badge--filled' : '') +
+    (cfg.deadlineBadgeTintDate === true ? ' deadline-badge--tinted' : '');
   const cls =
-    tone === 'overdue'
+    (tone === 'overdue'
       ? 'deadline-badge deadline-badge--overdue'
-      : 'deadline-badge deadline-badge--soon';
+      : 'deadline-badge deadline-badge--soon') + mods;
   const aria = tone === 'overdue' ? `Просрочено: ${dateText}` : `Срок ${dateText}: ${tag}`;
-  return `<span class="${cls}" style="--deadline-tone: ${color}" aria-label="${aria}">${icon}<span class="deadline-badge__date">${dateText}</span><span class="deadline-badge__tag">${tag}</span></span>`;
+  return `<span class="${cls}" style="--deadline-tone: ${color}" aria-label="${aria}">${icon}${dateHtml}<span class="deadline-badge__tag">${tag}</span></span>`;
 }
 
 // Извлечение информации о файле
