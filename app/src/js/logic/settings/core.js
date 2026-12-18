@@ -103,6 +103,12 @@ function updateDeadlinePreviews() {
 
   const warningColor = readText('set-deadline-warning-color', '#ff6d00');
   const criticalColor = readText('set-deadline-critical-color', '#d62828');
+  const setHex = function (valueId, hexId) {
+    const el = document.getElementById(hexId);
+    if (el) el.textContent = String(readValue(valueId, '') || '').toUpperCase();
+  };
+  setHex('set-deadline-warning-color', 'set-deadline-warning-hex');
+  setHex('set-deadline-critical-color', 'set-deadline-critical-hex');
   const iconInput = document.getElementById('set-deadline-show-icon');
   const showIcon = !iconInput || iconInput.checked;
   const todayText = readText('set-deadline-tag-today', 'Сегодня');

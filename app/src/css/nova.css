@@ -684,7 +684,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   --deadline-tone: var(--st-04);
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px;
   vertical-align: middle;
 }

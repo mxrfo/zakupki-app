@@ -2237,22 +2237,23 @@
                   <label for="set-deadline-warning-color">Цвет предупреждения (ST-04)</label>
                   <div class="settings-deadline-row">
                     <input type="color" id="set-deadline-warning-color" value="#ff6d00" />
-                    <span class="field-hint"
-                      >По умолчанию совпадает с цветом стадии «Корректировка данных».</span
-                    >
+                    <span class="settings-deadline-hex" id="set-deadline-warning-hex">#ff6d00</span>
                   </div>
                 </div>
                 <div class="form-group">
                   <label for="set-deadline-critical-color">Цвет критичного и просроченного</label>
                   <div class="settings-deadline-row">
                     <input type="color" id="set-deadline-critical-color" value="#d62828" />
+                    <span class="settings-deadline-hex" id="set-deadline-critical-hex"
+                      >#d62828</span
+                    >
                   </div>
                 </div>
                 <div class="form-group">
                   <label for="set-deadline-show-icon">Иконка</label>
                   <label class="settings-inline-check" for="set-deadline-show-icon">
                     <input type="checkbox" id="set-deadline-show-icon" checked />
-                    Показывать иконку часов в бейдже
+                    Показывать иконку часов
                   </label>
                 </div>
                 <div class="form-group">
@@ -2270,9 +2271,12 @@
                 <div class="form-group">
                   <label for="set-deadline-tag-days">Подпись для N дней</label>
                   <input type="text" id="set-deadline-tag-days" placeholder="{n} дн." />
-                  <div class="field-hint">{n} заменяется на число дней.</div>
                 </div>
               </div>
+              <p class="field-hint settings-deadline-note">
+                Цвета по умолчанию совпадают с палитрой стадий: ST-04 для предупреждения и красный
+                для критичного. В подписи {n} заменяется на число дней.
+              </p>
             </section>
           </div>
           <div class="admin-panel" data-panel="roles" role="tabpanel">

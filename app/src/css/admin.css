@@ -492,23 +492,53 @@
 
 .settings-deadline-row input[type="color"] {
   flex: 0 0 auto;
-  width: 44px;
-  padding: 2px;
+  width: 56px;
+  height: var(--control-h-lg);
+  padding: 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-btn);
+  background: var(--surface-elevated);
   cursor: pointer;
+  transition: border-color var(--dur-base) ease;
+}
+
+.settings-deadline-row input[type="color"]:hover {
+  border-color: var(--ink);
+}
+
+.settings-deadline-hex {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
 }
 
 .settings-inline-check {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 8px;
-  min-height: var(--control-h);
-  font-size: var(--text-xs);
+  min-height: var(--control-h-lg);
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-btn);
+  background: var(--surface-elevated);
+  font-size: var(--text-md);
   color: var(--ink);
   cursor: pointer;
+  transition: border-color var(--dur-base) ease;
+}
+
+.settings-inline-check:hover {
+  border-color: var(--ink);
 }
 
 .settings-card__head--sub {
   margin-top: 18px;
+}
+
+.settings-deadline-note {
+  margin-top: 10px;
 }
 
 .settings-deadline-preview {

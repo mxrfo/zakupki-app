@@ -1992,11 +1992,13 @@ function renderTable(container, filtered) {
     const postponeMs = postponeDate ? new Date(postponeDate).getTime() : NaN;
     const isPostponed = !isNaN(postponeMs) && postponeMs > nowMs;
     const dataSent = isDataAlreadySent(item, stName);
-    const overdueActive =
-      window.NovaData && window.NovaData.isPurchaseOverdue
-        ? window.NovaData.isPurchaseOverdue(item)
-        : Boolean(item[actualFields.deadlineZakup]) &&
-          new Date(item[actualFields.deadlineZakup]).getTime() < nowMs;
+    // Просрочка считается по дням, как и бейдж срока: иначе заявка со сроком
+    // «сегодня» одновременно помечалась и «СЕГОДНЯ», и красным «Просрочено».
+    const deadlineDaysLeftT =
+      typeof getDeadlineDaysLeft === 'function'
+        ? getDeadlineDaysLeft(item[actualFields.deadlineZakup])
+        : null;
+    const overdueActive = deadlineDaysLeftT !== null && deadlineDaysLeftT < 0;
 
     let buttonsHtml = '';
     if (isCreator && stName.includes('создание') && !hasBeenSentToWork(item, stName)) {

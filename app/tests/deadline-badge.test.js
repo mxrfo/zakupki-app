@@ -163,3 +163,32 @@ test('withStatus=false отдаёт только дату', () => {
   assert.doesNotMatch(text, /deadline-badge/);
   assert.match(text, /^\d{2}\.\d{2}\.\d{4}$/);
 });
+
+test('таблица: просрочка по дням (без дубля «Просрочено» на сегодня) и бейдж без переноса', () => {
+  const renderSrc = fs.readFileSync(path.join(root, 'src/js/ui/render.js'), 'utf8');
+  assert.match(
+    renderSrc,
+    /const overdueActive = deadlineDaysLeftT !== null && deadlineDaysLeftT < 0;/,
+  );
+  const novaCss = fs.readFileSync(path.join(root, 'src/css/nova.css'), 'utf8');
+  assert.match(novaCss, /\.deadline-badge\s*\{[^}]*flex-wrap:\s*nowrap/);
+});
+
+test('админка содержит поля внешнего вида бейджа и сохраняет их', () => {
+  const html = fs.readFileSync(path.join(root, 'src/index.html'), 'utf8');
+  [
+    'set-deadline-warning-color',
+    'set-deadline-critical-color',
+    'set-deadline-show-icon',
+    'set-deadline-tag-today',
+    'set-deadline-tag-tomorrow',
+    'set-deadline-tag-days',
+    'set-deadline-tag-overdue',
+  ].forEach((id) => {
+    assert.match(html, new RegExp(`id="${id}"`), `нет поля ${id}`);
+  });
+  const settingsSrc = fs.readFileSync(path.join(root, 'src/js/logic/settings/core.js'), 'utf8');
+  assert.match(settingsSrc, /settings\.deadlineWarningColor =/);
+  assert.match(settingsSrc, /settings\.deadlineBadgeShowIcon =/);
+  assert.match(settingsSrc, /settings\.deadlineTagDays =/);
+});
