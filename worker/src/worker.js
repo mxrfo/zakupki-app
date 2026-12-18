@@ -16,6 +16,7 @@ import {
   enqueueCaptureToList,
 } from './capture-queue.mjs';
 import { handleInvoiceFile } from './invoice-file.mjs';
+import { handleCrmCatalog } from './crm-catalog.mjs';
 
 const DEFAULT_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
@@ -486,7 +487,7 @@ export default {
     const corsHeaders = {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Headers': 'Content-Type, X-Catalog-Token',
       'Access-Control-Max-Age': '86400',
     };
     if (request.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
@@ -531,6 +532,7 @@ export default {
       if (url.pathname === '/parse' && request.method === 'POST') return await handleParse(request, env, corsHeaders);
       if (url.pathname === '/ai' && request.method === 'POST') return await handleAiAnalysis(request, env, corsHeaders);
       if (url.pathname === '/invoice-file' && request.method === 'POST') return await handleInvoiceFile(request, env, corsHeaders);
+      if (url.pathname === '/crm/catalog' && request.method === 'POST') return await handleCrmCatalog(request, env, corsHeaders);
       if (url.pathname === '/models' && request.method === 'GET') return await handleModels(env, corsHeaders);
       if (url.pathname === '/relay/push' && request.method === 'POST') return await handleRelayPush(request, env, corsHeaders);
       if (url.pathname === '/relay/pull' && request.method === 'POST') return await handleRelayPull(request, env, corsHeaders);
