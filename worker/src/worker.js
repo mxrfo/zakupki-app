@@ -17,6 +17,7 @@ import {
 } from './capture-queue.mjs';
 import { handleInvoiceFile } from './invoice-file.mjs';
 import { handleCrmCatalog } from './crm-catalog.mjs';
+import { handleBackup, runScheduledBackup } from './backup.mjs';
 import { verifyBitrixCaller } from './auth.mjs';
 
 const DEFAULT_UA =
@@ -636,6 +637,7 @@ export default {
       if (url.pathname === '/ai' && request.method === 'POST') return await handleAiAnalysis(request, env, corsHeaders);
       if (url.pathname === '/invoice-file' && request.method === 'POST') return await handleInvoiceFile(request, env, corsHeaders);
       if (url.pathname === '/crm/catalog' && request.method === 'POST') return await handleCrmCatalog(request, env, corsHeaders);
+      if (url.pathname === '/backup' && request.method === 'POST') return await handleBackup(request, env, corsHeaders);
       if (url.pathname === '/models' && request.method === 'GET') return await handleModels(request, env, corsHeaders);
       if (url.pathname === '/relay/push' && request.method === 'POST') return await handleRelayPush(request, env, corsHeaders);
       if (url.pathname === '/relay/pull' && request.method === 'POST') return await handleRelayPull(request, env, corsHeaders);
@@ -655,6 +657,10 @@ export default {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
+  },
+
+  async scheduled(event, env, ctx) {
+    return await runScheduledBackup(env);
   },
 };
 

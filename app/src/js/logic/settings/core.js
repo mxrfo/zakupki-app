@@ -10,6 +10,9 @@ function switchAdminTab(tab) {
   document.querySelectorAll('.admin-panel').forEach(function (p) {
     p.classList.toggle('active', p.getAttribute('data-panel') === tab);
   });
+  if (tab === 'main' && typeof window.renderBackupList === 'function') {
+    window.renderBackupList();
+  }
   if (tab === 'bot') {
     renderBotStatus();
     if (window.AdminSettingsAdvanced) window.AdminSettingsAdvanced.renderNotificationControls();
@@ -89,6 +92,7 @@ function openAdminPanel() {
       window.AdminSettingsAdvanced.renderNotificationControls();
       window.AdminSettingsAdvanced.renderAdminDiagnostics();
     }
+    if (typeof window.renderBackupSettings === 'function') window.renderBackupSettings();
     switchAdminTab('main');
     document.getElementById('modal-settings').style.display = 'flex';
   } catch (e) {
@@ -301,6 +305,10 @@ function saveSettingsInner() {
   settings.botHandler = document.getElementById('set-bothandler').value.trim();
   settings.absenceField = document.getElementById('set-absence-field').value.trim();
   settings.absenceValues = document.getElementById('set-absence-values').value.trim();
+  const backupEnabledEl = document.getElementById('set-backup-enabled');
+  if (backupEnabledEl) settings.backupAutoEnabled = Boolean(backupEnabledEl.checked);
+  const backupRecipientEl = document.getElementById('set-backup-recipient');
+  if (backupRecipientEl) settings.backupRecipientUserId = backupRecipientEl.value || '';
   Object.assign(settings, readDeadlineSettingsFromDom());
   if (window.AdminSettingsAdvanced) {
     const workerInput = document.getElementById('set-worker-url');
@@ -406,6 +414,9 @@ function saveSettingsInner() {
   }
   // saveSettingsToBoth определена в core/init.js (hoisted в глобальный scope)
   saveSettingsToBoth();
+  if (typeof window.pushBackupConfigToWorker === 'function') {
+    window.pushBackupConfigToWorker();
+  }
   if (typeof window.pushCatalogSharedSettingsToWorker === 'function') {
     window.pushCatalogSharedSettingsToWorker();
   }

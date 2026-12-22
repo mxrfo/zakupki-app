@@ -55,6 +55,8 @@ let settings = {
   chatId: '',
   botId: '',
   botHandler: '',
+  backupAutoEnabled: false,
+  backupRecipientUserId: '',
   absenceField: '',
   absenceValues: 'отпуск,больничный,командировка',
   deptHeads: {},

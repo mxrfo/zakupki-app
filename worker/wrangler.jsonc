@@ -9,6 +9,9 @@
       "id": "05aa6a85a39c4ac5878a13d0df17f5af"
     }
   ],
+  "triggers": {
+    "crons": ["0 6 * * 1"]
+  },
   "observability": {
     "enabled": true,
     "traces": {

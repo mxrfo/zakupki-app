@@ -2398,6 +2398,36 @@
                   Сбросить кэш метаданных
                 </button>
               </div>
+              <div class="form-group settings-field-full">
+                <label class="settings-inline-check" for="set-backup-enabled">
+                  <input type="checkbox" id="set-backup-enabled" />
+                  Автобэкап раз в неделю (бот)
+                </label>
+                <label for="set-backup-recipient">Получатель копий в боте</label>
+                <select id="set-backup-recipient"></select>
+              </div>
+              <div class="admin-backup-row">
+                <button type="button" class="btn btn-sm" onclick="pushBackupToWorker()">
+                  Создать копию сейчас
+                </button>
+                <button type="button" class="btn btn-sm" onclick="exportBackupJson()">
+                  Скачать копию (JSON)
+                </button>
+                <label class="btn btn-sm admin-import-label">
+                  Импорт копии
+                  <input
+                    type="file"
+                    accept="application/json,.json"
+                    hidden
+                    onchange="importBackupJson(this)"
+                  />
+                </label>
+              </div>
+              <p class="field-hint">
+                На сервере хранится не больше 5 копий — самые старые удаляются автоматически. При
+                включённом автобэкапе бот раз в неделю отправляет копию выбранному получателю.
+              </p>
+              <div id="backup-slots" class="settings-sessions-wrap"></div>
             </section>
           </div>
           <div class="admin-panel" data-panel="workflow" role="tabpanel">
@@ -2967,6 +2997,7 @@
     <script src="src/js/ui/modals/edit-amount.js" defer></script>
     <script src="src/js/ui/modals/past.js" defer></script>
     <script src="src/js/logic/settings/core.js" defer></script>
+    <script src="src/js/logic/settings/backup.js" defer></script>
     <script src="src/js/logic/settings/advanced.js" defer></script>
     <script src="src/js/logic/settings/roles.js" defer></script>
     <script src="src/js/logic/settings/crm.js" defer></script>
