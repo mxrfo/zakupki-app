@@ -6,7 +6,7 @@
 /* ── Каркас модалки ─────────────────────────────────────── */
 
 .settings-modal .settings-modal__dialog {
-  max-width: min(var(--container-5xl), calc(100vw - clamp(16px, 3vw, 36px)));
+  max-width: min(1140px, calc(100vw - clamp(16px, 3vw, 36px)));
   width: 100%;
   height: min(90dvh, 860px);
   max-height: min(94dvh, 860px);
@@ -237,6 +237,7 @@
 .admin-panel input[type="text"],
 .admin-panel input[type="number"],
 .admin-panel input[type="search"],
+.admin-panel input[type="url"],
 .admin-panel select {
   height: var(--control-h);
   min-height: var(--control-h);
@@ -250,9 +251,22 @@
   min-width: 0;
 }
 
-.admin-panel .form-group > label {
+.admin-panel .form-group > label:not(.settings-inline-check) {
   font-size: var(--text-2xs);
   line-height: 1.35;
+}
+
+.admin-panel .form-group > label.settings-inline-check {
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.admin-panel .form-group > .settings-inline-check + label {
+  margin-top: 8px;
 }
 
 .admin-panel .field-hint {
@@ -385,7 +399,7 @@
 
 .admin-health__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -479,6 +493,11 @@
   gap: 6px;
 }
 
+.admin-quick-actions__list .btn-sm {
+  padding: 0 9px;
+  letter-spacing: 0.03em;
+}
+
 .settings-deadline-row {
   display: flex;
   align-items: center;
@@ -519,14 +538,27 @@
   align-items: center;
   gap: 8px;
   min-height: var(--control-h-lg);
-  padding: 0 10px;
+  padding: 6px 10px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-btn);
   background: var(--surface-elevated);
   font-size: var(--text-md);
+  line-height: 1.35;
   color: var(--ink);
   cursor: pointer;
   transition: border-color var(--dur-base) ease;
+}
+
+.settings-inline-check input[type="checkbox"] {
+  flex: none;
+}
+
+.settings-grid-2 + .settings-inline-check {
+  margin-top: 12px;
+}
+
+.settings-check-stack + .settings-section-label {
+  margin-top: 14px;
 }
 
 .settings-inline-check:hover {
@@ -577,7 +609,7 @@
 }
 
 .settings-table-wrap .settings-table {
-  min-width: 760px;
+  min-width: 680px;
 }
 
 .settings-table thead tr {
@@ -588,13 +620,13 @@
   position: sticky;
   top: 0;
   z-index: 2;
-  padding: 9px 10px;
+  padding: 9px 8px;
   text-align: left;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: var(--ink-dim);
   background: var(--bg);
   border-bottom: 1px solid var(--line-strong);
@@ -603,7 +635,7 @@
 
 .settings-table td {
   height: 42px;
-  padding: 5px 10px;
+  padding: 5px 8px;
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
 }
@@ -631,13 +663,13 @@
 
 .settings-table .short-input {
   width: 100%;
-  max-width: 96px;
+  max-width: 76px;
 }
 
 .settings-table .head-select,
 .settings-table .mgr-select {
   width: 100%;
-  min-width: 140px;
+  min-width: 126px;
 }
 
 .settings-table .tc,
@@ -675,8 +707,8 @@
   position: sticky;
   left: 0;
   z-index: 1;
-  width: 216px;
-  max-width: 216px;
+  width: 196px;
+  max-width: 196px;
   background: var(--surface);
   border-right: 1px solid var(--line);
 }
@@ -990,6 +1022,8 @@
 
 .deps-catalog-line button {
   width: 100%;
+  height: var(--control-h);
+  min-height: var(--control-h);
   justify-content: center;
   white-space: nowrap;
 }
@@ -1331,11 +1365,19 @@
 }
 
 .bot-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   padding: 10px 12px;
   margin-bottom: 14px;
   border: 1px solid var(--line);
   background: var(--surface);
   gap: 6px;
+}
+
+.bot-actions-row .btn-sm {
+  padding: 0 8px;
+  letter-spacing: 0.025em;
 }
 
 .bot-actions-row .btn-danger {
@@ -1361,13 +1403,17 @@
 
 .bot-chats__row {
   display: grid;
-  grid-template-columns: 76px minmax(120px, 1.2fr) minmax(90px, 1fr) auto;
+  grid-template-columns: 76px minmax(120px, 1.2fr) minmax(90px, 1fr) 82px;
   align-items: center;
   gap: 10px;
   padding: 6px 8px;
   border-bottom: 1px solid var(--line);
   font-size: var(--text-sm);
   transition: background-color var(--dur-fast) ease;
+}
+
+.bot-chats__row > button {
+  justify-self: end;
 }
 
 .bot-chats__row:last-child {
@@ -1521,10 +1567,23 @@
   cursor: pointer;
 }
 
-.stage-color-editor .btn {
+.stage-color-editor > .btn {
   grid-column: 1 / -1;
   justify-self: start;
   margin-top: 6px;
+}
+
+.stage-color-editor__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.stage-color-editor__actions .btn {
+  margin-top: 0;
 }
 
 /* ── Вкладка «Логи» ─────────────────────────────────────── */
@@ -1538,12 +1597,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
   flex: none;
   margin-bottom: 10px;
 }
 
 .logs-toolbar .field-hint {
+  flex: none;
+  white-space: nowrap;
   margin-top: 0;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
@@ -1612,8 +1674,16 @@
   overflow-x: auto;
 }
 
+.field-hint + .settings-sessions-wrap {
+  margin-top: 10px;
+}
+
+.settings-sessions-wrap td:last-child {
+  white-space: nowrap;
+}
+
 .settings-sessions-wrap .settings-table {
-  min-width: 680px;
+  min-width: 640px;
 }
 
 .settings-sessions-wrap td {
@@ -1632,6 +1702,12 @@
 }
 
 /* ── Ноутбуки и планшеты (≤ 960px / невысокие экраны) ──── */
+
+@media (max-width: 1120px) {
+  .bot-actions-row .btn-danger {
+    margin-left: 0;
+  }
+}
 
 @media (max-width: 960px) {
   .settings-modal__body {
@@ -1741,6 +1817,10 @@
     gap: 10px;
   }
 
+  .admin-health__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .settings-table-wrap th:first-child,
   .settings-table-wrap td:first-child {
     width: 150px;
@@ -1832,6 +1912,12 @@
   min-width: 0;
 }
 
+.admin-worker-row .btn {
+  flex: none;
+  height: var(--control-h);
+  min-height: var(--control-h);
+}
+
 .admin-health-ok {
   color: var(--st-done, #16a34a);
 }
@@ -1886,28 +1972,51 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 12px;
+  justify-content: flex-end;
+  flex: 1 1 auto;
+  gap: 6px 8px;
   margin-left: auto;
 }
 
 .crm-filter-search {
-  min-width: 170px;
-  height: 30px;
-  padding: 0 8px;
+  width: auto;
+  flex: 1 1 150px;
+  min-width: 130px;
+  max-width: 200px;
+  height: var(--control-h);
+  min-height: var(--control-h);
+  padding: 0 9px;
   border: 1px solid var(--line-strong);
-  background: var(--surface);
+  border-radius: var(--radius-btn);
+  background: var(--surface-elevated);
   color: var(--ink);
   font-size: var(--text-xs);
 }
 
+.crm-filter-bar .settings-inline-check {
+  flex: none;
+  min-height: var(--control-h);
+  height: var(--control-h);
+  padding: 0 10px;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.crm-filter-bar .btn-sm {
+  flex: none;
+  height: var(--control-h);
+  min-height: var(--control-h);
+}
+
 .crm-map-group {
-  margin-bottom: 16px;
+  margin-bottom: 0;
 }
 
 .crm-map-group__title {
-  margin-bottom: 8px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid var(--line);
+  margin-bottom: 0;
+  padding: 8px 12px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line-strong);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   font-weight: 600;
@@ -1916,30 +2025,50 @@
   color: var(--ink-dim);
 }
 
-.crm-map-group__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 10px 14px;
+.crm-map-group:not(:first-child) .crm-map-group__title {
+  border-top: 1px solid var(--line-strong);
 }
 
-.stage-color-editor__actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
+.crm-map-group__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
 }
 
 .logs-toolbar__controls {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
-.logs-level-select {
+.admin-panel .logs-level-select {
+  width: auto;
   height: 28px;
+  min-height: 28px;
   padding: 0 8px;
   border: 1px solid var(--line-strong);
-  background: var(--surface);
+  border-radius: var(--radius-btn);
+  background: var(--surface-elevated);
   color: var(--ink);
   font-size: var(--text-xs);
+}
+
+@media (max-width: 767px) {
+  .crm-filter-bar {
+    flex: 1 1 100%;
+    margin-left: 0;
+    justify-content: stretch;
+  }
+
+  .crm-filter-search {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .crm-filter-bar .settings-inline-check,
+  .crm-filter-bar .btn-sm {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
 }

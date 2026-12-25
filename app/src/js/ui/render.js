@@ -904,11 +904,18 @@ function render() {
     filtered = funnelItems.filter((i) => itemVisibleInTab(activeTab, i, rulesCtx));
   }
   if (searchQuery) {
+    const idNeedle = searchQuery.replace(/^№\s*/i, '');
     filtered = filtered.filter((i) => {
+      const idMatch =
+        idNeedle &&
+        String(i.id || '')
+          .toLowerCase()
+          .includes(idNeedle);
       const shortTitle = String(i[actualFields.shortDesc] || i.title || '').toLowerCase();
       const creator = String(userNames[i.createdBy] || '').toLowerCase();
       const deptName = String(getDisplayValue(i, actualFields.dept, 'dept') || '').toLowerCase();
       return (
+        idMatch ||
         shortTitle.includes(searchQuery) ||
         creator.includes(searchQuery) ||
         deptName.includes(searchQuery)
@@ -922,6 +929,9 @@ function render() {
     filtered = filtered.filter((i) => !isClosedPurchase(i, spStages));
   }
   sortPurchasesList(filtered, typeof currentSort !== 'undefined' ? currentSort : 'default');
+  if (typeof window !== 'undefined') {
+    window._novaFilteredIds = filtered.map((i) => String(i.id));
+  }
   if (filtered.length === 0) {
     document.body.classList.add('nova-empty');
     const hasFilters =
@@ -2029,13 +2039,32 @@ function renderTable(container, filtered) {
   const pageStart = tablePage * pageSize;
   const pageItems = filtered.slice(pageStart, pageStart + pageSize);
 
+  const sortState =
+    typeof currentSort !== 'undefined' ? String(currentSort || 'default') : 'default';
+  const sortHeaderAttrs = (col, extraClass) => {
+    const isSorted =
+      (col === 'date' && (sortState === 'date_asc' || sortState === 'date_desc')) ||
+      (col === 'amount' && (sortState === 'amount_asc' || sortState === 'amount_desc')) ||
+      (col === 'deadline' &&
+        (sortState === 'deadline_asc' ||
+          sortState === 'deadline_desc' ||
+          sortState === 'urgent')) ||
+      (col === 'stage' && (sortState === 'stage_asc' || sortState === 'stage_desc'));
+    const dir = isSorted ? (sortState.endsWith('_desc') ? 'desc' : 'asc') : 'none';
+    const cls = [extraClass || '', 'is-sortable', isSorted ? 'is-sorted' : '']
+      .filter(Boolean)
+      .join(' ');
+    const ariaSort = isSorted ? (dir === 'asc' ? 'ascending' : 'descending') : 'none';
+    return `class="${cls}" data-sort-col="${col}" data-sort-dir="${dir}" aria-sort="${ariaSort}" role="button" tabindex="0" title="Сортировать по колонке"`;
+  };
+
   let html = `<div class="table-scroll thin-scroll"><table class="data-table"><thead><tr>
-    <th>Закупка</th>
+    <th ${sortHeaderAttrs('date')}>Закупка</th>
     <th>Что нужно закупить</th>
-    <th class="is-right">Сумма закупки</th>
-    <th>Срок закупки</th>
-    <th>Стадия</th>
-    <th class="is-center">Действие</th>
+    <th ${sortHeaderAttrs('amount', 'is-right')}>Сумма закупки</th>
+    <th ${sortHeaderAttrs('deadline')}>Срок закупки</th>
+    <th ${sortHeaderAttrs('stage')}>Стадия</th>
+    <th class="is-right">Действие</th>
     <th class="col-participants">Участники</th>
   </tr></thead><tbody>`;
 
@@ -2067,6 +2096,7 @@ function renderTable(container, filtered) {
     const creatorHtml = formatParticipantWithDept(creatorInfo.name || '—', creatorInfo.id, '');
     const managerRaw = item[actualFields.manager];
     const managerIds = Array.isArray(managerRaw) ? managerRaw : managerRaw ? [managerRaw] : [];
+    const samePerson = managerIds.length === 1 && String(managerIds[0]) === String(creatorInfo.id);
     const managerHtml = managerIds.length
       ? managerIds
           .map((id) => formatParticipantWithDept(userNames[id] || id, id, itemDeptShort))
@@ -2077,9 +2107,15 @@ function renderTable(container, filtered) {
     const sectionValue = getDisplayValue(item, actualFields.section, 'enum');
     const directionValue = getDisplayValue(item, actualFields.direction, 'enum');
     const sectionText =
-      sectionValue && sectionValue !== '—' ? sectionValue : combinedDirParts[0] || '—';
+      sectionValue && sectionValue !== '—' ? sectionValue : cleanText(combinedDirParts[0] || '');
     const directionText =
-      directionValue && directionValue !== '—' ? directionValue : combinedDirParts[1] || '—';
+      directionValue && directionValue !== '—'
+        ? directionValue
+        : cleanText(combinedDirParts[1] || '');
+    const dirLineHtml =
+      sectionText || directionText
+        ? `<div class="cell-buy__dir">${sectionText ? `<span>${escapeHtml(sectionText)}</span>` : ''}${sectionText && directionText ? '<span aria-hidden="true">·</span>' : ''}${directionText ? `<span>${escapeHtml(directionText)}</span>` : ''}</div>`
+        : '';
     const description = escapeHtml(getShortDesc(item) || '—');
     const invoiceInfo = getFileInfo(item, actualFields.fileInvoice);
     const invoiceChip = invoiceInfo
@@ -2215,12 +2251,15 @@ function renderTable(container, filtered) {
     const cancelled = /отмен|провал/i.test(String(stage.name || ''));
     let pips = '';
     for (let p = 0; p < 8; p += 1) {
-      const color = cancelled
-        ? 'rgba(255,0,0,0.35)'
-        : p < progress
-          ? stageColor
-          : 'rgba(20,20,20,0.1)';
-      pips += `<span style="background:${color}"></span>`;
+      if (cancelled) {
+        pips += '<span style="background:rgba(255,0,0,0.35)"></span>';
+      } else if (p < progress - 1) {
+        pips += `<span class="is-passed" style="background:${stageColor}"></span>`;
+      } else if (p === progress - 1) {
+        pips += `<span class="is-current" style="background:${stageColor}"></span>`;
+      } else {
+        pips += '<span style="background:rgba(20,20,20,0.1)"></span>';
+      }
     }
     const selected =
       typeof activePurchaseId !== 'undefined' && String(activePurchaseId) === String(safeId);
@@ -2263,27 +2302,48 @@ function renderTable(container, filtered) {
       ? `<div class="cell-deadline__delivery${delArrivedT ? ' is-arrived' : ''}" title="${escapeHtml(`${delArrivedT ? 'Доставка прибыла' : 'Доставка назначена'}: ${delDateParsedT} · ${delPlaceCleanT}`)}">${novaBtnIcon(delArrivedT ? 'package-check' : 'truck')}<span>${delArrivedT ? 'прибыла' : 'дост.'} ${escapeHtml(delDateParsedT)}</span></div>`
       : '';
 
-    html += `<tr data-id="${safeId}" class="${selected ? 'is-selected' : ''}" style="--stage-color:${stageColor};--stage-text:${stageMeta.text}" tabindex="0" onclick="openViewModal(${safeId})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openViewModal(${safeId})}">
+    const overdueDaysCount =
+      overdueActive && !isTerminalStage(stName) ? Math.abs(deadlineDaysLeftT) : 0;
+    const rowClasses = [];
+    if (selected) rowClasses.push('is-selected');
+    if (overdueDaysCount > 0) rowClasses.push('is-overdue');
+    const hasOverdueBadge = String(deadlineDisplay).includes('deadline-badge--overdue');
+    const tableDeadlineHtml =
+      overdueDaysCount > 0 && hasOverdueBadge
+        ? String(deadlineDisplay).replace(
+            /(<span class="deadline-badge__tag">)[\s\S]*?(<\/span>)/,
+            `$1проср. ${overdueDaysCount} дн.$2`,
+          )
+        : deadlineDisplay;
+    const overdueSubHtml =
+      overdueDaysCount > 0 && !hasOverdueBadge
+        ? `<div class="cell-deadline__tag" title="Просрочено на ${overdueDaysCount} дн.">Просрочено · ${overdueDaysCount} дн.</div>`
+        : '';
+    const peopleHtml = samePerson
+      ? `<div class="cell-people__name" title="Автор и исполнитель">${creatorHtml}</div>`
+      : `<div class="cell-people__name" title="Автор запроса">${creatorHtml}</div><div class="cell-people__mgr" title="Исполнитель">${managerHtml}</div>`;
+
+    html += `<tr data-id="${safeId}" class="${rowClasses.join(' ')}" style="--stage-color:${stageColor};--stage-text:${stageMeta.text}" tabindex="0" onclick="openViewModal(${safeId})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openViewModal(${safeId})}">
       <td class="cell-number" data-label="Закупка">
         <div class="cell-number__row"><span class="cell-stage-square" style="background:${stageColor}"></span><span class="cell-number__id">№${safeId}</span></div>
         <div class="cell-number__date">${createdDateDisplay}</div>
       </td>
       <td class="cell-buy" data-label="Что нужно закупить">
-        <div class="cell-buy__dir"><span>${escapeHtml(sectionText)}</span><span aria-hidden="true">·</span><span>${escapeHtml(directionText)}</span></div>
+        ${dirLineHtml}
         <div class="cell-buy__desc">${description}</div>
         ${invoiceChip}
       </td>
       <td class="cell-amount" data-label="Сумма закупки">
-        <div class="cell-amount__value">${escapeHtml(formatMoney(currentTotalAmount))}</div>
+        <div class="cell-amount__value${currentTotalAmount <= 0 ? ' is-zero' : ''}">${escapeHtml(formatMoney(currentTotalAmount))}</div>
         ${deliveryAmount > 0 ? `<div class="cell-amount__delivery">дост. ${escapeHtml(formatMoney(deliveryAmount))}</div>` : ''}
       </td>
       <td class="cell-deadline" data-label="Срок закупки">
-        <span class="cell-deadline__date${overdueActive ? ' is-overdue' : ''}">${deadlineDisplay}</span>
-        ${overdueActive && !String(deadlineDisplay).includes('deadline-badge--overdue') ? '<div class="cell-deadline__tag">Просрочено</div>' : ''}
+        <span class="cell-deadline__date${overdueActive ? ' is-overdue' : ''}">${tableDeadlineHtml}</span>
+        ${overdueSubHtml}
         ${tableDeliverySub}
       </td>
       <td class="cell-stage" data-label="Стадия">
-        <div class="cell-stage__row"><span class="cell-stage__code">${stageMeta.code}</span><span class="cell-stage__name">${escapeHtml(stage.name || '')}</span></div>
+        <div class="cell-stage__row"><span class="cell-stage__code">${stageMeta.code}</span><span class="cell-stage__name" title="${escapeHtml(stage.name || '')}">${escapeHtml(stage.name || '')}</span></div>
         <div class="stage-pips" aria-hidden="true">${pips}</div>
         ${actionFlags.sentToWorkPending ? `<div class="cell-stage__sent-badge" title="Заявка отправлена в работу и ожидает исполнителя">${novaBtnIcon('send')}<span>Отправлено в работу</span></div>` : ''}
       </td>
@@ -2294,8 +2354,7 @@ function renderTable(container, filtered) {
         </div>
       </td>
       <td class="cell-people col-participants" data-label="Участники">
-        <div class="cell-people__name">${creatorHtml}</div>
-        <div class="cell-people__mgr">${managerHtml}</div>
+        ${peopleHtml}
       </td>
     </tr>`;
   });
@@ -2316,6 +2375,26 @@ function renderTable(container, filtered) {
   html += `<div class="table-pagination"><span class="table-pagination__info">Показано ${from}–${to} из ${totalRows}</span><div class="table-pagination__pages">${pageButtons}</div></div>`;
 
   container.innerHTML = html;
+  container.querySelectorAll('th[data-sort-col]').forEach((th) => {
+    const triggerSort = () => {
+      if (typeof changeSort !== 'function') return;
+      const col = th.getAttribute('data-sort-col');
+      const curDir = th.getAttribute('data-sort-dir');
+      let nextSort = 'default';
+      if (col === 'deadline') nextSort = curDir === 'asc' ? 'deadline_desc' : 'deadline_asc';
+      else if (col === 'amount') nextSort = curDir === 'desc' ? 'amount_asc' : 'amount_desc';
+      else if (col === 'stage') nextSort = curDir === 'asc' ? 'stage_desc' : 'stage_asc';
+      else if (col === 'date') nextSort = curDir === 'desc' ? 'date_asc' : 'date_desc';
+      changeSort(nextSort);
+    };
+    th.addEventListener('click', triggerSort);
+    th.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        triggerSort();
+      }
+    });
+  });
   container.querySelectorAll('[data-page]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const value = btn.getAttribute('data-page');

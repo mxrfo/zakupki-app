@@ -720,8 +720,8 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 .deadline-badge--soon .deadline-badge__tag {
-  background: color-mix(in srgb, var(--deadline-tone) 8%, var(--surface-elevated));
-  border: 1px solid color-mix(in srgb, var(--deadline-tone) 55%, var(--line-strong));
+  background: color-mix(in oklch, var(--deadline-tone) 8%, var(--surface-elevated));
+  border: 1px solid color-mix(in oklch, var(--deadline-tone) 55%, var(--line-strong));
   color: var(--deadline-tone);
 }
 
@@ -731,15 +731,15 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 .deadline-badge--overdue .deadline-badge__tag {
-  background: color-mix(in srgb, var(--deadline-tone) 8%, var(--surface-elevated));
-  border: 1px solid color-mix(in srgb, var(--deadline-tone) 45%, var(--line-strong));
+  background: color-mix(in oklch, var(--deadline-tone) 8%, var(--surface-elevated));
+  border: 1px solid color-mix(in oklch, var(--deadline-tone) 45%, var(--line-strong));
   color: var(--deadline-tone);
 }
 
 /* Вариант «с заливкой»: плотнее тон фона, текст остаётся чисто тональным. */
 .deadline-badge--filled .deadline-badge__tag {
-  background: color-mix(in srgb, var(--deadline-tone) 18%, var(--surface-elevated));
-  border-color: color-mix(in srgb, var(--deadline-tone) 80%, var(--line-strong));
+  background: color-mix(in oklch, var(--deadline-tone) 18%, var(--surface-elevated));
+  border-color: color-mix(in oklch, var(--deadline-tone) 80%, var(--line-strong));
   color: var(--deadline-tone);
 }
 

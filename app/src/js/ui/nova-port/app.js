@@ -22,6 +22,13 @@
   }
 
   function visibleIds() {
+    if (
+      typeof currentView !== 'undefined' &&
+      currentView === 'table' &&
+      Array.isArray(window._novaFilteredIds)
+    ) {
+      return window._novaFilteredIds;
+    }
     var container = document.getElementById('app-container');
     if (!container) return [];
     var slides = container.querySelectorAll('.carousel__item');

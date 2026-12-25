@@ -398,17 +398,17 @@ body.nova-detail-open .action-dock {
 
 .action-dock__btn--stage svg,
 .action-dock__icon--stage {
-  color: color-mix(in srgb, var(--stage-color, var(--ink)) 88%, var(--ink));
+  color: color-mix(in oklch, var(--stage-color, var(--ink)) 88%, var(--ink));
 }
 
 .action-dock__btn--stage:hover {
-  border-color: color-mix(in srgb, var(--stage-color, var(--ink)) 82%, var(--ink));
-  background: color-mix(in srgb, var(--stage-color, var(--ink)) 24%, var(--surface));
+  border-color: color-mix(in oklch, var(--stage-color, var(--ink)) 82%, var(--ink));
+  background: color-mix(in oklch, var(--stage-color, var(--ink)) 24%, var(--surface));
   color: var(--ink);
 }
 
 .action-dock__btn--stage:hover svg {
-  color: color-mix(in srgb, var(--stage-color, var(--ink)) 95%, var(--ink));
+  color: color-mix(in oklch, var(--stage-color, var(--ink)) 95%, var(--ink));
 }
 
 .action-dock__btn--rework svg,
@@ -437,7 +437,7 @@ body.nova-detail-open .action-dock {
 
 .action-dock__btn--warning:hover {
   border-color: var(--stage-color, var(--ink));
-  background: color-mix(in srgb, var(--stage-color, var(--ink)) 14%, transparent);
+  background: color-mix(in oklch, var(--stage-color, var(--ink)) 14%, transparent);
   color: var(--ink);
 }
 

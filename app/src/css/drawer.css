@@ -369,7 +369,7 @@
   padding: 12px 14px;
   border: 1px solid var(--line-strong);
   border-left: 3px solid var(--purchase-modal-accent, var(--st-01));
-  background: color-mix(in srgb, var(--purchase-modal-accent, var(--st-01)) 5%, var(--surface));
+  background: color-mix(in oklch, var(--purchase-modal-accent, var(--st-01)) 5%, var(--surface));
 }
 
 .pm-hero .pm-eyebrow {
@@ -501,13 +501,13 @@
   gap: 4px;
   padding: 9px 12px;
   border: 1px solid var(--line);
-  border-left: 3px solid color-mix(in srgb, var(--st-delivery) 88%, var(--ink));
-  background: color-mix(in srgb, var(--st-delivery) 7%, var(--surface));
+  border-left: 3px solid color-mix(in oklch, var(--st-delivery) 88%, var(--ink));
+  background: color-mix(in oklch, var(--st-delivery) 7%, var(--surface));
 }
 
 .pm-delivery-bar.is-arrived {
   border-left-color: var(--st-done);
-  background: color-mix(in srgb, var(--st-done) 7%, var(--surface));
+  background: color-mix(in oklch, var(--st-done) 7%, var(--surface));
 }
 
 .pm-delivery-bar__head {
@@ -523,7 +523,7 @@
   width: 14px;
   height: 14px;
   flex: none;
-  color: color-mix(in srgb, var(--st-delivery) 88%, var(--ink));
+  color: color-mix(in oklch, var(--st-delivery) 88%, var(--ink));
 }
 
 .pm-delivery-bar.is-arrived .pm-delivery-bar__head svg {
@@ -592,7 +592,7 @@
 
 .pm-badge--soon {
   color: var(--st-04);
-  border-color: color-mix(in srgb, var(--st-04) 48%, var(--line-strong));
+  border-color: color-mix(in oklch, var(--st-04) 48%, var(--line-strong));
   background: var(--surface-elevated);
 }
 
@@ -715,7 +715,7 @@
   width: 12px;
   height: 12px;
   flex: none;
-  color: color-mix(in srgb, var(--purchase-modal-accent, var(--ink)) 82%, var(--ink));
+  color: color-mix(in oklch, var(--purchase-modal-accent, var(--ink)) 82%, var(--ink));
 }
 
 .pm-calc-edit:hover {
@@ -724,7 +724,7 @@
     var(--purchase-modal-accent, var(--ink)) 72%,
     var(--line-strong)
   );
-  background: color-mix(in srgb, var(--purchase-modal-accent, var(--ink)) 12%, transparent);
+  background: color-mix(in oklch, var(--purchase-modal-accent, var(--ink)) 12%, transparent);
 }
 
 /* Детализация — отдельный блок Nova: рамка/фон/паддинг поверх .pm-section. */
@@ -922,7 +922,7 @@
   width: 14px;
   height: 14px;
   flex: none;
-  color: color-mix(in srgb, var(--purchase-modal-accent, var(--ink)) 82%, var(--ink));
+  color: color-mix(in oklch, var(--purchase-modal-accent, var(--ink)) 82%, var(--ink));
 }
 
 .pm-empty__action:hover {
@@ -931,12 +931,12 @@
     var(--purchase-modal-accent, var(--ink)) 72%,
     var(--line-strong)
   );
-  background: color-mix(in srgb, var(--purchase-modal-accent, var(--ink)) 14%, transparent);
+  background: color-mix(in oklch, var(--purchase-modal-accent, var(--ink)) 14%, transparent);
   color: var(--ink);
 }
 
 .pm-empty__action:hover svg {
-  color: color-mix(in srgb, var(--purchase-modal-accent, var(--ink)) 95%, var(--ink));
+  color: color-mix(in oklch, var(--purchase-modal-accent, var(--ink)) 95%, var(--ink));
 }
 
 /* ── Участники и аудит ─────────────────────────────────── */
@@ -1107,7 +1107,7 @@
 .pm-route__item.is-current {
   opacity: 1;
   border-left-color: var(--stage-color, var(--ink));
-  background: color-mix(in srgb, var(--stage-color, var(--ink)) 10%, var(--surface));
+  background: color-mix(in oklch, var(--stage-color, var(--ink)) 10%, var(--surface));
 }
 
 .pm-route__item--cancel:not(.is-current) {
@@ -1126,7 +1126,7 @@
 }
 
 .pm-route__item.is-current .pm-route__dot {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--stage-color, var(--ink)) 24%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--stage-color, var(--ink)) 24%, transparent);
 }
 
 .pm-route__code {
@@ -1167,7 +1167,7 @@
 
 .pm-route__item.is-current .pm-route__status {
   padding: 1px 6px;
-  border: 1px solid color-mix(in srgb, var(--stage-color, var(--ink)) 55%, var(--line-strong));
+  border: 1px solid color-mix(in oklch, var(--stage-color, var(--ink)) 55%, var(--line-strong));
   border-radius: var(--radius-btn);
   color: var(--ink);
 }
@@ -1435,17 +1435,17 @@
 }
 
 .drawer-action--stage svg {
-  color: color-mix(in srgb, var(--stage-color, var(--ink)) 88%, var(--ink));
+  color: color-mix(in oklch, var(--stage-color, var(--ink)) 88%, var(--ink));
 }
 
 .drawer-action--stage:hover {
-  border-color: color-mix(in srgb, var(--stage-color, var(--ink)) 82%, var(--ink));
-  background: color-mix(in srgb, var(--stage-color, var(--ink)) 24%, var(--surface));
+  border-color: color-mix(in oklch, var(--stage-color, var(--ink)) 82%, var(--ink));
+  background: color-mix(in oklch, var(--stage-color, var(--ink)) 24%, var(--surface));
   color: var(--ink);
 }
 
 .drawer-action--stage:hover svg {
-  color: color-mix(in srgb, var(--stage-color, var(--ink)) 95%, var(--ink));
+  color: color-mix(in oklch, var(--stage-color, var(--ink)) 95%, var(--ink));
 }
 
 /* Единый фон покоя (transparent), как у approve/reject/rework/info; цвет — на иконке и hover. */
@@ -1461,7 +1461,7 @@
 
 .drawer-action--stage-quiet:hover {
   border-color: var(--stage-color, var(--ink));
-  background: color-mix(in srgb, var(--stage-color, var(--ink)) 14%, transparent);
+  background: color-mix(in oklch, var(--stage-color, var(--ink)) 14%, transparent);
   color: var(--ink);
 }
 

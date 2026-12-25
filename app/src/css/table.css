@@ -16,10 +16,9 @@
   }
   .table-scroll {
     flex: 1 1 auto;
-    min-height: clamp(340px, calc(100dvh - 240px), 660px);
   }
   .data-table tbody tr:last-child {
-    border-bottom: 1px solid var(--line);
+    border-bottom: 0;
   }
 }
 
@@ -50,7 +49,11 @@
 }
 
 .data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   padding: 12px;
+  background: var(--bg);
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 500;
@@ -58,6 +61,58 @@
   letter-spacing: 0.06em;
   color: var(--ink-dim);
   white-space: nowrap;
+}
+
+.data-table thead th.is-sortable {
+  cursor: pointer;
+  user-select: none;
+  transition: color var(--dur-fast) ease;
+}
+
+.data-table thead th.is-sortable:hover,
+.data-table thead th.is-sorted {
+  color: var(--ink);
+}
+
+.data-table thead th.is-sortable::after {
+  content: "↕";
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 9px;
+  opacity: 0.3;
+}
+
+.data-table thead th.is-sorted[data-sort-dir="asc"]::after {
+  content: "↑";
+  opacity: 1;
+}
+
+.data-table thead th.is-sorted[data-sort-dir="desc"]::after {
+  content: "↓";
+  opacity: 1;
+}
+
+.data-table thead th.is-right.is-sortable::after {
+  content: none;
+  margin-left: 0;
+}
+
+.data-table thead th.is-right.is-sortable::before {
+  content: "↕";
+  display: inline-block;
+  margin-right: 4px;
+  font-size: 9px;
+  opacity: 0.3;
+}
+
+.data-table th.is-right[data-sort-dir="asc"]::before {
+  content: "↑";
+  opacity: 1;
+}
+
+.data-table th.is-right[data-sort-dir="desc"]::before {
+  content: "↓";
+  opacity: 1;
 }
 
 .data-table thead th.is-right {
@@ -82,8 +137,17 @@
   background: rgba(20, 20, 20, 0.05);
 }
 
+.data-table tbody tr.is-overdue {
+  box-shadow: inset 3px 0 0 var(--danger);
+}
+
 .data-table tbody tr.is-selected {
-  background: rgba(20, 20, 20, 0.055);
+  background: rgba(20, 20, 20, 0.06);
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+
+.data-table tbody tr.is-overdue.is-selected {
+  box-shadow: inset 3px 0 0 var(--danger);
 }
 
 .data-table tbody tr.is-selected:hover {
@@ -97,7 +161,7 @@
 
 .data-table tbody td {
   padding: 12px;
-  vertical-align: top;
+  vertical-align: middle;
 }
 
 /* ── Закупка ─────────────────────────────────────────── */
@@ -158,7 +222,7 @@
 }
 
 .cell-stage__name {
-  max-width: 145px;
+  max-width: 210px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -170,12 +234,22 @@
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   gap: 2px;
-  width: 150px;
+  width: 100%;
+  max-width: 190px;
   margin-top: 8px;
 }
 
 .stage-pips span {
   height: 4px;
+}
+
+.stage-pips span.is-passed {
+  opacity: 0.42;
+}
+
+.stage-pips span.is-current {
+  opacity: 1;
+  transform: scaleY(1.25);
 }
 
 /* ── Что закупить ────────────────────────────────────── */
@@ -295,6 +369,16 @@
   color: var(--danger);
 }
 
+.cell-deadline__depth {
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--danger);
+}
+
 .cell-deadline__delivery {
   display: flex;
   align-items: center;
@@ -311,7 +395,7 @@
   width: 11px;
   height: 11px;
   flex: none;
-  color: color-mix(in srgb, var(--st-delivery) 88%, var(--ink));
+  color: color-mix(in oklch, var(--st-delivery) 88%, var(--ink));
 }
 
 .cell-deadline__delivery.is-arrived {
@@ -356,6 +440,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+.cell-amount__value.is-zero {
+  color: var(--ink-dim);
+  font-weight: 400;
+}
+
 .cell-amount__delivery {
   margin-top: 2px;
   font-family: var(--font-mono);
@@ -367,7 +456,7 @@
 /* ── Действия ─────────────────────────────────────────── */
 
 .cell-actions {
-  text-align: center;
+  text-align: right;
   white-space: nowrap;
   padding-right: 12px;
 }
@@ -379,7 +468,7 @@
 .row-actions {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 6px;
   flex-wrap: nowrap;
 }
@@ -458,13 +547,13 @@
 }
 
 .table-action-icon--stage {
-  color: color-mix(in srgb, var(--stage-color, var(--ink)) 88%, var(--ink));
+  color: color-mix(in oklch, var(--stage-color, var(--ink)) 88%, var(--ink));
 }
 
 .table-action-icon--stage:hover {
   border-color: var(--stage-color, var(--ink));
-  background: color-mix(in srgb, var(--stage-color, var(--ink)) 14%, var(--surface-elevated));
-  color: color-mix(in srgb, var(--stage-color, var(--ink)) 92%, var(--ink));
+  background: color-mix(in oklch, var(--stage-color, var(--ink)) 14%, var(--surface-elevated));
+  color: color-mix(in oklch, var(--stage-color, var(--ink)) 92%, var(--ink));
 }
 
 .table-action-icon--approve {
@@ -578,13 +667,13 @@
     width: 196px;
   }
   .data-table thead th:nth-child(5) {
-    width: 204px;
+    width: 244px;
   }
   .data-table thead th:nth-child(6) {
-    width: 168px;
+    width: 172px;
   }
   .data-table thead th:nth-child(7) {
-    width: 210px;
+    width: 204px;
   }
 }
 

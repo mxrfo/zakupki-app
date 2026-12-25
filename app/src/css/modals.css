@@ -3886,11 +3886,11 @@ dialog.admin-stage-dialog::backdrop {
 .purchase-card__pill--delivery svg {
   width: 14px;
   height: 14px;
-  color: color-mix(in srgb, var(--st-delivery) 85%, var(--ink));
+  color: color-mix(in oklch, var(--st-delivery) 85%, var(--ink));
 }
 
 .purchase-card__pill--arrived {
-  border-color: color-mix(in srgb, var(--st-done) 45%, var(--line-strong));
+  border-color: color-mix(in oklch, var(--st-done) 45%, var(--line-strong));
   color: var(--st-done);
 }
 
@@ -3915,8 +3915,8 @@ dialog.admin-stage-dialog::backdrop {
 }
 
 .delivery-status-banner.is-arrived {
-  border-color: color-mix(in srgb, var(--st-done) 45%, var(--line-strong));
-  background: color-mix(in srgb, var(--st-done) 8%, var(--surface));
+  border-color: color-mix(in oklch, var(--st-done) 45%, var(--line-strong));
+  background: color-mix(in oklch, var(--st-done) 8%, var(--surface));
 }
 
 .delivery-status-banner__text {
@@ -3947,8 +3947,8 @@ dialog.admin-stage-dialog::backdrop {
   gap: 8px;
   margin-top: 12px;
   padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--st-cancelled) 45%, var(--line-strong));
-  background: color-mix(in srgb, var(--st-cancelled) 6%, var(--surface));
+  border: 1px solid color-mix(in oklch, var(--st-cancelled) 45%, var(--line-strong));
+  background: color-mix(in oklch, var(--st-cancelled) 6%, var(--surface));
 }
 
 .delivery-cancel-box[hidden] {
@@ -3972,7 +3972,7 @@ dialog.admin-stage-dialog::backdrop {
 
 .delivery-cancel-trigger,
 .delivery-cancel-confirm-btn {
-  border-color: color-mix(in srgb, var(--st-cancelled) 50%, var(--line-strong));
+  border-color: color-mix(in oklch, var(--st-cancelled) 50%, var(--line-strong));
   color: var(--st-cancelled);
   background: transparent;
 }

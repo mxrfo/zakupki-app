@@ -830,9 +830,9 @@
   gap: 8px;
   padding: 6px 9px;
   border: 1px solid var(--line-strong);
-  border-left: 2px solid color-mix(in srgb, var(--st-delivery) 88%, var(--ink));
+  border-left: 2px solid color-mix(in oklch, var(--st-delivery) 88%, var(--ink));
   border-radius: var(--radius-btn);
-  background: color-mix(in srgb, var(--st-delivery) 7%, var(--surface));
+  background: color-mix(in oklch, var(--st-delivery) 7%, var(--surface));
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--ink);
@@ -840,7 +840,7 @@
 
 .nova-card__delivery.is-arrived {
   border-left-color: var(--st-done);
-  background: color-mix(in srgb, var(--st-done) 7%, var(--surface));
+  background: color-mix(in oklch, var(--st-done) 7%, var(--surface));
 }
 
 .nova-card__delivery-main {
@@ -856,7 +856,7 @@
   width: 13px;
   height: 13px;
   flex: none;
-  color: color-mix(in srgb, var(--st-delivery) 88%, var(--ink));
+  color: color-mix(in oklch, var(--st-delivery) 88%, var(--ink));
 }
 
 .nova-card__delivery.is-arrived .nova-card__delivery-main svg {
@@ -1093,7 +1093,7 @@
 
 .purchase-card__btn-icon--stage,
 .purchase-card__actions .purchase-card__btn--stage svg {
-  color: color-mix(in srgb, var(--pc-stage-color, var(--ink)) 88%, var(--ink));
+  color: color-mix(in oklch, var(--pc-stage-color, var(--ink)) 88%, var(--ink));
 }
 
 .purchase-card__actions .purchase-card__btn--stage-soft {
@@ -1109,7 +1109,7 @@
 
 .purchase-card__actions .purchase-card__btn--stage-soft:hover {
   border-color: var(--pc-stage-color, var(--ink));
-  background: color-mix(in srgb, var(--pc-stage-color, var(--ink)) 14%, transparent);
+  background: color-mix(in oklch, var(--pc-stage-color, var(--ink)) 14%, transparent);
   color: var(--ink);
 }
 
@@ -1142,13 +1142,13 @@
 }
 
 .purchase-card__actions .purchase-card__btn--stage:hover {
-  border-color: color-mix(in srgb, var(--pc-stage-color, var(--ink)) 82%, var(--ink));
-  background: color-mix(in srgb, var(--pc-stage-color, var(--ink)) 24%, var(--surface));
+  border-color: color-mix(in oklch, var(--pc-stage-color, var(--ink)) 82%, var(--ink));
+  background: color-mix(in oklch, var(--pc-stage-color, var(--ink)) 24%, var(--surface));
   color: var(--ink);
 }
 
 .purchase-card__actions .purchase-card__btn--stage:hover svg {
-  color: color-mix(in srgb, var(--pc-stage-color, var(--ink)) 95%, var(--ink));
+  color: color-mix(in oklch, var(--pc-stage-color, var(--ink)) 95%, var(--ink));
 }
 
 .purchase-card__actions .purchase-card__btn--approve:hover {
